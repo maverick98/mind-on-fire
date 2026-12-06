@@ -40,7 +40,7 @@ function home() {
   const completed = textbook.filter((_, i) => progress["chapter-" + (i + 1)]).length;
   const next = textbook.findIndex((_, i) => !progress["chapter-" + (i + 1)]) + 1;
   main.innerHTML = `<section class="hero">
-    <div><h1>Curioverse</h1>
+    <div><h1>Mind on Fire</h1>
     <p>A learning lab for computing, mathematics, and science. Start with Software System Design and work through ten modules with derivations, Java labs, and design interviews.</p>
     <a class="button" href="${chapterLink(next || 1)}">${next > 1 ? "Continue with chapter " + next : "Start with chapter 1"}</a></div>
     <aside class="progress-card"><strong>${completed} / ${textbook.length}</strong><span>Chapters read</span>
@@ -425,7 +425,7 @@ function route() {
   else home();
 
   const heading = main.querySelector("h1").textContent;
-  document.title = heading === "Curioverse" ? heading : heading + " · Curioverse";
+  document.title = heading === "Mind on Fire" ? heading : heading + " · Mind on Fire";
   const current = (trackMatch ?? interview)?.[1] === "load-balancing" ? "load-balancing" :
     systemsTrackKeys.includes((trackMatch ?? interview)?.[1]) ? "systems-tracks" :
     /^lesson-/.test(hash) || interview?.[1] === "realtime" ? "cases" :

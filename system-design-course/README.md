@@ -1,4 +1,4 @@
-# Curioverse · Software System Design
+# Mind on Fire · Software System Design
 
 ## Course tutor
 
@@ -6,7 +6,7 @@ Open **Tutor** from a textbook chapter, case study, distributed-systems lesson, 
 
 The tutor runs on-device through a small Qwen model and portable llama.cpp runtime. The runtime is kept in the workspace’s `.course-tutor` folder and starts on the first request. There is no hosted inference service. The course validates reading links against existing lesson and PDF references and shows only those links. Review is provisional, remains separate from progress and self-review, and displays a quotation only if it matches your submitted answer.
 
-Run `./Start-Course.ps1` from this folder on Windows to open [Curioverse](index.html). The launcher requires Node.js and uses a stable local origin at `http://127.0.0.1:8792`. You can also run `node serve.mjs` and open that address manually. Use the server for reading links to the central materials folder. The browser stores progress and drafts locally. The Assessment page exports them as JSON.
+Run `./Start-Course.ps1` from this folder on Windows to open [Mind on Fire](index.html). The launcher requires Node.js and uses a stable local origin at `http://127.0.0.1:8792`. You can also run `node serve.mjs` and open that address manually. Use the server for reading links to the central materials folder. The browser stores progress and drafts locally. The Assessment page exports them as JSON.
 
 Start with the [ten-module curriculum](index.html#home). It links the 12-chapter textbook and 34 case studies to lessons on [runtimes and networking](runtime-networking.html), [frameworks and persistence](frameworks-persistence.html), [database engines](database-engines.html), and [production design](production-design.html). The textbook synthesizes the local books by concept. Chapter progress is saved separately from case-study completion.
 
@@ -18,9 +18,9 @@ Start with the [ten-module curriculum](index.html#home). It links the 12-chapter
 
 ## Codex Internals
 
-[Codex Internals in Curioverse](codex-study-path.html) pairs the 50-lesson Codex sequence with the relevant system design chapters, mathematics, hardware, and production cases. The two final design exercises can use one project. The active Codex lessons, labs, assessments, source walkthroughs, and legacy archive are included under `codex-internals/`.
+[Codex Internals in Mind on Fire](codex-study-path.html) pairs the 50-lesson Codex sequence with the relevant system design chapters, mathematics, hardware, and production cases. The two final design exercises can use one project. The active Codex lessons, labs, assessments, source walkthroughs, and legacy archive are included under `codex-internals/`.
 
-Use the Curioverse launcher to open both tracks on the same local origin. The server reads the study folder configured in [the repository guide](../README.md). It matches Codex readings by path or by a unique filename and byte length, then checks the bundled or older Codex `my_resources/` folder. Original articles and presentations that require their own viewer are downloads. If you studied on port 8791, export the saved browser record there and use **Bring over existing Codex notes and progress** on the study-path page.
+Use the Mind on Fire launcher to open both tracks on the same local origin. The server reads the study folder configured in [the repository guide](../README.md). It matches Codex readings by path or by a unique filename and byte length, then checks the bundled or older Codex `my_resources/` folder. Original articles and presentations that require their own viewer are downloads. If you studied on port 8791, export the saved browser record there and use **Bring over existing Codex notes and progress** on the study-path page.
 
 The [34 case-study lectures](index.html#cases) follow the Codex Internals course pattern. Start with a visible behavior, trace its mechanism, vary a parameter in a computed SVG, and predict what happens in a lab. Each case has a worked design and a lab solution. Concept and numerical checks give feedback, and written responses use self-review. The [topic guide](index.html#topics) is a quick lookup across cases.
 

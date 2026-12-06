@@ -98,7 +98,7 @@ try {
   assert.equal(blocked.status, 403);
   assert.equal(tutorRequests.length, 3);
   await page.goto(base);
-  await page.getByRole("heading", { name: "Curioverse", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Mind on Fire", exact: true }).waitFor();
   assert.equal(await page.locator(".curriculum > li").count(), 10);
   assert.match(await page.locator(".curriculum > li").nth(1).textContent(), /Mathematics and physical limits/);
   assert.match(await page.locator(".curriculum > li").nth(5).textContent(), /Oracle, MySQL, and PostgreSQL/);
@@ -226,7 +226,7 @@ try {
   await page.goto(base);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await page.getByRole("link", { name: "Codex Internals", exact: true }).click();
-  await page.getByRole("heading", { name: "Codex Internals in Curioverse", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Codex Internals in Mind on Fire", exact: true }).waitFor();
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   const savedCodex = { version: 2, days: { 41: { attempts: [], notes: "Streaming milestone" } },
     modules: {}, repairs: {}, exam: { drafts: {}, marks: {} } };
@@ -278,7 +278,7 @@ try {
   await page.goto(chapters[0]);
   await page.locator('#chapter-read').check();
   await page.goto(base + '/#home');
-  await page.getByRole("heading", { name: "Curioverse", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Mind on Fire", exact: true }).waitFor();
   assert.equal(await page.locator(".progress-card strong").textContent(), "1 / 12");
   await page.getByRole("link", { name: "Case studies", exact: true }).click();
   await page.getByRole("heading", { name: "System Design Case Studies", exact: true }).waitFor();

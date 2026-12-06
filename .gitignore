@@ -1,7 +1,7 @@
 # Local libraries, model files, and personal configuration.
 /StudyMaterials/
 /.course-tutor/
-/curioverse.local.json
+/mind-on-fire.local.json
 /.env
 /.env.*
 *.gguf

@@ -63,7 +63,7 @@ if(V.mode==='lesson')lesson();else if(V.mode==='assessment')assessment();else ho
 protocolLinks();
 const masterclass = P + '../';
 document.querySelector('body > header')?.insertAdjacentHTML('afterbegin',
-  `<a href="${masterclass}index.html#home">Curioverse curriculum</a>`);
+  `<a href="${masterclass}index.html#home">Mind on Fire curriculum</a>`);
 const designLinks = {
   11: ['index.html#chapter-01', 'Trace a request through a generic architecture'],
   15: ['database-engines.html#vector', 'Choose and evaluate a vector search engine'],
@@ -86,7 +86,7 @@ const relatedDesign = designLinks[V.id];
 if (V.mode === 'lesson' && relatedDesign) {
   const [url, title] = relatedDesign;
   document.querySelector('.lesson-head').insertAdjacentHTML('beforeend',
-    `<p><b>Curioverse connection</b> · <a href="${masterclass}${url}">${title}</a></p>`);
+    `<p><b>Mind on Fire connection</b> · <a href="${masterclass}${url}">${title}</a></p>`);
 }
 if (V.mode === 'home') {
   document.querySelector('.course-home .intro').insertAdjacentHTML('afterend',

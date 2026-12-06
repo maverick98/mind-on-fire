@@ -1,4 +1,4 @@
-# Curioverse
+# Mind on Fire
 
 A learning lab for computing, mathematics, and science.
 
@@ -13,10 +13,10 @@ On Windows, run [Start-Course.ps1](system-design-course/Start-Course.ps1). The l
 Keep the course and its PDF page index in Git. Store your personal library in Google Drive or another private file store. For Google Drive, use [Drive for desktop](https://support.google.com/drive/answer/13401938) so the course server can read the actual PDFs from a folder on your computer.
 
 1. Keep the existing subfolders inside your library, including `system design books`, `safari`, and `Compilers`. You can place original Codex reading files in `Codex Originals` inside the library, preserving their relative paths.
-2. Copy [curioverse.local.example.json](curioverse.local.example.json) to `curioverse.local.json` beside this README. Set `materialsRoot` to the folder containing those subfolders. In JSON, double Windows backslashes or use forward slashes.
-3. Open a PDF deep dive through the course server. Curioverse applies the original `#page=` fragment to the local PDF route. For offline access to streamed books, mark the folder or files **Available offline** in Drive for desktop.
+2. Copy [mind-on-fire.local.example.json](mind-on-fire.local.example.json) to `mind-on-fire.local.json` beside this README. Set `materialsRoot` to the folder containing those subfolders. In JSON, double Windows backslashes or use forward slashes.
+3. Open a PDF deep dive through the course server. Mind on Fire applies the original `#page=` fragment to the local PDF route. For offline access to streamed books, mark the folder or files **Available offline** in Drive for desktop.
 
-You can also set the `CURIOVERSE_MATERIALS` environment variable before starting the server. On Windows, the server falls back to `C:\personal\StudyMaterials` when a workspace `StudyMaterials` folder and explicit settings are absent.
+You can also set the `MIND_ON_FIRE_MATERIALS` environment variable before starting the server. On Windows, the server falls back to `C:\personal\StudyMaterials` when a workspace `StudyMaterials` folder and explicit settings are absent.
 
 ## GitHub
 

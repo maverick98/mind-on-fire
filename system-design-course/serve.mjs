@@ -57,7 +57,7 @@ const types = {
 const codexRoot = resolve(directory, "codex-internals");
 const workspace = resolve(directory, "..");
 const adjacentLibrary = resolve(workspace, "StudyMaterials");
-const localConfig = resolve(workspace, "curioverse.local.json");
+const localConfig = resolve(workspace, "mind-on-fire.local.json");
 let studyRoot;
 const studyPdfs = new Map(Object.entries(JSON.parse(readFileSync(resolve(directory, "study-pdfs.json"), "utf8"))));
 const codexOriginals = new Map(JSON.parse(readFileSync(resolve(codexRoot, "materials/catalog.json"), "utf8"))
@@ -65,11 +65,11 @@ const codexOriginals = new Map(JSON.parse(readFileSync(resolve(codexRoot, "mater
 let relocatedMaterials;
 
 function refreshStudyRoot() {
-  let configured = process.env.CURIOVERSE_MATERIALS || process.env.SYSTEM_DESIGN_MATERIALS;
+  let configured = process.env.MIND_ON_FIRE_MATERIALS || process.env.CURIOVERSE_MATERIALS || process.env.SYSTEM_DESIGN_MATERIALS;
   if (!configured && existsSync(localConfig)) {
     const config = JSON.parse(readFileSync(localConfig, "utf8").replace(/^\uFEFF/, ""));
     if (typeof config?.materialsRoot !== "string" || !config.materialsRoot.trim()) {
-      throw new Error("Set materialsRoot in curioverse.local.json.");
+      throw new Error("Set materialsRoot in mind-on-fire.local.json.");
     }
     configured = config.materialsRoot.trim();
   }
@@ -218,4 +218,4 @@ createServer((request, response) => {
   stream.on("error", () => response.destroy());
   response.on("close", () => stream.destroy());
   stream.pipe(response);
-}).listen(port, "127.0.0.1", () => console.log("Curioverse at http://127.0.0.1:" + port));
+}).listen(port, "127.0.0.1", () => console.log("Mind on Fire at http://127.0.0.1:" + port));
