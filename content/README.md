@@ -1,4 +1,4 @@
-# Mind on Fire · Software System Design
+# Mind on Fire · Software Engineering and Architecture
 
 ## Course tutor
 
@@ -6,7 +6,7 @@ Open **Tutor** from a textbook chapter, case study, distributed-systems lesson, 
 
 The tutor runs on-device through a small Qwen model and portable llama.cpp runtime. The runtime is kept in the workspace’s `.course-tutor` folder and starts on the first request. There is no hosted inference service. The course validates reading links against existing lesson and PDF references and shows only those links. Review is provisional, remains separate from progress and self-review, and displays a quotation only if it matches your submitted answer.
 
-Run `./Start-Course.ps1` from this folder on Windows to open [Mind on Fire](index.html). The launcher requires Node.js 22.13 or newer and uses a stable local origin at `http://127.0.0.1:8792`. You can also run `node serve.mjs` and open that address manually. Use the server for reading links to the central materials folder. The Study journal saves tutor history and review progress in a local SQLite file. Written assessment drafts stay in the browser and can be exported from the Assessment page.
+Run [`../app/Start-Course.ps1`](../app/Start-Course.ps1) on Windows to open [Mind on Fire](index.html). The launcher requires Node.js 22.13 or newer and uses a stable local origin at `http://127.0.0.1:8792`. You can also run `node app/serve.mjs` from the repository root and open that address manually. Use the server for reading links to the central materials folder. The Study journal saves tutor history and review progress in a local SQLite file. Written assessment drafts stay in the browser and can be exported from the Assessment page.
 
 Start with the [ten-module curriculum](index.html#home). It links the 12-chapter textbook and 34 case studies to lessons on [runtimes and networking](runtime-networking.html), [frameworks and persistence](frameworks-persistence.html), [database engines](database-engines.html), and [production design](production-design.html). The textbook synthesizes the local books by concept. Chapter progress is saved separately from case-study completion.
 
@@ -72,12 +72,12 @@ All 19 lessons passed the desktop and mobile browser check. The Java lab compile
 
 The new practice units have eight browser labs, 48 short questions across Foundation, Hard, and Expert levels, and four written design defenses with rubrics. Open **Hands-on labs and interviews** in [performance diagnosis](performance-diagnosis.html#practice), [compiler and graph foundations](compilers-and-graphs.html#practice), [AI serving and reliability](ai-production-lab.html#practice), or [clocks and causality](physical-limits.html#practice). Feedback after a miss identifies the misconception, links the lesson section and exact PDF viewer page, and offers same-topic practice.
 
-Open **Deep dive in the books** at the end of a textbook section to jump to specific source pages. The [reading library](index.html#materials) can find pages by book, topic, or PDF viewer page number. Viewer positions may differ from printed page numbers, especially in scanned Volume 2. The server looks for the nine system design PDFs under `system design books` in the [configured study folder](../README.md#connect-your-study-library).
+Open **Deep dive in the books** at the end of a textbook section to jump to specific source pages. The [reading library](index.html#materials) can find pages by book, topic, or PDF viewer page number. Viewer positions may differ from printed page numbers, especially in scanned Volume 2. The nine architecture books resolve through their original reading IDs in the [configured study folder](../README.md#connect-your-study-library).
 
 The course has a lesson mapping for Volume 1 chapters 1–15 and Volume 2 chapters 1–13. Volume 1 closes with a further-learning chapter available from the reading library. In the lecture sequence, the design cases sit alongside cross-cutting topics such as storage engines, event-time processing, SSE and WebSocket, and AI serving.
 
 ## Verification
 
-Run `node check.mjs` for the browser verification. The check uses locally installed Playwright and Microsoft Edge, or the bundled Codex Playwright runtime if present. Use `SYSTEM_DESIGN_PLAYWRIGHT` for an alternate Playwright package path or `SYSTEM_DESIGN_BROWSER` for an alternate installed Chromium channel. The application itself uses static HTML, CSS, and JavaScript with no package installation.
+Run `node app/check.mjs` from the repository root for the browser verification. The check uses locally installed Playwright and Microsoft Edge, or the bundled Codex Playwright runtime if present. Use `SYSTEM_DESIGN_PLAYWRIGHT` for an alternate Playwright package path or `SYSTEM_DESIGN_BROWSER` for an alternate installed Chromium channel. The application itself uses static HTML, CSS, and JavaScript with no package installation.
 
 The browser check covers all 12 textbook chapters and all 34 worked case studies at 1,250 px and 360 px, chapter progress, PDF deep dives, topic guide links, interactive models, saved work, all nine PDF routes, and assessment export. The Java examples were reviewed as part of the lecture and were not executed against a Spring application.

@@ -1,5 +1,6 @@
 import { readdirSync, statSync } from "node:fs";
 import { basename, extname, join } from "node:path";
+import { libraryManifest, organizedCategory, pathKey, readLibraryPaths } from "./library-paths.mjs";
 
 const categories = [
   ["mathematics", "Mathematics"],
@@ -75,11 +76,17 @@ function categoryFor(parts) {
   return "unsorted";
 }
 
+export function classifyMaterial(name) {
+  return readingOverrides.get(pathKey(name))?.[0] || categoryFor(name.split("/"));
+}
+
 function scan(root) {
   const entries = [];
+  const paths = readLibraryPaths(root);
   const directories = [[root, []]];
   for (const [folder, parents] of directories) {
     for (const item of readdirSync(folder, { withFileTypes: true })) {
+      if (!parents.length && item.name === libraryManifest) continue;
       const path = join(folder, item.name);
       const parts = [...parents, item.name];
       if (item.isDirectory()) directories.push([path, parts]);
@@ -88,12 +95,14 @@ function scan(root) {
       const privateFile = parts.some(segment => privateTree.test(segment) || /^(?:\.env(?:\..*)?|credentials(?:\..*)?|desktop\.ini|thumbs\.db)$/i.test(segment) || /\.(?:pfx|p12|key|pem)$/i.test(segment));
       const rootParts = parts.findIndex(segment => privateTree.test(segment));
       const relative = parts.join("/");
-      const [category, title] = readingOverrides.get(relative.toLowerCase()) ||
+      const original = paths.byLocation.get(pathKey(relative)) || relative;
+      const [inferredCategory, title] = readingOverrides.get(pathKey(original)) ||
         [categoryFor(rootParts > 0 ? parts.slice(0, rootParts) : parts), titleFor(item.name)];
+      const category = organizedCategory(relative) || inferredCategory;
       const kind = privateFile ? "support" : studyExtensions.has(ext) ? "study" : "support";
       entries.push({
-        id: Buffer.from(relative, "utf8").toString("base64url"), relative, title,
-        category, kind, ext, bytes: statSync(path).size, privateFile, search: (relative + " " + title).toLowerCase()
+        id: Buffer.from(original, "utf8").toString("base64url"), relative, title,
+        category, kind, ext, bytes: statSync(path).size, privateFile, search: (relative + " " + original + " " + title).toLowerCase()
       });
     }
   }

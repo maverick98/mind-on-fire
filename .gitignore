@@ -7,11 +7,11 @@
 /.env.*
 *.gguf
 *.pdf
-/system-design-course/codex-internals/my_resources/
-/system-design-course/codex-internals/materials/previews/
-/system-design-course/codex-internals/materials/a2a-review/
-/system-design-course/codex-internals/validation/
-/system-design-course/codex-internals/archive/legacy-v1/original-files.zip
+/content/codex-internals/my_resources/
+/content/codex-internals/materials/previews/
+/content/codex-internals/materials/a2a-review/
+/content/codex-internals/validation/
+/content/codex-internals/archive/legacy-v1/original-files.zip
 
 # Local builds and generated tool output.
 node_modules/

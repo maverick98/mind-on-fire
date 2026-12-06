@@ -233,7 +233,7 @@ try {
     ["ai-production-lab.html", "AI Serving, Retrieval, and Agent Reliability", "#resume"],
     ["study-deep-dives.html", "Study Materials Deep Dives", "#ai"],
     ["quantum-mechanics.html", "Quantum Mechanics and System Design", "#pqc"],
-    ["engineering-math.html", "Mathematics for Software System Design", "#queueing"],
+    ["engineering-math.html", "Mathematics for Software Engineering", "#queueing"],
     ["physical-limits.html", "Physics and Hardware Limits", "#bandwidth"]
   ]) {
     await page.goto(base + "/" + route);
@@ -658,7 +658,7 @@ try {
   await page.reload();
   assert.match(await page.locator("#design-replay").inputValue(), /downstream response/);
 
-  demo = spawn(process.execPath, [fileURLToPath(new URL("./examples/load-balancer/demo.mjs", import.meta.url)), "0"]);
+  demo = spawn(process.execPath, [fileURLToPath(new URL("../content/examples/load-balancer/demo.mjs", import.meta.url)), "0"]);
   const [startup] = await Promise.race([
     once(demo.stdout, "data"),
     once(demo, "exit").then(([code]) => { throw new Error("Load balancer demo exited with " + code); })

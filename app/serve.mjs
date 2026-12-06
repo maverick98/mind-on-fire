@@ -7,26 +7,34 @@ import { createCareerProfile } from "./career-profile.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
 import { createMaterialLibrary } from "./material-library.mjs";
 import { localRequest, respondJson } from "./study-accounts.mjs";
+import { pathKey, readLibraryPaths } from "./library-paths.mjs";
 
-const directory = fileURLToPath(new URL("./", import.meta.url));
+const appDirectory = fileURLToPath(new URL("./", import.meta.url));
+const workspace = resolve(appDirectory, "..");
+const directory = resolve(workspace, "content");
+const browserDirectory = resolve(appDirectory, "browser");
+const browserFiles = new Set([
+  "app.js", "career-plan.html", "career-plan.js", "codex-progress.js", "course-tutor.js", "course.css",
+  "interview.js", "material-library.html", "material-library.js", "study-account.html", "study-account.js",
+  "study-journal.html", "study-journal.js"
+]);
 const courseFiles = [
-  "index.html", "sse-websocket.html", "technology-choices.html", "course.css", "catalog.js", "foundations.js",
-  "models.js", "delivery.js", "media.js", "location.js", "transactions.js", "operations.js", "app.js",
+  "index.html", "sse-websocket.html", "technology-choices.html", "catalog.js", "foundations.js",
+  "models.js", "delivery.js", "media.js", "location.js", "transactions.js", "operations.js",
   "design-foundations.js", "design-services.js", "design-delivery.js", "design-media-location.js",
   "design-money-operations.js", "lab-answers.js", "topic-guide.js", "textbook-foundations.js",
   "textbook-distributed.js", "textbook-case-patterns.js", "textbook-production.js", "textbook-references.js",
   "textbook-notebooks.js", "tracks.js", "track-kafka.js", "track-redis.js", "track-labs.js",
   "kafka-interview-questions.js", "kafka-interview-advanced.js",
-  "redis-interview-questions.js", "redis-interview-advanced.js", "interview.js",
+  "redis-interview-questions.js", "redis-interview-advanced.js", "interview-catalog.js",
   "realtime-interview.js", "realtime-interview-advanced.js", "track-load-balancing.js",
   "load-balancing-interview.js", "load-balancing-interview-advanced.js",
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
   "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "production-design.html",
   "engineering-math.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
-  "codex-study-path.html", "codex-progress.js",
+  "codex-study-path.html",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
   "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",
-  "course-tutor.js", "study-journal.js", "study-journal.html", "study-account.html", "study-account.js", "material-library.html", "material-library.js", "career-plan.html", "career-plan.js",
   "rabbitmq-interview.js", "jms-interview.js", "mdb-interview.js", "memcached-interview.js",
   "examples/java-systems/pom.xml",
   ...["RabbitDemo", "JmsDemo", "DataConsistencyDemo", "MemcachedDemo"].map(name =>
@@ -59,7 +67,6 @@ const types = {
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 };
 const codexRoot = resolve(directory, "codex-internals");
-const workspace = resolve(directory, "..");
 const adjacentLibrary = resolve(workspace, "StudyMaterials");
 const localConfig = resolve(workspace, "mind-on-fire.local.json");
 let studyRoot;
@@ -104,6 +111,11 @@ function firstExisting(roots, name) {
   return null;
 }
 
+function studyFile(name) {
+  const mapped = readLibraryPaths(studyRoot).byOriginal.get(pathKey(name));
+  return firstExisting([studyRoot], mapped || name);
+}
+
 function relocatedMaterial(name, bytes) {
   if (!relocatedMaterials) {
     const wanted = new Set([...codexOriginals.keys()].map(path => basename(path).toLowerCase()));
@@ -138,7 +150,7 @@ function codexAsset(name) {
   if (relative.includes("\\") || relative.split("/").some(part => part.startsWith("."))) return null;
   if (codexOriginals.has(relative)) {
     const material = relative.slice("my_resources/".length);
-    const file = firstExisting([resolve(studyRoot, "my_resources"), resolve(studyRoot, "Codex Originals"), studyRoot], material)
+    const file = studyFile("my_resources/" + material) ?? studyFile("Codex Originals/" + material) ?? studyFile(material)
       ?? relocatedMaterial(material, codexOriginals.get(relative))
       ?? firstExisting([resolve(codexRoot, "my_resources"),
         resolve(directory, "..", "..", "codex-internals-course", "my_resources")], material);
@@ -183,7 +195,7 @@ createServer((request, response) => {
 
   if (name === "__course_health") {
     response.writeHead(200, { "Content-Type": "application/json" });
-    return response.end(JSON.stringify({ course: "system-design-lecture-series" }));
+    return response.end(JSON.stringify({ course: "mind-on-fire" }));
   }
   if (name === "favicon.ico") return fail(204);
   if (!name) name = "index.html";
@@ -207,12 +219,12 @@ createServer((request, response) => {
       if (!asset) return fail(404);
       ({ file, original } = asset);
     } else if (studyPdf) {
-      file = firstExisting([studyRoot], studyPdf);
+      file = studyFile(studyPdf);
     } else {
-      if (!isBook && !courseFiles.includes(name)) return fail(404);
+      if (!isBook && !courseFiles.includes(name) && !browserFiles.has(name)) return fail(404);
       file = isBook
-        ? firstExisting([resolve(studyRoot, "system design books"), studyRoot, resolve(directory, "..")], name)
-        : resolve(directory, name);
+        ? studyFile("system design books/" + name) ?? studyFile(name) ?? firstExisting([workspace], name)
+        : resolve(browserFiles.has(name) ? browserDirectory : directory, name);
     }
     if (!file) return fail(404);
     const info = statSync(file);

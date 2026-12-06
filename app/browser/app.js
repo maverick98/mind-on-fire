@@ -37,7 +37,7 @@ function home() {
   const next = textbook.findIndex((_, i) => !progress["chapter-" + (i + 1)]) + 1;
   main.innerHTML = `<section class="hero">
     <div><h1>Mind on Fire</h1>
-    <p>A learning lab for computing, mathematics, and science. Start with Software System Design and work through ten modules with derivations, Java labs, and design interviews.</p>
+    <p>A learning lab for computing, mathematics, and science. Start with Software Engineering and Architecture and work through ten modules with derivations, Java labs, and design interviews.</p>
     <a class="button" href="${chapterLink(next || 1)}">${next > 1 ? "Continue with chapter " + next : "Start with chapter 1"}</a></div>
     <aside class="progress-card"><strong>${completed} / ${textbook.length}</strong><span>Chapters read</span>
     <progress aria-label="Chapters read" value="${completed}" max="${textbook.length}"></progress></aside></section>

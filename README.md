@@ -2,27 +2,33 @@
 
 A learning lab for computing, mathematics, and science.
 
+## Project layout
+
+- [`app/`](app/) contains the local server, account and tutor code, browser interface, launchers, and regression checks.
+- [`content/`](content/) contains the curriculum, lessons, question banks, reading references, and worked labs.
+- `StudyMaterials/` holds the local subject folders and is ignored by Git along with accounts, progress, and model downloads.
+
 ## Learning paths
 
-1. [Software System Design](system-design-course/index.html) covers systems architecture, mathematics, physics, practice labs, interviews, and Codex Internals.
+1. [Software Engineering and Architecture](content/index.html) covers systems architecture, mathematics, physics, practice labs, interviews, and Codex Internals.
 
-On Windows, run [Start-Course.ps1](system-design-course/Start-Course.ps1). The local course opens at [http://127.0.0.1:8792](http://127.0.0.1:8792). See the [Software System Design guide](system-design-course/README.md) for labs, the local tutor, and course verification.
+On Windows, run [Start-Course.ps1](app/Start-Course.ps1). The local course opens at [http://127.0.0.1:8792](http://127.0.0.1:8792). See the [Software Engineering and Architecture guide](content/README.md) for labs, the local tutor, and course verification.
 
 ## Connect your study library
 
 Keep the course and its PDF page index in Git. Store your personal library in Google Drive or another private file store. For Google Drive, use [Drive for desktop](https://support.google.com/drive/answer/13401938) so the course server can read the actual PDFs from a folder on your computer.
 
-1. Keep the existing subfolders inside your library, including `system design books`, `safari`, and `Compilers`. You can place original Codex reading files in `Codex Originals` inside the library, preserving their relative paths.
+1. Put new material in a subject folder such as `Mathematics`, `Physics`, `Computer Science`, `Software Engineering`, `Statistics`, or `Artificial Intelligence/Deep Learning`. Keep multi-file projects together. An organized library’s `.mind-on-fire-library.json` maps original filenames to their current locations so established PDF links still open. A legacy library without that file can still use its original folder layout.
 2. Copy [mind-on-fire.local.example.json](mind-on-fire.local.example.json) to `mind-on-fire.local.json` beside this README. Set `materialsRoot` to the folder containing those subfolders. In JSON, double Windows backslashes or use forward slashes.
 3. Open a PDF deep dive through the course server. Mind on Fire applies the original `#page=` fragment to the local PDF route. For offline access to streamed books, mark the folder or files **Available offline** in Drive for desktop.
 
 You can also set the `MIND_ON_FIRE_MATERIALS` environment variable before starting the server. On Windows, the server falls back to `C:\personal\StudyMaterials` when a workspace `StudyMaterials` folder and explicit settings are absent.
 
-The [Study Materials catalog](http://127.0.0.1:8792/material-library.html) organizes the folders by subject when you sign in. It shows original relative paths, separates study resources from supporting files, and can rescan after you add material. Add future materials to subject-named folders such as `Mathematics`, `Physics`, or `Artificial Intelligence/Deep Learning` to make classification easier.
+The [Study Materials catalog](http://127.0.0.1:8792/material-library.html) organizes the folders by subject when you sign in. It shows the current subject and folder path, separates study resources from supporting files, and can rescan after you add material.
 
 ## Study with the local tutor
 
-Install the Windows x64 model with [Setup-Tutor.ps1](system-design-course/Setup-Tutor.ps1), then start the course. The default is Qwen3.5-4B, a 4-billion-parameter model in a 3.03 GB quantized GGUF file. Run the installer with `-Small` for Qwen2.5-1.5B, and set `COURSE_TUTOR_TIER=small` before starting the server if both models are installed. The model runs in llama.cpp on your computer. A custom loopback OpenAI-compatible provider can also be selected with `COURSE_TUTOR_URL` and `COURSE_TUTOR_MODEL`.
+Install the Windows x64 model with [Setup-Tutor.ps1](app/Setup-Tutor.ps1), then start the course. The default is Qwen3.5-4B, a 4-billion-parameter model in a 3.03 GB quantized GGUF file. Run the installer with `-Small` for Qwen2.5-1.5B, and set `COURSE_TUTOR_TIER=small` before starting the server if both models are installed. The model runs in llama.cpp on your computer. A custom loopback OpenAI-compatible provider can also be selected with `COURSE_TUTOR_URL` and `COURSE_TUTOR_MODEL`.
 
 Register through [Study account](http://127.0.0.1:8792/study-account.html) and save the recovery code. Sign in with your username and password. **Forgot password?** accepts the saved code and rotates it on reset. A reset ends existing sign-ins. Registration and recovery work offline.
 
@@ -38,7 +44,7 @@ The plan distinguishes résumé signals and goals from practice evidence. Take a
 
 ## Add learning material
 
-Place a private PDF in your study library. Add a stable ID and its relative path to [study-pdfs.json](system-design-course/study-pdfs.json). Link to the checked viewer page from a lesson with `study-pdf/<id>.pdf#page=<number>`. Ask Codex to author the lesson, lab, rubric, and corrective links together. Existing tutor guides discover references from their sections. When adding a new standalone guide, register it in [tutor-contexts.mjs](system-design-course/tutor-contexts.mjs) and add its page to the course server allowlist.
+Place a private PDF in your study library. Add a stable ID and its relative path to [study-pdfs.json](content/study-pdfs.json). Link to the checked viewer page from a lesson with `study-pdf/<id>.pdf#page=<number>`. Ask Codex to author the lesson, lab, rubric, and corrective links together. Existing tutor guides discover references from their sections. When adding a new standalone guide, register it in [tutor-contexts.mjs](app/tutor-contexts.mjs) and add its page to the course server allowlist.
 
 ## GitHub
 
