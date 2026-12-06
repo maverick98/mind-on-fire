@@ -58,6 +58,7 @@ source.addEventListener("done", (event) =&gt; {
   </section>
 
   <section class="panel" id="replay"><h2>3. Resume safely</h2>
+    <p><code>Last-Event-ID</code> supplies a cursor. Replaying missed events requires a retained history that the new gateway can read. If C crashes and its process memory held the only copy of those events, gateway D cannot replay them. If the application can rebuild the current state, send a fresh snapshot with its revision and resume from there. Otherwise tell the client that the replay gap cannot be recovered.</p>
     <p>If the browser reconnects with <code>Last-Event-ID: 102</code>, read the durable per-job log strictly after 102. A log that can read history and then tail the same sequence avoids a race between the final historical read and live subscription. An independent pub/sub design must buffer live events while it catches up and merge them by sequence.</p>
     <p>A reload creates a new EventSource. Persist an application cursor if recovery must survive reload. Use event IDs or state versions for safe reapplication. If history before cursor 102 has expired, fetch a new snapshot with a matching revision and continue from that revision. A browser-tracked cursor cannot confirm a durable application effect.</p>
     <ol>
