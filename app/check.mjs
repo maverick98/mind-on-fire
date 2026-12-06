@@ -195,7 +195,7 @@ try {
   await page.goto(base + "/material-library.html");
   await page.getByText(/study resources ·/).waitFor();
   await page.getByLabel("Category").selectOption("physics");
-  await page.getByLabel("Search by title or original folder").fill("relativity");
+  await page.getByLabel("Search by title or folder").fill("relativity");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.locator("#library-results li").filter({ hasText: /relativity/i }).first().waitFor();
   const library = await (await context.request.get(base + "/api/material-library?category=physics&q=relativity")).json();

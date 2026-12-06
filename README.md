@@ -6,7 +6,7 @@ A learning lab for computing, mathematics, and science.
 
 - [`app/`](app/) contains the local server, account and tutor code, browser interface, launchers, and regression checks.
 - [`content/`](content/) contains the curriculum, lessons, question banks, reading references, and worked labs.
-- `StudyMaterials/` holds the local subject folders and is ignored by Git along with accounts, progress, and model downloads.
+- `StudyMaterials/` or your configured library folder holds the local subject folders. The default and local `Library/` locations are ignored by Git along with accounts, progress, and model downloads.
 
 ## Learning paths
 
@@ -24,7 +24,7 @@ Keep the course and its PDF page index in Git. Store your personal library in Go
 
 You can also set the `MIND_ON_FIRE_MATERIALS` environment variable before starting the server. On Windows, the server falls back to `C:\personal\StudyMaterials` when a workspace `StudyMaterials` folder and explicit settings are absent.
 
-The [Study Materials catalog](http://127.0.0.1:8792/material-library.html) organizes the folders by subject when you sign in. It shows the current subject and folder path, separates study resources from supporting files, and can rescan after you add material.
+The [Study Materials catalog](http://127.0.0.1:8792/material-library.html) organizes the folders by subject when you sign in. It shows the active folder and separates study resources from supporting files. Use **Add materials** to upload files or create a subject subfolder. You can also add files or folders in Explorer. Choose **Rescan library** to refresh immediately, or reopen the app to scan the library at startup. Uploads preserve any existing file with the same name and accept files up to 512 MB each.
 
 ## Study with the local tutor
 

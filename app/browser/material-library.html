@@ -15,8 +15,29 @@
     <h1>Study Materials</h1>
     <p>Browse your local collection by subject. Each item shows its folder in the local library.</p>
     <p id="library-signin" hidden><a href="study-account.html">Sign in</a> to browse the library.</p>
+    <p id="library-root-row" hidden>Active library folder <code id="library-root"></code></p>
+    <details class="panel" id="library-add-material" hidden>
+      <summary>Add materials</summary>
+      <form id="library-add-form">
+        <label for="library-add-category">Destination subject</label>
+        <select id="library-add-category" required><option value="">Choose a subject</option></select>
+        <label for="library-add-folder">Subfolder (optional)</label>
+        <input id="library-add-folder" type="text" maxlength="400" placeholder="Interview prep/Notes">
+        <label for="library-add-files">Files to upload</label>
+        <input id="library-add-files" type="file" multiple>
+        <button type="submit">Upload files</button>
+        <button type="button" id="library-create-folder">Create folder</button>
+      </form>
+      <p id="library-add-status" role="status"></p>
+    </details>
+    <section class="panel" id="library-folder-browser" aria-labelledby="library-folder-heading" hidden>
+      <h2 id="library-folder-heading">Browse folders</h2>
+      <p id="library-current-folder"></p>
+      <button type="button" id="library-parent-folder" hidden>Up one folder</button>
+      <ul id="library-folders"></ul>
+    </section>
     <form class="panel" id="library-filters" hidden>
-      <label for="library-search">Search by title or original folder</label>
+      <label for="library-search">Search by title or folder</label>
       <input id="library-search" type="search" maxlength="180">
       <label for="library-category">Category</label>
       <select id="library-category"><option value="">All categories</option></select>

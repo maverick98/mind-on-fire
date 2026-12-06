@@ -5,7 +5,9 @@
   const search = get("search"), category = get("category"), kind = get("kind");
   const filter = get("filters"), status = get("status"), pages = get("pages");
   const results = get("results");
-  let page = 1, controller;
+  const uploader = get("add-form"), uploadSubject = get("add-category"), subfolder = get("add-folder"), files = get("add-files");
+  const addStatus = get("add-status");
+  let page = 1, folder = "", controller;
   const number = new Intl.NumberFormat();
 
   function size(bytes) {
@@ -31,6 +33,10 @@
       groups.get(group).append(option);
     }
     category.value = [...category.options].some(option => option.value === selected) ? selected : "";
+    const destination = uploadSubject.value;
+    uploadSubject.replaceChildren(new Option("Choose a subject", ""),
+      ...categories.map(({ id, label, group }) => new Option(group ? group + " / " + label : label, id)));
+    uploadSubject.value = categories.some(item => item.id === destination) ? destination : "";
   }
 
   function row(item, labels) {
@@ -53,13 +59,40 @@
     return li;
   }
 
+  function openFolder(path, refresh = false) {
+    folder = path;
+    category.value = search.value = "";
+    page = 1;
+    void load(refresh);
+  }
+
+  function renderFolders(data) {
+    folder = data.folder;
+    get("root-row").hidden = false;
+    get("root").textContent = data.root;
+    get("folder-browser").hidden = false;
+    get("current-folder").textContent = folder || "Library root";
+    const up = get("parent-folder");
+    up.hidden = !folder;
+    up.onclick = () => openFolder(data.parent);
+    get("folders").replaceChildren(...data.folders.map(({ label, path }) => {
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.onclick = () => openFolder(path);
+      li.append(button);
+      return li;
+    }));
+  }
+
   async function load(refresh = false) {
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
-    const query = new URLSearchParams({ q: search.value.trim(), category: category.value, kind: kind.value, page });
+    const query = new URLSearchParams({ q: search.value.trim(), category: category.value, kind: kind.value, folder, page });
     if (refresh) query.set("refresh", "1");
-    status.textContent = refresh ? "Scanning original folders…" : "Loading the library…";
+    status.textContent = refresh ? "Scanning the active library…" : "Loading the library…";
     try {
       const response = await fetch("/api/material-library?" + query, { signal });
       if (signal.aborted) return;
@@ -72,7 +105,9 @@
       if (signal.aborted) return;
       if (!response.ok) throw new Error(data.error);
       filter.hidden = false;
+      get("add-material").hidden = false;
       renderCategories(data.categories);
+      renderFolders(data);
       const labels = new Map(data.categories.map(item => [item.id, item.label]));
       results.replaceChildren(...data.items.map(item => row(item, labels)));
       get("summary").textContent = number.format(data.fileCount) + " files · " +
@@ -88,6 +123,62 @@
     }
   }
 
+  async function writeLibrary(action, options) {
+    const response = await fetch("/api/material-library/" + action, { method: "POST", ...options });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "The library could not save this item.");
+    return data.path;
+  }
+
+  async function add(createOnly) {
+    if (!uploader.reportValidity()) return;
+    const selection = [...files.files];
+    if (!createOnly && !selection.length) {
+      addStatus.textContent = "Choose one or more files to upload.";
+      return;
+    }
+    const destination = { category: uploadSubject.value, subfolder: subfolder.value.trim() };
+    for (const control of uploader.elements) control.disabled = true;
+    try {
+      if (createOnly) {
+        const path = await writeLibrary("folder", {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(destination)
+        });
+        addStatus.textContent = "Folder ready at " + path + ".";
+        openFolder(path, true);
+        return;
+      }
+      let uploaded = 0, lastPath;
+      const failures = [];
+      for (const file of selection) {
+        addStatus.textContent = "Uploading " + file.name + " (" + (uploaded + failures.length + 1) + " of " + selection.length + ")…";
+        try {
+          const params = new URLSearchParams({ ...destination, name: file.name });
+          lastPath = await writeLibrary("upload?" + params, {
+            headers: { "Content-Type": "application/octet-stream" }, body: file
+          });
+          uploaded++;
+        } catch (error) {
+          failures.push(file.name + " — " + error.message);
+        }
+      }
+      addStatus.textContent = uploaded + " of " + selection.length + " files added." +
+        (failures.length ? " " + failures.join(" ") : "");
+      if (uploaded) {
+        files.value = "";
+        kind.value = "all";
+        openFolder(lastPath.slice(0, lastPath.lastIndexOf("/")), true);
+      }
+    } catch (error) {
+      addStatus.textContent = error.message;
+    } finally {
+      for (const control of uploader.elements) control.disabled = false;
+    }
+  }
+
+  uploader.onsubmit = event => { event.preventDefault(); void add(false); };
+  get("create-folder").onclick = () => void add(true);
   filter.onsubmit = event => { event.preventDefault(); page = 1; void load(); };
   category.onchange = kind.onchange = () => { page = 1; void load(); };
   get("previous").onclick = () => { page--; void load(); };

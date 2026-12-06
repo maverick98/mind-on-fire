@@ -1,6 +1,7 @@
-import { readdirSync, statSync } from "node:fs";
+import { readdir, stat } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { libraryManifest, organizedCategory, pathKey, readLibraryPaths } from "./library-paths.mjs";
+import { temporaryUploadPrefix } from "./material-writes.mjs";
 
 const categories = [
   ["mathematics", "Mathematics"],
@@ -19,7 +20,6 @@ const categories = [
   ["ai-systems", "ML systems and optimization", "Artificial Intelligence"],
   ["ai-general", "General AI and mixed coursework", "Artificial Intelligence"],
   ["cricket", "Cricket"],
-  ["archive", "Administration and private archives"],
   ["unsorted", "Unclassified"]
 ];
 const categoryIds = new Set(categories.map(([id]) => id));
@@ -80,17 +80,32 @@ export function classifyMaterial(name) {
   return readingOverrides.get(pathKey(name))?.[0] || categoryFor(name.split("/"));
 }
 
-function scan(root) {
+async function scan(root) {
   const entries = [];
   const paths = readLibraryPaths(root);
   const directories = [[root, []]];
+  const folders = new Map([["", ""]]);
+  const children = new Map();
   for (const [folder, parents] of directories) {
-    for (const item of readdirSync(folder, { withFileTypes: true })) {
-      if (!parents.length && item.name === libraryManifest) continue;
+    let items;
+    try { items = await readdir(folder, { withFileTypes: true }); }
+    catch (error) { if (error.code === "ENOENT") continue; else throw error; }
+    const found = await Promise.all(items.map(async item => {
+      if (item.name === libraryManifest || item.name.startsWith(temporaryUploadPrefix)) return null;
       const path = join(folder, item.name);
       const parts = [...parents, item.name];
-      if (item.isDirectory()) directories.push([path, parts]);
-      if (!item.isFile()) continue;
+      if (item.isDirectory()) {
+        directories.push([path, parts]);
+        const location = parts.join("/");
+        const parent = pathKey(parents.join("/"));
+        if (parents.length && !folders.has(parent) || item.name.startsWith(".") || privateTree.test(item.name) ||
+            organizedCategory(location + "/") === "archive" || classifyMaterial(location + "/folder") === "archive") return null;
+        folders.set(pathKey(location), location);
+        if (!children.has(parent)) children.set(parent, []);
+        children.get(parent).push({ label: item.name, path: location });
+        return null;
+      }
+      if (!item.isFile()) return null;
       const ext = extension(item.name);
       const privateFile = parts.some(segment => privateTree.test(segment) || /^(?:\.env(?:\..*)?|credentials(?:\..*)?|desktop\.ini|thumbs\.db)$/i.test(segment) || /\.(?:pfx|p12|key|pem)$/i.test(segment));
       const rootParts = parts.findIndex(segment => privateTree.test(segment));
@@ -100,29 +115,44 @@ function scan(root) {
         [categoryFor(rootParts > 0 ? parts.slice(0, rootParts) : parts), titleFor(item.name)];
       const category = organizedCategory(relative) || inferredCategory;
       const kind = privateFile ? "support" : studyExtensions.has(ext) ? "study" : "support";
-      entries.push({
+      let info;
+      try { info = await stat(path); }
+      catch (error) { if (error.code === "ENOENT") return null; else throw error; }
+      return {
         id: Buffer.from(original, "utf8").toString("base64url"), relative, title,
-        category, kind, ext, bytes: statSync(path).size, privateFile, search: (relative + " " + original + " " + title).toLowerCase()
-      });
-    }
+        category, kind, ext, bytes: info.size, privateFile, search: (relative + " " + original + " " + title).toLowerCase()
+      };
+    }));
+    for (const item of found) if (item) entries.push(item);
   }
   entries.sort((a, b) => collator.compare(a.title, b.title) || collator.compare(a.relative, b.relative));
-  return { entries, byId: new Map(entries.map(item => [item.id, item])) };
+  for (const group of children.values()) group.sort((a, b) => collator.compare(a.label, b.label));
+  return { entries, folders, children, byId: new Map(entries.map(item => [item.id, item])) };
 }
 
 export function createMaterialLibrary() {
   let cached;
   function load(root, refresh = false) {
-    if (!cached || cached.root !== root || refresh || Date.now() - cached.timestamp > 300_000) {
-      const data = scan(root);
-      cached = { ...data, root, timestamp: Date.now() };
+    if (cached?.root === root && !refresh && (cached.loading || Date.now() - cached.timestamp <= 300_000)) {
+      return cached.promise;
     }
-    return cached;
+    const item = { root, timestamp: Date.now(), loading: true };
+    item.promise = scan(root).catch(error => {
+      if (cached === item) cached = undefined;
+      throw error;
+    }).finally(() => { item.loading = false; });
+    cached = item;
+    return item.promise;
   }
-  const permitted = (item, learner) => learner.id === 1 || item.category !== "archive";
+  const permitted = item => item.category !== "archive";
   return {
-    list(root, learner, query) {
-      const { entries } = load(root, query.get("refresh") === "1");
+    refresh: root => load(root, true),
+    invalidate: () => { cached = undefined; },
+    async list(root, query) {
+      const { entries, folders, children } = await load(root, query.get("refresh") === "1");
+      const folder = folders.get(pathKey(query.get("folder") || "")) || "";
+      const folderPrefix = folder ? pathKey(folder) + "/" : "";
+      const parent = folder.slice(0, Math.max(0, folder.lastIndexOf("/")));
       const selected = categoryIds.has(query.get("category")) ? query.get("category") : "";
       const kind = ["study", "support", "all"].includes(query.get("kind")) ? query.get("kind") : "study";
       const words = (query.get("q") || "").trim().toLowerCase().slice(0, 180).split(/\s+/).filter(Boolean);
@@ -130,11 +160,12 @@ export function createMaterialLibrary() {
       const counts = new Map();
       let fileCount = 0, fileBytes = 0, readingCount = 0;
       for (const item of entries) {
-        if (!permitted(item, learner)) continue;
+        if (!permitted(item)) continue;
         fileCount++;
         fileBytes += item.bytes;
         if (item.kind === "study") readingCount++;
-        if (kind !== "all" && item.kind !== kind || words.some(word => !item.search.includes(word))) continue;
+        if (folderPrefix && !pathKey(item.relative).startsWith(folderPrefix) ||
+            kind !== "all" && item.kind !== kind || words.some(word => !item.search.includes(word))) continue;
         counts.set(item.category, (counts.get(item.category) || 0) + 1);
         if (!selected || item.category === selected) matches.push(item);
       }
@@ -142,8 +173,9 @@ export function createMaterialLibrary() {
       const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
       const page = Math.min(pageCount, Math.max(1, Number.parseInt(query.get("page"), 10) || 1));
       return {
+        root, folder, parent, folders: children.get(pathKey(folder)) || [],
         fileCount, fileBytes, readingCount, matchCount: matches.length, page, pageCount,
-        categories: categories.filter(([id]) => learner.id === 1 || id !== "archive").map(([id, label, group]) => ({
+        categories: categories.map(([id, label, group]) => ({
           id, label, group, count: counts.get(id) || 0
         })),
         items: matches.slice((page - 1) * pageSize, page * pageSize).map(({ id, title, relative, category, ext, bytes, privateFile }) => ({
@@ -151,9 +183,9 @@ export function createMaterialLibrary() {
         }))
       };
     },
-    get(root, learner, id) {
-      const item = load(root).byId.get(id);
-      return item && !item.privateFile && permitted(item, learner) ? item : null;
+    async get(root, id) {
+      const item = (await load(root)).byId.get(id);
+      return item && !item.privateFile && permitted(item) ? item : null;
     }
   };
 }

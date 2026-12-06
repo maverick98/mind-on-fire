@@ -6,8 +6,9 @@ import { createTutorHandler, createLocalProvider } from "./course-tutor-server.m
 import { createCareerProfile } from "./career-profile.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
 import { createMaterialLibrary } from "./material-library.mjs";
-import { localRequest, respondJson } from "./study-accounts.mjs";
+import { localRequest, readJson, respondJson, sameOriginJson } from "./study-accounts.mjs";
 import { pathKey, readLibraryPaths } from "./library-paths.mjs";
+import { createLibraryFolder, LibraryInputError, uploadLibraryFile } from "./material-writes.mjs";
 
 const appDirectory = fileURLToPath(new URL("./", import.meta.url));
 const workspace = resolve(appDirectory, "..");
@@ -84,8 +85,9 @@ function refreshStudyRoot() {
     }
     configured = config.materialsRoot?.trim();
   }
-  const fallback = existsSync(adjacentLibrary) ? adjacentLibrary :
-    (process.platform === "win32" ? "C:/personal/StudyMaterials" : workspace);
+  const legacy = "C:/personal/StudyMaterials";
+  const fallback = !existsSync(adjacentLibrary) && process.platform === "win32" && existsSync(legacy)
+    ? legacy : adjacentLibrary;
   const root = resolve(workspace, configured || fallback);
   if (root !== studyRoot) {
     studyRoot = root;
@@ -169,7 +171,7 @@ const provider = createLocalProvider(directory);
 const career = createCareerProfile({ workspace, directory, studyPdfs, store: studyStore, provider });
 const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext);
 
-createServer((request, response) => {
+createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
   const fail = (status) => { response.writeHead(status); response.end(); };
   let name;
@@ -186,9 +188,40 @@ createServer((request, response) => {
       if (!learner) return respondJson(response, 401, { error: "Sign in to browse the local library." });
       refreshStudyRoot();
       const { searchParams } = new URL(request.url, "http://localhost");
-      return respondJson(response, 200, library.list(studyRoot, learner, searchParams));
+      return respondJson(response, 200, await library.list(studyRoot, searchParams));
     } catch {
       return respondJson(response, 503, { error: "The local study materials folder is unavailable." });
+    }
+  }
+  if (["api/material-library/folder", "api/material-library/upload"].includes(name)) {
+    if (!localRequest(request) || request.headers.origin !== "http://" + request.headers.host) return fail(403);
+    if (request.method !== "POST") return fail(405);
+    try {
+      if (!studyStore.current(request)) return respondJson(response, 401, { error: "Sign in to add materials." });
+      refreshStudyRoot();
+      let path;
+      if (name.endsWith("/folder")) {
+        if (!sameOriginJson(request)) return fail(415);
+        let fields;
+        try { fields = await readJson(request, 4000); }
+        catch { return respondJson(response, 400, { error: "Invalid folder request." }); }
+        if (typeof fields?.subfolder !== "string") return respondJson(response, 400, { error: "Enter a valid folder name." });
+        path = await createLibraryFolder(studyRoot, fields.category, fields.subfolder);
+      } else {
+        if (request.headers["content-type"] !== "application/octet-stream") return fail(415);
+        const { searchParams } = new URL(request.url, "http://localhost");
+        path = await uploadLibraryFile(studyRoot, request, {
+          category: searchParams.get("category"),
+          subfolder: searchParams.get("subfolder") || "",
+          name: searchParams.get("name")
+        });
+      }
+      library.invalidate();
+      return respondJson(response, 201, { path });
+    } catch (error) {
+      if (response.destroyed) return;
+      if (error instanceof LibraryInputError) return respondJson(response, error.status, { error: error.message });
+      return respondJson(response, 503, { error: "The active library is unavailable or cannot be written." });
     }
   }
   if (!["GET", "HEAD"].includes(request.method)) return fail(405);
@@ -211,9 +244,10 @@ createServer((request, response) => {
       if (!localRequest(request)) return fail(403);
       const learner = studyStore.current(request);
       if (!learner) return fail(401);
-      const entry = library.get(studyRoot, learner, libraryId);
+      const root = studyRoot;
+      const entry = await library.get(root, libraryId);
       if (!entry) return fail(404);
-      file = firstExisting([studyRoot], entry.relative);
+      file = firstExisting([root], entry.relative);
     } else if (isCodex) {
       const asset = codexAsset(name);
       if (!asset) return fail(404);
@@ -266,4 +300,8 @@ createServer((request, response) => {
   stream.on("error", () => response.destroy());
   response.on("close", () => stream.destroy());
   stream.pipe(response);
-}).listen(port, "127.0.0.1", () => console.log("Mind on Fire at http://127.0.0.1:" + port));
+}).listen(port, "127.0.0.1", () => {
+  console.log("Mind on Fire at http://127.0.0.1:" + port);
+  try { refreshStudyRoot(); void library.refresh(studyRoot).catch(() => {}); }
+  catch {}
+});
