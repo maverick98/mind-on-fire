@@ -99,6 +99,7 @@ export function createStudyStore(workspace) {
 
   return {
     current: account.current,
+    database: open,
     async handle(route, request, response) {
       try {
         if (route === "api/study-account") return await account.handle(request, response);

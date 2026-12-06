@@ -36,6 +36,13 @@
     get("account-active").hidden = !username || Boolean(recoveryCode);
     get("account-recovery").hidden = !recoveryCode;
     get("account-user").textContent = username ? "Signed in as " + username : "";
+    const career = get("account-career");
+    career.textContent = "Add your LinkedIn résumé and goal";
+    if (username) void fetch("/api/career-profile?status=1").then(async response => {
+      if (response.ok && (await response.json()).hasProfile && get("account-user").textContent === "Signed in as " + username) {
+        career.textContent = "Open your career study plan";
+      }
+    }).catch(() => {});
     get("account-recovery-code").textContent = recoveryCode || "";
   }
 

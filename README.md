@@ -30,6 +30,12 @@ Open [Study journal](http://127.0.0.1:8792/study-journal.html) to see course ses
 
 To let the tutor use one Codex chat, add a `codexTranscript` property to your ignored `mind-on-fire.local.json`. Set it to the absolute path of that chat’s local `rollout-*.jsonl` file. Use forward slashes or escape Windows backslashes in JSON. The course reads the selected file as it changes. By default it is available to the first registered account. Set `codexAccount` to a local username to select a different owner. It selects relevant learner messages and available final replies for local inference. Delete the setting to disconnect the chat. Every local account has its own journal. A new clone starts without accounts, study history, models, or private PDFs.
 
+## Build a career study plan
+
+After signing in, open [Career plan](http://127.0.0.1:8792/career-plan.html). Add a LinkedIn PDF export or paste résumé text, verify the extraction, and enter a career goal. The first local account can import an optional `profile.pdf` from the checkout. PDF import uses Python with PyMuPDF or pypdf. Set `COURSE_PDF_PYTHON` to another Python executable if needed.
+
+The plan distinguishes résumé signals and goals from practice evidence. Take a diagnostic, inspect the cited lessons and PDF pages, and let the local tutor prioritize the next checkpoint. Your saved résumé text, goal, and coaching notes stay with your account in the ignored SQLite database. The source PDF and local database are excluded from Git.
+
 ## Add learning material
 
 Place a private PDF in your study library. Add a stable ID and its relative path to [study-pdfs.json](system-design-course/study-pdfs.json). Link to the checked viewer page from a lesson with `study-pdf/<id>.pdf#page=<number>`. Ask Codex to author the lesson, lab, rubric, and corrective links together. Existing tutor guides discover references from their sections. When adding a new standalone guide, register it in [tutor-contexts.mjs](system-design-course/tutor-contexts.mjs) and add its page to the course server allowlist.

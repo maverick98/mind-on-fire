@@ -34,7 +34,9 @@ const tutorFixture = createServer(async (request, response) => {
   const review = input.rubric && Object.fromEntries(Object.keys(input.rubric).map((id, index) => [id, {
     status: "met", evidence: index === 0 ? input.learnerText : "Invented evidence", feedback: "Compare the clock bounds."
   }]));
-  const answer = body.messages[0].content.includes("Write a new interview question") ?
+  const answer = body.messages[0].content.includes("technical career study coach") ?
+    { priority: "kafka", reason: "Start with the Kafka checkpoint.", checkpoint: "Defend the offset and external write ordering." } :
+    body.messages[0].content.includes("Write a new interview question") ?
     { question: "What changes if the intervals only touch?" } : { answer: "Compare whole uncertainty intervals." };
   response.writeHead(200, { "Content-Type": "application/json" });
   response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
@@ -162,6 +164,34 @@ try {
   assert((await (await clean.request.get(base + "/api/study-journal")).json()).revision > 0);
   await clean.close();
   assert.equal((await fetch(base + "/api/material-library")).status, 401);
+  assert.equal((await fetch(base + "/api/career-profile")).status, 401);
+  await page.goto(base + "/career-plan.html");
+  await page.getByLabel("Résumé text").fill("Java and Spring Boot engineer. Designed REST APIs and Apache Kafka consumers for reliable delivery. Contact test@example.org.");
+  await page.getByLabel("What do you want to be able to do?").fill("Build reliable Kafka and Spring Boot services for a staff engineer interview.");
+  await page.getByRole("button", { name: "Save and build study plan" }).click();
+  const kafkaPlan = page.locator("#career-plan > li").filter({ hasText: "Kafka and streaming systems" });
+  await kafkaPlan.getByText(/Baseline practice/).waitFor();
+  assert(await kafkaPlan.locator('a[href*="#page="]').count() > 0);
+  await page.getByRole("button", { name: "Ask the tutor to prioritize my plan" }).click();
+  await page.getByText("Tutor priority saved.").waitFor();
+  const careerPrompt = JSON.parse(tutorRequests.at(-1).messages[1].content);
+  assert(careerPrompt.goal.includes("Kafka"));
+  assert(!careerPrompt.resumeSignals.join(" ").includes("test@example.org"));
+  const unrelatedCareer = await browser.newContext();
+  assert.equal((await unrelatedCareer.request.post(accountUrl, auth({
+    action: "login", username: "student-two", password: "a separate local password"
+  }))).status(), 200);
+  assert.equal((await (await unrelatedCareer.request.get(base + "/api/career-profile")).json()).profile, null);
+  await unrelatedCareer.close();
+  await kafkaPlan.getByRole("link", { name: "Answer this diagnostic with the tutor" }).click();
+  await tutor.getByText(/Local model/).waitFor();
+  await tutor.getByText(/Trace a consumer crash/).waitFor();
+  await tutor.getByLabel("Your written answer").fill("Retry everything automatically.");
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Provisional practice review" }).waitFor();
+  await page.evaluate(() => window.StudyJournal.ready);
+  await page.goto(base + "/career-plan.html");
+  await page.locator("#career-plan > li").filter({ hasText: "Kafka and streaming systems" }).getByText(/1 related practice attempts.*open review/).waitFor();
   await page.goto(base + "/material-library.html");
   await page.getByText(/study resources ·/).waitFor();
   await page.getByLabel("Category").selectOption("physics");
@@ -654,7 +684,7 @@ try {
   assert.match(demoLogs.join(""), /Last-Event-ID: 102/);
   assert.deepEqual(errors, []);
   assert.deepEqual(outbound, []);
-  console.log("PASS: course routes, accounts, recovery, categorized library, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
+  console.log("PASS: course routes, accounts, recovery, career profiling, categorized library, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
 } finally {
   await browser?.close();
   demo?.kill();

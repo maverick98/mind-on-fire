@@ -2,7 +2,8 @@ import { createServer } from "node:http";
 import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { basename, extname, relative, resolve, sep } from "node:path";
-import { createTutorHandler } from "./course-tutor-server.mjs";
+import { createTutorHandler, createLocalProvider } from "./course-tutor-server.mjs";
+import { createCareerProfile } from "./career-profile.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
 import { createMaterialLibrary } from "./material-library.mjs";
 import { localRequest, respondJson } from "./study-accounts.mjs";
@@ -25,7 +26,7 @@ const courseFiles = [
   "codex-study-path.html", "codex-progress.js",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
   "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",
-  "course-tutor.js", "study-journal.js", "study-journal.html", "study-account.html", "study-account.js", "material-library.html", "material-library.js",
+  "course-tutor.js", "study-journal.js", "study-journal.html", "study-account.html", "study-account.js", "material-library.html", "material-library.js", "career-plan.html", "career-plan.js",
   "rabbitmq-interview.js", "jms-interview.js", "mdb-interview.js", "memcached-interview.js",
   "examples/java-systems/pom.xml",
   ...["RabbitDemo", "JmsDemo", "DataConsistencyDemo", "MemcachedDemo"].map(name =>
@@ -152,7 +153,9 @@ function codexAsset(name) {
 const port = Number(process.argv[2] || 8792);
 const studyStore = createStudyStore(workspace);
 const library = createMaterialLibrary();
-const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current);
+const provider = createLocalProvider(directory);
+const career = createCareerProfile({ workspace, directory, studyPdfs, store: studyStore, provider });
+const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext);
 
 createServer((request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -161,6 +164,7 @@ createServer((request, response) => {
   try { name = decodeURIComponent(request.url.split("?")[0]).slice(1); }
   catch { return fail(400); }
   if (["api/study-account", "api/study-session", "api/study-journal"].includes(name)) return void studyStore.handle(name, request, response);
+  if (name === "api/career-profile") return void career.handle(request, response);
   if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
   if (name === "api/material-library") {
     if (!localRequest(request)) return fail(403);

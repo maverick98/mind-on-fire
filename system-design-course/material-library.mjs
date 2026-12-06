@@ -6,6 +6,8 @@ const categories = [
   ["statistics", "Statistics and probability"],
   ["physics", "Physics"],
   ["chemistry", "Chemistry"],
+  ["biology", "Biology"],
+  ["general-science", "Earth and general science"],
   ["cs", "Computer Science"],
   ["software", "Software Engineering and System Design"],
   ["ml", "Machine learning", "Artificial Intelligence"],
@@ -23,6 +25,25 @@ const categoryIds = new Set(categories.map(([id]) => id));
 const explicitRoots = new Map(categories.filter(([, , group]) => !group).map(([id, label]) => [label.toLowerCase(), id]));
 explicitRoots.set("software engineering", "software");
 explicitRoots.set("statistics", "statistics");
+const readingOverrides = new Map([
+  ["safari/2201.00650v2.pdf", ["dl", "Deep Learning Interviews"]],
+  ...[
+    ["101", "general-science", "Entering the World of Secondary Science"],
+    ["102", "biology", "The Cell"],
+    ["103", "biology", "Tissues in Action"],
+    ["104", "physics", "Describing Motion Around Us"],
+    ["105", "chemistry", "Exploring Mixtures and their Separation"],
+    ["106", "physics", "How Forces Affect Motion"],
+    ["107", "physics", "Work, Energy, and Simple Machines"],
+    ["108", "chemistry", "Journey Inside the Atom"],
+    ["109", "chemistry", "Atomic Foundations of Matter"],
+    ["110", "physics", "Sound Waves and Their Applications"],
+    ["111", "biology", "Reproduction and the Continuity of Life"],
+    ["112", "biology", "Biodiversity and Adaptation"],
+    ["113", "general-science", "Earth as a System"],
+    ["1ps", "general-science", "Grade 9 Science Textbook Front Matter"]
+  ].map(([suffix, category, title]) => ["cbse/iesc1dd/iesc1dd/iesc" + suffix + ".pdf", [category, title]])
+]);
 const studyExtensions = new Set("pdf epub mobi djvu doc docx rtf ppt pptx odt odp md tex ipynb mp4 webm mkv srt".split(" "));
 const privateTree = /^(?:\.git|\.svn|\.hg|node_modules|__pycache__|\.venv|\.cache|\.vscode)$/i;
 const extension = name => extname(name).slice(1).toLowerCase();
@@ -47,7 +68,7 @@ function categoryFor(parts) {
   if (/\b(?:data science|data analytics|data mining|predictive analytics|big data systems|data visualization|bds)\b/.test(text) ||
     roots.some(dir => /^mtech dse$/i.test(dir))) return "data-science";
   if (/\b(?:machine learning|probabilistic graphical models|scikit|supervised learning|clustering|classification algorithms)\b/.test(text)) return "ml";
-  if (/\b(?:system design|software engineering|software systems|observability|systems performance|database|kafka|redis|rabbitmq|websocket|servlet|spring framework|network engineering|microservices|site reliability|harness engineering|sql|java ee)\b/.test(text)) return "software";
+  if (/\b(?:system design|software engineering|software systems|observability|systems performance|database|kafka|redis|rabbitmq|websocket|servlet|spring framework|network engineering|microservices|site reliability|harness engineering|visual regression|regression testing|sql|java ee)\b/.test(text)) return "software";
   if (/\b(?:computer science|compilers?|algorithms?|alogorithm2|operating systems|computer architecture|computer networks|programming|data structures|discrete computation)\b/.test(text)) return "cs";
   if (/\b(?:aiml|ai papers|aipapers|artificial intelligence|computational intelligence|ai)\b/.test(text) ||
     roots.some(dir => /^codex originals$/i.test(dir))) return "ai-general";
@@ -66,12 +87,13 @@ function scan(root) {
       const ext = extension(item.name);
       const privateFile = parts.some(segment => privateTree.test(segment) || /^(?:\.env(?:\..*)?|credentials(?:\..*)?|desktop\.ini|thumbs\.db)$/i.test(segment) || /\.(?:pfx|p12|key|pem)$/i.test(segment));
       const rootParts = parts.findIndex(segment => privateTree.test(segment));
-      const category = categoryFor(rootParts > 0 ? parts.slice(0, rootParts) : parts);
-      const kind = privateFile ? "support" : studyExtensions.has(ext) ? "study" : "support";
       const relative = parts.join("/");
+      const [category, title] = readingOverrides.get(relative.toLowerCase()) ||
+        [categoryFor(rootParts > 0 ? parts.slice(0, rootParts) : parts), titleFor(item.name)];
+      const kind = privateFile ? "support" : studyExtensions.has(ext) ? "study" : "support";
       entries.push({
-        id: Buffer.from(relative, "utf8").toString("base64url"), relative, title: titleFor(item.name),
-        category, kind, ext, bytes: statSync(path).size, privateFile, search: relative.toLowerCase()
+        id: Buffer.from(relative, "utf8").toString("base64url"), relative, title,
+        category, kind, ext, bytes: statSync(path).size, privateFile, search: (relative + " " + title).toLowerCase()
       });
     }
   }

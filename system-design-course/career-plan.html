@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Career study plan | Mind on Fire</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="study-journal.js"></script>
+  <script defer src="career-plan.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main class="frame" id="main">
+    <p><a href="index.html#home">Mind on Fire curriculum</a> · <a href="study-account.html">Study account</a> · <a href="study-journal.html">Study journal</a></p>
+    <h1>Career study plan</h1>
+    <p>Use your LinkedIn résumé to identify skills to verify. Add a goal so the tutor can prioritize what you study and practice next.</p>
+    <p id="career-signin" hidden><a href="study-account.html">Sign in</a> to create your plan.</p>
+    <p id="career-status" role="status">Loading your plan…</p>
+    <section class="panel" id="career-editor" hidden>
+      <h2>Your résumé and goal</h2>
+      <form id="career-form">
+        <label for="career-file">LinkedIn résumé PDF</label>
+        <input type="file" id="career-file" accept=".pdf,application/pdf">
+        <button type="button" id="career-import" hidden>Use profile.pdf from this checkout</button>
+        <label for="career-resume">Résumé text</label>
+        <textarea id="career-resume" rows="8" minlength="30" maxlength="50000" required></textarea>
+        <p>Check the extracted text before saving. You can also paste your résumé here.</p>
+        <label for="career-goal">What do you want to be able to do?</label>
+        <textarea id="career-goal" rows="3" maxlength="700" placeholder="Lead reliable backend designs and defend the tradeoffs in a staff engineer interview."></textarea>
+        <button type="submit" id="career-save">Save and build study plan</button>
+      </form>
+    </section>
+    <section class="panel" id="career-learning" hidden>
+      <h2>Skills to practice</h2>
+      <p>Résumé entries show what you claim. Diagnostic attempts give you practice evidence. The plan prioritizes open gaps and skills tied to your goal.</p>
+      <p id="career-empty" hidden>There are no current course matches. Add a specific skill or goal to find a related lesson.</p>
+      <button type="button" id="career-analyze">Ask the tutor to prioritize my plan</button>
+      <div id="career-analysis" hidden aria-live="polite"></div>
+      <ol id="career-plan"></ol>
+    </section>
+  </main>
+</body>
+</html>

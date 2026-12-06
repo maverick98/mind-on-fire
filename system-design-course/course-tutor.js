@@ -52,7 +52,9 @@
   let returnFocus;
   let last = { id: "", input: "" };
   let practice = { context: "", question: "" };
-  let requestedTopic = new URLSearchParams(location.search).get("revise") || "";
+  const queryParameters = new URLSearchParams(location.search);
+  let requestedTopic = queryParameters.get("revise") || "";
+  let requestedLabel = "";
   let openingTopic;
 
   function update() {
@@ -101,7 +103,7 @@
       ...ref.pdfs.map(pdf => ({ href: pdf.href, title: pdf.title + " · PDF p. " + pdf.page }))]);
   }
 
-  async function open(writtenId, draft, trigger, resume = false) {
+  async function open(writtenId, draft, trigger, resume = false, career) {
     if (panel.hidden) returnFocus = trigger || launch;
     panel.hidden = false;
     launch.hidden = true;
@@ -121,7 +123,8 @@
     update();
     const file = location.pathname.split("/").at(-1) || "index.html";
     const query = new URLSearchParams({ file, anchor: location.hash });
-    if (writtenId || resume && openingTopic.context) query.set("context", writtenId || openingTopic.context);
+    const explicit = writtenId || career?.context || (resume ? openingTopic.context : "");
+    if (explicit) query.set("context", explicit);
     try {
       const response = await fetch("/api/tutor/context?" + query, { signal: controller.signal });
       if (!response.ok) throw new Error("The course tutor could not load this lesson.");
@@ -129,11 +132,18 @@
       if (current !== revision) return;
       selected = data.contexts;
       context.replaceChildren(...selected.map(entry => new Option(entry.title, entry.id)));
-      const restored = writtenId || (resume ? openingTopic.context : "");
+      const restored = explicit;
       if (restored && selected.some(entry => entry.id === restored)) context.value = restored;
       else if (action.value === "review") selectExercise();
       if (resume) {
         action.value = "recap";
+        input.value = "";
+      }
+      if (career && context.value === career.context) {
+        requestedTopic = "career:" + career.id;
+        requestedLabel = career.title;
+        practice = { context: career.context, question: career.diagnostic };
+        action.value = "practice";
         input.value = "";
       }
       get("tutor-memory").textContent = data.codex?.connected ?
@@ -217,6 +227,7 @@
   });
   context.addEventListener("change", () => {
     requestedTopic = "";
+    requestedLabel = "";
     update();
   });
   action.addEventListener("change", () => {
@@ -250,7 +261,7 @@
       const discussionId = mode === "ask" ? crypto.randomUUID() : undefined;
       const topic = {
         id: requestedTopic || "tutor:" + currentContext, context: currentContext, learner,
-        label: window.StudyJournal?.topic(requestedTopic)?.label || lesson.title
+        label: requestedLabel || window.StudyJournal?.topic(requestedTopic)?.label || lesson.title
       };
       if (discussionId) window.StudyJournal?.recordAttempt({
         ...topic, discussionId, outcome: "discussed", question: submission,
@@ -326,4 +337,10 @@
     if (openingTopic) void open(undefined, undefined, launch, true);
     else requestedTopic = "";
   });
+  else if (queryParameters.has("coach")) void fetch("/api/career-profile?plan=1").then(async response => {
+    if (!response.ok) return;
+    const data = await response.json();
+    const skill = data.plan.find(item => item.id === queryParameters.get("coach"));
+    if (skill) void open(undefined, undefined, launch, false, skill);
+  }).catch(() => {});
 })();
