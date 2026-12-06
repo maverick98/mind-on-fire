@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study Materials | Mind on Fire</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="study-journal.js"></script>
+  <script defer src="material-library.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main class="frame" id="main">
+    <p><a href="index.html#home">Mind on Fire curriculum</a> · <a href="index.html#materials">Course readings</a> · <a href="study-journal.html">Study journal</a></p>
+    <h1>Study Materials</h1>
+    <p>Browse your local collection by subject. Each item shows its original location.</p>
+    <p id="library-signin" hidden><a href="study-account.html">Sign in</a> to browse the library.</p>
+    <form class="panel" id="library-filters" hidden>
+      <label for="library-search">Search by title or original folder</label>
+      <input id="library-search" type="search" maxlength="180">
+      <label for="library-category">Category</label>
+      <select id="library-category"><option value="">All categories</option></select>
+      <label for="library-kind">Files to show</label>
+      <select id="library-kind"><option value="study">Study resources</option><option value="support">Supporting files</option><option value="all">All files</option></select>
+      <button type="submit">Search</button>
+      <button type="button" id="library-refresh">Rescan library</button>
+    </form>
+    <p id="library-summary"></p>
+    <p id="library-status" role="status">Loading the library…</p>
+    <ol id="library-results"></ol>
+    <nav id="library-pages" aria-label="Library result pages" hidden>
+      <button type="button" id="library-previous">Previous page</button>
+      <span id="library-page-number"></span>
+      <button type="button" id="library-next">Next page</button>
+    </nav>
+  </main>
+</body>
+</html>

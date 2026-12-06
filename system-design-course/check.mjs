@@ -161,6 +161,21 @@ try {
   assert.equal((await clean.request.post(accountUrl, auth({ action: "login", username: "student-one", password: "a renewed local password" }))).status(), 200);
   assert((await (await clean.request.get(base + "/api/study-journal")).json()).revision > 0);
   await clean.close();
+  assert.equal((await fetch(base + "/api/material-library")).status, 401);
+  await page.goto(base + "/material-library.html");
+  await page.getByText(/study resources ·/).waitFor();
+  await page.getByLabel("Category").selectOption("physics");
+  await page.getByLabel("Search by title or original folder").fill("relativity");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.locator("#library-results li").filter({ hasText: /relativity/i }).first().waitFor();
+  const library = await (await context.request.get(base + "/api/material-library?category=physics&q=relativity")).json();
+  assert(library.matchCount > 0 && library.categories.some(category => category.id === "cricket"));
+  const physicsPdf = library.items.find(item => item.ext === "pdf" && item.id);
+  const sourcePdf = await context.request.get(base + "/library-file/" + physicsPdf.id, { headers: { Range: "bytes=0-4" } });
+  assert.equal(sourcePdf.status(), 206);
+  assert.equal(await sourcePdf.text(), "%PDF-");
+  assert.equal((await fetch(base + "/library-file/" + physicsPdf.id)).status, 401);
+  assert.equal((await context.request.get(base + "/library-file/" + Buffer.from("../.git/config").toString("base64url"))).status(), 404);
   await page.goto(base);
   await page.getByRole("heading", { name: "Mind on Fire", exact: true }).waitFor();
   assert.equal(await page.locator(".curriculum > li").count(), 10);
@@ -639,7 +654,7 @@ try {
   assert.match(demoLogs.join(""), /Last-Event-ID: 102/);
   assert.deepEqual(errors, []);
   assert.deepEqual(outbound, []);
-  console.log("PASS: course routes, accounts, recovery, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
+  console.log("PASS: course routes, accounts, recovery, categorized library, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
 } finally {
   await browser?.close();
   demo?.kill();

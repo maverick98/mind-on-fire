@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { basename, extname, relative, resolve, sep } from "node:path";
 import { createTutorHandler } from "./course-tutor-server.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
+import { createMaterialLibrary } from "./material-library.mjs";
+import { localRequest, respondJson } from "./study-accounts.mjs";
 
 const directory = fileURLToPath(new URL("./", import.meta.url));
 const courseFiles = [
@@ -23,7 +25,7 @@ const courseFiles = [
   "codex-study-path.html", "codex-progress.js",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
   "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",
-  "course-tutor.js", "study-journal.js", "study-journal.html", "study-account.html", "study-account.js",
+  "course-tutor.js", "study-journal.js", "study-journal.html", "study-account.html", "study-account.js", "material-library.html", "material-library.js",
   "rabbitmq-interview.js", "jms-interview.js", "mdb-interview.js", "memcached-interview.js",
   "examples/java-systems/pom.xml",
   ...["RabbitDemo", "JmsDemo", "DataConsistencyDemo", "MemcachedDemo"].map(name =>
@@ -149,6 +151,7 @@ function codexAsset(name) {
 
 const port = Number(process.argv[2] || 8792);
 const studyStore = createStudyStore(workspace);
+const library = createMaterialLibrary();
 const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current);
 
 createServer((request, response) => {
@@ -159,6 +162,19 @@ createServer((request, response) => {
   catch { return fail(400); }
   if (["api/study-account", "api/study-session", "api/study-journal"].includes(name)) return void studyStore.handle(name, request, response);
   if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
+  if (name === "api/material-library") {
+    if (!localRequest(request)) return fail(403);
+    if (request.method !== "GET") return fail(405);
+    try {
+      const learner = studyStore.current(request);
+      if (!learner) return respondJson(response, 401, { error: "Sign in to browse the local library." });
+      refreshStudyRoot();
+      const { searchParams } = new URL(request.url, "http://localhost");
+      return respondJson(response, 200, library.list(studyRoot, learner, searchParams));
+    } catch {
+      return respondJson(response, 503, { error: "The local study materials folder is unavailable." });
+    }
+  }
   if (!["GET", "HEAD"].includes(request.method)) return fail(405);
 
   if (name === "__course_health") {
@@ -171,10 +187,18 @@ createServer((request, response) => {
   const studyPdfId = /^study-pdf\/([a-z0-9-]+)\.pdf$/.exec(name)?.[1];
   const studyPdf = studyPdfs.get(studyPdfId);
   const isCodex = name.startsWith("codex-internals/");
+  const libraryId = /^library-file\/([A-Za-z0-9_-]+)$/.exec(name)?.[1];
   let file, size, original = false;
   try {
-    if (isBook || studyPdf || name.startsWith("codex-internals/my_resources/")) refreshStudyRoot();
-    if (isCodex) {
+    if (isBook || studyPdf || libraryId || name.startsWith("codex-internals/my_resources/")) refreshStudyRoot();
+    if (libraryId) {
+      if (!localRequest(request)) return fail(403);
+      const learner = studyStore.current(request);
+      if (!learner) return fail(401);
+      const entry = library.get(studyRoot, learner, libraryId);
+      if (!entry) return fail(404);
+      file = firstExisting([studyRoot], entry.relative);
+    } else if (isCodex) {
       const asset = codexAsset(name);
       if (!asset) return fail(404);
       ({ file, original } = asset);
@@ -193,12 +217,17 @@ createServer((request, response) => {
   } catch { return fail(404); }
   const extension = extname(file).toLowerCase();
   const headers = { "Content-Type": types[extension] || "application/octet-stream", "Content-Length": size };
-  if (original && ![".pdf", ".png", ".jpg", ".jpeg", ".gif", ".txt"].includes(extension)) {
+  if (libraryId) {
+    const filename = encodeURIComponent(basename(file)).replace(/[\x27()*]/g, char => "%" + char.charCodeAt(0).toString(16));
+    headers["Cache-Control"] = "private, no-store";
+    if (extension !== ".pdf") headers["Content-Type"] = "application/octet-stream";
+    headers["Content-Disposition"] = (extension === ".pdf" ? "inline" : "attachment") + "; filename*=UTF-8\x27\x27" + filename;
+  } else if (original && ![".pdf", ".png", ".jpg", ".jpeg", ".gif", ".txt"].includes(extension)) {
     headers["Content-Type"] = "application/octet-stream";
     headers["Content-Disposition"] = "attachment";
   }
   let range;
-  if (isBook || studyPdf || isCodex) {
+  if (isBook || studyPdf || isCodex || libraryId) {
     headers["Accept-Ranges"] = "bytes";
     if (request.headers.range) {
       const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range);

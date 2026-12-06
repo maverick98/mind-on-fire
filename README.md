@@ -18,6 +18,8 @@ Keep the course and its PDF page index in Git. Store your personal library in Go
 
 You can also set the `MIND_ON_FIRE_MATERIALS` environment variable before starting the server. On Windows, the server falls back to `C:\personal\StudyMaterials` when a workspace `StudyMaterials` folder and explicit settings are absent.
 
+The [Study Materials catalog](http://127.0.0.1:8792/material-library.html) organizes the folders by subject when you sign in. It shows original relative paths, separates study resources from supporting files, and can rescan after you add material. Add future materials to subject-named folders such as `Mathematics`, `Physics`, or `Artificial Intelligence/Deep Learning` to make classification easier.
+
 ## Study with the local tutor
 
 Install the Windows x64 model with [Setup-Tutor.ps1](system-design-course/Setup-Tutor.ps1), then start the course. The default is Qwen3.5-4B, a 4-billion-parameter model in a 3.03 GB quantized GGUF file. Run the installer with `-Small` for Qwen2.5-1.5B, and set `COURSE_TUTOR_TIER=small` before starting the server if both models are installed. The model runs in llama.cpp on your computer. A custom loopback OpenAI-compatible provider can also be selected with `COURSE_TUTOR_URL` and `COURSE_TUTOR_MODEL`.

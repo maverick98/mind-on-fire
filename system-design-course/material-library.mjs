@@ -1,0 +1,128 @@
+import { readdirSync, statSync } from "node:fs";
+import { basename, extname, join } from "node:path";
+
+const categories = [
+  ["mathematics", "Mathematics"],
+  ["statistics", "Statistics and probability"],
+  ["physics", "Physics"],
+  ["chemistry", "Chemistry"],
+  ["cs", "Computer Science"],
+  ["software", "Software Engineering and System Design"],
+  ["ml", "Machine learning", "Artificial Intelligence"],
+  ["dl", "Deep learning", "Artificial Intelligence"],
+  ["data-science", "Data science", "Artificial Intelligence"],
+  ["rl", "Reinforcement learning", "Artificial Intelligence"],
+  ["language-ai", "Natural language processing, LLMs, and agents", "Artificial Intelligence"],
+  ["ai-systems", "ML systems and optimization", "Artificial Intelligence"],
+  ["ai-general", "General AI and mixed coursework", "Artificial Intelligence"],
+  ["cricket", "Cricket"],
+  ["archive", "Administration and private archives"],
+  ["unsorted", "Unclassified"]
+];
+const categoryIds = new Set(categories.map(([id]) => id));
+const explicitRoots = new Map(categories.filter(([, , group]) => !group).map(([id, label]) => [label.toLowerCase(), id]));
+explicitRoots.set("software engineering", "software");
+explicitRoots.set("statistics", "statistics");
+const studyExtensions = new Set("pdf epub mobi djvu doc docx rtf ppt pptx odt odp md tex ipynb mp4 webm mkv srt".split(" "));
+const privateTree = /^(?:\.git|\.svn|\.hg|node_modules|__pycache__|\.venv|\.cache|\.vscode)$/i;
+const extension = name => extname(name).slice(1).toLowerCase();
+const titleFor = name => basename(name, extname(name)).replace(/[_]+/g, " ");
+const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+function categoryFor(parts) {
+  const roots = parts.slice(0, -1);
+  const original = [...roots, titleFor(parts.at(-1))].join(" / ").toLowerCase();
+  const text = original.replace(/[_-]+/g, " ");
+  if (explicitRoots.has(roots[0]?.toLowerCase())) return explicitRoots.get(roots[0].toLowerCase());
+  if (/\b(?:reimbursements?|expense claim|fee receipt|admit card|grade sheet|hall ticket|internship letter|financial aid)\b/.test(text)) return "archive";
+  if (/\b(?:cricket|ipl|wicketkeeping|fast bowling)\b/.test(text)) return "cricket";
+  if (/\b(?:chemistry|chemical kinetics|organic reactions|electrochemistry|stoichiometry)\b/.test(text)) return "chemistry";
+  if (/\b(?:relativity|quantum mechanics|astrophysics|particle physics|thermodynamics|electromagnetism|classical mechanics|physics)\b/.test(text)) return "physics";
+  if (/\b(?:reinforcement learning|bandit algorithms|markov decision processes)\b/.test(text) || roots.some(dir => /^rl$/i.test(dir))) return "rl";
+  if (/\b(?:natural language|nlp|llms?|large language|conversational ai|language model|langchain|ai agents?|agenticai|prompt engineering|tokenization|rag)\b/.test(text)) return "language-ai";
+  if (/\b(?:ml system optimization|ml systems|mlops|ai software systems|model serving|ml deployment|inference optimization|llmops)\b/.test(text)) return "ai-systems";
+  if (/\b(?:statistics|statistical methods|statistical inference|probability theory|probability and statistics|hypothesis testing|time series)\b/.test(text)) return "statistics";
+  if (/\b(?:pure mathematics|mathematical foundations|mathematics for|real analysis|measure theory|functional analysis|differential geometry|linear algebra|abstract algebra|number theory|point set topology|calculus|geometry)\b/.test(text)) return "mathematics";
+  if (/\b(?:deep learning|deeplearning\d*|deep neural|neural networks?|graph neural|deep generative|computer vision|neural signal|gnn)\b/.test(text)) return "dl";
+  if (/\b(?:data science|data analytics|data mining|predictive analytics|big data systems|data visualization|bds)\b/.test(text) ||
+    roots.some(dir => /^mtech dse$/i.test(dir))) return "data-science";
+  if (/\b(?:machine learning|probabilistic graphical models|scikit|supervised learning|clustering|classification algorithms)\b/.test(text)) return "ml";
+  if (/\b(?:system design|software engineering|software systems|observability|systems performance|database|kafka|redis|rabbitmq|websocket|servlet|spring framework|network engineering|microservices|site reliability|harness engineering|sql|java ee)\b/.test(text)) return "software";
+  if (/\b(?:computer science|compilers?|algorithms?|alogorithm2|operating systems|computer architecture|computer networks|programming|data structures|discrete computation)\b/.test(text)) return "cs";
+  if (/\b(?:aiml|ai papers|aipapers|artificial intelligence|computational intelligence|ai)\b/.test(text) ||
+    roots.some(dir => /^codex originals$/i.test(dir))) return "ai-general";
+  return "unsorted";
+}
+
+function scan(root) {
+  const entries = [];
+  const directories = [[root, []]];
+  for (const [folder, parents] of directories) {
+    for (const item of readdirSync(folder, { withFileTypes: true })) {
+      const path = join(folder, item.name);
+      const parts = [...parents, item.name];
+      if (item.isDirectory()) directories.push([path, parts]);
+      if (!item.isFile()) continue;
+      const ext = extension(item.name);
+      const privateFile = parts.some(segment => privateTree.test(segment) || /^(?:\.env(?:\..*)?|credentials(?:\..*)?|desktop\.ini|thumbs\.db)$/i.test(segment) || /\.(?:pfx|p12|key|pem)$/i.test(segment));
+      const rootParts = parts.findIndex(segment => privateTree.test(segment));
+      const category = categoryFor(rootParts > 0 ? parts.slice(0, rootParts) : parts);
+      const kind = privateFile ? "support" : studyExtensions.has(ext) ? "study" : "support";
+      const relative = parts.join("/");
+      entries.push({
+        id: Buffer.from(relative, "utf8").toString("base64url"), relative, title: titleFor(item.name),
+        category, kind, ext, bytes: statSync(path).size, privateFile, search: relative.toLowerCase()
+      });
+    }
+  }
+  entries.sort((a, b) => collator.compare(a.title, b.title) || collator.compare(a.relative, b.relative));
+  return { entries, byId: new Map(entries.map(item => [item.id, item])) };
+}
+
+export function createMaterialLibrary() {
+  let cached;
+  function load(root, refresh = false) {
+    if (!cached || cached.root !== root || refresh || Date.now() - cached.timestamp > 300_000) {
+      const data = scan(root);
+      cached = { ...data, root, timestamp: Date.now() };
+    }
+    return cached;
+  }
+  const permitted = (item, learner) => learner.id === 1 || item.category !== "archive";
+  return {
+    list(root, learner, query) {
+      const { entries } = load(root, query.get("refresh") === "1");
+      const selected = categoryIds.has(query.get("category")) ? query.get("category") : "";
+      const kind = ["study", "support", "all"].includes(query.get("kind")) ? query.get("kind") : "study";
+      const words = (query.get("q") || "").trim().toLowerCase().slice(0, 180).split(/\s+/).filter(Boolean);
+      const matches = [];
+      const counts = new Map();
+      let fileCount = 0, fileBytes = 0, readingCount = 0;
+      for (const item of entries) {
+        if (!permitted(item, learner)) continue;
+        fileCount++;
+        fileBytes += item.bytes;
+        if (item.kind === "study") readingCount++;
+        if (kind !== "all" && item.kind !== kind || words.some(word => !item.search.includes(word))) continue;
+        counts.set(item.category, (counts.get(item.category) || 0) + 1);
+        if (!selected || item.category === selected) matches.push(item);
+      }
+      const pageSize = 60;
+      const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+      const page = Math.min(pageCount, Math.max(1, Number.parseInt(query.get("page"), 10) || 1));
+      return {
+        fileCount, fileBytes, readingCount, matchCount: matches.length, page, pageCount,
+        categories: categories.filter(([id]) => learner.id === 1 || id !== "archive").map(([id, label, group]) => ({
+          id, label, group, count: counts.get(id) || 0
+        })),
+        items: matches.slice((page - 1) * pageSize, page * pageSize).map(({ id, title, relative, category, ext, bytes, privateFile }) => ({
+          id: privateFile ? null : id, title, relative, category, ext, bytes
+        }))
+      };
+    },
+    get(root, learner, id) {
+      const item = load(root).byId.get(id);
+      return item && !item.privateFile && permitted(item, learner) ? item : null;
+    }
+  };
+}

@@ -155,6 +155,7 @@ function readingLibrary() {
   main.innerHTML = `<section class="intro"><h1>Reading library</h1>
     <p>Open the original PDFs at the cited page. Page numbers are PDF viewer positions, which can differ from printed page numbers.</p>
     <p><a href="codex-internals/materials.html">Codex Internals reading library</a></p>
+    <p><a href="material-library.html">Browse the full local Study Materials collection by subject</a></p>
     <p><a href="study-deep-dives.html">Study Materials deep dives by topic and PDF page</a></p>
     <label for="filter">Filter by book, topic, or PDF page</label><input id="filter" type="search" autocomplete="off"></section>
     <div id="readings"></div>`;
