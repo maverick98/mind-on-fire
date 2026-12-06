@@ -44,7 +44,7 @@ const tutorFixture = createServer(async (request, response) => {
 tutorFixture.listen(0, "127.0.0.1");
 await once(tutorFixture, "listening");
 const server = spawn(process.execPath, [fileURLToPath(new URL("./serve.mjs", import.meta.url)), String(port)], {
-  env: { ...process.env, COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
+  env: { ...process.env, COURSE_STUDY_DB: ":memory:", COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
 });
 let browser;
 let demo;
@@ -62,7 +62,16 @@ try {
   page.on("request", (request) => {
     if (!request.url().startsWith(base) && !request.url().startsWith("blob:")) outbound.push(request.url());
   });
-  await page.goto(base);
+  assert.equal((await fetch(base + "/api/study-journal")).status, 401);
+  await page.goto(base + "/study-account.html");
+  await page.getByRole("button", { name: "Register", exact: true }).click();
+  await page.getByLabel("Username").fill("student-one");
+  await page.getByLabel("Choose a password").fill("a local test password");
+  await page.locator("#account-submit").click();
+  await page.getByRole("heading", { name: "Save your recovery code" }).waitFor();
+  const recoveryCode = await page.locator("#account-recovery-code").textContent();
+  assert.match(recoveryCode, /^[A-Za-z0-9_-]{32}$/);
+  await page.getByRole("button", { name: "I saved my recovery code" }).click();
   await page.goto(base + "/physical-limits.html#clocks");
   await page.getByRole("button", { name: "Tutor", exact: true }).click();
   const tutor = page.locator("#course-tutor");
@@ -77,7 +86,7 @@ try {
   assert.match(JSON.parse(tutorRequests.at(-1).messages[1].content).courseNotes, /monotonic clock/);
   await tutor.getByLabel("Action").selectOption("followup");
   await tutor.getByRole("button", { name: "Send to tutor" }).click();
-  await tutor.getByText("What changes if the intervals only touch?", { exact: true }).waitFor();
+  await tutor.locator("#tutor-output").getByText("What changes if the intervals only touch?", { exact: true }).waitFor();
   assert.equal(JSON.parse(tutorRequests.at(-1).messages[1].content).previousLearnerText, "What if A and B overlap?");
 
   await page.goto(base + "/#clock-order-interview-design");
@@ -97,6 +106,61 @@ try {
   });
   assert.equal(blocked.status, 403);
   assert.equal(tutorRequests.length, 3);
+  await page.evaluate(() => window.StudyJournal.ready);
+  await page.goto(base + "/study-journal.html");
+  await page.getByText(/Last discussion.*What if A and B overlap/).waitFor();
+  await page.getByText(/Review due.*1 gaps/).waitFor();
+  const priorTopic = page.locator("#journal-topics > li").filter({ hasText: "What if A and B overlap" });
+  await priorTopic.getByRole("link", { name: "Revise with tutor" }).click();
+  await tutor.getByText(/Local model/).waitFor();
+  assert.equal(await tutor.getByLabel("Action").inputValue(), "recap");
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Topic recap" }).waitFor();
+  assert.match(JSON.parse(tutorRequests.at(-1).messages[1].content).lastDiscussions[0].question, /A and B overlap/);
+  await tutor.getByRole("button", { name: "Test me on this topic" }).click();
+  await tutor.getByRole("heading", { name: "Follow-up question" }).waitFor();
+  await tutor.getByLabel("Your written answer").fill("The intervals overlap.");
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Provisional practice review" }).waitFor();
+  await page.evaluate(() => window.StudyJournal.ready);
+
+  const other = await browser.newContext();
+  const accountUrl = base + "/api/study-account";
+  const auth = data => ({ headers: { Origin: base }, data });
+  const otherSignup = await other.request.post(accountUrl, auth({
+    action: "register", username: "student-two", password: "a separate local password"
+  }));
+  assert.equal(otherSignup.status(), 200);
+  assert.equal((await (await other.request.get(base + "/api/study-journal")).json()).state, null);
+  const personal = await (await context.request.get(base + "/api/study-journal")).json();
+  assert.equal(personal.learner, "student-one");
+  assert(Object.values(personal.state.topics).some(topic => topic.misses > 0));
+  assert.equal((await context.request.put(base + "/api/study-journal", auth({
+    revision: personal.revision - 1, state: personal.state, learner: personal.learner
+  }))).status(), 409);
+  await other.close();
+
+  await page.goto(base + "/study-account.html");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Forgot password?" }).click();
+  await page.getByLabel("Username").fill("student-one");
+  await page.getByLabel("Recovery code", { exact: true }).fill(recoveryCode);
+  await page.getByLabel("New password").fill("a renewed local password");
+  await page.getByRole("button", { name: "Reset password", exact: true }).click();
+  await page.getByRole("heading", { name: "Save your recovery code" }).waitFor();
+  assert.notEqual(await page.locator("#account-recovery-code").textContent(), recoveryCode);
+  const sessions = await (await context.request.get(base + "/api/study-session")).json();
+  assert(sessions.signins.some(signin => signin.ended > signin.started));
+  assert(sessions.sessions.some(session => session.ended >= session.started));
+  assert.equal((await context.request.post(accountUrl, auth({
+    action: "reset", username: "student-one", password: "a different local password", recoveryCode
+  }))).status(), 401);
+  await page.getByRole("button", { name: "I saved my recovery code" }).click();
+  const clean = await browser.newContext();
+  assert.equal((await clean.request.post(accountUrl, auth({ action: "login", username: "student-one", password: "a local test password" }))).status(), 401);
+  assert.equal((await clean.request.post(accountUrl, auth({ action: "login", username: "student-one", password: "a renewed local password" }))).status(), 200);
+  assert((await (await clean.request.get(base + "/api/study-journal")).json()).revision > 0);
+  await clean.close();
   await page.goto(base);
   await page.getByRole("heading", { name: "Mind on Fire", exact: true }).waitFor();
   assert.equal(await page.locator(".curriculum > li").count(), 10);
@@ -575,7 +639,7 @@ try {
   assert.match(demoLogs.join(""), /Last-Event-ID: 102/);
   assert.deepEqual(errors, []);
   assert.deepEqual(outbound, []);
-  console.log("PASS: course routes, tutor questions, rubric review, exact references, adaptive practice, and live EventSource replay.");
+  console.log("PASS: course routes, accounts, recovery, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
 } finally {
   await browser?.close();
   demo?.kill();

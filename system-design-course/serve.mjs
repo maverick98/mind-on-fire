@@ -3,6 +3,7 @@ import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, 
 import { fileURLToPath } from "node:url";
 import { basename, extname, relative, resolve, sep } from "node:path";
 import { createTutorHandler } from "./course-tutor-server.mjs";
+import { createStudyStore } from "./study-journal-server.mjs";
 
 const directory = fileURLToPath(new URL("./", import.meta.url));
 const courseFiles = [
@@ -22,7 +23,7 @@ const courseFiles = [
   "codex-study-path.html", "codex-progress.js",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
   "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",
-  "course-tutor.js",
+  "course-tutor.js", "study-journal.js", "study-journal.html", "study-account.html", "study-account.js",
   "rabbitmq-interview.js", "jms-interview.js", "mdb-interview.js", "memcached-interview.js",
   "examples/java-systems/pom.xml",
   ...["RabbitDemo", "JmsDemo", "DataConsistencyDemo", "MemcachedDemo"].map(name =>
@@ -68,10 +69,10 @@ function refreshStudyRoot() {
   let configured = process.env.MIND_ON_FIRE_MATERIALS || process.env.CURIOVERSE_MATERIALS || process.env.SYSTEM_DESIGN_MATERIALS;
   if (!configured && existsSync(localConfig)) {
     const config = JSON.parse(readFileSync(localConfig, "utf8").replace(/^\uFEFF/, ""));
-    if (typeof config?.materialsRoot !== "string" || !config.materialsRoot.trim()) {
+    if (config?.materialsRoot !== undefined && (typeof config.materialsRoot !== "string" || !config.materialsRoot.trim())) {
       throw new Error("Set materialsRoot in mind-on-fire.local.json.");
     }
-    configured = config.materialsRoot.trim();
+    configured = config.materialsRoot?.trim();
   }
   const fallback = existsSync(adjacentLibrary) ? adjacentLibrary :
     (process.platform === "win32" ? "C:/personal/StudyMaterials" : workspace);
@@ -147,7 +148,8 @@ function codexAsset(name) {
 }
 
 const port = Number(process.argv[2] || 8792);
-const tutorApi = createTutorHandler(directory, studyPdfs);
+const studyStore = createStudyStore(workspace);
+const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current);
 
 createServer((request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -155,6 +157,7 @@ createServer((request, response) => {
   let name;
   try { name = decodeURIComponent(request.url.split("?")[0]).slice(1); }
   catch { return fail(400); }
+  if (["api/study-account", "api/study-session", "api/study-journal"].includes(name)) return void studyStore.handle(name, request, response);
   if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
   if (!["GET", "HEAD"].includes(request.method)) return fail(405);
 

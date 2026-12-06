@@ -1,0 +1,430 @@
+"use strict";
+
+(() => {
+  const key = "mind-on-fire.study.v1";
+  const preferences = {
+    style: ["worked", "principles", "socratic", "concise"],
+    pace: ["adaptive", "steady", "harder"]
+  };
+  const empty = () => ({ version: 1, days: {}, topics: {}, preferences: { style: "worked", pace: "adaptive" } });
+  const bounded = (value, limit) => typeof value === "string" ? value.trim().slice(0, limit) : "";
+  const localDay = timestamp => {
+    const date = new Date(timestamp);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  };
+  const dayAfter = (day, days) => {
+    const [year, month, date] = day.split("-").map(Number);
+    return localDay(new Date(year, month - 1, date + days).getTime());
+  };
+  const cleanLink = value => {
+    try {
+      const url = new URL(value, location.origin);
+      if (url.origin === location.origin && /\.(html|pdf)$/i.test(url.pathname)) return url.pathname + url.search + url.hash;
+    } catch {}
+    return "";
+  };
+  const recordObject = value => value && typeof value === "object" && !Array.isArray(value);
+
+  function readBrowser() {
+    try {
+      const record = JSON.parse(localStorage.getItem(key));
+      return record?.version === 1 && recordObject(record.days) && recordObject(record.topics) &&
+        recordObject(record.preferences) ? record : empty();
+    } catch { return empty(); }
+  }
+
+
+  let currentState;
+  let learner = "";
+  const connected = location.protocol !== "file:";
+  const endpoint = "/api/study-journal";
+  const sessionsEndpoint = "/api/study-session";
+  const read = () => currentState || (connected ? empty() : readBrowser());
+  const notify = () => window.dispatchEvent(new Event("study-journal-change"));
+  const failed = () => window.dispatchEvent(new Event("study-journal-save-failed"));
+
+  async function readDatabase() {
+    const response = await fetch(endpoint, { cache: "no-store" });
+    if (response.status === 401) return { signedOut: true };
+    if (!response.ok) throw new Error("Journal unavailable.");
+    return response.json();
+  }
+
+  let ready = connected ? readDatabase().then(data => {
+    learner = data.learner || "";
+    if (data.state) currentState = data.state;
+    if (learner) noteSessionActivity();
+    notify();
+  }).catch(failed) : Promise.resolve();
+  function update(change) {
+    const write = async () => {
+      try {
+        if (!connected) {
+          const record = readBrowser();
+          change(record);
+          localStorage.setItem(key, JSON.stringify(record));
+          notify();
+          return true;
+        }
+        for (let attempt = 0; attempt < 5; attempt++) {
+          if (!learner) return false;
+          const { state, revision, learner: owner } = await readDatabase();
+          if (owner !== learner) throw new Error("Study account changed.");
+          const record = state || empty();
+          change(record);
+          const response = await fetch(endpoint, {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ revision, state: record, learner })
+          });
+          if (response.status === 409) continue;
+          if (!response.ok) throw new Error("Journal save failed.");
+          currentState = record;
+          notify();
+          return true;
+        }
+      } catch {}
+      failed();
+      return false;
+    };
+    const run = () => navigator.locks ? navigator.locks.request(key, write) : write();
+    const pending = ready.then(run);
+    ready = pending.catch(failed);
+    return pending;
+  }
+
+  function recordAttempt(event) {
+    const id = bounded(event.id, 240);
+    if (event.learner && event.learner !== learner) return;
+    if (!id || !["miss", "correct", "review-gap", "stuck", "discussed"].includes(event.outcome)) return;
+    const today = localDay(Date.now());
+    const refs = (event.references || []).slice(0, 5).flatMap(ref => {
+      const href = cleanLink(ref.href);
+      return href ? [{ href, title: bounded(ref.title, 200) }] : [];
+    });
+    void update(journal => {
+      const topic = Object.hasOwn(journal.topics, id) ? journal.topics[id] : {
+        label: "", attempts: 0, misses: 0, streak: 0, notes: [], references: [], due: today
+      };
+      topic.label = bounded(event.label, 170) || topic.label;
+      topic.lesson = cleanLink(event.lesson) || topic.lesson || "";
+      topic.references = refs.length ? refs : topic.references;
+      topic.context = bounded(event.context, 180) || topic.context || "";
+      let newEvidence = true;
+      if (event.question && event.outcome === "discussed") {
+        topic.discussions ??= [];
+        const previous = event.discussionId && topic.discussions.find(entry => entry.id === event.discussionId);
+        if (previous) {
+          previous.recap = bounded(event.detail, 1800);
+          newEvidence = false;
+        } else {
+          topic.discussions.unshift({ id: event.discussionId, day: today, question: bounded(event.question, 5000),
+            recap: bounded(event.detail, 1800) });
+        }
+      }
+      topic.last = today;
+      if (event.outcome !== "discussed") topic.attempts++;
+      if (event.outcome !== "correct" && event.outcome !== "discussed") {
+        topic.misses++;
+        topic.streak = 0;
+        topic.due = today;
+      } else if (event.outcome === "correct") {
+        topic.streak++;
+        topic.due = dayAfter(today, [1, 3, 7, 14, 30][Math.min(topic.streak - 1, 4)]);
+      }
+      if (event.outcome !== "discussed") {
+        topic.notes = [{ day: today, outcome: event.outcome, detail: bounded(event.detail, 1800), question: bounded(event.question, 540) }, ...topic.notes];
+      }
+      journal.topics[id] = topic;
+      const day = journal.days[today] ??= { ms: 0, evidence: 0, places: {} };
+      if (newEvidence) day.evidence++;
+    });
+  }
+
+  function profileFor(context, references = [], requestedTopic = "", expectedLearner = learner) {
+    const journal = learner === expectedLearner ? read() : empty();
+    const relevant = new Set(references.map(ref => cleanLink(ref.lesson?.href)).filter(Boolean));
+    const matches = Object.entries(journal.topics).filter(([id, topic]) =>
+      id === requestedTopic || id === "tutor:" + context || relevant.has(topic.lesson));
+    const discussions = matches.flatMap(([, topic]) => topic.discussions || []).sort((a, b) => b.day.localeCompare(a.day)).slice(0, 2);
+    const gaps = matches.filter(([, topic]) => topic.misses)
+      .sort(([, a], [, b]) => Number(!b.streak) - Number(!a.streak) || b.misses - a.misses).slice(0, 3)
+      .map(([, topic]) => bounded(topic.notes.find(note => note.outcome !== "correct")?.detail || topic.label, 180));
+    return {
+      style: preferences.style.includes(journal.preferences.style) ? journal.preferences.style : "worked",
+      pace: preferences.pace.includes(journal.preferences.pace) ? journal.preferences.pace : "adaptive",
+      gaps, discussions,
+      recentQuestion: matches.flatMap(([, topic]) => topic.notes).find(note => note.question)?.question || ""
+    };
+  }
+
+  window.StudyJournal = { recordAttempt, profileFor, get ready() { return ready; },
+    storageKey: root => learner ? root + "." + learner : root,
+    topic: id => {
+      const topics = read().topics;
+      return Object.hasOwn(topics, id) ? topics[id] : null;
+    }
+  };
+
+  const onJournal = location.pathname.endsWith("/study-journal.html");
+  const onAccount = location.pathname.endsWith("/study-account.html");
+  const focus = () => document.visibilityState === "visible" && document.hasFocus() && !onJournal && !onAccount;
+  const rootHash = ["", "#home", "#materials", "#topics", "#cases", "#systems-tracks", "#data-tracks"];
+  const studyPlace = () => {
+    const path = location.pathname === "/" ? "/index.html" : location.pathname;
+    if (path === "/index.html" && rootHash.includes(location.hash)) return null;
+    const href = cleanLink(path + location.hash);
+    let section;
+    try { section = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch {}
+    const heading = section?.matches("h1,h2,h3") ? section : section?.querySelector("h1,h2,h3");
+    const title = bounded(heading?.textContent || document.querySelector("main h1")?.textContent || document.title, 140);
+    return href ? { href, title } : null;
+  };
+
+  let currentSession;
+  let sessionActivity = Date.now();
+  const idleSession = 30 * 60_000;
+  function startSession() {
+    try {
+      const previous = JSON.parse(sessionStorage.getItem(key + ".session"));
+      currentSession = previous && sessionActivity - previous.last < idleSession ? previous.id : crypto.randomUUID();
+      sessionStorage.setItem(key + ".session", JSON.stringify({ id: currentSession, last: sessionActivity }));
+    } catch { currentSession = crypto.randomUUID(); }
+  }
+
+  function reportSession(activeMs, ended = false) {
+    if (!learner || !currentSession) return;
+    const body = JSON.stringify({ id: currentSession, learner, observed: Date.now(), activeMs, ended });
+    if (ended && navigator.sendBeacon?.(sessionsEndpoint, new Blob([body], { type: "application/json" }))) return;
+    void fetch(sessionsEndpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+      body, keepalive: true }).catch(() => {});
+  }
+
+  function noteSessionActivity() {
+    if (!learner || document.visibilityState !== "visible" || !document.hasFocus()) return;
+    const now = Date.now();
+    const starting = !currentSession || now - sessionActivity >= idleSession;
+    sessionActivity = now;
+    if (starting) {
+      startSession();
+      reportSession(0);
+    }
+  }
+
+  addEventListener("storage", event => {
+    if (event.key === "mind-on-fire.auth-change") location.reload();
+  });
+  let previousTick = performance.now();
+  let activityUntil = previousTick + 300_000;
+  let wasFocused = focus();
+  let place = studyPlace();
+
+  function flushTime() {
+    const now = performance.now();
+    const ms = Math.round(Math.max(0, Math.min(now, activityUntil) - previousTick));
+    previousTick = now;
+    if ((connected && !learner) || !wasFocused || ms < 1 || ms > 16_000) return;
+    const active = place;
+    if (Date.now() - sessionActivity < idleSession) {
+      reportSession(active ? ms : 0);
+      try { sessionStorage.setItem(key + ".session", JSON.stringify({ id: currentSession, last: Date.now() })); } catch {}
+    }
+    if (!active) return;
+    const end = Date.now();
+    const midnight = new Date(end);
+    midnight.setHours(0, 0, 0, 0);
+    const sinceMidnight = end - midnight.getTime();
+    const currentMs = Math.min(ms, sinceMidnight);
+    const spans = currentMs === ms ? [[localDay(end), ms]] :
+      [[localDay(end - ms), ms - currentMs], [localDay(end), currentMs]];
+    void update(journal => {
+      for (const [date, duration] of spans) {
+        if (!duration) continue;
+        const day = journal.days[date] ??= { ms: 0, evidence: 0, places: {} };
+        day.ms += duration;
+        const entry = day.places[active.href] ??= { title: active.title, ms: 0 };
+        entry.ms += duration;
+      }
+    });
+  }
+
+  function activity() {
+    if (performance.now() >= activityUntil) flushTime();
+    noteSessionActivity();
+    activityUntil = performance.now() + 300_000;
+  }
+
+  function setPresence() {
+    flushTime();
+    const focused = focus();
+    if (focused && !wasFocused) activity();
+    wasFocused = focused;
+  }
+
+  for (const event of ["pointerdown", "keydown", "scroll"]) addEventListener(event, activity, { passive: true });
+  addEventListener("focus", noteSessionActivity);
+  addEventListener("pageshow", () => { noteSessionActivity(); reportSession(0); });
+  addEventListener("pagehide", () => {
+    flushTime();
+    reportSession(0, true);
+  });
+  if (!onJournal) {
+    addEventListener("focus", setPresence);
+    addEventListener("blur", setPresence);
+    document.addEventListener("visibilitychange", setPresence);
+    addEventListener("hashchange", () => {
+      flushTime();
+      place = studyPlace();
+      activity();
+    });
+    window.addEventListener("study-page-ready", () => { place = studyPlace(); });
+    setInterval(flushTime, 10_000);
+    return;
+  }
+
+  const formatTime = ms => {
+    const seconds = Math.floor(ms / 1000);
+    if (seconds < 60) return seconds + " sec";
+    const minutes = Math.floor(seconds / 60);
+    return minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " hr " + minutes % 60 + " min";
+  };
+  const child = (tag, text = "") => Object.assign(document.createElement(tag), { textContent: text });
+  const go = (href, title) => {
+    const safe = cleanLink(href);
+    if (!safe) return child("span", title);
+    return Object.assign(child("a", title), { href: safe });
+  };
+  const get = id => document.getElementById(id);
+  const timeLabel = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
+  let sessionHistory = { sessions: [], signins: [] };
+  async function renderSessions() {
+    if (!connected) return;
+    try {
+      const response = await fetch(sessionsEndpoint, { cache: "no-store" });
+      if (!response.ok) return;
+      sessionHistory = await response.json();
+      const { sessions, signins } = sessionHistory;
+      get("journal-signins").replaceChildren(...signins.map(signin => child("li",
+        timeLabel.format(signin.started) + " · " + (signin.ended ? "Signed out " + timeLabel.format(signin.ended) : "Sign-in active")
+      )));
+      get("journal-empty-signins").hidden = signins.length > 0;
+      get("journal-empty-sessions").hidden = sessions.length > 0;
+      get("journal-sessions").replaceChildren(...sessions.map(session => {
+        const end = session.ended || session.lastSeen;
+        const li = child("li");
+        li.append(child("strong", timeLabel.format(session.started)),
+          child("p", (session.ended ? "Left " : "Last seen ") + timeLabel.format(end) +
+            " · " + formatTime(end - session.started) + " elapsed · " + formatTime(session.activeMs) + " active"));
+        return li;
+      }));
+    } catch {}
+  }
+  void ready.then(renderSessions);
+  addEventListener("focus", renderSessions);
+  const style = get("journal-style"), pace = get("journal-pace");
+  const existing = profileFor("");
+  style.value = existing.style;
+  pace.value = existing.pace;
+
+  function render() {
+    const data = read();
+    get("journal-signed-out").hidden = !connected || Boolean(learner);
+    get("journal-preferences").querySelectorAll("select,button").forEach(control => { control.disabled = connected && !learner; });
+    const today = localDay(Date.now());
+    const dates = Array.from({ length: 7 }, (_, index) => dayAfter(today, -index));
+    const total = dates.reduce((sum, date) => sum + (data.days[date]?.ms || 0), 0);
+    get("journal-today").textContent = formatTime(data.days[today]?.ms || 0);
+    get("journal-week").textContent = formatTime(total);
+    const due = Object.values(data.topics).filter(topic => topic.due <= today)
+      .sort((a, b) => Number(!a.streak) === Number(!b.streak) ? b.misses - a.misses : Number(!b.streak) - Number(!a.streak));
+    get("journal-due").textContent = String(due.length);
+    const days = Object.keys(data.days).sort().reverse().slice(0, 31);
+    get("journal-days").replaceChildren(...days.map(date => {
+      const info = data.days[date];
+      const item = child("li");
+      item.append(child("strong", date + " · " + formatTime(info.ms)), child("p", info.evidence + " recorded study events"));
+      const placements = Object.entries(info.places).sort(([, a], [, b]) => b.ms - a.ms).slice(0, 5);
+      if (placements.length) {
+        const topics = child("ul");
+        for (const [href, place] of placements) {
+          const line = child("li");
+          line.append(go(href, place.title), document.createTextNode(" · " + formatTime(place.ms)));
+          topics.append(line);
+        }
+        item.append(topics);
+      }
+      return item;
+    }));
+    get("journal-empty-days").hidden = days.length > 0;
+    const search = get("journal-search").value.trim().toLowerCase();
+    const reviewTopics = Object.entries(data.topics).filter(([, topic]) => !search ||
+      [topic.label, ...topic.notes.map(note => note.detail), ...(topic.discussions || []).map(item => item.question)]
+        .some(value => value?.toLowerCase().includes(search)))
+      .sort(([, a], [, b]) => Number(b.due <= today) - Number(a.due <= today) || b.misses - a.misses);
+    get("journal-topics").replaceChildren(...reviewTopics.map(([id, topic]) => {
+      const li = child("li");
+      li.append(child("strong", topic.label),
+        child("p", (topic.due <= today ? "Review due" : "Next review " + topic.due) +
+          " · " + topic.misses + " gaps in " + topic.attempts + " practice events"));
+      const latestGap = topic.notes.find(note => note.outcome !== "correct" && note.detail);
+      if (latestGap) li.append(child("p", latestGap.detail));
+      if (topic.discussions?.[0]) {
+        li.append(child("p", "Last discussion · " + topic.discussions[0].question));
+        const history = child("details");
+        history.append(child("summary", "Discussion history"));
+        for (const entry of topic.discussions) {
+          const item = child("div");
+          item.append(child("strong", entry.day + " · " + entry.question), child("p", entry.recap));
+          history.append(item);
+        }
+        li.append(history);
+      }
+      if (topic.lesson) {
+        const url = new URL(topic.lesson, location.origin);
+        url.searchParams.set("revise", id);
+        li.append(go(url.href, "Revise with tutor"));
+      }
+      const mistakes = topic.notes.filter(note => note.outcome !== "correct" && note.detail);
+      if (mistakes.length > 1) {
+        const history = child("details");
+        const list = child("ul");
+        for (const note of mistakes) list.append(child("li", note.day + " · " + (note.question ? note.question + " " : "") + note.detail));
+        history.append(child("summary", "Recent mistakes"), list);
+        li.append(history);
+      }
+      const refs = child("ul");
+      for (const ref of topic.references) {
+        const item = child("li");
+        item.append(go(ref.href, ref.title));
+        refs.append(item);
+      }
+      if (refs.childNodes.length) li.append(refs);
+      return li;
+    }));
+    get("journal-empty-topics").hidden = reviewTopics.length > 0 || Boolean(search);
+    get("journal-no-matches").hidden = !search || reviewTopics.length > 0;
+  }
+
+  get("journal-preferences").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!preferences.style.includes(style.value) || !preferences.pace.includes(pace.value)) return;
+    const saved = await update(journal => { journal.preferences = { style: style.value, pace: pace.value }; });
+    if (saved) get("journal-status").textContent = "Tutor preferences saved.";
+  });
+  get("journal-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ ...read(), ...sessionHistory }, null, 2)], { type: "application/json" });
+    const href = URL.createObjectURL(blob);
+    const download = Object.assign(document.createElement("a"), { href, download: "mind-on-fire-study-journal.json" });
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  });
+  get("journal-search").addEventListener("input", render);
+  window.addEventListener("study-journal-change", render);
+  void ready.then(() => {
+    const loaded = profileFor("");
+    style.value = loaded.style;
+    pace.value = loaded.pace;
+  });
+  window.addEventListener("storage", event => { if (event.key === key) render(); });
+  window.addEventListener("study-journal-save-failed", () => { get("journal-status").textContent = "The local study journal could not be saved or loaded."; });
+  render();
+})();

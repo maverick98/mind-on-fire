@@ -1,6 +1,7 @@
 # Local libraries, model files, and personal configuration.
 /StudyMaterials/
 /.course-tutor/
+/.study-data/
 /mind-on-fire.local.json
 /.env
 /.env.*

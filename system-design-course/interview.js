@@ -170,6 +170,10 @@ function showInterview(key) {
         state.feedback = { choice };
         save();
         render("#interview-result");
+        const references = [...area.querySelectorAll(".interview-feedback a")].map(link => ({ href: link.href, title: link.textContent }));
+        window.StudyJournal?.recordAttempt({ id: "interview:" + key + ":" + skill.id, label: skill.title || question.title,
+          lesson: skill.lessonHref || references[0]?.href, references, outcome: choice ? "miss" : "correct",
+          question: question.prompt, detail: choice ? question.options[choice][1] : question.rationale });
       };
       const next = area.querySelector("#interview-next");
       if (next) next.onclick = () => advance(Boolean(state.review));

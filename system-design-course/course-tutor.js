@@ -23,12 +23,16 @@
       <select id="tutor-action">
         <option value="ask">Ask a doubt</option>
         <option value="review">Review my written answer</option>
-        <option value="followup">Give me a follow-up</option>
+        <option value="recap">Recap this topic</option>
+        <option value="followup">Test me with a new question</option>
+        <option value="practice" hidden>Check my practice answer</option>
       </select>
       <details id="tutor-rubric" hidden><summary>Exercise and rubric</summary><p></p><ol></ol></details>
       <label for="tutor-input" id="tutor-input-label">Your question</label>
       <textarea id="tutor-input" rows="4" maxlength="5000"></textarea>
-      <p class="tutor-helper">Only what you submit and the selected lesson context are sent to the local model.</p>
+      <p id="tutor-practice-question" hidden></p>
+      <p id="tutor-memory" class="tutor-helper"></p>
+      <p class="tutor-helper"><a href="/study-journal.html">Study journal and reviews</a> · <a href="/study-account.html">Study account</a></p>
       <button type="submit" id="tutor-submit" disabled>Send to tutor</button>
     </form>
     <div id="tutor-output" hidden tabindex="-1" aria-label="Tutor response"></div>`;
@@ -42,10 +46,14 @@
   let controller;
   let revision = 0;
   let selected = [];
+  let learner = "";
   let available = false;
   let busy = false;
   let returnFocus;
   let last = { id: "", input: "" };
+  let practice = { context: "", question: "" };
+  let requestedTopic = new URLSearchParams(location.search).get("revise") || "";
+  let openingTopic;
 
   function update() {
     const choice = selected.find(entry => entry.id === context.value);
@@ -55,8 +63,15 @@
       rubric.querySelector("p").textContent = choice.prompt;
       rubric.querySelector("ol").replaceChildren(...choice.rubric.map(criterion => element("li", criterion)));
     }
-    get("tutor-input-label").textContent = review ? "Your written answer" :
-      action.value === "followup" ? "Topic or assumption to test (optional)" : "Your question";
+    const practicing = action.value === "practice";
+    const canPractice = practice.context === context.value && Boolean(practice.question);
+    action.querySelector('option[value="practice"]').hidden = !canPractice;
+    if (practicing && !canPractice) action.value = "followup";
+    const practiceQuestion = get("tutor-practice-question");
+    practiceQuestion.hidden = !practicing || !canPractice;
+    practiceQuestion.textContent = canPractice ? practice.question : "";
+    get("tutor-input-label").textContent = review || practicing ? "Your written answer" :
+      action.value === "followup" || action.value === "recap" ? "Topic or concept to focus on (optional)" : "Your question";
     send.disabled = busy || !available || !choice || (review && !choice.rubric);
     if (available && !busy && review && !choice?.rubric) {
       status.textContent = "Choose a written exercise to use its rubric.";
@@ -81,7 +96,12 @@
     return node;
   }
 
-  async function open(writtenId, draft, trigger) {
+  function readingEntries(references) {
+    return references.flatMap(ref => [ref.lesson,
+      ...ref.pdfs.map(pdf => ({ href: pdf.href, title: pdf.title + " · PDF p. " + pdf.page }))]);
+  }
+
+  async function open(writtenId, draft, trigger, resume = false) {
     if (panel.hidden) returnFocus = trigger || launch;
     panel.hidden = false;
     launch.hidden = true;
@@ -101,7 +121,7 @@
     update();
     const file = location.pathname.split("/").at(-1) || "index.html";
     const query = new URLSearchParams({ file, anchor: location.hash });
-    if (writtenId) query.set("context", writtenId);
+    if (writtenId || resume && openingTopic.context) query.set("context", writtenId || openingTopic.context);
     try {
       const response = await fetch("/api/tutor/context?" + query, { signal: controller.signal });
       if (!response.ok) throw new Error("The course tutor could not load this lesson.");
@@ -109,10 +129,19 @@
       if (current !== revision) return;
       selected = data.contexts;
       context.replaceChildren(...selected.map(entry => new Option(entry.title, entry.id)));
-      if (writtenId && selected.some(entry => entry.id === writtenId)) context.value = writtenId;
+      const restored = writtenId || (resume ? openingTopic.context : "");
+      if (restored && selected.some(entry => entry.id === restored)) context.value = restored;
       else if (action.value === "review") selectExercise();
+      if (resume) {
+        action.value = "recap";
+        input.value = "";
+      }
+      get("tutor-memory").textContent = data.codex?.connected ?
+        "Codex chat connected · " + data.codex.questions + " questions. The local model can use relevant chat and journal entries." :
+        "The local model can use relevant study-journal entries.";
       available = data.available;
-      status.textContent = available
+      learner = data.learner || "";
+      status.textContent = !learner ? "Sign in or register to use the tutor." : available
         ? "Local model · " + data.model
         : "The local tutor model is unavailable on this computer.";
       update();
@@ -142,7 +171,8 @@
 
   function renderResponse(result, mode) {
     const label = mode === "review" ? "Provisional rubric review" : mode === "followup" ?
-      result.authored ? "Course practice question" : "Follow-up question" : "Tutor explanation";
+      result.authored ? "Course practice question" : "Follow-up question" : mode === "recap" ?
+      "Topic recap" : mode === "practice" ? "Provisional practice review" : "Tutor explanation";
     const answer = element("p", result.answer);
     answer.className = "tutor-answer";
     output.replaceChildren(element("h3", label), answer);
@@ -185,7 +215,10 @@
     if (!trigger) return;
     void open(trigger.dataset.tutorContext, get(trigger.dataset.tutorAnswer)?.value || "", trigger);
   });
-  context.addEventListener("change", update);
+  context.addEventListener("change", () => {
+    requestedTopic = "";
+    update();
+  });
   action.addEventListener("change", () => {
     if (action.value === "review") selectExercise();
     if (action.value === "followup" && last.id === context.value && input.value.trim() === last.input) input.value = "";
@@ -196,7 +229,7 @@
     event.preventDefault();
     if (send.disabled) return;
     const mode = action.value, submission = input.value.trim(), currentContext = context.value;
-    if (!submission && mode !== "followup") {
+    if (!submission && !["followup", "recap"].includes(mode)) {
       status.textContent = "Enter a question or written answer.";
       input.focus();
       return;
@@ -210,19 +243,74 @@
     status.textContent = "The local model is working. The first request may take longer.";
     update();
     try {
+      await window.StudyJournal?.ready;
+      if (current !== revision) return;
+      const lesson = selected.find(entry => entry.id === currentContext);
+      const profile = window.StudyJournal?.profileFor(currentContext, lesson?.references, requestedTopic, learner);
+      const discussionId = mode === "ask" ? crypto.randomUUID() : undefined;
+      const topic = {
+        id: requestedTopic || "tutor:" + currentContext, context: currentContext, learner,
+        label: window.StudyJournal?.topic(requestedTopic)?.label || lesson.title
+      };
+      if (discussionId) window.StudyJournal?.recordAttempt({
+        ...topic, discussionId, outcome: "discussed", question: submission,
+        lesson: lesson.references[0]?.lesson.href, references: readingEntries(lesson.references)
+      });
       const response = await fetch("/api/tutor/respond", {
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: mode, context: currentContext, input: submission,
-          previous: mode === "followup" && last.id === currentContext ? last.input.slice(0, 1200) : ""
+          learner, action: mode, context: currentContext, input: submission,
+          previous: mode === "practice" || mode === "followup" && practice.context === currentContext ? practice.question :
+            mode === "followup" && last.id === currentContext ? last.input.slice(0, 1200) : "",
+          profile
         })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Tutor request failed.");
       if (current !== revision) return;
-      if (submission && mode !== "followup") last = { id: currentContext, input: submission };
-      status.textContent = "Response ready.";
+      if (submission && mode === "ask") last = { id: currentContext, input: submission };
+      topic.lesson = result.references[0]?.lesson.href;
+      topic.references = readingEntries(result.references);
+      const gaps = result.criteria.filter(item => item.status !== "met");
+      if (mode === "ask") window.StudyJournal?.recordAttempt({
+        ...topic, discussionId, outcome: "discussed", question: submission, detail: result.answer
+      });
+      if (["review", "practice"].includes(mode)) {
+        if (gaps.length) window.StudyJournal?.recordAttempt({
+          ...topic, outcome: "review-gap", question: mode === "practice" ? practice.question : lesson.prompt,
+          detail: gaps.map(gap => gap.criterion + " " + gap.feedback).join(" ")
+        });
+        else window.StudyJournal?.recordAttempt({
+          ...topic, outcome: "correct", question: mode === "practice" ? practice.question : lesson.prompt, detail: result.answer
+        });
+      }
+      status.textContent = result.codexMatches ? "Response ready · " + result.codexMatches + " relevant Codex chat entries in context." : "Response ready.";
       renderResponse(result, mode);
+      if (mode === "followup") {
+        practice = { context: currentContext, question: result.answer };
+        action.value = "practice";
+        input.value = "";
+      }
+      if (mode === "recap") {
+        const next = element("button", "Test me on this topic");
+        next.type = "button";
+        next.onclick = () => {
+          action.value = "followup";
+          update();
+          form.requestSubmit();
+        };
+        output.append(next);
+      }
+      if (mode === "ask") {
+        const stuck = element("button", "I’m still stuck on this");
+        stuck.type = "button";
+        stuck.onclick = () => {
+          window.StudyJournal?.recordAttempt({ ...topic, outcome: "stuck", question: submission, detail: submission });
+          stuck.disabled = true;
+          status.textContent = "Added to the review queue.";
+        };
+        output.append(stuck);
+      }
     } catch (error) {
       if (current === revision && error.name !== "AbortError") status.textContent = error.message;
     } finally {
@@ -232,5 +320,10 @@
         update();
       }
     }
+  });
+  if (requestedTopic) void window.StudyJournal?.ready.then(() => {
+    openingTopic = window.StudyJournal.topic(requestedTopic);
+    if (openingTopic) void open(undefined, undefined, launch, true);
+    else requestedTopic = "";
   });
 })();

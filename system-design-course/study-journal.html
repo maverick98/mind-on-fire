@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study journal | Mind on Fire</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="study-journal.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main">
+    <p><a href="index.html#home">Mind on Fire curriculum</a> · <a href="study-account.html">Study account</a></p>
+    <h1>Study journal</h1>
+    <p id="journal-signed-out" hidden><a href="study-account.html">Sign in or register</a> to track your progress.</p>
+    <p>Pick up where you left off and practice concepts you missed.</p>
+    <section class="panel" aria-labelledby="study-totals">
+      <h2 id="study-totals">Study activity</h2>
+      <dl><dt>Today</dt><dd id="journal-today"></dd><dt>Last seven days</dt><dd id="journal-week"></dd><dt>Reviews due</dt><dd id="journal-due"></dd></dl>
+      <p>Time is estimated from foreground course pages and pauses after five minutes of inactivity.</p>
+    </section>
+    <section class="panel" aria-labelledby="study-review">
+      <h2 id="study-review">Topics and reviews</h2>
+      <label for="journal-search">Find a studied topic or mistake</label>
+      <input id="journal-search" type="search">
+      <p id="journal-no-matches" hidden>No matching topics.</p>
+      <p id="journal-empty-topics">Ask the tutor or answer an interview question to start building your review history.</p>
+      <ul id="journal-topics"></ul>
+    </section>
+    <section class="panel" aria-labelledby="study-preferences">
+      <h2 id="study-preferences">Tutor preferences</h2>
+      <form id="journal-preferences">
+        <label for="journal-style">Explanation style</label>
+        <select id="journal-style"><option value="worked">Worked examples</option><option value="principles">First principles</option><option value="socratic">One guiding question at a time</option><option value="concise">Concise explanation</option></select>
+        <label for="journal-pace">Practice difficulty</label>
+        <select id="journal-pace"><option value="adaptive">Adapt to recorded gaps</option><option value="steady">Stay at the lesson’s level</option><option value="harder">Use harder scenarios</option></select>
+        <button type="submit">Save preferences</button>
+        <button type="button" id="journal-export">Export journal as JSON</button>
+      </form>
+      <p id="journal-status" role="status"></p>
+    </section>
+    <section class="panel" aria-labelledby="study-sessions">
+      <h2 id="study-sessions">Study sessions</h2>
+      <p>Sessions start when you open the course. A new session starts after 30 minutes away. If the browser closes unexpectedly, the journal shows the last activity time.</p>
+      <p id="journal-empty-sessions">Your recent sessions will appear here.</p>
+      <ul id="journal-sessions"></ul>
+      <h3>Sign-in history</h3>
+      <p id="journal-empty-signins">Sign-in and sign-out times will appear here.</p>
+      <ul id="journal-signins"></ul>
+    </section>
+    <section class="panel" aria-labelledby="study-daily">
+      <h2 id="study-daily">Daily activity</h2>
+      <p id="journal-empty-days">Your activity will appear here as you study.</p>
+      <ul id="journal-days"></ul>
+    </section>
+  </main>
+</body>
+</html>

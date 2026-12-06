@@ -3,17 +3,13 @@
 const main = document.querySelector("main");
 const lessons = modules.flatMap((module) => module.lessons.map((item) => ({ ...item, module: module.title })));
 const storageKey = "system-design-lecture-series-v1";
+let browserKey = storageKey;
 let storageAvailable = true;
 let progress = {};
-try {
-  progress = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
-} catch {
-  storageAvailable = false;
-}
 
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(progress));
+    localStorage.setItem(browserKey, JSON.stringify(progress));
   } catch {
     storageAvailable = false;
     document.querySelector("#storage-status").textContent = "Progress is available for this session. Export it before closing.";
@@ -351,6 +347,12 @@ function showLesson(id) {
       "Progress is available for this session. Export it from Assessment before closing.";
   }
 
+  const recordPractice = (part, correct, question, detail) => {
+    const references = [...main.querySelectorAll(".readings a")].map(link => ({ href: link.href, title: link.textContent }));
+    window.StudyJournal?.recordAttempt({ id: "lesson:" + id + ":" + part, label: item.title + " · " + part,
+      lesson: "index.html" + linkOf(id), references, outcome: correct ? "correct" : "miss", question, detail });
+  };
+
   if (state.concept && state.numeric) get("#daily-feedback").textContent = "Concept and calculation previously passed.";
   if (state.transfer) get("#fresh-feedback").textContent = "Transfer previously passed.";
 
@@ -361,6 +363,8 @@ function showLesson(id) {
     const numeric = equal(get("#numeric").valueAsNumber, modelValue(model, model.start));
     state.concept ||= concept;
     state.numeric ||= numeric;
+    recordPractice("Concept", concept, quiz.question, concept ? "" : quiz.repair);
+    recordPractice("Calculation", numeric, model.variable, numeric ? "" : model.derivation);
     get("#daily-feedback").innerHTML = `<strong>${concept ? "Concept correct." : e(quiz.repair)}</strong> ` +
       (numeric ? "Calculation correct." : e("Revisit " + modelFormula(model, model.start) + ". " + model.derivation)) +
       (!concept && idOf(sameTopic) !== id ? ` <a href="${linkOf(idOf(sameTopic))}">Review the module’s opening lesson</a>.` : "");
@@ -371,6 +375,7 @@ function showLesson(id) {
     event.preventDefault();
     const correct = equal(get("#transfer-number").valueAsNumber, modelValue(model, transfer));
     state.transfer ||= correct;
+    recordPractice("Transfer", correct, model.variable, correct ? "" : model.derivation);
     get("#fresh-feedback").textContent = correct ? "Transfer correct." :
       "Use the same rule with the new input. Set the slider to " + transfer + " to study the substitution.";
     save();
@@ -443,8 +448,17 @@ function route() {
     window.scrollTo(0, 0);
   }
   main.focus({ preventScroll: true });
+  window.dispatchEvent(new Event("study-page-ready"));
 }
 
-window.addEventListener("hashchange", route);
-if (location.hash === "#main") history.replaceState(null, "", "#home");
-route();
+void (window.StudyJournal?.ready || Promise.resolve()).then(() => {
+  browserKey = window.StudyJournal?.storageKey(storageKey) || storageKey;
+  try {
+    progress = JSON.parse(localStorage.getItem(browserKey) || "{}") || {};
+  } catch {
+    storageAvailable = false;
+  }
+  window.addEventListener("hashchange", route);
+  if (location.hash === "#main") history.replaceState(null, "", "#home");
+  route();
+});

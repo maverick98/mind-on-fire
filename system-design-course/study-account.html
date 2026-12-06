@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study account | Mind on Fire</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="study-journal.js"></script>
+  <script defer src="study-account.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main">
+    <p><a href="index.html#home">Mind on Fire curriculum</a> · <a href="study-journal.html">Study journal</a></p>
+    <h1>Study account</h1>
+    <p>Your account and study history are stored on this computer.</p>
+    <p id="account-status" role="status">Loading account…</p>
+    <section id="account-options" class="panel" hidden>
+      <h2 id="account-form-title">Sign in</h2>
+      <form id="account-form">
+        <label for="account-name">Username</label>
+        <input id="account-name" name="username" autocomplete="username" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,31}" maxlength="32" required>
+        <p>Use 3 to 32 letters, numbers, hyphens, or underscores. Start with a letter or number.</p>
+        <div id="account-recovery-field" hidden>
+          <label for="account-recovery-input">Recovery code</label>
+          <input id="account-recovery-input" name="recoveryCode" autocomplete="off" maxlength="32" spellcheck="false">
+        </div>
+        <label id="account-password-label" for="account-password">Password</label>
+        <input id="account-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
+        <p>Use 12 to 128 characters.</p>
+        <button id="account-submit" type="submit">Sign in</button>
+      </form>
+      <p>
+        <button id="show-login" type="button" hidden>Back to sign-in</button>
+        <button id="show-register" type="button">Register</button>
+        <button id="show-reset" type="button">Forgot password?</button>
+      </p>
+    </section>
+    <section id="account-active" class="panel" hidden>
+      <h2 id="account-user"></h2>
+      <p><a href="study-journal.html">Open your study journal</a></p>
+      <button id="account-logout" type="button">Sign out</button>
+    </section>
+    <section id="account-recovery" class="panel" hidden>
+      <h2>Save your recovery code</h2>
+      <p>Keep this code somewhere you can find it if you forget your password. It is shown here once and is replaced when you reset your password.</p>
+      <p><code id="account-recovery-code"></code></p>
+      <button id="account-recovery-done" type="button">I saved my recovery code</button>
+    </section>
+  </main>
+</body>
+</html>
