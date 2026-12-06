@@ -10,7 +10,7 @@ const categories = [
   ["biology", "Biology"],
   ["general-science", "Earth and general science"],
   ["cs", "Computer Science"],
-  ["software", "Software Engineering and System Design"],
+  ["software", "Software Engineering"],
   ["ml", "Machine learning", "Artificial Intelligence"],
   ["dl", "Deep learning", "Artificial Intelligence"],
   ["data-science", "Data science", "Artificial Intelligence"],
