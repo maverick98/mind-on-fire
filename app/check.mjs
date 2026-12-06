@@ -724,6 +724,35 @@ try {
   await page.reload();
   assert.match(await page.locator("#design-replay").inputValue(), /downstream response/);
 
+  await page.goto(base + "/quantum-physics.html#postulates");
+  const quantum = page.locator(".chapter-section");
+  assert.equal(await quantum.count(), 21);
+  assert.equal(await page.locator("math annotation[encoding=\"application/x-tex\"]").count(), 21);
+  assert.equal(await page.locator("code.language-python").count(), 21);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.equal((await context.request.get(base + "/study-pdf/shankar-quantum.pdf", { headers: { Range: "bytes=0-4" } })).status(), 206);
+  await page.locator("#postulates").getByRole("link", { name: "Practice this chapter" }).click();
+  assert.equal(await page.locator("#interview-mode").inputValue(), "postulates");
+  await page.locator("#interview-form input[value=\"1\"]").check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("heading", { name: "Review this answer" }).waitFor();
+  assert.match(await page.locator(".interview-feedback").textContent(), /off-block terms/);
+  assert.equal(await page.locator(".interview-feedback a[href$=\"#page=155\"]").count(), 1);
+  assert.equal(await page.locator(".interview-feedback a[href=\"quantum-physics.html#lab-postulates\"]").count(), 1);
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.match(await page.locator(".interview-level").textContent(), /Follow-up on .*Preparation, measurement/);
+  await page.evaluate(() => window.StudyJournal.ready);
+  const quantumJournal = await (await context.request.get(base + "/api/study-journal")).json();
+  assert.equal(quantumJournal.state.topics["interview:quantum:postulates"].context, "quantum-physics.html#postulates");
+  await page.goto(base + "/quantum-physics.html#dirac-equation");
+  await page.locator("#answer-dirac-equation").fill("The alpha and beta matrices must anticommute because the square has a sum of both matrix products.");
+  await page.locator("#dirac-equation").getByRole("button", { name: "Review with tutor" }).click();
+  await page.locator("#course-tutor").getByText(/Local model/).waitFor();
+  assert.equal(await page.locator("#tutor-context").inputValue(), "design-quantum-dirac-equation");
+  await page.getByRole("button", { name: "Send to tutor" }).click();
+  await page.locator("#tutor-output").getByText("Provisional rubric review").waitFor();
+  assert.equal(await page.locator("#tutor-output a[href^=\"https://davidtong.org/\"][href$=\"#page=10\"]").count(), 1);
+
   demo = spawn(process.execPath, [fileURLToPath(new URL("../content/examples/load-balancer/demo.mjs", import.meta.url)), "0"]);
   const [startup] = await Promise.race([
     once(demo.stdout, "data"),

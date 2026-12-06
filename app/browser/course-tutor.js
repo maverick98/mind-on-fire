@@ -89,7 +89,8 @@
 
   function link(label, href, newTab = false) {
     const url = new URL(href, location.origin);
-    if (url.origin !== location.origin || !["http:", "https:"].includes(url.protocol)) return element("span", label);
+    const externalReading = newTab && url.protocol === "https:" && url.pathname.endsWith(".pdf");
+    if (!externalReading && (url.origin !== location.origin || !["http:", "https:"].includes(url.protocol))) return element("span", label);
     const node = element("a", label);
     node.href = url.href;
     if (newTab) {

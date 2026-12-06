@@ -49,12 +49,14 @@ function nextInterviewCard(interviewCards, state, review = false) {
 }
 
 function interviewReviewLinks(key, skill, study = {}) {
-  const { lesson, section, source, pdf, lessonHref, lessonTitle, pdfFile, pdfPage, pdfTitle } = { ...skill, ...study };
+  const { lesson, section, source, pdf, lessonHref, lessonTitle, labHref, pdfFile, pdfHref, pdfPage, pdfTitle, publisherHref, publisherPages } = { ...skill, ...study };
   if (lessonHref) {
+    const reading = pdfHref || "study-pdf/" + pdfFile + ".pdf#page=" + pdfPage;
     return `<ul class="readings">
       <li><a href="${e(lessonHref)}">${e(lessonTitle)}</a></li>
-      <li><a href="study-pdf/${e(pdfFile)}.pdf#page=${e(pdfPage)}" target="_blank" rel="noopener">${e(pdfTitle)} · PDF p. ${e(pdfPage)}</a></li>
-      <li><a href="${e(interviews[key].back)}">Run the hands-on labs</a></li>
+      <li><a href="${e(reading)}" target="_blank" rel="noopener">${e(pdfTitle)} · PDF p. ${e(pdfPage)}</a></li>
+      ${publisherHref ? `<li><a href="${e(publisherHref)}" target="_blank" rel="noopener noreferrer">Shankar publisher chapter · print pp. ${e(publisherPages)}</a></li>` : ""}
+      <li><a href="${e(labHref || interviews[key].back)}">Run the hands-on labs</a></li>
     </ul>`;
   }
   const [sourceTitle, sourceUrl] = trackSources[source];
@@ -100,6 +102,15 @@ function showInterview(key) {
 
   const mode = document.querySelector("#interview-mode");
   const area = document.querySelector("#interview-question");
+  const requestedSkill = key === "quantum" && new URLSearchParams(location.search).get("topic");
+  if (skills.some(skill => skill.id === requestedSkill) && requestedSkill !== state.mode) {
+    state.mode = requestedSkill;
+    state.activeId = nextInterviewCard(interviewCards, state)?.id;
+    state.review = !state.activeId;
+    if (state.review) state.activeId = nextInterviewCard(interviewCards, state, true)?.id;
+    state.finished = !state.activeId;
+    delete state.feedback;
+  }
   if (!state.activeId && !state.finished) state.activeId = nextInterviewCard(interviewCards, state)?.id;
   mode.value = state.mode;
 
@@ -137,7 +148,8 @@ function showInterview(key) {
           <p><strong>Your answer.</strong> ${e(question.options[pending.choice][0])}</p>
           ${pending.choice ? `<p><strong>Where the reasoning breaks.</strong> ${e(question.options[pending.choice][1])}</p>
             <p><strong>Best answer.</strong> ${e(question.options[0][0])}</p>` : ""}
-          <p>${e(question.rationale)}</p><p><strong>Practical tradeoff.</strong> ${e(question.application)}</p>
+          ${!pending.choice || question.rationale !== question.options[pending.choice][1] ? `<p>${e(question.rationale)}</p>` : ""}
+          ${question.application ? `<p><strong>Practical tradeoff.</strong> ${e(question.application)}</p>` : ""}
           <h3>${pending.choice ? "Study before the follow-up" : "Read deeper"}</h3>
           ${interviewReviewLinks(key, skill, question.study)}
           <button type="button" id="interview-next">Next question</button>
@@ -156,7 +168,7 @@ function showInterview(key) {
         render("#interview-result");
         const references = [...area.querySelectorAll(".interview-feedback a")].map(link => ({ href: link.href, title: link.textContent }));
         window.StudyJournal?.recordAttempt({ id: "interview:" + key + ":" + skill.id, label: skill.title || question.title,
-          lesson: skill.lessonHref || references[0]?.href, references, outcome: choice ? "miss" : "correct",
+          context: skill.lessonHref, lesson: skill.lessonHref || references[0]?.href, references, outcome: choice ? "miss" : "correct",
           question: question.prompt, detail: choice ? question.options[choice][1] : question.rationale });
       };
       const next = area.querySelector("#interview-next");

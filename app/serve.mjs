@@ -38,6 +38,7 @@ const courseFiles = [
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
   "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "production-design.html",
   "engineering-math.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
+  "quantum-physics.html", "quantum-practice.js",
   "codex-study-path.html",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
   "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",

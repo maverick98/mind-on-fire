@@ -99,7 +99,8 @@ export function buildTutorContexts(directory, studyPdfs) {
     "ai-production-lab.html": chapterEntries[10][0].pdfs,
     "physical-limits.html": [page("p2", 31, "Networking")],
     "engineering-math.html": [page("p", 316, "Performance and queueing")],
-    "quantum-mechanics.html": [{ title: "IIT Madras quantum physics · probability amplitudes", page: 8, href: "/study-pdf/quantum.pdf#page=8" }],
+    "quantum-physics.html": [],
+    "quantum-mechanics.html": [{ title: "Shankar · quantum postulates, print p. 115", page: 127, href: "/study-pdf/shankar-quantum.pdf#page=127" }],
     "runtime-networking.html": [page("p2", 31, "Networking"), page("p", 166, "Clients and services")],
     "frameworks-persistence.html": [page("d", 243, "Transactions")],
     "java-enterprise.html": [page("d", 243, "Transactions"), page("2", 97, "Distributed message queues")],
@@ -121,13 +122,23 @@ export function buildTutorContexts(directory, studyPdfs) {
       }).replace(/\s+/g, " ").trim();
   }
 
-  function localPdfs(html) {
+  function externalPdf(href) {
+    if (!href) return false;
+    try {
+      const url = new URL(href);
+      return url.protocol === "https:" && !url.port && !url.username && !url.password &&
+        url.pathname.endsWith(".pdf") && ["ocw.mit.edu", "davidtong.org", "www.southampton.ac.uk"].includes(url.hostname);
+    } catch { return false; }
+  }
+
+  function coursePdfs(html) {
     return [...html.matchAll(/<a href="([^"#]+)#page=([1-9]\d*)"[^>]*>([^]*?)<\/a>/g)].flatMap(([, href, number, title]) => {
       const viewerPage = Number(number);
       const alias = /^study-pdf\/([a-z\d-]+)\.pdf$/.exec(href)?.[1];
       const original = href.startsWith("../") && rootBookNames.has(decodeURIComponent(href.slice(3)));
-      return (alias && studyPdfs.has(alias)) || original ?
-        [{ href: "/" + href.replace(/^\.\.\//, "") + "#page=" + viewerPage, page: viewerPage,
+      const external = externalPdf(href);
+      return (alias && studyPdfs.has(alias)) || original || external ?
+        [{ href: (external ? href : "/" + href.replace(/^\.\.\//, "")) + "#page=" + viewerPage, page: viewerPage,
           title: plain(title).replace(/ · PDF p\. \d+|, PDF p\. \d+/g, "") }] : [];
     });
   }
@@ -138,7 +149,7 @@ export function buildTutorContexts(directory, studyPdfs) {
       if (!heading || ["practice", "lab"].includes(id)) continue;
       const title = plain(heading);
       const route = "/" + file + "#" + id;
-      const pdfs = localPdfs(block);
+      const pdfs = coursePdfs(block);
       const readings = pdfs.length ? pdfs : fallback.map(ref => ({ ...ref, title: "Background · " + ref.title }));
       add(file + "#" + id, title, plain(block), [pair(title, route, readings)], [guideRoutes, file]);
     }
@@ -147,10 +158,10 @@ export function buildTutorContexts(directory, studyPdfs) {
   function interviewReference(key, skill) {
     if (skill.lessonHref) {
       const known = contexts.get(skill.lessonHref);
-      if (!known || !studyPdfs.has(skill.pdfFile)) return null;
+      if (!known || (!studyPdfs.has(skill.pdfFile) && !externalPdf(skill.pdfHref))) return null;
       return pair(skill.lessonTitle, "/" + skill.lessonHref, [{
         title: skill.pdfTitle, page: skill.pdfPage,
-        href: "/study-pdf/" + skill.pdfFile + ".pdf#page=" + skill.pdfPage
+        href: skill.pdfHref || "/study-pdf/" + skill.pdfFile + ".pdf#page=" + skill.pdfPage
       }]);
     }
     const root = key + "-" + String(skill.lesson).padStart(2, "0");

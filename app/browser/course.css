@@ -60,6 +60,8 @@ button:disabled { opacity: .55; cursor: default; }
 .interview-level { color: var(--muted); font-weight: 650; }
 .interview-feedback { border-top: 1px solid var(--line); padding-top: 1rem; }
 #interview-mode { max-width: 100%; font: inherit; margin: .25rem .5rem; }
+.quantum-equation { max-width: 100%; overflow-x: auto; padding-block: .5rem; }
+.quantum-equation math { font-size: 1.12rem; }
 .textbook-chapter .chapter-section p { max-width: 76ch; font-size: 1.05rem; line-height: 1.72; }
 .equation { max-width: 100%; overflow-x: auto; padding-block: .45rem; margin-block: .4rem .8rem; }
 .equation math { font-size: 1.12rem; }

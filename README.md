@@ -42,6 +42,10 @@ To connect a Codex chat, add a `codexTranscript` property to your ignored `mind-
 
 Open [Chat feed](http://127.0.0.1:8792/chat-feed.html) to read your connected Codex chats or import a ChatGPT shared link, a chat export, or a pasted transcript. A shared link imports the visible text the sharing page exposes. If it only shows a preview or requires sign-in, paste the conversation or upload its export. Imports stay in the signed-in learner’s local SQLite data. The journal picks up recognized study questions and schedules quizzes.
 
+## Study Quantum Physics
+
+Open [Quantum Physics](http://127.0.0.1:8792/quantum-physics.html) for 21 lectures following R. Shankar’s *Principles of Quantum Mechanics*, second edition. Each lecture has a worked example, a Python lab, a written defense with tutor review, adaptive practice, and targeted reading. Put the local scan at `Library/Physics/Quantum Mechanics/qm_shankar.pdf` if it is not already in the library. The scan in this setup ends its main text at chapter 15. Chapters 16–21 include Shankar’s printed page references through the publisher and exact pages in open supplementary PDFs.
+
 ## Choose what to study next
 
 After sign-in, **Study next** promotes links to the relevant lesson, tutor review, or lab. Missed practice and due reviews rise to the top. One spot is reserved for curriculum coverage when there is a unit to revisit or practice. The home page flags a visited unit as neglected after 14 days without recorded activity. Opening a page records a visit. Results from practice drive review spacing and provide evidence of understanding. **Study workspace** groups the journal, assessment, career plan, chat feed, library, and account and shows relevant activity where available.

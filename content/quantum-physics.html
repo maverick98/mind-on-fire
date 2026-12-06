@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quantum Physics · Mind on Fire</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="study-journal.js"></script>
+  <script defer src="course-tutor.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner">
+  <a class="wordmark" href="index.html#home">Mind on Fire</a>
+  <nav aria-label="Course navigation">
+    <a href="index.html#home">Curriculum</a>
+    <a href="#lectures">Lectures</a>
+    <a href="index.html#quantum-interview">Adaptive practice</a>
+    <a href="study-journal.html">Study journal</a>
+  </nav>
+</div></header>
+<main class="frame" id="main"><article class="textbook-chapter">
+<header class="lesson-heading">
+  <h1>Quantum Physics</h1>
+  <p>Twenty-one lectures alongside R. Shankar’s <cite>Principles of Quantum Mechanics</cite>, second edition. Work through the argument, predict a result, and test it in a reproducible model.</p>
+  <div class="actions"><a class="button" href="#mathematical-tools">Start lecture 1</a> <a href="index.html#quantum-interview">Take an adaptive diagnostic</a></div>
+</header>
+<div class="panel">
+  <h2>How to study this path</h2>
+  <ol>
+    <li>Predict the outcome of the worked problem before revealing it. Keep track of what your assumptions allow you to measure.</li>
+    <li>Run the Python 3 lab without extra packages. Change one input, make a prediction, and explain any failed check.</li>
+    <li>Write a defense before opening the rubric. Use the local tutor for feedback or work through the adaptive questions without a model. A miss gives a correction and another question on the same idea.</li>
+    <li>Use the Study journal for recall and spaced review. Open the linked book pages when you want a proof, a more general case, or further exercises.</li>
+  </ol>
+  <p><a href="engineering-math.html#linear-algebra">Linear algebra refresher</a> · <a href="engineering-math.html">Probability and calculus</a> · <a href="quantum-mechanics.html">Connections to devices, computation, and cryptography</a></p>
+</div>
+<nav class="panel" id="lectures" aria-label="Quantum physics lectures">
+  <h2>Lectures</h2>
+  <p><a href="study-pdf/shankar-quantum.pdf#page=11">Local Shankar contents · PDF p. 11</a>. The local viewer numbers differ from the printed pages. The scan jumps from printed p. 427 to the appendix. For lectures 16–21, use the publisher chapter references and the supplementary PDFs linked in each lecture.</p>
+  <h3>States, mechanics, and dynamics</h3>
+  <ol start="1">
+    <li><a href="#mathematical-tools">The mathematics of quantum states</a></li>
+    <li><a href="#classical-mechanics">Actions, Hamiltonians, and canonical variables</a></li>
+    <li><a href="#interference">Why classical probabilities fail</a></li>
+    <li><a href="#postulates">Preparation, measurement, and time evolution</a></li>
+    <li><a href="#one-dimensional-models">Bound states, probability current, and scattering</a></li>
+    <li><a href="#classical-limit">From Ehrenfest dynamics to classical trajectories</a></li>
+    <li><a href="#oscillator">The harmonic oscillator and quantized modes</a></li>
+  </ol>
+  <h3>Propagators, symmetry, and atoms</h3>
+  <ol start="8">
+    <li><a href="#real-time-paths">Real-time path integrals and propagators</a></li>
+    <li><a href="#uncertainty">Uncertainty as geometry in Hilbert space</a></li>
+    <li><a href="#many-particle-systems">Composite systems and identical particles</a></li>
+    <li><a href="#symmetries">Symmetry, generators, parity, and time reversal</a></li>
+    <li><a href="#angular-momentum">Rotations, angular momentum, and central forces</a></li>
+    <li><a href="#hydrogen">The Coulomb spectrum and atomic structure</a></li>
+    <li><a href="#spin">Spin, Stern–Gerlach measurements, and precession</a></li>
+    <li><a href="#coupled-angular-momenta">Angular-momentum addition and transition rules</a></li>
+  </ol>
+  <h3>Approximation, scattering, and relativistic theory</h3>
+  <ol start="16">
+    <li><a href="#variational-wkb">Variational bounds and semiclassical tunneling</a></li>
+    <li><a href="#stationary-perturbation">Energy shifts, mixing, and degeneracy</a></li>
+    <li><a href="#driven-transitions">Driven transitions and finite-time resonance</a></li>
+    <li><a href="#scattering">Cross sections, the Born approximation, and partial waves</a></li>
+    <li><a href="#dirac-equation">Relativistic spinors and the Dirac equation</a></li>
+    <li><a href="#euclidean-paths">Imaginary time, instantons, and path-integral extensions</a></li>
+  </ol>
+</nav>
+
+<section class="panel chapter-section" id="mathematical-tools">
+  <h2>1. The mathematics of quantum states</h2>
+  <p>Start with a two-dimensional complex vector space. A physical pure state is a normalized ray: multiplying the entire ket by a phase leaves every probability unchanged. A bra uses complex conjugation. The components of a ket depend on the orthonormal basis, while its norm and physical transition probabilities do not. A projector onto a normalized vector u acts by taking the overlap with u and multiplying that scalar by u.</p>
+  <p>A Hermitian matrix has real eigenvalues and an orthonormal eigenbasis, with arbitrary basis choices inside degenerate eigenspaces. To see why different eigenvalues imply orthogonality, evaluate ⟨u|Av⟩ first by acting on v and then by moving A to the bra. The difference of the eigenvalues times the overlap vanishes. In finite dimensions, exponentiating a Hermitian matrix with a purely imaginary coefficient gives a unitary operator. Diagonalize it, exponentiate the eigenvalues, and transform back.</p>
+  <p>In L², square-integrable functions are compared by an integral inner product. Plane waves and position delta kets are generalized eigenvectors, so use integrals and wave packets when computing normalizable state probabilities. For differential operators, Hermiticity as an algebraic formula is insufficient. The allowed boundary conditions and domain are part of the operator.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>P</mi><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><mo>⟨</mo><mi>ψ</mi><mo>|</mo><msub><mi>P</mi><mi>a</mi></msub><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>,</mo><mspace width="2em"/><msup><mi>U</mi><mo>†</mo></msup><mi>U</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">P(a)=\langle\psi|P_a|\psi\rangle,\qquad U^\dagger U=I</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> A state is (1,i)/√2. Compare the + detector before and after changing the second component to 1, then compare with multiplying the whole state by i.</p>
+  <details><summary>Reveal the worked example</summary><p>Prepare ψ = (1,i)/√2 and measure in the ± basis. The + overlap is (1+i)/2 and the − overlap is (1−i)/2. Both probabilities are 1/2. Changing the relative phase i to 1 makes the + outcome certain. Changing a global phase never alters either probability.</p></details>
+  <h3 id="lab-mathematical-tools">Hands-on lab</h3>
+  <p>Verify conjugation and phase invariance. Replace i by 1, then remove conjugation from the overlap and try a complex test basis.</p>
+  <pre><code class="language-python">from math import sqrt, isclose
+u = (1/sqrt(2), 1/sqrt(2))
+psi = (1/sqrt(2), 1j/sqrt(2))
+overlap = lambda a, b: sum(x.conjugate()*y for x, y in zip(a, b))
+assert isclose(abs(overlap(u, psi))**2, .5)
+assert isclose(abs(overlap(u, tuple(1j*z for z in psi)))**2, .5)
+assert isclose(abs(overlap(psi, psi)), 1)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>An instrument reports one outcome for a rank-two eigenspace. How do you compute its probability without choosing a preferred basis within the eigenspace?</p>
+  <label for="answer-mathematical-tools">Your written answer</label>
+  <textarea id="answer-mathematical-tools" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-mathematical-tools" data-tutor-answer="answer-mathematical-tools">Review with tutor</button> <a href="index.html?topic=mathematical-tools#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Use the projector onto the eigenspace and square the norm of the projected ket.</li>
+    <li>Explain invariance under unitary mixing within the subspace.</li>
+    <li>Distinguish outcome probabilities from probabilities for a finer measurement.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=15" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 1 · PDF p. 15</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=44" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 30 · PDF p. 44</a></li>
+  </ul>
+  <p><a href="#lectures">All lectures</a> · <a href="#classical-mechanics">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="classical-mechanics">
+  <h2>2. Actions, Hamiltonians, and canonical variables</h2>
+  <p>A trajectory is stationary when every small variation with fixed endpoints leaves the action unchanged to first order. Vary the coordinates in the integral of L, integrate the velocity variation by parts, and discard the endpoint term only because your trial variations vanish there. The remaining arbitrary variation gives the Euler–Lagrange equations. Stationary includes saddle points.</p>
+  <p>Switch descriptions using p = ∂L/∂q̇ and H = p q̇ − L when the velocity–momentum relation can be inverted. In phase space a state needs both q and p. Differentiating H gives Hamilton’s equations and the time evolution of any observable via its Poisson bracket with H plus its explicit time derivative. Canonical transformations preserve those brackets.</p>
+  <p>The absence of a coordinate from L implies conservation of its canonical momentum. For two interacting particles with V depending only on separation, the center of mass is free and relative dynamics uses the reduced mass. In an electromagnetic vector potential A the canonical momentum contains qA, while the kinetic momentum is m v. A gauge change can shift the canonical coordinates while the observed motion stays unchanged.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>S</mi><mo>=</mo><msubsup><mo>∫</mo><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow><mrow><msub><mi>t</mi><mi>f</mi></msub></mrow></msubsup><mi>L</mi><mspace width=".17em"/><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="2em"/><mi>δ</mi><mi>S</mi><mo>=</mo><mn>0</mn><mo>⟹</mo><mfrac><mrow><mi>d</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mover accent="true"><mi>q</mi><mo>˙</mo></mover></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>L</mi></mrow><mrow><mi>∂</mi><mi>q</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">S=\int_{t_i}^{t_f} L\,dt,\qquad\delta S=0\Longrightarrow\frac{d}{dt}\frac{\partial L}{\partial\dot q}=\frac{\partial L}{\partial q}</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Write both Hamilton equations for a mass on an ideal spring. What quantity would drift if an external force did work?</p>
+  <details><summary>Reveal the worked example</summary><p>For L = m q̇²/2 − kq²/2, p = m q̇ and H = p²/(2m)+kq²/2. Hamilton gives q̇=p/m and ṗ=−kq. Thus q̈=−kq/m. The terms in dH/dt cancel. An explicitly driven spring can exchange energy with the driver.</p></details>
+  <h3 id="lab-classical-mechanics">Hands-on lab</h3>
+  <p>Evolve the oscillator with explicit Euler and with a momentum-first symplectic Euler step. Compare bounded energy oscillation to accumulating drift.</p>
+  <pre><code class="language-python">def energy(symplectic, h=.05, steps=4000):
+    q, p = 1., 0.
+    for _ in range(steps):
+        p_next = p-h*q
+        q += h*(p_next if symplectic else p)
+        p = p_next
+    return (p*p+q*q)/2
+assert abs(energy(True)-.5) &lt; .04
+assert energy(False) &gt; 10
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A charged particle moves in a region with vector potential. Which momentum enters its kinetic energy and which is generated by differentiating the Lagrangian?</p>
+  <label for="answer-classical-mechanics">Your written answer</label>
+  <textarea id="answer-classical-mechanics" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-classical-mechanics" data-tutor-answer="answer-classical-mechanics">Review with tutor</button> <a href="index.html?topic=classical-mechanics#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Identify p = mv + qA.</li>
+    <li>Write H = (p − qA)²/(2m) + qφ.</li>
+    <li>Explain what changes under a gauge transformation and name a measurable invariant.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=88" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 75 · PDF p. 88</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=91" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 78 · PDF p. 91</a></li>
+  </ul>
+  <p><a href="#mathematical-tools">Previous lecture</a> · <a href="#interference">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="interference">
+  <h2>3. Why classical probabilities fail</h2>
+  <p>A particle counter registers localized hits. Across many trials the spatial histogram can exhibit wave interference. Separate what the detector observes from the rule that combines alternatives. For indistinguishable coherent routes, add complex amplitudes before squaring. For exclusive routes accompanied by perfectly distinguishable records, tracing over the record yields a mixture of the corresponding detector probabilities.</p>
+  <p>For paths with amplitudes a and b, the observed intensity includes a cross term. Put a path marker into state A for one alternative and B for the other. The cross term is weighted by ⟨A|B⟩. Orthogonal marker states suppress interference in unconditioned measurements even if nobody checks the marker. Overlap between the marker states allows partial visibility. The path weights and marker overlaps must describe the state arriving at the detector.</p>
+  <p>Photons have E = ℏω and p = ℏk in vacuum. De Broglie associated wave number with matter momentum through p = ℏk. Doubling particle momentum halves its wavelength. The phase from path geometry then changes, which shifts interference fringes. A very broad energy distribution can wash out fringes through averaging even in a model without a path marker.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>I</mi><mo>=</mo><mo>|</mo><mi>a</mi><msup><mo>|</mo><mn>2</mn></msup><mo>+</mo><mo>|</mo><mi>b</mi><msup><mo>|</mo><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>Re</mi><mo>(</mo><msup><mi>a</mi><mo>*</mo></msup><mi>b</mi><mo>⟨</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>⟩</mo><mo>)</mo></mrow><annotation encoding="application/x-tex">I=|a|^2+|b|^2+2\operatorname{Re}(a^*b\langle A|B\rangle)</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> A balanced interferometer has equal arm amplitudes and phase difference π. Predict the dark-port probability with and without a perfect which-path record.</p>
+  <details><summary>Reveal the worked example</summary><p>In a balanced two-port interferometer the first output amplitude is (1+eⁱᵠ)/2 when the two marker states coincide. The probability is (1+cos ϕ)/2. At phase π the output is dark. Orthogonal records give 1/2 at both ports, including at π.</p></details>
+  <h3 id="lab-interference">Hands-on lab</h3>
+  <p>Sweep the phase and marker overlap. Confirm that variation decreases continuously to zero as the records become distinguishable.</p>
+  <pre><code class="language-python">from math import cos, pi, isclose
+def port_probability(phase, overlap):
+    return (1 + overlap*cos(phase))/2
+assert isclose(port_probability(pi, 1), 0)
+assert isclose(port_probability(pi, 0), .5)
+assert isclose(port_probability(0, .3)-port_probability(pi, .3), .3)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A weak path marker reduces fringe visibility to 0.4 in a balanced ideal interferometer. Explain the inferred marker overlap and how to discriminate marking from phase jitter.</p>
+  <label for="answer-interference">Your written answer</label>
+  <textarea id="answer-interference" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-interference" data-tutor-answer="answer-interference">Review with tutor</button> <a href="index.html?topic=interference#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Relate balance and coherence to the magnitude of the marker overlap.</li>
+    <li>Describe phase-averaging as a separate mechanism.</li>
+    <li>Propose a control that changes the marker while monitoring phase stability.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=120" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 107 · PDF p. 120</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=123" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 110 · PDF p. 123</a></li>
+  </ul>
+  <p><a href="#classical-mechanics">Previous lecture</a> · <a href="#postulates">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="postulates">
+  <h2>4. Preparation, measurement, and time evolution</h2>
+  <p>Use the postulates as a prediction recipe. Start with the preparation, identify the observable and its spectral projectors, compute Born probabilities, and condition the state if a readout is actually selected. For an ideal projective measurement with outcome a, the conditional state is Pₐψ divided by its norm. Summing over unknown outcomes instead yields an ensemble with coherences between the measured blocks removed. Degenerate measurements require specifying the physical instrument if it resolves anything inside a block.</p>
+  <p>Closed-system time evolution satisfies the Schrödinger equation. A self-adjoint Hamiltonian makes the norm derivative vanish: the bra and ket derivatives contribute opposite terms. With a time-independent H, expand the initial state in its eigenbasis, multiply each component by its own phase, and recombine in the basis of the next measurement. If Hamiltonians at different times fail to commute, the ordering of time evolution matters.</p>
+  <p>Position wave functions are state components in a continuous basis. A position interval has probability ∫|ψ|²dx. A measurement of exactly one real point for a smooth normalizable density has zero probability. For momentum, use the Fourier transform with the corresponding ℏ and normalization convention. Distinguish a state that is stationary as a ray from an evolving superposition whose time-dependent expectations reveal relative phase.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>i</mi><mi>ℏ</mi><mspace width=".17em"/><msub><mi>∂</mi><mi>t</mi></msub><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>=</mo><mi>H</mi><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>,</mo><mspace width="2em"/><mi>U</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>H</mi><mi>t</mi><mo>/</mo><mi>ℏ</mi></mrow></msup></mrow><annotation encoding="application/x-tex">i\hbar\,\partial_t|\psi\rangle=H|\psi\rangle,\qquad U(t)=e^{-iHt/\hbar}</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Prepare an equal superposition of two energy eigenstates. Which readout reveals the changing relative phase, and which stays fixed?</p>
+  <details><summary>Reveal the worked example</summary><p>A two-level state starts in (|0⟩+|1⟩)/√2; energies are 0 and ℏω. After t the relative phase is e⁻ⁱωᵗ. The + probability is cos²(ωt/2). Direct energy measurements show 1/2 at every t, while the + measurement makes the phase visible.</p></details>
+  <h3 id="lab-postulates">Hands-on lab</h3>
+  <p>Test both readout bases at several times. Add equal energy to both levels and show the probabilities are unchanged.</p>
+  <pre><code class="language-python">from cmath import exp
+from math import isclose, pi
+def phase_readout(t, offset=0):
+    a, b = exp(-1j*offset*t), exp(-1j*(offset+1)*t)
+    return abs(a+b)**2/4, abs(b)**2/2
+assert isclose(phase_readout(pi)[0], 0, abs_tol=1e-12)
+assert isclose(phase_readout(.37, 8)[0], phase_readout(.37)[0])
+assert isclose(phase_readout(pi)[1], .5)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Predict a + basis readout after a phase delay with and without an unrecorded energy measurement in the middle.</p>
+  <label for="answer-postulates">Your written answer</label>
+  <textarea id="answer-postulates" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-postulates" data-tutor-answer="answer-postulates">Review with tutor</button> <a href="index.html?topic=postulates#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Compute the coherent result from relative phase.</li>
+    <li>Represent the unrecorded measurement as an incoherent mixture.</li>
+    <li>Compare both readouts at phase π and explain what information was lost.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=127" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 115 · PDF p. 127</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=155" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 143 · PDF p. 155</a></li>
+  </ul>
+  <p><a href="#interference">Previous lecture</a> · <a href="#one-dimensional-models">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="one-dimensional-models">
+  <h2>5. Bound states, probability current, and scattering</h2>
+  <p>For V constant the stationary Schrödinger equation has sinusoidal or exponential solutions according to the sign of E−V. Determine the allowed energies from boundary conditions and normalizability. In an infinite well on 0&lt;x&lt;L the endpoints force kL to be a positive integer multiple of π. In a finite well the external tails decay and the amplitudes and derivatives match across finite steps for constant mass. One-dimensional bound levels are nondegenerate under the usual regular potential assumptions: their constant Wronskian vanishes at infinity, leaving proportional solutions.</p>
+  <p>Subtract the complex conjugate Schrödinger equation multiplied by ψ from the original equation multiplied by ψ*. The real potential terms cancel. The product derivative becomes a continuity equation. For a plane wave A eⁱᵏˣ, its current is ℏk|A|²/m. At a step, compare transmitted current to incident current. Comparing amplitudes alone misses the velocity ratio. Reflection can occur even for E above a discontinuous step.</p>
+  <p>For E below a semi-infinite upward step, the acceptable transmitted-region wave is evanescent and has zero net stationary flux. A finite barrier instead allows a transmitted propagating wave past its second boundary. Decay inside the barrier reduces the transmission exponentially when the barrier is thick.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mi>∂</mi><mi>t</mi></msub><mo>|</mo><mi>ψ</mi><msup><mo>|</mo><mn>2</mn></msup><mo>+</mo><msub><mi>∂</mi><mi>x</mi></msub><mi>j</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2em"/><mi>j</mi><mo>=</mo><mfrac><mrow><mi>ℏ</mi></mrow><mrow><mi>m</mi></mrow></mfrac><mi>Im</mi><mo>(</mo><msup><mi>ψ</mi><mo>*</mo></msup><msub><mi>∂</mi><mi>x</mi></msub><mi>ψ</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">\partial_t|\psi|^2+\partial_x j=0,\qquad j=\frac{\hbar}{m}\operatorname{Im}(\psi^*\partial_x\psi)</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> At an upward step, the transmitted wave number is half the incident one. Derive the amplitude and flux fractions separately.</p>
+  <details><summary>Reveal the worked example</summary><p>For incident k and transmitted q=k/2, derivative and amplitude matching give r=(k−q)/(k+q)=1/3 and t=2k/(k+q)=4/3. R=1/9 and T=(q/k)|t|²=8/9. The transmitted amplitude exceeds one, while its flux fraction stays below one.</p></details>
+  <h3 id="lab-one-dimensional-models">Hands-on lab</h3>
+  <p>Check incident flux balance as transmitted q varies. Compare the correct transmitted fraction against the squared amplitude.</p>
+  <pre><code class="language-python">from math import isclose
+for q in [.001, .5, 1., 2.]:
+    k = 1.
+    r, t = (k-q)/(k+q), 2*k/(k+q)
+    reflection, transmission = r*r, q/k*t*t
+    assert isclose(reflection+transmission, 1)
+    if q == .5:
+        assert isclose(transmission, 8/9)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A barrier simulator reports T=1.78 for an upward potential step. Derive the correct value when q/k=1/2 and specify a regression invariant.</p>
+  <label for="answer-one-dimensional-models">Your written answer</label>
+  <textarea id="answer-one-dimensional-models" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-one-dimensional-models" data-tutor-answer="answer-one-dimensional-models">Review with tutor</button> <a href="index.html?topic=one-dimensional-models#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Match amplitudes and derivatives.</li>
+    <li>Convert each amplitude to a directional probability current.</li>
+    <li>Check R+T=1 and recover T=8/9.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=163" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 151 · PDF p. 163</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=179" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 167 · PDF p. 179</a></li>
+  </ul>
+  <p><a href="#postulates">Previous lecture</a> · <a href="#classical-limit">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="classical-limit">
+  <h2>6. From Ehrenfest dynamics to classical trajectories</h2>
+  <p>Ehrenfest relates the motion of quantum means to the Hamiltonian. Use the Heisenberg equation for x and p in a Hamiltonian p²/(2m)+V(x). The commutators give d⟨x⟩/dt=⟨p⟩/m and d⟨p⟩/dt=−⟨V′(x)⟩. A classical point obeys force evaluated at its position. Replacing the expectation of the force by the force at the mean is an approximation for a nonlinear force.</p>
+  <p>Expand V′ around μ=⟨x⟩. The linear correction averages to zero and the leading correction is V‴(μ) times the variance divided by two. For a harmonic potential the force is linear, so the means follow the classical equations even for broad or strongly nonclassical states. For a free Gaussian the center moves uniformly while the packet spreads. Agreement of the center alone does not track the full distribution.</p>
+  <p>A useful classical approximation needs a localized state on the spatial scale over which forces vary and a duration on which it stays localized. Large typical actions relative to ℏ help suppress many contributions by rapid phase cancellation, as seen in the path-integral treatment. Environmental decoherence can suppress observable interference but is a distinct mechanism with model-dependent timescales.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>m</mi><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>⟨</mo><mi>x</mi><mo>⟩</mo></mrow><mrow><mi>d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>−</mo><mo>⟨</mo><mi>V</mi><mo>&#x27;</mo><mo>(</mo><mi>x</mi><mo>)</mo><mo>⟩</mo></mrow><annotation encoding="application/x-tex">m\frac{d^2\langle x\rangle}{dt^2}=-\langle V&#x27;(x)\rangle</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Place a symmetric packet with variance 1/4 around x=1 in V=x⁴. Is its mean force the force at x=1? Quantify the difference.</p>
+  <details><summary>Reveal the worked example</summary><p>For V=λx⁴ and a symmetric packet around μ with variance s², ⟨V′⟩=4λ(μ³+3μs²). At μ=1, s=1/2, λ=1 the quantum force on the mean is −7, versus the point prediction −4. The correction vanishes as the width goes to zero.</p></details>
+  <h3 id="lab-classical-limit">Hands-on lab</h3>
+  <p>Use a two-point distribution with the same first three central moments to check the force correction; vary width and compare harmonic force.</p>
+  <pre><code class="language-python">from math import isclose
+mu, s = 1., .5
+values = [mu-s, mu+s]
+mean_force = sum(-4*x**3 for x in values)/2
+assert isclose(mean_force, -7)
+assert isclose(sum(-x for x in values)/2, -mu)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>An oscillator simulation reproduces the classical trajectory of its packet center. What additional measurements would you request before claiming classical behavior?</p>
+  <label for="answer-classical-limit">Your written answer</label>
+  <textarea id="answer-classical-limit" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-classical-limit" data-tutor-answer="answer-classical-limit">Review with tutor</button> <a href="index.html?topic=classical-limit#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Distinguish mean dynamics from the complete state.</li>
+    <li>Track width, higher moments, or interference over time.</li>
+    <li>Give an example where classical mean motion coexists with nonclassical observables.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=191" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 179 · PDF p. 191</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=193" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 181 · PDF p. 193</a></li>
+  </ul>
+  <p><a href="#one-dimensional-models">Previous lecture</a> · <a href="#oscillator">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="oscillator">
+  <h2>7. The harmonic oscillator and quantized modes</h2>
+  <p>Near a stable equilibrium expand V about its minimum. The first derivative vanishes and positive curvature gives mω². This is why oscillator modes appear in vibration, light, circuits, and small lattice displacements. The approximation fails when neglected higher orders become relevant at the populated displacements or when a quadratic minimum does not exist.</p>
+  <p>Combine x and p into dimensionless lowering and raising operators. Their commutator is one; the Hamiltonian is ℏω(N+1/2). Acting with the lowering operator changes the energy by −ℏω. Since N=a†a is nonnegative, lowering ends at a ground state killed by a. In position space aψ₀=0 is a first-order equation whose square-integrable solution is Gaussian. Raising repeatedly generates Hermite-polynomial envelopes. The matrix elements of x connect neighbors because x is proportional to a+a†.</p>
+  <p>Ground energy is nonzero because a state cannot make both quadratic contributions vanish. Coherent states are eigenstates of a and have Poisson number statistics; their mean tracks the classical oscillator with minimum uncertainty. A number eigenstate has a stationary density and no definite oscillator phase. Real devices acquire anharmonicity from nonlinear terms, useful when you need to distinguish neighboring transition frequencies.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mo>[</mo><mi>a</mi><mo>,</mo><msup><mi>a</mi><mo>†</mo></msup><mo>]</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2em"/><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mi>ℏ</mi><mi>ω</mi><mo>(</mo><mi>n</mi><mo>+</mo><mfrac><mn>12</mn><mo>)</mo></mfrac></mrow><annotation encoding="application/x-tex">[a,a^\dagger]=1,\qquad E_n=\hbar\omega\left(n+\frac12\right)</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Compare position variance in the oscillator’s lowest two number states. Which ladder products contribute to their diagonal expectations?</p>
+  <details><summary>Reveal the worked example</summary><p>For the ground state, ⟨x⟩=0 and ⟨x²⟩=ℏ/(2mω). In the first excited state, ⟨x²⟩=3ℏ/(2mω). The ratio follows from aa†+a†a; terms a² and (a†)² change n by two and vanish in diagonal expectation.</p></details>
+  <h3 id="lab-oscillator">Hands-on lab</h3>
+  <p>Verify the coherent-state Poisson distribution and identify what goes wrong when a numeric basis truncates at small n.</p>
+  <pre><code class="language-python">from math import exp, factorial, isclose
+mean = 3
+weights = [exp(-mean)*mean**n/factorial(n) for n in range(35)]
+assert isclose(sum(weights), 1)
+assert isclose(sum(n*p for n,p in enumerate(weights)), mean)
+assert sum(weights[:3]) &lt; .5
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A pulse couples through x, and an ideal oscillator starts in n=0. Can a weak monochromatic pulse directly drive a first-order 0→2 transition?</p>
+  <label for="answer-oscillator">Your written answer</label>
+  <textarea id="answer-oscillator" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-oscillator" data-tutor-answer="answer-oscillator">Review with tutor</button> <a href="index.html?topic=oscillator#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Express x in terms of a and a†.</li>
+    <li>Use the resulting matrix-element selection rule.</li>
+    <li>Name a modified coupling or higher-order process that changes the conclusion.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=197" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 185 · PDF p. 197</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=214" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 202 · PDF p. 214</a></li>
+  </ul>
+  <p><a href="#classical-limit">Previous lecture</a> · <a href="#real-time-paths">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="real-time-paths">
+  <h2>8. Real-time path integrals and propagators</h2>
+  <p>The propagator K converts an initial wave function into a later one through integration over its initial position. Insert a position resolution of identity at an intermediate time. Propagation composes by integrating the product of consecutive propagator amplitudes. Inserting more slices makes the intermediate coordinates the variables of an integral over paths. Each slice carries a normalization fixed by the requirement that vanishing time approach the identity.</p>
+  <p>For H=p²/(2m)+V(x), the short-time kernel comes from approximating the exponential by separate kinetic and potential factors. Insert momentum states and integrate the Gaussian in momentum. In the position representation it gives an oscillatory factor from the discrete kinetic action and a phase from V. Under suitable conditions the continuum limit is written as an integral weighted by eⁱˢ/ℏ. The formal measure includes the short-time normalizations and convergence prescription.</p>
+  <p>For a quadratic action, write the path as a stationary path plus fixed-endpoint fluctuations. The linear term vanishes by the equation of motion. The remaining Gaussian integral gives a prefactor and the classical path supplies the phase. For general actions, paths close to stationary phase dominate in many semiclassical regimes. Several stationary paths may interfere, and caustics or singularities require care.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>K</mi><mo>(</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo>;</mo><mi>T</mi><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>x</mi><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mi>a</mi></mrow><mrow><mi>x</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><mi>b</mi></mrow></msubsup><mstyle mathvariant="script"><mi>D</mi></mstyle><mi>x</mi><mspace width=".17em"/><msup><mi>e</mi><mrow><mi>i</mi><mi>S</mi><mo>[</mo><mi>x</mi><mo>]</mo><mo>/</mo><mi>ℏ</mi></mrow></msup></mrow><annotation encoding="application/x-tex">K(b,a;T)=\int_{x(0)=a}^{x(T)=b}\mathcal D x\,e^{iS[x]/\hbar}</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Use the stationary path for a free particle travelling from a to b in time T. What action does it contribute, and what still fixes the kernel’s prefactor?</p>
+  <details><summary>Reveal the worked example</summary><p>For a free particle the stationary path has velocity (b−a)/T and action m(b−a)²/(2T). The exact propagator multiplies that phase by √[m/(2πiℏT)]. Propagating via an intermediate time integrates over every intermediate position, and the Gaussian yields the same total-duration kernel.</p></details>
+  <h3 id="lab-real-time-paths">Hands-on lab</h3>
+  <p>Compose amplitudes in a two-state discretization. Compare two coherent Hadamard steps to intermediate probability addition.</p>
+  <pre><code class="language-python">from math import sqrt, isclose
+H = [[1/sqrt(2), 1/sqrt(2)], [1/sqrt(2), -1/sqrt(2)]]
+for end in [0, 1]:
+    terms = [H[end][mid]*H[mid][0] for mid in [0, 1]]
+    assert isclose(abs(sum(terms))**2, 1-end)
+    assert isclose(sum(abs(z)**2 for z in terms), .5)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Derive the composition rule for a propagator at a fixed intermediate time and explain why replacing its amplitude product integral with a probability integral changes the experiment.</p>
+  <label for="answer-real-time-paths">Your written answer</label>
+  <textarea id="answer-real-time-paths" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-real-time-paths" data-tutor-answer="answer-real-time-paths">Review with tutor</button> <a href="index.html?topic=real-time-paths#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Insert a resolution of identity at the intermediate time.</li>
+    <li>Identify the coherent integral and the interference cross terms.</li>
+    <li>Explain when a real intermediate measurement yields a different rule.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=234" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 223 · PDF p. 234</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=238" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 227 · PDF p. 238</a></li>
+  </ul>
+  <p><a href="#oscillator">Previous lecture</a> · <a href="#uncertainty">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="uncertainty">
+  <h2>9. Uncertainty as geometry in Hilbert space</h2>
+  <p>For observable A define the centered operator ΔAₒₚ=A−⟨A⟩. Acting on ψ gives a vector whose squared norm is the variance. Cauchy–Schwarz bounds the product of the centered-vector norms by their inner product magnitude. The imaginary part of that inner product yields the commutator bound. Keeping the real part gives the stronger Schrödinger uncertainty relation with a covariance term. These arguments require the stated products or quadratic forms to be defined.</p>
+  <p>For x and p on a suitable domain, their commutator is iℏ. A Gaussian with real width and only a linear spatial phase saturates ΔxΔp ≥ ℏ/2. Adding a quadratic phase can keep |ψ(x)|² unchanged while increasing momentum spread and position–momentum covariance. Equal position histograms therefore do not fix momentum statistics.</p>
+  <p>The bound concerns statistical fluctuations across repeated preparations. It does not by itself quantify instrument resolution or disturbance during a specific apparatus interaction. In ordinary quantum mechanics time is a parameter. Energy–time inequalities need operational definitions, such as a timescale for an expectation to change in terms of its standard deviation and time derivative.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mo>(</mo><mi>Δ</mi><mi>A</mi><mo>)</mo><mo>(</mo><mi>Δ</mi><mi>B</mi><mo>)</mo><mo>≥</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>|</mo><mo>⟨</mo><mo>[</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>]</mo><mo>⟩</mo><mo>|</mo></mrow><annotation encoding="application/x-tex">(\Delta A)(\Delta B)\geq\frac{1}{2}|\langle[A,B]\rangle|</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Multiply a real Gaussian by a quadratic phase. Predict what happens to the position and momentum spreads before calculating either.</p>
+  <details><summary>Reveal the worked example</summary><p>For ψ(x) ∝ exp[−x²/(4s²)+ibx²], Δx=s. Since pψ/ℏ=(2bx+ix/(2s²))ψ, integrate its squared modulus to get Δp²=ℏ²(4b²s²+1/(4s²)). At s=1 and b=1/2 the product is ℏ√1.25. At b=0 it is ℏ/2.</p></details>
+  <h3 id="lab-uncertainty">Hands-on lab</h3>
+  <p>Check position–momentum covariance and the stronger bound for the Gaussian with quadratic phase.</p>
+  <pre><code class="language-python">from math import isclose
+s, b = 1., .5
+var_x, var_p = s*s, 4*b*b*s*s+1/(4*s*s)
+covariance = 2*b*s*s
+assert var_x*var_p &gt; .25
+assert isclose(var_x*var_p, .25+covariance**2)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Two states share a position histogram while one has a quadratic phase. Explain which momentum data could distinguish them and why the usual product bound can be strict.</p>
+  <label for="answer-uncertainty">Your written answer</label>
+  <textarea id="answer-uncertainty" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-uncertainty" data-tutor-answer="answer-uncertainty">Review with tutor</button> <a href="index.html?topic=uncertainty#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Act with the momentum operator on both wave functions.</li>
+    <li>Show where the quadratic phase adds spread or covariance.</li>
+    <li>Separate this statistical spread from readout precision.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=247" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 237 · PDF p. 247</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=249" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 239 · PDF p. 249</a></li>
+  </ul>
+  <p><a href="#real-time-paths">Previous lecture</a> · <a href="#many-particle-systems">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="many-particle-systems">
+  <h2>10. Composite systems and identical particles</h2>
+  <p>For distinguishable systems, form the tensor-product space. Separate observables act as A⊗I and I⊗B, so those operators commute. Composite states can be coherent sums of product kets. A reduced state formed by tracing out a partner predicts all observations confined to the remaining subsystem. The reduced state can be mixed even when the total state is pure.</p>
+  <p>Identical particles require the appropriate exchange sector. With two normalized orthogonal one-particle orbitals a and b, the bosonic and fermionic combinations are (|ab⟩±|ba⟩)/√2. If both fermions are assigned the same complete one-particle state, antisymmetrization annihilates it. Two electrons can share a spatial orbital when their spin state supplies the required antisymmetry. Use all degrees of freedom when checking exclusion.</p>
+  <p>For N noninteracting identical particles one can label states by orbital occupation rather than unphysical particle names. Bosonic occupations are any nonnegative integer subject to total N, while a fermionic orbital has occupation zero or one. Interactions may mix configurations without changing the exchange sector. Classical distinguishability can become a good approximation when localized packets have negligible accessible overlap.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mi>ρ</mi><mi>A</mi></msub><mo>=</mo><msub><mi>Tr</mi><mi>B</mi></msub><mo>(</mo><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>⟨</mo><mi>ψ</mi><mo>|</mo><mo>)</mo><mo>,</mo><mspace width="2em"/><msub><mi>P</mi><mrow><mn>12</mn></mrow></msub><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>=</mo><mo>±</mo><mo>|</mo><mi>ψ</mi><mo>⟩</mo></mrow><annotation encoding="application/x-tex">\rho_A=\operatorname{Tr}_B(|\psi\rangle\langle\psi|),\qquad P_{12}|\psi\rangle=\pm|\psi\rangle</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Two laboratories share (|00⟩+|11⟩)/√2. What can the first lab predict alone, and what can both verify together?</p>
+  <details><summary>Reveal the worked example</summary><p>For |ψ⟩=(|00⟩+|11⟩)/√2, tracing out B removes the off-diagonal terms because ⟨0|1⟩=0. A alone has I/2 and purity 1/2. Measuring both in the computational basis gives matching outcomes with probability one, while two independent fair bits would match half the time.</p></details>
+  <h3 id="lab-many-particle-systems">Hands-on lab</h3>
+  <p>Compute the reduced density matrix using a two-column coefficient matrix. Compare local purity and joint correlations.</p>
+  <pre><code class="language-python">from math import sqrt, isclose
+psi = [[1/sqrt(2), 0], [0, 1/sqrt(2)]]
+rho = [[sum(psi[i][b]*psi[j][b].conjugate() for b in range(2))
+        for j in range(2)] for i in range(2)]
+assert isclose(sum(abs(z)**2 for row in rho for z in row), .5)
+assert isclose(sum(abs(psi[i][i])**2 for i in range(2)), 1)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Two electrons occupy the same spatial orbital in a model. Explain the permitted spin state and why measuring one spin can show a random local result.</p>
+  <label for="answer-many-particle-systems">Your written answer</label>
+  <textarea id="answer-many-particle-systems" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-many-particle-systems" data-tutor-answer="answer-many-particle-systems">Review with tutor</button> <a href="index.html?topic=many-particle-systems#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Require antisymmetry of the full state.</li>
+    <li>Construct the spin singlet and obtain the one-spin reduced state.</li>
+    <li>Distinguish local randomness from the joint spin correlation.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=257" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 247 · PDF p. 257</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=270" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 260 · PDF p. 270</a></li>
+  </ul>
+  <p><a href="#uncertainty">Previous lecture</a> · <a href="#symmetries">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="symmetries">
+  <h2>11. Symmetry, generators, parity, and time reversal</h2>
+  <p>A unitary U represents a symmetry of a time-independent Hamiltonian when UHU†=H. For U(ε)=exp(−iεG/ℏ), expand around zero. The first-order condition is [G,H]=0. With no explicit time dependence, the Heisenberg equation makes G conserved. Spatial translations are generated by momentum, and time translations by H. A spatially periodic potential can preserve discrete translations while breaking continuous momentum conservation.</p>
+  <p>Parity maps x to −x and can split a symmetric Hamiltonian into even and odd sectors. If an operator O changes sign under parity, a transition between states of the same definite parity has zero matrix element. Insert P†P and use the parity eigenvalues to show the matrix element equals its negative. A weak perturbation breaking parity can lift this selection rule.</p>
+  <p>Time reversal reverses momenta and angular momenta and reverses i through antiunitarity. For a spinless particle in a suitable position representation it may be implemented by conjugation. For spin half, time reversal squares to −I. If it commutes in the symmetry sense with H, the reversed partner of an eigenstate is orthogonal and at the same energy. A fixed external magnetic field generally breaks this time-reversal symmetry.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>U</mi><mo>(</mo><mi>ε</mi><mo>)</mo><mi>H</mi><mi>U</mi><mo>(</mo><mi>ε</mi><msup><mo>)</mo><mo>†</mo></msup><mo>=</mo><mi>H</mi><mo>⟹</mo><mo>[</mo><mi>G</mi><mo>,</mo><mi>H</mi><mo>]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">U(\epsilon)HU(\epsilon)^\dagger=H\Longrightarrow[G,H]=0</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> In a symmetric well, test the dipole operator between two even states, then between an even and an odd state.</p>
+  <details><summary>Reveal the worked example</summary><p>In a symmetric well, ψₑ and ψₒ have even and odd parity. The electric dipole operator x is odd. The integrand for ⟨e|x|e⟩ is odd and integrates to zero; for ⟨o|x|e⟩ it is even, so symmetry allows it. Whether the allowed integral is nonzero also depends on the wave functions.</p></details>
+  <h3 id="lab-symmetries">Hands-on lab</h3>
+  <p>Integrate even and odd products across a symmetric numerical grid. Deliberately truncate one side to reproduce a false symmetry violation.</p>
+  <pre><code class="language-python">from math import exp
+def midpoint(product, left, right, n=2000):
+    h = (right-left)/n
+    return h*sum(product(left+(i+.5)*h) for i in range(n))
+assert abs(midpoint(lambda x: x*exp(-x*x), -5, 5)) &lt; 1e-12
+assert midpoint(lambda x: x*x*exp(-x*x), -5, 5) &gt; .8
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A simulator predicts a tiny same-parity dipole transition in a symmetric device. Design a procedure to separate physical symmetry breaking from numerical symmetry breaking.</p>
+  <label for="answer-symmetries">Your written answer</label>
+  <textarea id="answer-symmetries" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-symmetries" data-tutor-answer="answer-symmetries">Review with tutor</button> <a href="index.html?topic=symmetries#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Derive the zero selection rule under the assumed symmetry.</li>
+    <li>Check potential, domain, grid, eigenstate parity, and convergence.</li>
+    <li>Propose a controlled physical asymmetry and predict its effect.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=289" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 279 · PDF p. 289</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=307" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 297 · PDF p. 307</a></li>
+  </ul>
+  <p><a href="#many-particle-systems">Previous lecture</a> · <a href="#angular-momentum">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="angular-momentum">
+  <h2>12. Rotations, angular momentum, and central forces</h2>
+  <p>Compare two small rotations in opposite orders. Their order matters and their commutator is a rotation about the third axis. Quantum generators satisfy the matching algebra [Lᵢ,Lⱼ]=iℏ εᵢⱼₖLₖ. The Casimir L² commutes with all components, so diagonalize it with one component, conventionally Lz. The raising and lowering operators shift m by one and keep the value of l.</p>
+  <p>The norms of the ladder states come from identities such as L₋L₊=L²−Lz²−ℏLz. Positivity and termination give m=−l,…,l and the L² eigenvalue ℏ²l(l+1). Single-valued orbital wave functions on the sphere have integer l. The algebra also admits half-integer representations, later used for intrinsic spin.</p>
+  <p>For a potential V(r), separate the angular dependence into spherical harmonics. Write the radial wave function as u(r)/r. The radial equation for u has an effective centrifugal term ℏ²l(l+1)/(2mr²). The regular boundary condition at the origin and the asymptotic conditions are essential. A central force makes energies independent of m at fixed angular and radial quantum numbers, but additional degeneracy requires a further reason.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msup><mi>L</mi><mn>2</mn></msup><mo>|</mo><mi>l</mi><mo>,</mo><mi>m</mi><mo>⟩</mo><mo>=</mo><msup><mi>ℏ</mi><mn>2</mn></msup><mi>l</mi><mo>(</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>|</mo><mi>l</mi><mo>,</mo><mi>m</mi><mo>⟩</mo><mo>,</mo><mspace width="1em"/><msub><mi>L</mi><mi>z</mi></msub><mo>|</mo><mi>l</mi><mo>,</mo><mi>m</mi><mo>⟩</mo><mo>=</mo><mi>ℏ</mi><mi>m</mi><mo>|</mo><mi>l</mi><mo>,</mo><mi>m</mi><mo>⟩</mo></mrow><annotation encoding="application/x-tex">L^2|l,m\rangle=\hbar^2l(l+1)|l,m\rangle,\quad L_z|l,m\rangle=\hbar m|l,m\rangle</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Start with l=2 and m=1. Calculate the norm after one raising operation and after a second.</p>
+  <details><summary>Reveal the worked example</summary><p>At l=2,m=1, L₊ gives ℏ√[6−1·2]=2ℏ times |2,2⟩. Applying L₊ again gives zero. At l=2,m=2, L² has eigenvalue 6ℏ² and Lz² has eigenvalue 4ℏ², leaving 2ℏ² for the transverse sum.</p></details>
+  <h3 id="lab-angular-momentum">Hands-on lab</h3>
+  <p>Check the ladder commutator across a whole multiplet and verify it still works at the endpoint.</p>
+  <pre><code class="language-python">l = 2
+for m in range(-l, l+1):
+    down_then_up = l*(l+1)-m*(m-1)
+    up_then_down = l*(l+1)-m*(m+1)
+    assert down_then_up-up_then_down == 2*m
+assert up_then_down == 0
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A numerical eigensolver finds m-splitting within an isolated l multiplet of a central potential. Explain the expected degeneracy and how to detect symmetry breaking from discretization.</p>
+  <label for="answer-angular-momentum">Your written answer</label>
+  <textarea id="answer-angular-momentum" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-angular-momentum" data-tutor-answer="answer-angular-momentum">Review with tutor</button> <a href="index.html?topic=angular-momentum#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Use rotation invariance and ladder operators to predict degeneracy.</li>
+    <li>Name a grid and boundary symmetry check.</li>
+    <li>Distinguish m-degeneracy from degeneracy between different l values.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=314" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 305 · PDF p. 314</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=330" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 322 · PDF p. 330</a></li>
+  </ul>
+  <p><a href="#symmetries">Previous lecture</a> · <a href="#hydrogen">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="hydrogen">
+  <h2>13. The Coulomb spectrum and atomic structure</h2>
+  <p>For a nucleus and electron use relative position and reduced mass μ. An attractive Coulomb potential is central, so use the angular solution from the preceding lecture. The radial equation has a centrifugal term and an attractive 1/r term. For E&lt;0 the large-r solution decays exponentially; near the origin the regular reduced wave function behaves as r^(l+1). Factor out those limits and solve for the remaining polynomial.</p>
+  <p>With ρ∝r, the radial recurrence must terminate for a solution regular at the origin and square-integrable at infinity. The integer n=nᵣ+l+1 labels the energies. The nonrelativistic energies depend only on n, yielding n² orbital states by summing 2l+1 over l=0,…,n−1. The Coulomb Runge–Lenz symmetry explains degeneracy beyond the m-multiplets. Fine structure, Lamb shifts, and external fields expose limits of the idealized model.</p>
+  <p>The Bohr radius depends on μ and Z. The ground-state spatial density is maximal at the origin, while the radial probability for a shell includes the volume factor 4πr². For many-electron atoms the electron–electron interaction changes the independent Coulomb picture, and spin, antisymmetry, and screening shape shell structure.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mi>μ</mi><msup><mi>c</mi><mn>2</mn></msup><mo>(</mo><mi>Z</mi><mi>α</mi><msup><mo>)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>n</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2em"/><msubsup><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mo>(</mo><mn>2</mn><mi>l</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E_n=-\frac{\mu c^2(Z\alpha)^2}{2n^2},\qquad \sum_{l=0}^{n-1}(2l+1)=n^2</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Use the hydrogen energy scale to predict the n=3 to n=2 wavelength. State which physical effects your result omits.</p>
+  <details><summary>Reveal the worked example</summary><p>With E₁≈−13.6 eV, the n=3→2 energy release is 13.6(1/4−1/9)≈1.889 eV. Using hc≈1240 eV·nm gives wavelength ≈656 nm. This predicts the coarse Balmer line scale before fine effects.</p></details>
+  <h3 id="lab-hydrogen">Hands-on lab</h3>
+  <p>Compute the Balmer wavelength and orbital multiplicities. Compare density and radial probability at r/a₀=0,1,2.</p>
+  <pre><code class="language-python">from math import exp
+wavelength = 1240/(13.6*(1/4-1/9))
+assert 655 &lt; wavelength &lt; 658
+for n in range(1, 8):
+    assert sum(2*l+1 for l in range(n)) == n*n
+radial = lambda r: r*r*exp(-2*r)
+assert radial(1) &gt; max(radial(0), radial(2))
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Why can one say the 1s density peaks at the nucleus while the most probable shell radius is the Bohr radius?</p>
+  <label for="answer-hydrogen">Your written answer</label>
+  <textarea id="answer-hydrogen" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-hydrogen" data-tutor-answer="answer-hydrogen">Review with tutor</button> <a href="index.html?topic=hydrogen#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Distinguish density per unit volume from density per unit radial coordinate.</li>
+    <li>Include the spherical volume factor and maximize the result.</li>
+    <li>State a measurable probability as an integral over a shell.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=361" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 353 · PDF p. 361</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=367" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 359 · PDF p. 367</a></li>
+  </ul>
+  <p><a href="#angular-momentum">Previous lecture</a> · <a href="#spin">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="spin">
+  <h2>14. Spin, Stern–Gerlach measurements, and precession</h2>
+  <p>Intrinsic spin transforms under rotations independently of orbital angular momentum. For a spin-half degree of freedom, Sᵢ=ℏσᵢ/2. In a Stern–Gerlach model a field gradient couples magnetic moment to spatial force and separates possible spin readouts. The individual spin is neither a literal rigid rotating sphere nor a vector with simultaneously sharp projections along three axes.</p>
+  <p>The σx eigenvectors are balanced sums and differences of σz eigenvectors; σy uses relative phase ±i. A z-up state gives x-up or x-down with equal probability. Selecting x-up prepares a new state. A subsequent z measurement again has equal probabilities. Keeping both x outcomes without a record produces an ensemble, whose predictions differ from unmeasured coherent evolution.</p>
+  <p>If H=(ℏω/2)σz then the relative phase between z components evolves at angular frequency ω. On the Bloch sphere that is precession. The formula U=cos(θ/2)I−i sin(θ/2)n·σ follows by summing the even and odd powers because (n·σ)²=I. A 2π rotation multiplies the spinor by −1. It can affect interference when only one coherent branch undergoes that rotation, though an isolated global phase is unobservable.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mi>R</mi><mrow><mover accent="true"><mi>n</mi><mo>̂</mo></mover></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>cos</mi><mo>(</mo><mi>θ</mi><mo>/</mo><mn>2</mn><mo>)</mo><mi>I</mi><mo>−</mo><mi>i</mi><mi>sin</mi><mo>(</mo><mi>θ</mi><mo>/</mo><mn>2</mn><mo>)</mo><mspace width=".17em"/><mover accent="true"><mi>n</mi><mo>̂</mo></mover><mo>⋅</mo><mstyle mathvariant="bold"><mi>σ</mi></mstyle></mrow><annotation encoding="application/x-tex">R_{\hat n}(\theta)=\cos(\theta/2)I-i\sin(\theta/2)\,\hat n\cdot\boldsymbol\sigma</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> A spin prepared along +x rotates by π/2 about +z. Compare predictions for the +x and +y detectors.</p>
+  <details><summary>Reveal the worked example</summary><p>An x-up spin evolves about z by θ=π/2. The Bloch vector points along +y for the stated Hamiltonian. Measuring x gives 50/50, measuring +y gives certainty. After θ=π the spin is x-down with certainty.</p></details>
+  <h3 id="lab-spin">Hands-on lab</h3>
+  <p>Simulate z rotation of x-up and calculate two analysis bases. Add a sign reversal to the Hamiltonian and predict which y detector fires.</p>
+  <pre><code class="language-python">from cmath import exp
+from math import pi, isclose
+theta = pi/2
+up, down = exp(-.5j*theta), exp(.5j*theta)
+assert isclose(abs(up+down)**2/4, .5)
+assert isclose(abs(up-1j*down)**2/4, 1)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A Stern–Gerlach sequence filters z-up, then x-up, then reads z again. Explain the probabilities at both stages, with and without making the middle measurement.</p>
+  <label for="answer-spin">Your written answer</label>
+  <textarea id="answer-spin" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-spin" data-tutor-answer="answer-spin">Review with tutor</button> <a href="index.html?topic=spin#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Compute the x-up probability and the probability conditioned on that post-selection.</li>
+    <li>Compare the final unconditioned distributions with and without the middle device.</li>
+    <li>Explain why the sequence does not reveal predetermined x and z values.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=380" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 373 · PDF p. 380</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=392" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 385 · PDF p. 392</a></li>
+  </ul>
+  <p><a href="#hydrogen">Previous lecture</a> · <a href="#coupled-angular-momenta">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="coupled-angular-momenta">
+  <h2>15. Angular-momentum addition and transition rules</h2>
+  <p>A spin j₁ and a spin j₂ can be described in an uncoupled product basis or in a coupled basis of J² and Jz. Both span (2j₁+1)(2j₂+1) states. Start with the maximal m state, which is the highest weight of J=j₁+j₂. Apply J₋=J₁₋+J₂₋ to construct its multiplet. In each remaining m sector, find a normalized state orthogonal to already constructed vectors, and repeat. This produces the Clebsch–Gordan coefficients up to phase conventions.</p>
+  <p>Possible J values run from |j₁−j₂| to j₁+j₂ in integer steps. A scalar interaction such as J₁·J₂ is diagonal in the coupled basis. Expand J²=(J₁+J₂)² to get its eigenvalues. With a magnetic field and unequal couplings for the two spins, the total J may cease to be a good label even while total m survives.</p>
+  <p>An irreducible tensor operator of rank k transforms like angular momentum k. A component q can connect M to M+q, and the triangle inequality restricts allowable J′. The Wigner–Eckart theorem isolates that angular dependence from a reduced matrix element. Selection rules can prove a matrix element zero; an allowed transition may still vanish for other reasons.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>J</mi></mstyle><mn>1</mn></msub><mo>⋅</mo><msub><mstyle mathvariant="bold"><mi>J</mi></mstyle><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msup><mi>J</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>J</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>J</mi><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathbf J_1\cdot\mathbf J_2=\frac{J^2-J_1^2-J_2^2}{2}</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Prepare opposite z spins and measure isotropic exchange energy. Which energies can occur, and what would change for a prepared singlet?</p>
+  <details><summary>Reveal the worked example</summary><p>For two spins half, lowering |↑↑⟩ gives the symmetric triplet state proportional to |↑↓⟩+|↓↑⟩. The orthogonal antisymmetric state is the singlet. For H=K J₁·J₂/ℏ², energies are K/4 for the triplet and −3K/4 for the singlet. Reversing K reverses the ground sector.</p></details>
+  <h3 id="lab-coupled-angular-momenta">Hands-on lab</h3>
+  <p>Check multiplet dimensions for several pairs and compute the exchange splitting for two spins half.</p>
+  <pre><code class="language-python">for a, b in [(1,1), (1,2), (3,4), (2,6)]:
+    # a, b and j are twice their angular momenta
+    assert sum(j+1 for j in range(abs(a-b), a+b+1, 2)) == (a+1)*(b+1)
+spin2 = .5*1.5
+triplet, singlet = (2-2*spin2)/2, -spin2
+assert (triplet, singlet, triplet-singlet) == (.25, -.75, 1.)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>An experiment prepares |↑↓⟩ with two identical spin magnitudes and exchange coupling. How can energy readout distinguish that product state from a singlet preparation?</p>
+  <label for="answer-coupled-angular-momenta">Your written answer</label>
+  <textarea id="answer-coupled-angular-momenta" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-coupled-angular-momenta" data-tutor-answer="answer-coupled-angular-momenta">Review with tutor</button> <a href="index.html?topic=coupled-angular-momenta#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Decompose the product into coupled triplet and singlet states.</li>
+    <li>Predict energy measurement probabilities for both preparations.</li>
+    <li>Describe a perturbation that can invalidate J as a good label.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/shankar-quantum.pdf#page=409" target="_blank" rel="noopener noreferrer">Shankar · chapter opening, print p. 403 · PDF p. 409</a></li>
+    <li><a href="study-pdf/shankar-quantum.pdf#page=414" target="_blank" rel="noopener noreferrer">Shankar · technical reading, print p. 408 · PDF p. 414</a></li>
+  </ul>
+  <p><a href="#spin">Previous lecture</a> · <a href="#variational-wkb">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="variational-wkb">
+  <h2>16. Variational bounds and semiclassical tunneling</h2>
+  <p>Expand a normalized trial state in exact eigenstates. Its energy expectation is a weighted average of the spectrum, and therefore at least the ground energy. The Rayleigh quotient enforces normalization even when the trial function is unnormalized. Minimize over a physically sensible family with valid boundary conditions. Enlarging a nested trial subspace cannot raise the best upper bound. An excited-state bound requires a suitable min–max construction or orthogonality constraints; an arbitrary excited-looking function can collapse toward the ground state.</p>
+  <p>Insert ψ=A exp(iS/ℏ) into the stationary Schrödinger equation. At leading order S′ is ±p with p²=2m(E−V). At the next order, conservation of current gives A∝p⁻¹ᐟ² in an allowed region. Under a barrier, p is imaginary and the profiles grow or decay. WKB needs a slowly varying local wavelength. At a simple turning point, p vanishes and the formula diverges, so use Airy matching. For two such turning points the quantization condition has a half-integer shift.</p>
+  <p>For a smooth opaque barrier, the leading transmission exponent uses twice the integral of √[2m(V−E)]/ℏ across the forbidden region. The factor two converts amplitude suppression to probability suppression. Prefactors and resonant transmission require further care; do not apply the exponent blindly near the barrier top or across a sharp structure.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mi>E</mi><mrow><mi>t</mi><mi>r</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>⟨</mo><mi>ψ</mi><mo>|</mo><mi>H</mi><mo>|</mo><mi>ψ</mi><mo>⟩</mo></mrow><mrow><mo>⟨</mo><mi>ψ</mi><mo>|</mo><mi>ψ</mi><mo>⟩</mo></mrow></mfrac><mo>≥</mo><msub><mi>E</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">E_{\rm trial}=\frac{\langle\psi|H|\psi\rangle}{\langle\psi|\psi\rangle}\geq E_0</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Try a Gaussian of adjustable width in a harmonic well. How should the kinetic and potential expectations depend on the width?</p>
+  <details><summary>Reveal the worked example</summary><p>Use ψ∝exp(−ax²/2) for an oscillator in m=ω=ℏ=1 units. The average energy is a/4+1/(4a). Differentiation gives a=1, energy 1/2. Try a class of states with nodes only if you can justify the orthogonality needed for an excited-state claim.</p></details>
+  <h3 id="lab-variational-wkb">Hands-on lab</h3>
+  <p>Check the variational bound and a leading tunneling exponent. Vary widths and distinguish amplitude decay from probability decay.</p>
+  <pre><code class="language-python">from math import exp, isclose
+energy = lambda a: (a+1/a)/4
+assert min(energy(a/100) for a in range(10,301)) == .5
+exponent, width = 1.2, 3
+assert isclose(exp(-2*exponent*width), exp(-exponent*width)**2)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A WKB implementation predicts infinite density exactly at a linear turning point. Diagnose the approximation failure and explain how you would repair and validate it.</p>
+  <label for="answer-variational-wkb">Your written answer</label>
+  <textarea id="answer-variational-wkb" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-variational-wkb" data-tutor-answer="answer-variational-wkb">Review with tutor</button> <a href="index.html?topic=variational-wkb#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Identify the divergence as the breakdown of the local wavelength approximation.</li>
+    <li>Use correct connection behavior near a simple turning point.</li>
+    <li>Check numerical agreement away from the turning point and at several mesh widths.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="https://link.springer.com/chapter/10.1007/978-1-4757-0576-8_16" target="_blank" rel="noopener noreferrer">Shankar · publisher chapter 16, print pp. 429 and 435</a></li>
+    <li><a href="https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/bf207c35150e1f5d93ef05d4664f406d_MIT8_06S18ch3.pdf#page=5" target="_blank" rel="noopener noreferrer">MIT 8.06 · WKB expansion · PDF p. 5</a></li>
+  </ul>
+  <p><a href="#coupled-angular-momenta">Previous lecture</a> · <a href="#stationary-perturbation">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="stationary-perturbation">
+  <h2>17. Energy shifts, mixing, and degeneracy</h2>
+  <p>Let H=H₀+λV. Expand both the eigenvector and eigenvalue in λ. Project the first-order equation onto the original eigenstate to get the diagonal correction. Project onto another state to get its mixing coefficient, proportional to Vₘₙ divided by Eₙ⁰−Eₘ⁰. Substituting the first-order mixing into the next-order projected equation gives the second-order energy sum. Nearby states with sizable matrix elements can make a small absolute perturbation large in relative terms.</p>
+  <p>If a level is degenerate, first diagonalize the perturbation within that eigenspace. This finds the combinations having definite leading energy shifts and prevents division by zero. Close to a crossing, keep the nearly degenerate block and diagonalize it before treating distant levels perturbatively. If the projected perturbation is proportional to the identity, first order leaves the degeneracy intact and higher-order effective terms can still split it.</p>
+  <p>The assumptions govern the error. Perturbation theory is often useful at low order even when convergence is limited; compare with exact diagonalization in a smaller model, estimate level gaps, and cross-check scaling as λ changes. Degenerate splitting under external fields and leading anharmonic oscillator shifts are standard examples.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msubsup><mi>E</mi><mi>n</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup><mo>=</mo><msub><mo>∑</mo><mrow><mi>m</mi><mo>≠</mo><mi>n</mi></mrow></msub><mfrac><mrow><mo>|</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub><msup><mo>|</mo><mn>2</mn></msup></mrow><mrow><msubsup><mi>E</mi><mi>n</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>E</mi><mi>m</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">E_n^{(2)}=\sum_{m\ne n}\frac{|V_{mn}|^2}{E_n^{(0)}-E_m^{(0)}}</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> A perturbation couples two levels through an off-diagonal g. Predict how the lower energy shift scales when the original gap is large and when it vanishes.</p>
+  <details><summary>Reveal the worked example</summary><p>For the two-level matrix with diagonals 0 and Δ and off-diagonals g, the lower exact energy is (Δ−√(Δ²+4g²))/2. At g≪Δ it is approximately −g²/Δ. At Δ=0 the levels instead split to ±|g|. The zero diagonal perturbation elements give the wrong first-order result if evaluated independently in the degenerate basis.</p></details>
+  <h3 id="lab-stationary-perturbation">Hands-on lab</h3>
+  <p>Compare the lower exact eigenvalue with the quadratic shift across three ratios. Identify which ratios justify the expansion.</p>
+  <pre><code class="language-python">from math import hypot
+def lower(g, gap):
+    return -2*g*g/(gap+hypot(gap,2*g))
+assert abs(lower(.01,1)/(-.0001)-1) &lt; .001
+assert abs(lower(1,1)/(-1)-1) &gt; .3
+assert lower(.25,0) == -.25
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A Hamiltonian has a twofold degenerate level, with equal diagonal perturbations and nonzero coupling between the degenerate states. Derive the leading shifts and justify the basis choice.</p>
+  <label for="answer-stationary-perturbation">Your written answer</label>
+  <textarea id="answer-stationary-perturbation" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-stationary-perturbation" data-tutor-answer="answer-stationary-perturbation">Review with tutor</button> <a href="index.html?topic=stationary-perturbation#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Construct and diagonalize the projected 2×2 perturbation.</li>
+    <li>Explain why diagonal expectations in the original basis can miss splitting.</li>
+    <li>State the role of separated levels and higher-order terms.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="https://link.springer.com/chapter/10.1007/978-1-4757-0576-8_17" target="_blank" rel="noopener noreferrer">Shankar · publisher chapter 17, print pp. 451 and 464</a></li>
+    <li><a href="https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/a0889c5ca8a479c3e56c544d646fb770_MIT8_06S18ch1.pdf#page=18" target="_blank" rel="noopener noreferrer">MIT 8.06 · degenerate perturbation · PDF p. 18</a></li>
+  </ul>
+  <p><a href="#variational-wkb">Previous lecture</a> · <a href="#driven-transitions">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="driven-transitions">
+  <h2>18. Driven transitions and finite-time resonance</h2>
+  <p>Write the state in the energy basis of H₀ and remove its rapid unperturbed phase. The interaction picture leaves an evolution equation driven by Vᵢ(t). Integrate once with the initial coefficient held fixed to get the first-order transition amplitude. Its oscillating factor means the drive must provide a Fourier component near the energy splitting. A perturbation requires weak redistribution of population over the time window used.</p>
+  <p>A rectangular pulse of duration T produces a sinc-shaped resonance in detuning. Near resonance, its first-order amplitude grows proportional to T and probability grows as T². For an isolated resonant two-level system the exact dynamics cycles population through Rabi oscillations, so a first-order probability above one flags failure. At long times, integrating the narrow resonance over a smooth continuum can give a total probability growing linearly with time, yielding Fermi’s golden rule.</p>
+  <p>Electric-dipole transitions use the corresponding matrix element and symmetry rules. For classical driving, the terms at opposite frequencies support stimulated absorption or emission according to initial state and frequency. A theory of spontaneous emission also needs the electromagnetic field and its modes. Keep pulse bandwidth, selection rules, and the assumed destination spectrum explicit.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msubsup><mi>c</mi><mi>f</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mi>i</mi></mrow><mrow><mi>ℏ</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><msub><mi>V</mi><mrow><mi>f</mi><mi>i</mi></mrow></msub><mo>(</mo><mi>t</mi><mo>)</mo><msup><mi>e</mi><mrow><mi>i</mi><msub><mi>ω</mi><mrow><mi>f</mi><mi>i</mi></mrow></msub><mi>t</mi></mrow></msup><mspace width=".17em"/><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">c_f^{(1)}(T)=-\frac{i}{\hbar}\int_0^T V_{fi}(t)e^{i\omega_{fi}t}\,dt</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> A resonant rectangular pulse lasts until gT/ℏ=π/2. Compare first-order transfer probability with the exact two-level answer.</p>
+  <details><summary>Reveal the worked example</summary><p>For a constant rotating-frame coupling g and small transition probability, on resonance |c|²=(gT/ℏ)². Under exact resonant evolution with that off-diagonal g, P=sin²(gT/ℏ). At gT/ℏ=π/2 the first-order result is about 2.47, while the exact result is one.</p></details>
+  <h3 id="lab-driven-transitions">Hands-on lab</h3>
+  <p>Check weak-time agreement with Rabi dynamics, the first off-resonant zero, and normalization failure in first-order theory.</p>
+  <pre><code class="language-python">from math import pi, sin, isclose
+T = 4.
+def line(delta):
+    z = delta*T/2
+    return 1 if z == 0 else (sin(z)/z)**2
+assert isclose(line(2*pi/T), 0, abs_tol=1e-12)
+assert abs(sin(.05)**2-.05**2) &lt; 3e-6
+assert (pi/2)**2 &gt; 1 and sin(pi/2)**2 == 1
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Your pulse calculation shows a narrower line yet a larger resonant probability as you increase duration. Explain the Fourier and physical mechanisms, and state when to change the model.</p>
+  <label for="answer-driven-transitions">Your written answer</label>
+  <textarea id="answer-driven-transitions" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-driven-transitions" data-tutor-answer="answer-driven-transitions">Review with tutor</button> <a href="index.html?topic=driven-transitions#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Derive the sinc scaling with pulse duration and detuning.</li>
+    <li>Distinguish one discrete final state from an integrated continuum.</li>
+    <li>Identify the breakdown at substantial transfer and the appropriate replacement.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="https://link.springer.com/chapter/10.1007/978-1-4757-0576-8_18" target="_blank" rel="noopener noreferrer">Shankar · publisher chapter 18, print pp. 473 and 474</a></li>
+    <li><a href="https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/89ef6d5958ee59bae9a91345c3d8c8e4_MIT8_06S18ch4.pdf#page=2" target="_blank" rel="noopener noreferrer">MIT 8.06 · interaction picture · PDF p. 2</a></li>
+  </ul>
+  <p><a href="#stationary-perturbation">Previous lecture</a> · <a href="#scattering">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="scattering">
+  <h2>19. Cross sections, the Born approximation, and partial waves</h2>
+  <p>For a localized potential and incident plane wave, far away the stationary wave has an incident piece plus an outgoing spherical wave f(θ,φ)eⁱᵏʳ/r. Divide the scattered flux in a solid angle by the incident flux to get differential cross section. Integrate it to get total elastic cross section. The 1/r amplitude gives the 1/r² flux dilution. Coulomb scattering changes the asymptotic assumptions because the potential is long-ranged.</p>
+  <p>The outgoing Green function expresses the scattered wave as radiation from Vψ. Replacing ψ under that integral by the incident plane wave gives first Born order with an amplitude proportional to the Fourier transform of V at momentum transfer. Check weak scattering and resonance conditions. At energies where distorted incoming states, bound-state poles, or multiple scattering matter, the first iteration can fail.</p>
+  <p>For a central potential expand in partial waves. Outside the potential, the radial waves carry phase shifts δₗ and Sₗ=e²ⁱᵟˡ for elastic scattering. This yields σₗ=(4π/k²)(2l+1)sin²δₗ and links the optical theorem to flux conservation. Low-energy short-range scattering often favors the s-wave because of the centrifugal barrier, with resonances and selection rules affecting which channels matter. Identical particles require symmetrized or antisymmetrized outgoing amplitudes, with double counting avoided when integrating.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>σ</mi></mrow><mrow><mi>d</mi><mi>Ω</mi></mrow></mfrac><mo>=</mo><mo>|</mo><mi>f</mi><mo>(</mo><mi>θ</mi><mo>,</mo><mi>φ</mi><mo>)</mo><msup><mo>|</mo><mn>2</mn></msup><mo>,</mo><mspace width="2em"/><msub><mi>σ</mi><mi>l</mi></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>π</mi></mrow><mrow><msup><mi>k</mi><mn>2</mn></msup></mrow></mfrac><mo>(</mo><mn>2</mn><mi>l</mi><mo>+</mo><mn>1</mn><mo>)</mo><msup><mi>sin</mi><mn>2</mn></msup><msub><mi>δ</mi><mi>l</mi></msub></mrow><annotation encoding="application/x-tex">\frac{d\sigma}{d\Omega}=|f(\theta,\phi)|^2,\qquad \sigma_l=\frac{4\pi}{k^2}(2l+1)\sin^2\delta_l</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> At δ₀=π/2, compute the s-wave amplitude and cross section. Test the result against the optical theorem.</p>
+  <details><summary>Reveal the worked example</summary><p>For a single elastic s-wave and δ₀=π/2, f=i/k. The angular pattern is isotropic, total σ=4π/k², and Im f(0)=1/k. These satisfy the optical theorem. Amplitude dimensions are length, while both the differential and total cross sections carry area units.</p></details>
+  <h3 id="lab-scattering">Hands-on lab</h3>
+  <p>Evaluate several elastic s-wave phase shifts, then check the optical theorem and the partial-wave unitarity bound.</p>
+  <pre><code class="language-python">from cmath import exp
+from math import isclose, pi, sin
+k = 2
+for delta in [0, .2, .7, pi/2]:
+    f = exp(1j*delta)*sin(delta)/k
+    sigma = 4*pi*abs(f)**2
+    assert isclose(sigma, 4*pi*f.imag/k)
+    assert sigma &lt;= 4*pi/k**2
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>A real first-Born amplitude is reported together with a nonzero elastic cross section. Is this a contradiction with the optical theorem at the expansion order being used?</p>
+  <label for="answer-scattering">Your written answer</label>
+  <textarea id="answer-scattering" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-scattering" data-tutor-answer="answer-scattering">Review with tutor</button> <a href="index.html?topic=scattering#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Identify the order of the first-Born amplitude and of its squared modulus.</li>
+    <li>Explain where the forward imaginary term enters at the next order.</li>
+    <li>Describe a regime where comparing with converged phase shifts is more informative.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="https://link.springer.com/chapter/10.1007/978-1-4757-0576-8_19" target="_blank" rel="noopener noreferrer">Shankar · publisher chapter 19, print pp. 523 and 545</a></li>
+    <li><a href="https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/45dbd7038c3e969491eceeae86c44d42_MIT8_06S18ch7.pdf#page=8" target="_blank" rel="noopener noreferrer">MIT 8.06 · partial waves and optical theorem · PDF p. 8</a></li>
+  </ul>
+  <p><a href="#driven-transitions">Previous lecture</a> · <a href="#dirac-equation">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="dirac-equation">
+  <h2>20. Relativistic spinors and the Dirac equation</h2>
+  <p>Start from E²=c²p²+m²c⁴. A Hamiltonian first order in momentum requires coefficient matrices. Square c α·p+βmc² and require the undesired mixed terms to vanish. The αᵢ anticommute for unequal axes, each squares to I, and β anticommutes with each αᵢ and squares to I. A four-component representation gives two spin states for each energy branch at fixed momentum.</p>
+  <p>The covariant equation uses gamma matrices satisfying {γᵘ,γᵛ}=2ηᵘᵛI in the mostly-minus convention. Multiplying by the conjugate differential factor gives the relativistic dispersion relation for each free component. The first-order equation also produces a conserved current with nonnegative density ψ†ψ. Keeping negative-frequency solutions is essential to the full theory. Quantum field theory provides the interpretation in terms of particle and antiparticle modes.</p>
+  <p>With electromagnetic minimal coupling use p−qA and add qφ to H. In the nonrelativistic limit separate off the rest energy and eliminate the small spinor components to obtain a Pauli equation. The spin–magnetic interaction arises from the noncommuting kinetic momentum components, which makes (σ·π)² contain both π² and a magnetic term. External-field or free one-particle calculations have a domain of applicability; processes with variable particle number need a field theory.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mi>c</mi><mspace width=".17em"/><mstyle mathvariant="bold"><mi>α</mi></mstyle><mo>⋅</mo><mstyle mathvariant="bold"><mi>p</mi></mstyle><mo>+</mo><mi>β</mi><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup><mo>,</mo><mspace width="2em"/><msup><mi>H</mi><mn>2</mn></msup><mo>=</mo><mo>(</mo><msup><mi>c</mi><mn>2</mn></msup><msup><mstyle mathvariant="bold"><mi>p</mi></mstyle><mn>2</mn></msup><mo>+</mo><msup><mi>m</mi><mn>2</mn></msup><msup><mi>c</mi><mn>4</mn></msup><mo>)</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">H=c\,\boldsymbol\alpha\cdot\mathbf p+\beta mc^2,\qquad H^2=(c^2\mathbf p^2+m^2c^4)I</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> With m=c=1, take the 1D Dirac block at p=3/4. Square it before diagonalizing and compare its positive-energy branch with the slow-particle limit.</p>
+  <details><summary>Reveal the worked example</summary><p>Take a 1D block with α=σx, β=σz, m=c=1 and p=3/4. Squaring gives 25I/16, so the energies are ±5/4. The positive energy above rest is 1/4 versus the leading nonrelativistic approximation p²/2=9/32. Smaller p reduces the relative error.</p></details>
+  <h3 id="lab-dirac-equation">Hands-on lab</h3>
+  <p>Check the anticommutation cancellation by squaring a two-component 1D block. Compare the relativistic kinetic energy against p²/(2m) at small p.</p>
+  <pre><code class="language-python">from math import sqrt, isclose
+p, m = .75, 1.
+H = [[m,p],[p,-m]]
+H2 = [[sum(H[i][k]*H[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+assert H2 == [[1.5625,0.],[0.,1.5625]]
+assert isclose(sqrt(1+.01**2)-1, .01**2/2, rel_tol=3e-5)
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>Why can’t scalar coefficients linearize the relativistic dispersion relation in three dimensions while leaving the correct square for every momentum?</p>
+  <label for="answer-dirac-equation">Your written answer</label>
+  <textarea id="answer-dirac-equation" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-dirac-equation" data-tutor-answer="answer-dirac-equation">Review with tutor</button> <a href="index.html?topic=dirac-equation#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Derive the mixed-term constraints on αᵢ and β.</li>
+    <li>Show why nonzero scalar coefficients cannot anticommute.</li>
+    <li>Explain what the matrix representation adds to the spectrum and interpretation.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="https://link.springer.com/chapter/10.1007/978-1-4757-0576-8_20" target="_blank" rel="noopener noreferrer">Shankar · publisher chapter 20, print pp. 563 and 566</a></li>
+    <li><a href="https://davidtong.org/pdfs/teaching/quantum-field-theory/qft4.pdf#page=10" target="_blank" rel="noopener noreferrer">David Tong · covariant Dirac equation · PDF p. 10</a></li>
+  </ul>
+  <p><a href="#scattering">Previous lecture</a> · <a href="#euclidean-paths">Next lecture</a></p>
+</section>
+
+<section class="panel chapter-section" id="euclidean-paths">
+  <h2>21. Imaginary time, instantons, and path-integral extensions</h2>
+  <p>Recover the path integral from the operator construction. Split the Hamiltonian into kinetic and potential operators over short steps, insert position and momentum identities, and take the continuum limit with its normalization. A symmetric split can improve discretization error on suitably controlled operators. The continuum action is a limit of the discrete construction. A naive discretization can drop ordering or measure effects, especially with nontrivial coordinates or momentum-dependent couplings.</p>
+  <p>With t=−iτ, the evolution becomes e⁻ᴴᵗᵃᵘ/ℏ and suppresses high-energy components. If a prepared state has nonzero ground-state overlap, normalizing after long imaginary time selects its ground-sector component. Taking a trace and choosing τ=ℏβ gives the thermal partition function; in a position path representation the trace identifies the endpoints. For a standard particle Hamiltonian the Euclidean action is the integral of mẋ²/2+V, and the weights become decaying exponentials under the familiar assumptions.</p>
+  <p>In a symmetric double well, instantons are stationary Euclidean paths connecting the minima. Their leading exponential controls tunneling contributions to low-energy splitting; fluctuations, collective-coordinate zero modes, and the range of dilute-event reasoning affect the prefactor and validity. Spin coherent-state paths carry a geometric phase. Fermionic path integrals use anticommuting Grassmann variables and thermal antiperiodic boundary conditions. Positivity of the Euclidean weights is model-dependent.</p>
+  <div class="quantum-equation"><math display="block"><semantics><mrow><msub><mi>K</mi><mi>E</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>H</mi><mi>τ</mi><mo>/</mo><mi>ℏ</mi></mrow></msup><mo>,</mo><mspace width="2em"/><mi>Z</mi><mo>(</mo><mi>β</mi><mo>)</mo><mo>=</mo><mi>Tr</mi><msub><mi>K</mi><mi>E</mi></msub><mo>(</mo><mi>ℏ</mi><mi>β</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">K_E(\tau)=e^{-H\tau/\hbar},\qquad Z(\beta)=\operatorname{Tr}K_E(\hbar\beta)</annotation></semantics></math></div>
+  <p><strong>Predict before revealing.</strong> Start with an equal superposition of levels 0 and Δ and apply an imaginary-time filter. Compare its amplitude ratio with its normalized population ratio.</p>
+  <details><summary>Reveal the worked example</summary><p>For levels 0 and Δ, an equal superposition has imaginary-time amplitude ratio e⁻Δτ/ℏ after the filter. The excited-state probability after normalization is 1/(1+e²Δτ/ℏ). If the starting state is exactly the excited eigenstate, it stays in that ray after normalization. Projection requires the needed overlap.</p></details>
+  <h3 id="lab-euclidean-paths">Hands-on lab</h3>
+  <p>Check energy projection and thermal weights. Compare the square of a filtered amplitude with a Boltzmann weight formed from the trace.</p>
+  <pre><code class="language-python">from math import exp, isclose
+gap, tau = 2., 3.
+filtered = exp(-gap*tau)
+population = filtered**2/(1+filtered**2)
+thermal = exp(-gap*tau)/(1+exp(-gap*tau))
+assert population &lt; thermal &lt; .01
+assert isclose(filtered**2, exp(-2*gap*tau))
+print("Checks passed")</code></pre>
+  <h3>Written defense</h3>
+  <p>An imaginary-time calculation claims to find a unique ground state from any starting vector. Give two counterexamples or limitations and describe a validation procedure.</p>
+  <label for="answer-euclidean-paths">Your written answer</label>
+  <textarea id="answer-euclidean-paths" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="design-quantum-euclidean-paths" data-tutor-answer="answer-euclidean-paths">Review with tutor</button> <a href="index.html?topic=euclidean-paths#quantum-interview">Practice this chapter</a></p>
+  <details><summary>Reveal the answer rubric</summary><ol>
+    <li>Require nonzero ground-space overlap and distinguish degeneracy.</li>
+    <li>Derive the finite-time convergence scale using the spectral gap.</li>
+    <li>Separate normalized state filtering from the trace that defines thermal weights.</li>
+  </ol></details>
+  <h3>Deep dive</h3>
+  <ul class="readings">
+    <li><a href="https://link.springer.com/chapter/10.1007/978-1-4757-0576-8_21" target="_blank" rel="noopener noreferrer">Shankar · publisher chapter 21, print pp. 581 and 613</a></li>
+    <li><a href="https://www.southampton.ac.uk/~doug/pathintegrals/path.pdf#page=9" target="_blank" rel="noopener noreferrer">Southampton · imaginary-time evolution · PDF p. 9</a></li>
+  </ul>
+  <p><a href="#dirac-equation">Previous lecture</a> · <a href="index.html#quantum-interview">Review across chapters</a></p>
+</section>
+</article></main>
+<footer class="frame footer">Mind on Fire</footer>
+</body>
+</html>

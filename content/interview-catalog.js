@@ -11,5 +11,6 @@ const interviews = {
   "performance-diagnosis": performanceDiagnosisPractice,
   "compiler-graphs": compilerGraphPractice,
   "ai-reliability": aiReliabilityPractice,
-  "clock-order": clockOrderingPractice
+  "clock-order": clockOrderingPractice,
+  quantum: quantumPractice
 };
