@@ -3,6 +3,10 @@ import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, 
 import { fileURLToPath } from "node:url";
 import { basename, extname, relative, resolve, sep } from "node:path";
 import { createTutorHandler, createLocalProvider } from "./course-tutor-server.mjs";
+import { createCodexMemory } from "./codex-tutor-memory.mjs";
+import { codexReviewTopics } from "./codex-review.mjs";
+import { createChatFeed } from "./chat-feed.mjs";
+import { buildTutorContexts } from "./tutor-contexts.mjs";
 import { createCareerProfile } from "./career-profile.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
 import { createPdfIndex } from "./pdf-index.mjs";
@@ -18,7 +22,7 @@ const browserDirectory = resolve(appDirectory, "browser");
 const browserFiles = new Set([
   "app.js", "career-plan.html", "career-plan.js", "codex-progress.js", "course-tutor.js", "course.css",
   "interview.js", "material-library.html", "material-library.js", "study-account.html", "study-account.js",
-  "study-journal.html", "study-journal.js"
+  "study-journal.html", "study-journal.js", "chat-feed.html", "chat-feed.js"
 ]);
 const courseFiles = [
   "index.html", "sse-websocket.html", "technology-choices.html", "catalog.js", "foundations.js",
@@ -174,7 +178,10 @@ const library = createMaterialLibrary((root, entries) => {
 });
 const provider = createLocalProvider(directory);
 const career = createCareerProfile({ workspace, directory, studyPdfs, store: studyStore, provider, pdfIndex });
-const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext, pdfIndex);
+const codex = createCodexMemory(workspace);
+const chatFeed = createChatFeed(studyStore, codex);
+let codexLessons;
+const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext, pdfIndex, chatFeed);
 
 createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -185,6 +192,19 @@ createServer(async (request, response) => {
   if (["api/study-account", "api/study-session", "api/study-journal"].includes(name)) return void studyStore.handle(name, request, response);
   if (name === "api/career-profile") return void career.handle(request, response);
   if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
+  if (name === "api/chat-feed") return void chatFeed.handle(request, response);
+  if (name === "api/codex-review") {
+    if (!localRequest(request)) return fail(403);
+    if (request.method !== "GET") return fail(405);
+    try {
+      const learner = studyStore.current(request);
+      if (!learner) return fail(401);
+      const { chats, messages } = await chatFeed.discussions(learner);
+      if (!chats) return respondJson(response, 200, { chats: 0, topics: [] });
+      codexLessons ??= buildTutorContexts(directory, studyPdfs);
+      return respondJson(response, 200, { chats, topics: codexReviewTopics(messages, codexLessons) });
+    } catch { return fail(503); }
+  }
   if (name === "api/material-library/index") {
     if (!localRequest(request)) return fail(403);
     if (request.method !== "GET") return fail(405);

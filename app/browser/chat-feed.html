@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chat feed | Mind on Fire</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="chat-feed.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main">
+    <p><a href="index.html#home">Mind on Fire curriculum</a> · <a href="study-journal.html">Study journal and quizzes</a></p>
+    <h1>Chat feed</h1>
+    <p>Bring study conversations into Mindfire. Recognized doubts appear in the Study journal for practice.</p>
+    <p id="chat-signin" hidden><a href="study-account.html">Sign in</a> to open your chat feed.</p>
+    <section class="panel" id="chat-import" hidden>
+      <h2>Import a conversation</h2>
+      <form id="chat-import-form">
+        <label for="chat-title">Title (optional)</label>
+        <input id="chat-title" type="text" maxlength="160">
+        <label for="chat-share">ChatGPT shared link</label>
+        <input id="chat-share" type="url" placeholder="https://chatgpt.com/share/…">
+        <button type="submit" value="share">Import shared link</button>
+        <p>If the shared page only shows a preview, paste the conversation or choose its export.</p>
+        <label for="chat-file">Chat export file</label>
+        <input id="chat-file" type="file" accept=".json,.jsonl,.html,.md,.txt">
+        <label for="chat-transcript">Transcript</label>
+        <textarea id="chat-transcript" rows="7" placeholder="User: How does SSE resume after a disconnect?"></textarea>
+        <button type="submit" value="transcript">Import transcript</button>
+      </form>
+    </section>
+    <p id="chat-status" role="status">Loading chat feed…</p>
+    <section class="panel" id="chat-collection" hidden>
+      <h2>Conversations</h2>
+      <ul id="chat-list"></ul>
+    </section>
+    <section class="panel" id="chat-conversation" aria-labelledby="chat-heading" hidden>
+      <h2 id="chat-heading" tabindex="-1"></h2>
+      <ol id="chat-messages"></ol>
+    </section>
+  </main>
+</body>
+</html>

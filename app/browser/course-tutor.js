@@ -31,6 +31,7 @@
       <label for="tutor-input" id="tutor-input-label">Your question</label>
       <textarea id="tutor-input" rows="4" maxlength="5000"></textarea>
       <p id="tutor-practice-question" hidden></p>
+      <p id="tutor-reasoning-option" hidden><label><input id="tutor-deep-reasoning" type="checkbox"> Deeper reasoning (slower)</label></p>
       <p id="tutor-memory" class="tutor-helper"></p>
       <p class="tutor-helper"><a href="/study-journal.html">Study journal and reviews</a> · <a href="/study-account.html">Study account</a></p>
       <button type="submit" id="tutor-submit" disabled>Send to tutor</button>
@@ -136,8 +137,9 @@
       if (restored && selected.some(entry => entry.id === restored)) context.value = restored;
       else if (action.value === "review") selectExercise();
       if (resume) {
-        action.value = "recap";
-        input.value = "";
+        const codexQuiz = openingTopic.source === "codex" && queryParameters.get("quiz") === "1";
+        action.value = codexQuiz ? "followup" : "recap";
+        input.value = codexQuiz ? openingTopic.discussions?.[0]?.question || "" : "";
       }
       if (career && context.value === career.context) {
         requestedTopic = "career:" + career.id;
@@ -147,8 +149,10 @@
         input.value = "";
       }
       get("tutor-memory").textContent = data.codex?.connected ?
-        "Codex chat connected · " + data.codex.questions + " questions. The local model can use relevant chat and journal entries." :
+        "Chat context connected · " + data.codex.questions + " questions. The local model can use relevant chat and journal entries." :
         "The local model can use relevant study-journal entries.";
+      get("tutor-reasoning-option").hidden = !data.deepReasoning;
+      if (!data.deepReasoning) get("tutor-deep-reasoning").checked = false;
       available = data.available;
       learner = data.learner || "";
       status.textContent = !learner ? "Sign in or register to use the tutor." : available
@@ -281,6 +285,7 @@
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           learner, action: mode, context: currentContext, input: submission,
+          deepReasoning: get("tutor-deep-reasoning").checked,
           previous: mode === "practice" || mode === "followup" && practice.context === currentContext ? practice.question :
             mode === "followup" && last.id === currentContext ? last.input.slice(0, 1200) : "",
           profile
@@ -305,7 +310,7 @@
           ...topic, outcome: "correct", question: mode === "practice" ? practice.question : lesson.prompt, detail: result.answer
         });
       }
-      status.textContent = result.codexMatches ? "Response ready · " + result.codexMatches + " relevant Codex chat entries in context." : "Response ready.";
+      status.textContent = result.codexMatches ? "Response ready · " + result.codexMatches + " relevant chat entries in context." : "Response ready.";
       renderResponse(result, mode);
       if (mode === "followup") {
         practice = { context: currentContext, question: result.answer };

@@ -325,9 +325,57 @@
   style.value = existing.style;
   pace.value = existing.pace;
 
+  const codexPanel = get("journal-codex");
+  const codexStatus = get("journal-codex-status");
+  const codexSync = get("journal-codex-sync");
+  let syncingCodex = false;
+
+  async function syncCodex() {
+    if (!learner || syncingCodex) return;
+    syncingCodex = true;
+    codexSync.disabled = true;
+    codexStatus.textContent = "Checking connected and imported chats…";
+    try {
+      const response = await fetch("/api/codex-review");
+      if (!response.ok) throw new Error("Could not sync Codex study topics.");
+      const { chats, topics } = await response.json();
+      if (!chats) {
+        codexStatus.textContent = "Connect a Codex chat or import a conversation in Chat feed.";
+        return;
+      }
+      const known = read().topics;
+      const additions = topics.filter(item => !Object.hasOwn(known, item.id));
+      if (additions.length) {
+        const today = localDay(Date.now());
+        const saved = await update(journal => {
+          for (const item of additions) {
+            if (Object.hasOwn(journal.topics, item.id)) continue;
+            journal.topics[item.id] = {
+              label: item.label, source: "codex", context: item.context, lesson: item.lesson,
+              references: item.references, attempts: 0, misses: 0, streak: 0, notes: [],
+              due: today, discussions: [{ id: item.id, day: item.day || today, question: item.question, recap: "" }]
+            };
+          }
+        });
+        if (!saved) throw new Error("Could not save the Codex review queue.");
+      }
+      codexStatus.textContent = topics.length + " study doubts from " + chats +
+        (chats === 1 ? " chat." : " chats.");
+    } catch (error) {
+      codexStatus.textContent = error.message;
+    } finally {
+      codexSync.disabled = false;
+      syncingCodex = false;
+    }
+  }
+  codexSync.onclick = () => void syncCodex();
+  addEventListener("focus", () => void syncCodex());
+  window.setInterval(() => { if (!document.hidden) void syncCodex(); }, 30000);
+
   function render() {
     const data = read();
     get("journal-signed-out").hidden = !connected || Boolean(learner);
+    codexPanel.hidden = !learner;
     get("journal-preferences").querySelectorAll("select,button").forEach(control => { control.disabled = connected && !learner; });
     const today = localDay(Date.now());
     const dates = Array.from({ length: 7 }, (_, index) => dayAfter(today, -index));
@@ -362,9 +410,11 @@
       .sort(([, a], [, b]) => Number(b.due <= today) - Number(a.due <= today) || b.misses - a.misses);
     get("journal-topics").replaceChildren(...reviewTopics.map(([id, topic]) => {
       const li = child("li");
+      if (topic.source === "codex") li.dataset.source = "codex";
       li.append(child("strong", topic.label),
         child("p", (topic.due <= today ? "Review due" : "Next review " + topic.due) +
-          " · " + topic.misses + " gaps in " + topic.attempts + " practice events"));
+          " · " + topic.misses + " gaps in " + topic.attempts + " practice events" +
+          (topic.source === "codex" ? " · From chat" : "")));
       const latestGap = topic.notes.find(note => note.outcome !== "correct" && note.detail);
       if (latestGap) li.append(child("p", latestGap.detail));
       if (topic.discussions?.[0]) {
@@ -382,6 +432,10 @@
         const url = new URL(topic.lesson, location.origin);
         url.searchParams.set("revise", id);
         li.append(go(url.href, "Revise with tutor"));
+        if (topic.source === "codex") {
+          url.searchParams.set("quiz", "1");
+          li.append(document.createTextNode(" · "), go(url.href, "Quiz me"));
+        }
       }
       const mistakes = topic.notes.filter(note => note.outcome !== "correct" && note.detail);
       if (mistakes.length > 1) {
@@ -423,6 +477,7 @@
     const loaded = profileFor("");
     style.value = loaded.style;
     pace.value = loaded.pace;
+    void syncCodex();
   });
   window.addEventListener("storage", event => { if (event.key === key) render(); });
   window.addEventListener("study-journal-save-failed", () => { get("journal-status").textContent = "The local study journal could not be saved or loaded."; });

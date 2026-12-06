@@ -1,77 +1,83 @@
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { createInterface } from "node:readline";
 
-const ignored = new Set("about after also and are can could details did does explain for from give had has have here how into just last like more only our should show shall than that the them then there these they this those under use want was were what when where which who will with would you your".split(" "));
-function terms(text) {
+const ignored = new Set("about after also and are can could details did does explain for from give had has have here how into just last like more only our should show shall than that the them then there these those under use want was were what when where which who will with would you your".split(" "));
+export function studyTerms(text) {
   return new Set((text.toLowerCase().match(/[a-z][a-z0-9_-]{2,}/g) || [])
     .map(word => word.replace(/s$/, "")).filter(word => !ignored.has(word)));
 }
 
-export function createCodexMemory(root) {
-  let cached;
-  let loading;
+export function relevantQuestions(messages, title, input) {
+  const query = studyTerms(title + " " + input);
+  return messages.map((item, index) => {
+    const terms = studyTerms(item.question.slice(0, 2400));
+    const hits = [...query].filter(word => terms.has(word)).length;
+    return { item, index, hits, score: hits / Math.sqrt(Math.max(1, terms.size)) };
+  }).filter(item => item.hits >= 2 || item.hits === 1 && query.size <= 3)
+    .sort((a, b) => b.score - a.score || b.item.day.localeCompare(a.item.day) || b.index - a.index).slice(0, 3)
+    .map(({ item }) => ({ day: item.day, question: item.question.slice(0, 680), answer: item.answer.slice(0, 540) }));
+}
 
-  async function refresh() {
-    const settings = JSON.parse(await readFile(resolve(root, "mind-on-fire.local.json"), "utf8").then(s => s.replace(/^\uFEFF/, "")));
-    const file = settings.codexTranscript;
-    if (typeof file !== "string" || !isAbsolute(file) || !/[\\/]rollout-[^\\/]+\.jsonl$/i.test(file)) return null;
+export function createCodexMemory(root) {
+  const cached = new Map();
+  const loading = new Map();
+
+  async function readChat(file) {
     const info = await stat(file);
     if (!info.isFile()) return null;
-    const owner = typeof settings.codexAccount === "string" ? settings.codexAccount.trim().toLowerCase() : "";
-    if (cached?.file === file && cached.size === info.size && cached.modified === info.mtimeMs && cached.owner === owner) return cached;
+    const previous = cached.get(file);
+    if (previous?.size === info.size && previous.modified === info.mtimeMs) return previous;
     const messages = [];
-    const lines = createInterface({ input: createReadStream(file, { encoding: "utf8", end: Math.max(0, info.size - 1) }), crlfDelay: Infinity });
-    for await (const line of lines) {
-      let event;
-      try { event = JSON.parse(line); } catch { continue; }
-      const message = event.payload;
-      if (event.type !== "response_item" || message?.type !== "message") continue;
-      const learner = message.role === "user";
-      if (!learner && (message.role !== "assistant" || message.phase !== "final_answer")) continue;
-      const type = learner ? "input_text" : "output_text";
-      const content = message.content?.filter(part => part.type === type).map(part => part.text).join("\n").trim();
-      if (!content || content.startsWith("# AGENTS.md instructions") ||
-        /<(?:environment_context|permissions instructions|system-reminder|collaboration_message)>/i.test(content)) continue;
-      const day = typeof event.timestamp === "string" ? event.timestamp.slice(0, 10) : "";
-      if (learner) {
-        messages.push({ day, question: content.slice(0, 2400), answer: "" });
-      } else if (messages.length && !messages.at(-1).answer) {
-        messages.at(-1).answer = content.slice(0, 900);
+    const visible = [];
+    if (info.size) {
+      const lines = createInterface({
+        input: createReadStream(file, { encoding: "utf8", end: info.size - 1 }), crlfDelay: Infinity
+      });
+      for await (const line of lines) {
+        let event;
+        try { event = JSON.parse(line); } catch { continue; }
+        const message = event.payload;
+        if (event.type !== "response_item" || message?.type !== "message") continue;
+        const learner = message.role === "user";
+        if (!learner && (message.role !== "assistant" || message.phase !== "final_answer")) continue;
+        const type = learner ? "input_text" : "output_text";
+        const content = Array.isArray(message.content) ? message.content
+          .filter(part => part?.type === type && typeof part.text === "string").map(part => part.text).join("\n").trim() : "";
+        if (!content || content.startsWith("# AGENTS.md instructions") ||
+            /<(?:environment_context|permissions instructions|system-reminder|collaboration_message)>/i.test(content)) continue;
+        const day = typeof event.timestamp === "string" ? event.timestamp.slice(0, 10) : "";
+        visible.push({ day, role: message.role, text: content });
+        if (learner) messages.push({ day, question: content.slice(0, 2400), answer: "" });
+        else if (messages.length && !messages.at(-1).answer) messages.at(-1).answer = content.slice(0, 900);
       }
     }
-    cached = { file, size: info.size, modified: info.mtimeMs, messages, owner };
-    return cached;
+    const result = { size: info.size, modified: info.mtimeMs, messages, visible,
+      id: "codex:" + createHash("sha256").update(file).digest("hex").slice(0, 32) };
+    cached.set(file, result);
+    return result;
   }
 
-  async function current() {
-    loading ??= refresh().catch(() => null).finally(() => { loading = undefined; });
-    return loading;
+  async function forLearner(learner) {
+    if (!learner) return { chats: 0, messages: [] };
+    try {
+      const config = process.env.MIND_ON_FIRE_CODEX_CONFIG || resolve(root, "mind-on-fire.local.json");
+      const settings = JSON.parse((await readFile(config, "utf8")).replace(/^\uFEFF/, ""));
+      const owner = typeof settings.codexAccount === "string" ? settings.codexAccount.trim().toLowerCase() : "";
+      if (owner ? owner !== learner.username : learner.id !== 1) return { chats: 0, messages: [] };
+      const extra = Array.isArray(settings.codexTranscripts) ? settings.codexTranscripts : [];
+      const files = [...new Set([settings.codexTranscript, ...extra].filter(file =>
+        typeof file === "string" && isAbsolute(file) && /[\\/]rollout-[^\\/]+\.jsonl$/i.test(file)))];
+      const sources = (await Promise.all(files.map(file => {
+        if (!loading.has(file)) loading.set(file, readChat(file).catch(() => null).finally(() => loading.delete(file)));
+        return loading.get(file);
+      }))).filter(Boolean);
+      return { chats: sources.length, messages: sources.flatMap(source => source.messages),
+        conversations: sources.map((source, i) => ({ id: source.id, title: "Connected Codex chat " + (i + 1), messages: source.visible })) };
+    } catch { return { chats: 0, messages: [] }; }
   }
 
-  const forLearner = async learner => {
-    if (!learner) return null;
-    const source = await current();
-    return source && (source.owner ? source.owner === learner.username : learner.id === 1) ? source : null;
-  };
-
-  return {
-    async status(learner) {
-      const source = await forLearner(learner);
-      return { connected: Boolean(source), questions: source?.messages.length || 0 };
-    },
-    async relevant(learner, title, input) {
-      const source = await forLearner(learner);
-      if (!source) return [];
-      const query = terms(title + " " + input);
-      const matches = source.messages.map((entry, index) => {
-        const words = terms(entry.question);
-        const hits = [...query].filter(word => words.has(word)).length;
-        return { entry, index, hits, score: hits / Math.sqrt(Math.max(1, words.size)) };
-      }).filter(item => item.hits >= 2 || item.hits === 1 && query.size <= 3);
-      return matches.sort((a, b) => b.score - a.score || b.index - a.index).slice(0, 3)
-        .map(({ entry }) => ({ day: entry.day, question: entry.question.slice(0, 680), answer: entry.answer.slice(0, 540) }));
-    }
-  };
+  return { discussions: forLearner };
 }

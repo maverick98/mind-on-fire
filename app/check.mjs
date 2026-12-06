@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { sharedMessages } from "./chat-feed.mjs";
 import { createRequire } from "node:module";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
@@ -25,6 +26,20 @@ const { chromium } = loadBrowser();
 const port = 18792;
 const base = "http://127.0.0.1:" + port;
 const tutorRequests = [];
+const testChats = mkdtempSync(join(tmpdir(), "mindfire-chat-check-"));
+const firstChat = join(testChats, "rollout-first.jsonl"), secondChat = join(testChats, "rollout-second.jsonl");
+const config = join(testChats, "local-config.json");
+const sseDoubt = "How does Last-Event-ID help a new gateway replay SSE events?";
+const kafkaDoubt = "Why can Kafka consumers replay events after an offset commit?";
+const row = (role, text) => JSON.stringify({ type: "response_item", timestamp: "2026-12-01T08:00:00Z", payload: {
+  type: "message", role, ...(role === "assistant" ? { phase: "final_answer" } : {}),
+  content: [{ type: role === "user" ? "input_text" : "output_text", text }]
+} });
+writeFileSync(firstChat, [row("user", sseDoubt), row("assistant", "The reconnect carries a cursor for retained event history.")].join("\n"));
+writeFileSync(secondChat, [row("user", sseDoubt), row("user", kafkaDoubt), row("user", "Please create a GitHub repo.")].join("\n"));
+writeFileSync(config, JSON.stringify({ codexAccount: "student-one", codexTranscript: firstChat, codexTranscripts: [secondChat] }));
+assert.deepEqual(sharedMessages('<div data-message-author-role="user"><div>A &amp; B</div></div><article data-message-author-role="assistant"><p>Answer</p></article>')
+  .map(({ role, text }) => [role, text]), [["user", "A & B"], ["assistant", "Answer"]]);
 const tutorFixture = createServer(async (request, response) => {
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
@@ -32,12 +47,12 @@ const tutorFixture = createServer(async (request, response) => {
   tutorRequests.push(body);
   const input = JSON.parse(body.messages[1].content);
   const review = input.rubric && Object.fromEntries(Object.keys(input.rubric).map((id, index) => [id, {
-    status: "met", evidence: index === 0 ? input.learnerText : "Invented evidence", feedback: "Compare the clock bounds."
+    status: "met", evidence: index === 0 || input.learnerText.startsWith("Gateway B uses") ? input.learnerText : "Invented evidence", feedback: "Explain the relevant mechanism."
   }]));
   const answer = body.messages[0].content.includes("technical career study coach") ?
     { priority: "kafka", reason: "Start with the Kafka checkpoint.", checkpoint: "Defend the offset and external write ordering." } :
     body.messages[0].content.includes("Write a new interview question") ?
-    { question: "What changes if the intervals only touch?" } : { answer: "Compare whole uncertainty intervals." };
+    { question: input.learnerText?.includes("Last-Event-ID") ? "What if the client reconnects to gateway B after the retained events expire?" : "What changes if the intervals only touch?" } : { answer: "Compare whole uncertainty intervals." };
   response.writeHead(200, { "Content-Type": "application/json" });
   response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
     ...answer, criteria: review, reference_id: "R99"
@@ -46,7 +61,7 @@ const tutorFixture = createServer(async (request, response) => {
 tutorFixture.listen(0, "127.0.0.1");
 await once(tutorFixture, "listening");
 const server = spawn(process.execPath, [fileURLToPath(new URL("./serve.mjs", import.meta.url)), String(port)], {
-  env: { ...process.env, COURSE_STUDY_DB: ":memory:", COURSE_PDF_INDEX: "off", COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
+  env: { ...process.env, COURSE_STUDY_DB: ":memory:", COURSE_PDF_INDEX: "off", MIND_ON_FIRE_CODEX_CONFIG: config, COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
 });
 let browser;
 let demo;
@@ -126,6 +141,34 @@ try {
   await tutor.getByRole("heading", { name: "Provisional practice review" }).waitFor();
   await page.evaluate(() => window.StudyJournal.ready);
 
+  await page.goto(base + "/chat-feed.html");
+  await page.getByRole("button", { name: "Connected Codex chat 1 · 2 messages" }).click();
+  await page.getByText("The reconnect carries a cursor for retained event history.", { exact: true }).waitFor();
+  await page.getByLabel("Title (optional)").fill("Isolation discussion");
+  const importedDoubt = "How does snapshot isolation allow write skew across concurrent transactions?";
+  await page.getByLabel("Transcript", { exact: true }).fill("User: " + importedDoubt + "\nAssistant: Different rows can hide a shared invariant.");
+  await page.getByRole("button", { name: "Import transcript", exact: true }).click();
+  await page.getByText("Different rows can hide a shared invariant.", { exact: true }).waitFor();
+  await page.goto(base + "/study-journal.html");
+  await page.getByText("3 study doubts from 3 chats.", { exact: true }).waitFor();
+  assert.equal(await page.locator('#journal-topics li[data-source="codex"]').count(), 3);
+  const sourceTopic = page.locator("#journal-topics > li").filter({ hasText: sseDoubt });
+  await sourceTopic.getByText(/0 practice events/).waitFor();
+  await sourceTopic.getByRole("link", { name: "Quiz me", exact: true }).click();
+  await tutor.getByText(/Local model/).waitFor();
+  assert.equal(await tutor.getByLabel("Topic or concept to focus on (optional)", { exact: true }).inputValue(), sseDoubt);
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Follow-up question" }).waitFor();
+  await tutor.getByLabel("Your written answer").fill("Gateway B uses retained event history. If it expired, reconnecting cannot replay those events.");
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Provisional practice review" }).waitFor();
+  await page.evaluate(() => window.StudyJournal.ready);
+  await page.goto(base + "/study-journal.html");
+  await sourceTopic.getByText(/Next review .*0 gaps in 1 practice events/).waitFor();
+  await page.getByRole("button", { name: "Sync chat study topics" }).click();
+  await page.getByText("3 study doubts from 3 chats.", { exact: true }).waitFor();
+  await sourceTopic.getByText(/0 gaps in 1 practice events/).waitFor();
+
   const other = await browser.newContext();
   const accountUrl = base + "/api/study-account";
   const auth = data => ({ headers: { Origin: base }, data });
@@ -134,6 +177,8 @@ try {
   }));
   assert.equal(otherSignup.status(), 200);
   assert.equal((await (await other.request.get(base + "/api/study-journal")).json()).state, null);
+  assert.deepEqual(await (await other.request.get(base + "/api/chat-feed")).json(), { chats: [] });
+  assert.deepEqual(await (await other.request.get(base + "/api/codex-review")).json(), { chats: 0, topics: [] });
   const personal = await (await context.request.get(base + "/api/study-journal")).json();
   assert.equal(personal.learner, "student-one");
   assert(Object.values(personal.state.topics).some(topic => topic.misses > 0));
@@ -690,6 +735,8 @@ try {
   demo?.kill();
   server.kill();
   tutorFixture.close();
+  for (const file of [firstChat, secondChat, config]) unlinkSync(file);
+  rmdirSync(testChats);
 }
 
 
