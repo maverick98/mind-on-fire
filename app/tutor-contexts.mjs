@@ -6,7 +6,7 @@ export function buildTutorContexts(directory, studyPdfs) {
   const read = name => readFileSync(resolve(directory, name), "utf8");
   const catalog = createContext({});
   for (const [, name] of read("index.html").matchAll(/<script defer src="([^"]+)"><\/script>/g)) {
-    if (["app.js", "course-tutor.js", "study-journal.js", "interview.js"].includes(name)) continue;
+    if (["app.js", "course-tutor.js", "study-journal.js", "study-coach.js", "interview.js"].includes(name)) continue;
     runInContext(read(name), catalog, { filename: name, timeout: 1000 });
   }
   const data = runInContext("({textbook, textbookReferences, modules, courseRubric, sources, reading, pdfReading, tracks: distributedTracks(), interviews})", catalog);

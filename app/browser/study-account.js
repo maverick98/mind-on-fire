@@ -15,6 +15,9 @@
     reset: { title: "Reset your password", button: "Reset password", password: "New password" }
   };
   let action = "login";
+  const starting = new URLSearchParams(location.search).get("start") === "1";
+  const landing = "/index.html" + (starting && location.hash ? location.hash : "#home");
+  get("account-continue").href = landing;
 
   function choose(next, focus = true) {
     action = next;
@@ -77,15 +80,19 @@
       notifyAccountChange();
       status.textContent = action === "reset" ? "Password reset. Previous sign-ins have ended." : "Signed in.";
       if (account.recoveryCode) get("account-recovery-done").focus();
-      else get("account-logout").focus();
+      else if (starting) location.replace(landing);
+      else get("account-continue").focus();
     } catch (error) { status.textContent = error.message; }
     finally { submit.disabled = false; }
   };
   get("account-recovery-done").onclick = () => {
     get("account-recovery-code").textContent = "";
     get("account-recovery").hidden = true;
-    get("account-active").hidden = false;
-    get("account-logout").focus();
+    if (starting) location.replace(landing);
+    else {
+      get("account-active").hidden = false;
+      get("account-continue").focus();
+    }
   };
   get("account-logout").onclick = async event => {
     const button = event.currentTarget;

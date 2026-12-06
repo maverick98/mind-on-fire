@@ -34,13 +34,13 @@ const ready = (id) => {
 
 function home() {
   const completed = textbook.filter((_, i) => progress["chapter-" + (i + 1)]).length;
-  const next = textbook.findIndex((_, i) => !progress["chapter-" + (i + 1)]) + 1;
   main.innerHTML = `<section class="hero">
     <div><h1>Mind on Fire</h1>
     <p>A learning lab for computing, mathematics, and science. Start with Software Engineering and Architecture and work through ten modules with derivations, Java labs, and design interviews.</p>
-    <a class="button" href="${chapterLink(next || 1)}">${next > 1 ? "Continue with chapter " + next : "Start with chapter 1"}</a></div>
+    </div>
     <aside class="progress-card"><strong>${completed} / ${textbook.length}</strong><span>Chapters read</span>
     <progress aria-label="Chapters read" value="${completed}" max="${textbook.length}"></progress></aside></section>
+    ${document.getElementById("study-workspace-template").innerHTML}
     ${document.getElementById("master-curriculum").innerHTML}
     <section class="panel"><h2>All textbook chapters</h2><ol class="lesson-list textbook-list">${textbook.map((chapter, i) =>
       `<li><a href="${chapterLink(i + 1)}">${e(chapter.title)}</a><p>${e(chapter.summary)}</p></li>`).join("")}</ol></section>`;
@@ -405,7 +405,7 @@ function route() {
   const id = match ? Number(match[1]) : 0;
   const chapterMatch = /^(chapter-(\d+))(?:-section-(\d+))?$/.exec(hash);
   const chapterId = chapterMatch ? Number(chapterMatch[2]) : 0;
-  const directSection = Boolean(chapterMatch?.[3]);
+  const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace"].includes(hash);
   const trackMatch = /^(kafka|redis|load-balancing|rabbitmq|jms|mdb|memcached)(?:-(\d+)(?:-(section-\d+|lab))?)?$/.exec(hash);
   const interviewRoute = /^([a-z-]+)-interview(-design)?$/.exec(hash);
   const interview = interviewRoute && Object.hasOwn(interviews, interviewRoute[1]) ? interviewRoute : null;

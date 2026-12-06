@@ -32,7 +32,7 @@ After **Rescan library**, Mind on Fire extracts searchable text by PDF viewer pa
 
 Install the Windows x64 model with [Setup-Tutor.ps1](app/Setup-Tutor.ps1), then start the course. The default is Qwen3.5-4B, a 4-billion-parameter model in a 3.03 GB quantized GGUF file. Run the installer with `-Small` for Qwen2.5-1.5B, and set `COURSE_TUTOR_TIER=small` before starting the server if both models are installed. The model runs in llama.cpp on your computer. With the installed Qwen3.5-4B model, check **Deeper reasoning (slower)** in the tutor when you want it to spend extra time on a difficult question or a review. A custom loopback OpenAI-compatible provider can also be selected with `COURSE_TUTOR_URL` and `COURSE_TUTOR_MODEL`.
 
-Register through [Study account](http://127.0.0.1:8792/study-account.html) and save the recovery code. Sign in with your username and password. **Forgot password?** accepts the saved code and rotates it on reset. A reset ends existing sign-ins. Registration and recovery work offline.
+The launcher opens [Study account](http://127.0.0.1:8792/study-account.html?start=1) first. Register and save the recovery code, or continue with an existing session. Sign in with your username and password. **Forgot password?** accepts the saved code and rotates it on reset. A reset ends existing sign-ins. Registration and recovery work offline.
 
 Open [Study journal](http://127.0.0.1:8792/study-journal.html) to see course sessions, sign-in and sign-out times, daily active study time, discussion recaps, mistakes, and reviews due. Open a topic and use **Recap this topic**, then **Test me on this topic**. A missed answer is due immediately. Successful checks schedule reviews after 1, 3, 7, 14, and 30 days. Tutor grading is provisional. The journal lives in `.study-data/progress.sqlite` and can be exported as JSON. Existing standalone assessment drafts have their own export.
 
@@ -41,6 +41,10 @@ To connect a Codex chat, add a `codexTranscript` property to your ignored `mind-
 ## Bring in other conversations
 
 Open [Chat feed](http://127.0.0.1:8792/chat-feed.html) to read your connected Codex chats or import a ChatGPT shared link, a chat export, or a pasted transcript. A shared link imports the visible text the sharing page exposes. If it only shows a preview or requires sign-in, paste the conversation or upload its export. Imports stay in the signed-in learner’s local SQLite data. The journal picks up recognized study questions and schedules quizzes.
+
+## Choose what to study next
+
+After sign-in, **Study next** promotes links to the relevant lesson, tutor review, or lab. Missed practice and due reviews rise to the top. One spot is reserved for curriculum coverage when there is a unit to revisit or practice. The home page flags a visited unit as neglected after 14 days without recorded activity. Opening a page records a visit. Results from practice drive review spacing and provide evidence of understanding. **Study workspace** groups the journal, assessment, career plan, chat feed, library, and account and shows relevant activity where available.
 
 ## Build a career study plan
 

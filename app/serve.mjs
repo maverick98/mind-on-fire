@@ -22,7 +22,7 @@ const browserDirectory = resolve(appDirectory, "browser");
 const browserFiles = new Set([
   "app.js", "career-plan.html", "career-plan.js", "codex-progress.js", "course-tutor.js", "course.css",
   "interview.js", "material-library.html", "material-library.js", "study-account.html", "study-account.js",
-  "study-journal.html", "study-journal.js", "chat-feed.html", "chat-feed.js"
+  "study-journal.html", "study-journal.js", "study-coach.js", "chat-feed.html", "chat-feed.js"
 ]);
 const courseFiles = [
   "index.html", "sse-websocket.html", "technology-choices.html", "catalog.js", "foundations.js",
@@ -269,6 +269,15 @@ createServer(async (request, response) => {
   }
   if (name === "favicon.ico") return fail(204);
   if (!name) name = "index.html";
+  if (name === "index.html") {
+    try {
+      response.setHeader("Cache-Control", "no-store");
+      if (!studyStore.current(request)) {
+        response.writeHead(302, { Location: "/study-account.html?start=1" });
+        return response.end();
+      }
+    } catch { return fail(503); }
+  }
   const isBook = books.includes(name);
   const studyPdfId = /^study-pdf\/([a-z0-9-]+)\.pdf$/.exec(name)?.[1];
   const studyPdf = studyPdfs.get(studyPdfId);

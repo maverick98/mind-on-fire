@@ -80,7 +80,10 @@ try {
     if (!request.url().startsWith(base) && !request.url().startsWith("blob:")) outbound.push(request.url());
   });
   assert.equal((await fetch(base + "/api/study-journal")).status, 401);
-  await page.goto(base + "/study-account.html");
+  await page.goto(base);
+  await page.waitForURL("**/study-account.html?start=1");
+  await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
+  assert.equal((await fetch(base + "/index.html", { redirect: "manual" })).headers.get("location"), "/study-account.html?start=1");
   await page.getByRole("button", { name: "Register", exact: true }).click();
   await page.getByLabel("Username").fill("student-one");
   await page.getByLabel("Choose a password").fill("a local test password");
@@ -89,6 +92,10 @@ try {
   const recoveryCode = await page.locator("#account-recovery-code").textContent();
   assert.match(recoveryCode, /^[A-Za-z0-9_-]{32}$/);
   await page.getByRole("button", { name: "I saved my recovery code" }).click();
+  await page.waitForURL("**/index.html#home");
+  const next = page.locator("#study-next-list");
+  await next.getByRole("link", { name: "Requirements and architecture fundamentals" }).waitFor();
+  assert.equal(await page.locator("#study-workspace").getByRole("link", { name: "Chat feed" }).getAttribute("href"), "chat-feed.html");
   await page.goto(base + "/physical-limits.html#clocks");
   await page.getByRole("button", { name: "Tutor", exact: true }).click();
   const tutor = page.locator("#course-tutor");
@@ -254,6 +261,20 @@ try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Mind on Fire", exact: true }).waitFor();
   assert.equal(await page.locator(".curriculum > li").count(), 10);
+  await next.getByText("Fix a mistake").first().waitFor();
+  assert.match(await next.locator("li").first().getByRole("link").getAttribute("href"), /[?&]revise=/);
+  const homeJournal = await (await context.request.get(base + "/api/study-journal")).json();
+  homeJournal.state.visits ??= {};
+  homeJournal.state.visits["/frameworks-persistence.html#frameworks"] = "2000-01-01";
+  assert.equal((await context.request.put(base + "/api/study-journal", auth(homeJournal))).status(), 200);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await next.getByText("Revisit a neglected unit").waitFor();
+  const neglectedLink = next.getByRole("link", { name: "Application frameworks and enterprise Java" });
+  assert.match(await neglectedLink.getAttribute("href"), /frameworks-persistence.html#review$/);
+  await neglectedLink.click();
+  await page.waitForURL("**/frameworks-persistence.html#review");
+  await page.goto(base);
+  await next.getByText("Fix a mistake").first().waitFor();
   assert.match(await page.locator(".curriculum > li").nth(1).textContent(), /Mathematics and physical limits/);
   assert.match(await page.locator(".curriculum > li").nth(5).textContent(), /Oracle, MySQL, and PostgreSQL/);
   await page.getByRole("link", { name: "Choosing messaging, caching, and live delivery", exact: true }).click();
@@ -729,7 +750,7 @@ try {
   assert.match(demoLogs.join(""), /Last-Event-ID: 102/);
   assert.deepEqual(errors, []);
   assert.deepEqual(outbound, []);
-  console.log("PASS: course routes, accounts, recovery, career profiling, categorized library, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
+  console.log("PASS: login-first entry, ranked study links, course routes, accounts, recovery, career profiling, categorized library, private study history, topic revision, tutor references, adaptive practice, and live EventSource replay.");
 } finally {
   await browser?.close();
   demo?.kill();

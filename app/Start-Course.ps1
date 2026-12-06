@@ -26,4 +26,4 @@ if (-not $courseReady) {
     }
 }
 if (-not $courseReady) { throw 'The course server did not start. Run node app/serve.mjs from the repository root to inspect the error.' }
-Start-Process $courseUrl
+Start-Process "$courseUrl/study-account.html?start=1"

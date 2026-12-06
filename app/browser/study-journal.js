@@ -35,6 +35,7 @@
 
 
   let currentState;
+  let currentRevision = 0;
   let learner = "";
   const connected = location.protocol !== "file:";
   const endpoint = "/api/study-journal";
@@ -53,6 +54,7 @@
   let ready = connected ? readDatabase().then(data => {
     learner = data.learner || "";
     if (data.state) currentState = data.state;
+    currentRevision = data.revision || 0;
     if (learner) noteSessionActivity();
     notify();
   }).catch(failed) : Promise.resolve();
@@ -78,8 +80,11 @@
           });
           if (response.status === 409) continue;
           if (!response.ok) throw new Error("Journal save failed.");
-          currentState = record;
-          notify();
+          if (revision + 1 > currentRevision) {
+            currentState = record;
+            currentRevision = revision + 1;
+            notify();
+          }
           return true;
         }
       } catch {}
@@ -157,7 +162,47 @@
     };
   }
 
-  window.StudyJournal = { recordAttempt, profileFor, get ready() { return ready; },
+  let chatSync;
+  async function syncChatTopics() {
+    if (!learner) return { chats: 0, count: 0 };
+    chatSync ??= (async () => {
+      const response = await fetch("/api/codex-review");
+      if (!response.ok) throw new Error("Could not sync Codex study topics.");
+      const { chats, topics } = await response.json();
+      if (!chats) return { chats: 0, count: 0 };
+      const known = read().topics;
+      const additions = topics.filter(item => !Object.hasOwn(known, item.id));
+      if (additions.length) {
+        const today = localDay(Date.now());
+        const saved = await update(journal => {
+          for (const item of additions) {
+            if (Object.hasOwn(journal.topics, item.id)) continue;
+            journal.topics[item.id] = {
+              label: item.label, source: "codex", context: item.context, lesson: item.lesson,
+              references: item.references, attempts: 0, misses: 0, streak: 0, notes: [],
+              due: today, discussions: [{ id: item.id, day: item.day || today, question: item.question, recap: "" }]
+            };
+          }
+        });
+        if (!saved) throw new Error("Could not save the Codex review queue.");
+      }
+      return { chats, count: topics.length };
+    })().finally(() => { chatSync = undefined; });
+    return chatSync;
+  }
+
+  async function refreshSnapshot() {
+    await ready;
+    if (!learner) return;
+    const data = await readDatabase();
+    if (data.learner !== learner || data.revision <= currentRevision) return;
+    currentState = data.state;
+    currentRevision = data.revision;
+    notify();
+  }
+
+  window.StudyJournal = { recordAttempt, profileFor, syncChatTopics, refreshSnapshot, get ready() { return ready; },
+    snapshot: () => structuredClone(read()),
     storageKey: root => learner ? root + "." + learner : root,
     topic: id => {
       const topics = read().topics;
@@ -179,6 +224,21 @@
     const title = bounded(heading?.textContent || document.querySelector("main h1")?.textContent || document.title, 140);
     return href ? { href, title } : null;
   };
+
+  const visitsPending = new Set();
+  function noteVisit() {
+    if (!learner || onAccount || document.hidden) return;
+    const path = location.pathname === "/" ? "/index.html" : location.pathname;
+    if (path === "/index.html" && ["", "#home", "#study-next", "#study-workspace"].includes(location.hash)) return;
+    const href = cleanLink(path + location.hash);
+    const today = localDay(Date.now());
+    if (!href || visitsPending.has(href) || read().visits?.[href] === today) return;
+    visitsPending.add(href);
+    void update(journal => {
+      journal.visits ??= {};
+      journal.visits[href] = today;
+    }).finally(() => visitsPending.delete(href));
+  }
 
   let currentSession;
   let sessionActivity = Date.now();
@@ -267,6 +327,11 @@
     flushTime();
     reportSession(0, true);
   });
+  void ready.then(noteVisit);
+  addEventListener("focus", noteVisit);
+  addEventListener("hashchange", noteVisit);
+  addEventListener("study-page-ready", noteVisit);
+  document.addEventListener("visibilitychange", noteVisit);
   if (!onJournal) {
     addEventListener("focus", setPresence);
     addEventListener("blur", setPresence);
@@ -336,31 +401,9 @@
     codexSync.disabled = true;
     codexStatus.textContent = "Checking connected and imported chats…";
     try {
-      const response = await fetch("/api/codex-review");
-      if (!response.ok) throw new Error("Could not sync Codex study topics.");
-      const { chats, topics } = await response.json();
-      if (!chats) {
-        codexStatus.textContent = "Connect a Codex chat or import a conversation in Chat feed.";
-        return;
-      }
-      const known = read().topics;
-      const additions = topics.filter(item => !Object.hasOwn(known, item.id));
-      if (additions.length) {
-        const today = localDay(Date.now());
-        const saved = await update(journal => {
-          for (const item of additions) {
-            if (Object.hasOwn(journal.topics, item.id)) continue;
-            journal.topics[item.id] = {
-              label: item.label, source: "codex", context: item.context, lesson: item.lesson,
-              references: item.references, attempts: 0, misses: 0, streak: 0, notes: [],
-              due: today, discussions: [{ id: item.id, day: item.day || today, question: item.question, recap: "" }]
-            };
-          }
-        });
-        if (!saved) throw new Error("Could not save the Codex review queue.");
-      }
-      codexStatus.textContent = topics.length + " study doubts from " + chats +
-        (chats === 1 ? " chat." : " chats.");
+      const { chats, count } = await syncChatTopics();
+      codexStatus.textContent = chats ? count + " study doubts from " + chats +
+        (chats === 1 ? " chat." : " chats.") : "Connect a Codex chat or import a conversation in Chat feed.";
     } catch (error) {
       codexStatus.textContent = error.message;
     } finally {
