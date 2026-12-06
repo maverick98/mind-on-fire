@@ -6,7 +6,7 @@ try:
     doc = fitz.open(sys.argv[1])
     if doc.needs_pass:
         sys.exit(2)
-    pages = (page.get_text(sort=True) for page in doc)
+    pages = (page.get_text() for page in doc)
 except ImportError:
     try:
         from pypdf import PdfReader

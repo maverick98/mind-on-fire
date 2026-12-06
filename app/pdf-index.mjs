@@ -19,13 +19,15 @@ function sourceFile(root, item) {
   return info.isFile() && info.size === item.bytes && info.mtimeMs === item.modified ? physical : null;
 }
 
-function extract(path) {
+function extract(path, signal) {
   return new Promise(resolveResult => {
     const child = spawn(process.env.COURSE_PDF_PYTHON || (process.platform === "win32" ? "python" : "python3"),
       ["-I", script, path], { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
     const pages = [];
     let bytes = 0, stopped = false, unavailable = false;
-    const timeout = setTimeout(() => { stopped = true; child.kill(); }, 120_000);
+    const stop = () => { stopped = true; child.kill(); };
+    const timeout = setTimeout(stop, 120_000);
+    signal.addEventListener("abort", stop, { once: true });
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
     lines.on("line", line => {
       bytes += Buffer.byteLength(line);
@@ -38,6 +40,7 @@ function extract(path) {
     child.once("error", () => { unavailable = true; });
     child.once("close", code => {
       clearTimeout(timeout);
+      signal.removeEventListener("abort", stop);
       lines.close();
       if (unavailable || code === 3) resolveResult({ state: "unavailable" });
       else if (stopped || code) resolveResult({ state: "failed" });
@@ -48,8 +51,10 @@ function extract(path) {
 
 export function createPdfIndex(workspace) {
   const enabled = process.env.COURSE_PDF_INDEX !== "off";
+  let extraction;
   let sql, activeRoot, sources = new Map(), running = false, unavailable = false, revision = 0;
   const pending = new Map();
+  const urgent = new Set();
 
   function store() {
     if (sql) return sql;
@@ -89,10 +94,14 @@ export function createPdfIndex(workspace) {
         const db = store();
         let path;
         try { path = sourceFile(root, item); } catch {}
-        const outcome = path ? await extract(path) : { state: "failed" };
-        if (root !== activeRoot || pending.get(id) !== item) continue;
+        const controller = new AbortController();
+        extraction = { id, item, controller };
+        const outcome = path ? await extract(path, controller.signal) : { state: "failed" };
+        extraction = undefined;
+        if (controller.signal.aborted || root !== activeRoot || pending.get(id) !== item) continue;
         if (outcome.state === "unavailable") { unavailable = true; break; }
         pending.delete(id);
+        urgent.delete(id);
         let fresh = false;
         try { fresh = Boolean(path && sourceFile(root, item)); } catch {}
         if (!fresh) continue;
@@ -129,18 +138,26 @@ export function createPdfIndex(workspace) {
         });
         revision++;
       }
-      const priority = item => {
-        const before = previousSources.get(item.id);
-        return sameRoot && (!before || before.modified !== item.modified || before.bytes !== item.bytes) ? 1 : 0;
-      };
+      for (const id of urgent) if (!next.has(id)) urgent.delete(id);
+      if (sameRoot && previousSources.size) {
+        for (const item of items) {
+          const before = previousSources.get(item.id);
+          if (!before || before.modified !== item.modified || before.bytes !== item.bytes) urgent.add(item.id);
+        }
+      }
+      const priority = item => Number(urgent.has(item.id));
       const queue = items.filter(item => !valid(old.get(item.id), item))
-        .sort((a, b) => priority(b) - priority(a) || b.modified - a.modified);
+        .sort((a, b) => priority(b) - priority(a) || a.bytes - b.bytes || b.modified - a.modified);
       const previous = sameRoot ? new Map(pending) : new Map();
       pending.clear();
       for (const item of queue) {
         const earlier = previous.get(item.id);
         pending.set(item.id, earlier?.relative === item.relative && earlier?.modified === item.modified &&
           earlier?.bytes === item.bytes ? earlier : item);
+      }
+      if (extraction && (pending.get(extraction.id) !== extraction.item ||
+          queue[0] && priority(queue[0]) && queue[0].id !== extraction.id)) {
+        extraction.controller.abort();
       }
       unavailable = false;
       void drain();
@@ -183,6 +200,8 @@ export function createPdfIndex(workspace) {
     activeRoot = root;
     sources = new Map();
     pending.clear();
+    urgent.clear();
+    extraction?.controller.abort();
     revision++;
   }
 
