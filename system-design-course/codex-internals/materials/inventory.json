@@ -1,0 +1,1815 @@
+{
+  "root": "C:\\codex\\codex-internals-course\\my_resources",
+  "files": [
+    {
+      "id": "e39538e7f27a7bf5",
+      "name": "notes.txt",
+      "relativePath": "notes.txt",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\notes.txt",
+      "extension": ".txt",
+      "bytes": 1497,
+      "modified": 1760065946.9626436,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "fd854ecbdd87a0b8",
+      "name": "Lecture 1 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 1 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 1 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 46408066,
+      "modified": 1743642537.472571,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "66fe7d8185ed284e",
+      "name": "Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 72601109,
+      "modified": 1743296070.387881,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "281d2cc3eff46029",
+      "name": "Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 86759419,
+      "modified": 1743309118.322353,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "bbdb49c9524343bd",
+      "name": "Lecture 13 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 13 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 13 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 17321322,
+      "modified": 1743260583.117987,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2a42ce18b40bc2d1",
+      "name": "Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 14654482,
+      "modified": 1743257748.3990784,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "9c3452654e3aab52",
+      "name": "Lecture 2 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 2 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 2 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 14368798,
+      "modified": 1743257897.787738,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0d44bbef0923b2b3",
+      "name": "Lecture 3 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 3 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 3 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 3209829,
+      "modified": 1743257884.5879292,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "03bc4a50ea32a3f0",
+      "name": "Lecture 4 2024-5 sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 4 2024-5 sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 4 2024-5 sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 31770025,
+      "modified": 1743481682.4485383,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "674cd43037cbab85",
+      "name": "Lecture 7 2024-5 sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 7 2024-5 sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 7 2024-5 sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 26072154,
+      "modified": 1743257863.6740177,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "7443ae71844058ea",
+      "name": "Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "relativePath": "Advanced Deep Learning/Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 13115267,
+      "modified": 1743471288.8156278,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c5640209182aca9d",
+      "name": "Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "relativePath": "Advanced Deep Learning/Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Advanced Deep Learning\\Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "extension": ".pptx",
+      "bytes": 33359400,
+      "modified": 1743257744.0022662,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2dc0ecf30b50a802",
+      "name": "2025-04-llms-whats-next.pdf",
+      "relativePath": "Books/2025-04-llms-whats-next.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\2025-04-llms-whats-next.pdf",
+      "extension": ".pdf",
+      "bytes": 25296166,
+      "modified": 1778133703.3024669,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "70b19fc78f508269",
+      "name": "950044011-Build-a-Reasoning-Model-From-Scratch-MEAP-V01-Sebastian-Raschka-Z-Library.pdf",
+      "relativePath": "Books/950044011-Build-a-Reasoning-Model-From-Scratch-MEAP-V01-Sebastian-Raschka-Z-Library.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\950044011-Build-a-Reasoning-Model-From-Scratch-MEAP-V01-Sebastian-Raschka-Z-Library.pdf",
+      "extension": ".pdf",
+      "bytes": 8017263,
+      "modified": 1779098351.8775463,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "bf600966e78940e5",
+      "name": "AI Engineering_ Building Applications With Foundation Models by Chip Huyen (1).pdf",
+      "relativePath": "Books/AI Engineering_ Building Applications With Foundation Models by Chip Huyen (1).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\AI Engineering_ Building Applications With Foundation Models by Chip Huyen (1).pdf",
+      "extension": ".pdf",
+      "bytes": 18540396,
+      "modified": 1780996692.3653963,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "40de429e2cd82843",
+      "name": "Designing Machine Learning Systems.pdf",
+      "relativePath": "Books/Designing Machine Learning Systems.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Designing Machine Learning Systems.pdf",
+      "extension": ".pdf",
+      "bytes": 16238412,
+      "modified": 1780997630.94574,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "cf66411d6a09fb6b",
+      "name": "Hands-On Large Language Models.pdf",
+      "relativePath": "Books/Hands-On Large Language Models.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Hands-On Large Language Models.pdf",
+      "extension": ".pdf",
+      "bytes": 6944315,
+      "modified": 1781101057.677163,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "93c82381eddc0181",
+      "name": "Khang Pham - Machine Learning Design Interview_ Machine Learning System Design Interview-Independently published (2022).pdf",
+      "relativePath": "Books/Khang Pham - Machine Learning Design Interview_ Machine Learning System Design Interview-Independently published (2022).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Khang Pham - Machine Learning Design Interview_ Machine Learning System Design Interview-Independently published (2022).pdf",
+      "extension": ".pdf",
+      "bytes": 15539730,
+      "modified": 1780996717.488835,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c0ded4607dad3c36",
+      "name": "Machine Learning Systems.pdf",
+      "relativePath": "Books/Machine Learning Systems.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Machine Learning Systems.pdf",
+      "extension": ".pdf",
+      "bytes": 5865740,
+      "modified": 1763126442.66582,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "4799be7d65b932af",
+      "name": "Miguel Morales - Grokking Deep Reinforcement Learning (2020, Manning Publications) - libgen.li.pdf",
+      "relativePath": "Books/Miguel Morales - Grokking Deep Reinforcement Learning (2020, Manning Publications) - libgen.li.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Miguel Morales - Grokking Deep Reinforcement Learning (2020, Manning Publications) - libgen.li.pdf",
+      "extension": ".pdf",
+      "bytes": 18167108,
+      "modified": 1776783025.976257,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "e8b23cb1ba137847",
+      "name": "Richard O. Duda, Peter E. Hart, David G. Stork - Pattern classification (2001, Wiley)-1.pdf",
+      "relativePath": "Books/Richard O. Duda, Peter E. Hart, David G. Stork - Pattern classification (2001, Wiley)-1.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Richard O. Duda, Peter E. Hart, David G. Stork - Pattern classification (2001, Wiley)-1.pdf",
+      "extension": ".pdf",
+      "bytes": 12309868,
+      "modified": 1737874099.6441088,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "05573ca5453ec36a",
+      "name": "Ronald_T_Kneusel_Math_for_Deep_Learning_What_You_Need_to_Know_to.pdf",
+      "relativePath": "Books/Ronald_T_Kneusel_Math_for_Deep_Learning_What_You_Need_to_Know_to.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Ronald_T_Kneusel_Math_for_Deep_Learning_What_You_Need_to_Know_to.pdf",
+      "extension": ".pdf",
+      "bytes": 12589775,
+      "modified": 1781015711.8769665,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "7c01032d1b0232b6",
+      "name": "Steven E. Shreve Stochastic Calculus for Finance II- Continuous-Time Models (Springer Finance) (v. 2).pdf",
+      "relativePath": "Books/Steven E. Shreve Stochastic Calculus for Finance II- Continuous-Time Models (Springer Finance) (v. 2).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\Steven E. Shreve Stochastic Calculus for Finance II- Continuous-Time Models (Springer Finance) (v. 2).pdf",
+      "extension": ".pdf",
+      "bytes": 7857841,
+      "modified": 1727154383.2001998,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "89b02f5fe774095f",
+      "name": "System Design Interview_Alex Xu.pdf",
+      "relativePath": "Books/System Design Interview_Alex Xu.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\System Design Interview_Alex Xu.pdf",
+      "extension": ".pdf",
+      "bytes": 10450988,
+      "modified": 1760714848.9727721,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2299be0e1d7a02eb",
+      "name": "T1__Speech and Language Processing - An Introduction to Natural Language Processing-1.pdf",
+      "relativePath": "Books/T1__Speech and Language Processing - An Introduction to Natural Language Processing-1.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\T1__Speech and Language Processing - An Introduction to Natural Language Processing-1.pdf",
+      "extension": ".pdf",
+      "bytes": 13853153,
+      "modified": 1730586293.5523672,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "40d369ac359b834f",
+      "name": "T1__Speech and Language Processing - An Introduction to Natural Language Processing.pdf",
+      "relativePath": "Books/T1__Speech and Language Processing - An Introduction to Natural Language Processing.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\T1__Speech and Language Processing - An Introduction to Natural Language Processing.pdf",
+      "extension": ".pdf",
+      "bytes": 13853153,
+      "modified": 1730586283.899579,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "57e0bfb2dc6fb027",
+      "name": "T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze-1.pdf",
+      "relativePath": "Books/T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze-1.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze-1.pdf",
+      "extension": ".pdf",
+      "bytes": 3114779,
+      "modified": 1730586326.2819495,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b4c7779fc068a99e",
+      "name": "T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze.pdf",
+      "relativePath": "Books/T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze.pdf",
+      "extension": ".pdf",
+      "bytes": 3114779,
+      "modified": 1729172064.3980217,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "677ebf5658e1385a",
+      "name": "The Elements of Statistical Learning (2nd Edition).pdf",
+      "relativePath": "Books/The Elements of Statistical Learning (2nd Edition).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\The Elements of Statistical Learning (2nd Edition).pdf",
+      "extension": ".pdf",
+      "bytes": 21644344,
+      "modified": 1720238585.1841052,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ad6bbcc9fac18fee",
+      "name": "UnderstandingDeepLearning_11_21_24_C.pdf",
+      "relativePath": "Books/UnderstandingDeepLearning_11_21_24_C.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\UnderstandingDeepLearning_11_21_24_C.pdf",
+      "extension": ".pdf",
+      "bytes": 22340747,
+      "modified": 1732418614.5468745,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "627c493ce94b8e31",
+      "name": "_OceanofPDF.com_Build_a_Reasoning_Model_MEAP_2_-_Sebastian_Raschka.pdf",
+      "relativePath": "Books/_OceanofPDF.com_Build_a_Reasoning_Model_MEAP_2_-_Sebastian_Raschka.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\_OceanofPDF.com_Build_a_Reasoning_Model_MEAP_2_-_Sebastian_Raschka.pdf",
+      "extension": ".pdf",
+      "bytes": 8567652,
+      "modified": 1779098437.3189137,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "59dd6386b27c329b",
+      "name": "_OceanofPDF.com_Illustrated_guide_to_AI_-_Welch_Labs.pdf",
+      "relativePath": "Books/_OceanofPDF.com_Illustrated_guide_to_AI_-_Welch_Labs.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\_OceanofPDF.com_Illustrated_guide_to_AI_-_Welch_Labs.pdf",
+      "extension": ".pdf",
+      "bytes": 215442636,
+      "modified": 1782106653.686056,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6ce1f4ccb85a91df",
+      "name": "generative-ai-system-design-interview.pdf",
+      "relativePath": "Books/generative-ai-system-design-interview.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Books\\generative-ai-system-design-interview.pdf",
+      "extension": ".pdf",
+      "bytes": 61314833,
+      "modified": 1780996756.1480043,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "fec8a355cd33bb46",
+      "name": "Deep Neural Network Module 10 Learning.pptx",
+      "relativePath": "Deep Neural Network/Deep Neural Network Module 10 Learning.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Deep Neural Network Module 10 Learning.pptx",
+      "extension": ".pptx",
+      "bytes": 4408207,
+      "modified": 1726623853.549865,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "41aae27d1d3087e0",
+      "name": "Deep Neural Network Module 7 Attention Transformer.pptx",
+      "relativePath": "Deep Neural Network/Deep Neural Network Module 7 Attention Transformer.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Deep Neural Network Module 7 Attention Transformer.pptx",
+      "extension": ".pptx",
+      "bytes": 2684483,
+      "modified": 1726623853.626386,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "13f4797ba5bfb18d",
+      "name": "Deep Neural Network Module 8 NeuralNetworkSearch.pptx",
+      "relativePath": "Deep Neural Network/Deep Neural Network Module 8 NeuralNetworkSearch.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Deep Neural Network Module 8 NeuralNetworkSearch.pptx",
+      "extension": ".pptx",
+      "bytes": 985401,
+      "modified": 1726623853.679386,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0b4b4b3fbcfac309",
+      "name": "Deep Neural Network Module 9 Time Series Forecasting.pptx",
+      "relativePath": "Deep Neural Network/Deep Neural Network Module 9 Time Series Forecasting.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Deep Neural Network Module 9 Time Series Forecasting.pptx",
+      "extension": ".pptx",
+      "bytes": 1999685,
+      "modified": 1726623853.7578967,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "5bd51a18d28e25bf",
+      "name": "Lecture_1.pptx",
+      "relativePath": "Deep Neural Network/Lecture_1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_1.pptx",
+      "extension": ".pptx",
+      "bytes": 12331018,
+      "modified": 1726623853.984767,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ed94720807b7d019",
+      "name": "Lecture_10 Deep Neural Network Module 5 CNN.pptx",
+      "relativePath": "Deep Neural Network/Lecture_10 Deep Neural Network Module 5 CNN.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_10 Deep Neural Network Module 5 CNN.pptx",
+      "extension": ".pptx",
+      "bytes": 5848444,
+      "modified": 1726623854.1002908,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b9176df94ba89b31",
+      "name": "Lecture_11_Deep Neural Network Module 5 CNN_Architecures.pptx",
+      "relativePath": "Deep Neural Network/Lecture_11_Deep Neural Network Module 5 CNN_Architecures.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_11_Deep Neural Network Module 5 CNN_Architecures.pptx",
+      "extension": ".pptx",
+      "bytes": 3273012,
+      "modified": 1726623854.1885068,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "336c66e4821df57c",
+      "name": "Lecture_12_Deep Neural Network Module 6 Sequence Models.pptx",
+      "relativePath": "Deep Neural Network/Lecture_12_Deep Neural Network Module 6 Sequence Models.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_12_Deep Neural Network Module 6 Sequence Models.pptx",
+      "extension": ".pptx",
+      "bytes": 1611937,
+      "modified": 1726623854.2714882,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a68c0700a331f39f",
+      "name": "Lecture_2.pptx",
+      "relativePath": "Deep Neural Network/Lecture_2.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_2.pptx",
+      "extension": ".pptx",
+      "bytes": 3403063,
+      "modified": 1726623854.3520026,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "7035fc14acaff77c",
+      "name": "Lecture_3.pptx",
+      "relativePath": "Deep Neural Network/Lecture_3.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_3.pptx",
+      "extension": ".pptx",
+      "bytes": 4905118,
+      "modified": 1726623854.4596274,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "da22c7598160cc1d",
+      "name": "Lecture_4.pptx",
+      "relativePath": "Deep Neural Network/Lecture_4.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_4.pptx",
+      "extension": ".pptx",
+      "bytes": 7160956,
+      "modified": 1726623854.5902486,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6e0654c1fd523429",
+      "name": "Lecture_8_Module 4A Regularization.pptx",
+      "relativePath": "Deep Neural Network/Lecture_8_Module 4A Regularization.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_8_Module 4A Regularization.pptx",
+      "extension": ".pptx",
+      "bytes": 2084995,
+      "modified": 1726623854.7779882,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "142b26e6b7c50b80",
+      "name": "Lecture_9_Module 3A Optimization.pptx",
+      "relativePath": "Deep Neural Network/Lecture_9_Module 3A Optimization.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\Lecture_9_Module 3A Optimization.pptx",
+      "extension": ".pptx",
+      "bytes": 3637580,
+      "modified": 1729822678.5607133,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "18b368d4b890fdfe",
+      "name": "lecture_5A_ MLP as Universal approximators.pptx",
+      "relativePath": "Deep Neural Network/lecture_5A_ MLP as Universal approximators.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\lecture_5A_ MLP as Universal approximators.pptx",
+      "extension": ".pptx",
+      "bytes": 3174882,
+      "modified": 1726623854.6712196,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "16a55b7f69b6212b",
+      "name": "lecture_6 & 7_ Module 2 Deep Feedforward NN.pdf",
+      "relativePath": "Deep Neural Network/lecture_6 & 7_ Module 2 Deep Feedforward NN.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Neural Network\\lecture_6 & 7_ Module 2 Deep Feedforward NN.pdf",
+      "extension": ".pdf",
+      "bytes": 1665833,
+      "modified": 1726623854.713993,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "1beee76db33cf803",
+      "name": "DRL #1 Course Introduction.pptx.pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #1 Course Introduction.pptx.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #1 Course Introduction.pptx.pdf",
+      "extension": ".pdf",
+      "bytes": 880121,
+      "modified": 1725266155.0459945,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "f798e1b850620935",
+      "name": "DRL #10-11 -12 On policy prediction with Approximation.pptx",
+      "relativePath": "Deep Reinforcement Learning/DRL #10-11 -12 On policy prediction with Approximation.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #10-11 -12 On policy prediction with Approximation.pptx",
+      "extension": ".pptx",
+      "bytes": 10845913,
+      "modified": 1725265962.0637414,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "f150179d51fc0f76",
+      "name": "DRL #13Policy_gradients_REINFORCE.pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #13Policy_gradients_REINFORCE.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #13Policy_gradients_REINFORCE.pdf",
+      "extension": ".pdf",
+      "bytes": 3174159,
+      "modified": 1726156976.0782158,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c85dbee352ca26e3",
+      "name": "DRL #14 Model Based Algorithms (2).pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #14 Model Based Algorithms (2).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #14 Model Based Algorithms (2).pdf",
+      "extension": ".pdf",
+      "bytes": 1935088,
+      "modified": 1726899347.3374867,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "144f2f8bdee971d2",
+      "name": "DRL #15 Imitation Learning.pptx (1).pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #15 Imitation Learning.pptx (1).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #15 Imitation Learning.pptx (1).pdf",
+      "extension": ".pdf",
+      "bytes": 3182425,
+      "modified": 1727513394.824526,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0ee37ddc8895b9c8",
+      "name": "DRL #2-3 - Multi-Armed Bandits (1).pptx.pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #2-3 - Multi-Armed Bandits (1).pptx.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #2-3 - Multi-Armed Bandits (1).pptx.pdf",
+      "extension": ".pdf",
+      "bytes": 2556024,
+      "modified": 1725266137.3907998,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2f0f78f935b7a9f5",
+      "name": "DRL #4-5 - Introducing MDP and Dynamic Programming Solution.pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #4-5 - Introducing MDP and Dynamic Programming Solution.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #4-5 - Introducing MDP and Dynamic Programming Solution.pdf",
+      "extension": ".pdf",
+      "bytes": 3703088,
+      "modified": 1725266099.8009262,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "10aacd0d7e82ce0c",
+      "name": "DRL #6-7 - Monte Carlo Methods.pptx.pdf",
+      "relativePath": "Deep Reinforcement Learning/DRL #6-7 - Monte Carlo Methods.pptx.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #6-7 - Monte Carlo Methods.pptx.pdf",
+      "extension": ".pdf",
+      "bytes": 4798017,
+      "modified": 1725265896.8460517,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c032a804b01b4a74",
+      "name": "DRL #8 - Temporal DIfference Learning (1) (1).pptx",
+      "relativePath": "Deep Reinforcement Learning/DRL #8 - Temporal DIfference Learning (1) (1).pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\DRL #8 - Temporal DIfference Learning (1) (1).pptx",
+      "extension": ".pptx",
+      "bytes": 4551204,
+      "modified": 1725265974.9683187,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0c63aaaf67ceb731",
+      "name": "Mastering the game of Go with.pdf",
+      "relativePath": "Deep Reinforcement Learning/Mastering the game of Go with.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Mastering the game of Go with.pdf",
+      "extension": ".pdf",
+      "bytes": 2682222,
+      "modified": 1726899374.5623312,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "bd369c4778426811",
+      "name": "Mastering the game of Go without.pdf",
+      "relativePath": "Deep Reinforcement Learning/Mastering the game of Go without.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Mastering the game of Go without.pdf",
+      "extension": ".pdf",
+      "bytes": 4030887,
+      "modified": 1726899419.5614998,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b1319f54a1e3b0a8",
+      "name": "Muzero.pdf",
+      "relativePath": "Deep Reinforcement Learning/Muzero.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Muzero.pdf",
+      "extension": ".pdf",
+      "bytes": 2701361,
+      "modified": 1726899430.7740586,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "f044f99cd5882f2f",
+      "name": "RL An Intro by Richard.pdf",
+      "relativePath": "Deep Reinforcement Learning/RL An Intro by Richard.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\RL An Intro by Richard.pdf",
+      "extension": ".pdf",
+      "bytes": 4156279,
+      "modified": 1726136055.8845823,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "19c2fefab0e0aaed",
+      "name": "Session 1 - Introduction 1.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 1 - Introduction 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 1 - Introduction 1.pptx",
+      "extension": ".pptx",
+      "bytes": 2799210,
+      "modified": 1726136055.967218,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c1f569ea28e22274",
+      "name": "Session 1 - Introduction.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 1 - Introduction.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 1 - Introduction.pptx",
+      "extension": ".pptx",
+      "bytes": 2799209,
+      "modified": 1726136056.050068,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ae75256fbcd017b0",
+      "name": "Session 10,11, 12- On Policy approximation.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 10,11, 12- On Policy approximation.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 10,11, 12- On Policy approximation.pptx",
+      "extension": ".pptx",
+      "bytes": 7416789,
+      "modified": 1726136056.2508605,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "3279ea74c3b0dbc9",
+      "name": "Session 10,11,12 - On Policy approximation.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 10,11,12 - On Policy approximation.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 10,11,12 - On Policy approximation.pptx",
+      "extension": ".pptx",
+      "bytes": 7457224,
+      "modified": 1726136056.439334,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "9d70de2b1952b011",
+      "name": "Session 13 - Policy_gradients_REINFORCE.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 13 - Policy_gradients_REINFORCE.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 13 - Policy_gradients_REINFORCE.pptx",
+      "extension": ".pptx",
+      "bytes": 5089664,
+      "modified": 1726136056.5469859,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ab75186a2c5298c1",
+      "name": "Session 15 - Imitation Learning.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 15 - Imitation Learning.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 15 - Imitation Learning.pptx",
+      "extension": ".pptx",
+      "bytes": 7446030,
+      "modified": 1726412086.8258784,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "44e7349380655871",
+      "name": "Session 16 - Multi-agent Reinforcement Learning.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 16 - Multi-agent Reinforcement Learning.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 16 - Multi-agent Reinforcement Learning.pptx",
+      "extension": ".pptx",
+      "bytes": 4506964,
+      "modified": 1726412177.4581683,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b07bb4a8022a8a19",
+      "name": "Session 2,3 - Multi Armed Bandits.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 2,3 - Multi Armed Bandits.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 2,3 - Multi Armed Bandits.pptx",
+      "extension": ".pptx",
+      "bytes": 4941661,
+      "modified": 1726136056.6510046,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b0413e31c20c04b9",
+      "name": "Session 4,5 - Introducing MDP and Dynamic Programming Solution.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 4,5 - Introducing MDP and Dynamic Programming Solution.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 4,5 - Introducing MDP and Dynamic Programming Solution.pptx",
+      "extension": ".pptx",
+      "bytes": 8873944,
+      "modified": 1726136056.8878849,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "d26e69d774ecaa62",
+      "name": "Session 6,7 - Monte Carlo Method (1).pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 6,7 - Monte Carlo Method (1).pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 6,7 - Monte Carlo Method (1).pptx",
+      "extension": ".pptx",
+      "bytes": 6511347,
+      "modified": 1726136057.0781991,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "1f9832843b18b2db",
+      "name": "Session 6,7 - Monte Carlo Method.pptx",
+      "relativePath": "Deep Reinforcement Learning/Session 6,7 - Monte Carlo Method.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Deep Reinforcement Learning\\Session 6,7 - Monte Carlo Method.pptx",
+      "extension": ".pptx",
+      "bytes": 6528385,
+      "modified": 1726136057.2290232,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "5fda9eef93e97125",
+      "name": "ML System Optimization - Lect 1 Slides.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization - Lect 1 Slides.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization - Lect 1 Slides.pdf",
+      "extension": ".pdf",
+      "bytes": 2267640,
+      "modified": 1726895863.5061467,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "03fcd2a0257d35b6",
+      "name": "ML System Optimization - Lect 2 Slides.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization - Lect 2 Slides.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization - Lect 2 Slides.pdf",
+      "extension": ".pdf",
+      "bytes": 2113631,
+      "modified": 1726895984.5453691,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a552633318616a5c",
+      "name": "ML System Optimization - Lectiure 7 - References.docx",
+      "relativePath": "ML System Optimization/ML System Optimization - Lectiure 7 - References.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization - Lectiure 7 - References.docx",
+      "extension": ".docx",
+      "bytes": 58384,
+      "modified": 1726896307.1264822,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "7720fe0c24c18013",
+      "name": "ML System Optimization - Lecture 3 Slides - AutoML, HPO & CASH.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization - Lecture 3 Slides - AutoML, HPO & CASH.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization - Lecture 3 Slides - AutoML, HPO & CASH.pdf",
+      "extension": ".pdf",
+      "bytes": 3443020,
+      "modified": 1726896626.0002089,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "27b26340127fbce6",
+      "name": "ML System Optimization - Lecture 7 - Federated Learning.pptx",
+      "relativePath": "ML System Optimization/ML System Optimization - Lecture 7 - Federated Learning.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization - Lecture 7 - Federated Learning.pptx",
+      "extension": ".pptx",
+      "bytes": 5301557,
+      "modified": 1726896933.2069702,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a366ef45b4c69c11",
+      "name": "ML System Optimization Course - Lecture 2 Reading Material-A Brief Review of Parallelism.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization Course - Lecture 2 Reading Material-A Brief Review of Parallelism.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization Course - Lecture 2 Reading Material-A Brief Review of Parallelism.pdf",
+      "extension": ".pdf",
+      "bytes": 384231,
+      "modified": 1726897214.073288,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c40a9f054ef61f32",
+      "name": "ML System Optimization Course Lecture 3 - Reading Material -The Intuition behind the use of Bayesian Optimization in the context of Hyperparameter Optimization.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization Course Lecture 3 - Reading Material -The Intuition behind the use of Bayesian Optimization in the context of Hyperparameter Optimization.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization Course Lecture 3 - Reading Material -The Intuition behind the use of Bayesian Optimization in the context of Hyperparameter Optimization.pdf",
+      "extension": ".pdf",
+      "bytes": 546421,
+      "modified": 1726897455.6025608,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "3d449df019340881",
+      "name": "ML System Optimization Lecture 2 - Running Distributed ML Models - Hands On Exercise.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization Lecture 2 - Running Distributed ML Models - Hands On Exercise.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization Lecture 2 - Running Distributed ML Models - Hands On Exercise.pdf",
+      "extension": ".pdf",
+      "bytes": 989090,
+      "modified": 1726897687.8678813,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b0ced6add8b4f81d",
+      "name": "ML System Optimization Lecture 3 Demo Handout - Local Install and Run of Katib on Docker and Kubernetes.docx",
+      "relativePath": "ML System Optimization/ML System Optimization Lecture 3 Demo Handout - Local Install and Run of Katib on Docker and Kubernetes.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization Lecture 3 Demo Handout - Local Install and Run of Katib on Docker and Kubernetes.docx",
+      "extension": ".docx",
+      "bytes": 576142,
+      "modified": 1726897918.5688572,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c2de2a33ef2307f7",
+      "name": "ML System Optimization Lecture 6 Hogwild! Practically Explained.pptx",
+      "relativePath": "ML System Optimization/ML System Optimization Lecture 6 Hogwild! Practically Explained.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization Lecture 6 Hogwild! Practically Explained.pptx",
+      "extension": ".pptx",
+      "bytes": 147675,
+      "modified": 1726898358.5016186,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c1f1d700b7fda002",
+      "name": "ML System Optimization Lecture 6 ThunderSVM.pptx",
+      "relativePath": "ML System Optimization/ML System Optimization Lecture 6 ThunderSVM.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization Lecture 6 ThunderSVM.pptx",
+      "extension": ".pptx",
+      "bytes": 898958,
+      "modified": 1726898566.0095286,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "990d7d42569de2ee",
+      "name": "ML System Optimization-Course Handout.pdf",
+      "relativePath": "ML System Optimization/ML System Optimization-Course Handout.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML System Optimization-Course Handout.pdf",
+      "extension": ".pdf",
+      "bytes": 119951,
+      "modified": 1726898771.4390066,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "18c34711de3c24a5",
+      "name": "ML Systems Optimization Lecture 4 Parallel and Dist Deep Learning An In Depth Review.pptx",
+      "relativePath": "ML System Optimization/ML Systems Optimization Lecture 4 Parallel and Dist Deep Learning An In Depth Review.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML Systems Optimization Lecture 4 Parallel and Dist Deep Learning An In Depth Review.pptx",
+      "extension": ".pptx",
+      "bytes": 3347595,
+      "modified": 1720222501.446162,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "3843d5970a8d3a6a",
+      "name": "ML-System-Optimization-Lecture 4-Arithmetic-Intensity.docx",
+      "relativePath": "ML System Optimization/ML-System-Optimization-Lecture 4-Arithmetic-Intensity.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML-System-Optimization-Lecture 4-Arithmetic-Intensity.docx",
+      "extension": ".docx",
+      "bytes": 110868,
+      "modified": 1720222501.5447614,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ba6dbd57715564f2",
+      "name": "ML-System-Optimization-Lecture 4-Parallel_DNN.pptx",
+      "relativePath": "ML System Optimization/ML-System-Optimization-Lecture 4-Parallel_DNN.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML-System-Optimization-Lecture 4-Parallel_DNN.pptx",
+      "extension": ".pptx",
+      "bytes": 6020453,
+      "modified": 1720222501.6362493,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ff60a510667d4d8b",
+      "name": "ML-System-Optimization-Lecture-4-Big-O-Big-Theta-Big-Omega-Quick-Explanation.docx",
+      "relativePath": "ML System Optimization/ML-System-Optimization-Lecture-4-Big-O-Big-Theta-Big-Omega-Quick-Explanation.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML-System-Optimization-Lecture-4-Big-O-Big-Theta-Big-Omega-Quick-Explanation.docx",
+      "extension": ".docx",
+      "bytes": 79292,
+      "modified": 1720222501.783828,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "9c826ba9d2527aee",
+      "name": "ML-System-Optimization-Lecture-6-SVM-Intuition.pptx",
+      "relativePath": "ML System Optimization/ML-System-Optimization-Lecture-6-SVM-Intuition.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML-System-Optimization-Lecture-6-SVM-Intuition.pptx",
+      "extension": ".pptx",
+      "bytes": 1099893,
+      "modified": 1720222501.827953,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "137ba9c2f8615258",
+      "name": "ML-sys-opt-quiz-1.docx",
+      "relativePath": "ML System Optimization/ML-sys-opt-quiz-1.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML-sys-opt-quiz-1.docx",
+      "extension": ".docx",
+      "bytes": 21605,
+      "modified": 1720485153.9726186,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "89588d738e05cc4e",
+      "name": "ML-sys-opt-quiz-11.docx",
+      "relativePath": "ML System Optimization/ML-sys-opt-quiz-11.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML-sys-opt-quiz-11.docx",
+      "extension": ".docx",
+      "bytes": 21605,
+      "modified": 1720485175.092276,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "be22f0f49ea28b9c",
+      "name": "ML=System-Optimization-Course-Lecture-3-GPU-accelerated-ML-v1.pdf",
+      "relativePath": "ML System Optimization/ML=System-Optimization-Course-Lecture-3-GPU-accelerated-ML-v1.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\ML=System-Optimization-Course-Lecture-3-GPU-accelerated-ML-v1.pdf",
+      "extension": ".pdf",
+      "bytes": 4410898,
+      "modified": 1720222501.509562,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "da38a17b5a35dd7a",
+      "name": "Ml System Optimization Lecture 3 Katib Tutorial Presentation - with Vagrant and Virtual box based Deployment.pptx",
+      "relativePath": "ML System Optimization/Ml System Optimization Lecture 3 Katib Tutorial Presentation - with Vagrant and Virtual box based Deployment.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\Ml System Optimization Lecture 3 Katib Tutorial Presentation - with Vagrant and Virtual box based Deployment.pptx",
+      "extension": ".pptx",
+      "bytes": 1653146,
+      "modified": 1726898140.6314423,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "35b29022f5548e0d",
+      "name": "Optimizing Gradient Descent with Hogwild!.pptx",
+      "relativePath": "ML System Optimization/Optimizing Gradient Descent with Hogwild!.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\Optimizing Gradient Descent with Hogwild!.pptx",
+      "extension": ".pptx",
+      "bytes": 2618142,
+      "modified": 1720222501.8885858,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ccc3f07a29659b40",
+      "name": "Qz_MlOps_5_5.docx",
+      "relativePath": "ML System Optimization/Qz_MlOps_5_5.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\ML System Optimization\\Qz_MlOps_5_5.docx",
+      "extension": ".docx",
+      "bytes": 2903280,
+      "modified": 1720485138.2350893,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6a57030be8033352",
+      "name": "NLP Applications Session 1 Introduction -Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 1 Introduction -Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 1 Introduction -Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 4485172,
+      "modified": 1743327025.2955234,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c147899d70d50197",
+      "name": "NLP Applications Session 10 - Machine Translation - Neural Network by Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 10 - Machine Translation - Neural Network by Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 10 - Machine Translation - Neural Network by Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 3480405,
+      "modified": 1743326933.4522789,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "40a9eb5571ad90b9",
+      "name": "NLP Applications Session 11 - Machine Translation Indic Languages by Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 11 - Machine Translation Indic Languages by Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 11 - Machine Translation Indic Languages by Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 5264410,
+      "modified": 1743326927.6680799,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "5bf0d55ccf58ddec",
+      "name": "NLP Applications Session 12 - Information Extraction -Named Entity Recognition by Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 12 - Information Extraction -Named Entity Recognition by Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 12 - Information Extraction -Named Entity Recognition by Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 6060474,
+      "modified": 1743326917.0592544,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "dc5d8cefd9705600",
+      "name": "NLP Applications Session 13 - Information Extraction -Relation Extraction by Dr. Chetana Gavankar-1.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 13 - Information Extraction -Relation Extraction by Dr. Chetana Gavankar-1.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 13 - Information Extraction -Relation Extraction by Dr. Chetana Gavankar-1.pdf",
+      "extension": ".pdf",
+      "bytes": 5475426,
+      "modified": 1743326900.2587543,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "57d69119e75f71ad",
+      "name": "NLP Applications Session 14 - Information Extraction -Event Extraction by Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 14 - Information Extraction -Event Extraction by Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 14 - Information Extraction -Event Extraction by Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 5129913,
+      "modified": 1743326886.5921066,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a41205aeec5c7ecd",
+      "name": "NLP Applications Session 15- Sentiment Analysis.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 15- Sentiment Analysis.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 15- Sentiment Analysis.pdf",
+      "extension": ".pdf",
+      "bytes": 4141760,
+      "modified": 1743326823.7072022,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a6abe36e8e0fbadb",
+      "name": "NLP Applications Session 2- Spell Check Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 2- Spell Check Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 2- Spell Check Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 2443804,
+      "modified": 1743327015.084468,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ad3d0bfc58e2b35c",
+      "name": "NLP Applications Session 3- Grammar Check Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 3- Grammar Check Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 3- Grammar Check Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 2907635,
+      "modified": 1743327008.0704615,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "76d07055e3342441",
+      "name": "NLP Applications Session 4- Question Answering Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 4- Question Answering Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 4- Question Answering Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 4657003,
+      "modified": 1743327002.655648,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c7a5236dc03d497c",
+      "name": "NLP Applications Session 5- Chatbots and Dialog System.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 5- Chatbots and Dialog System.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 5- Chatbots and Dialog System.pdf",
+      "extension": ".pdf",
+      "bytes": 4702267,
+      "modified": 1743326981.0208225,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "650ff0cc5fcd6e71",
+      "name": "NLP Applications Session 6 Knowledge Graph Use Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 6 Knowledge Graph Use Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 6 Knowledge Graph Use Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 5072916,
+      "modified": 1743326971.8451002,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "44c13ec25fa711ba",
+      "name": "NLP Applications Session 7- Knowledge Graph Applications Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 7- Knowledge Graph Applications Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 7- Knowledge Graph Applications Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 5843567,
+      "modified": 1743326965.6006477,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ef6b397b7133c844",
+      "name": "NLP Applications Session 9 - Machine Translation - Statistical by Dr. Chetana Gavankar.pdf",
+      "relativePath": "NLP/Lectures/NLP Applications Session 9 - Machine Translation - Statistical by Dr. Chetana Gavankar.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\NLP Applications Session 9 - Machine Translation - Statistical by Dr. Chetana Gavankar.pdf",
+      "extension": ".pdf",
+      "bytes": 4316031,
+      "modified": 1743326956.8948605,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "f40b704e0ea9a10f",
+      "name": "syllabus.txt",
+      "relativePath": "NLP/Lectures/syllabus.txt",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\syllabus.txt",
+      "extension": ".txt",
+      "bytes": 756,
+      "modified": 1743327100.2690227,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "71ccdbcfbad3f41a",
+      "name": "Lecture 1 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 1 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 1 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 46408066,
+      "modified": 1743642537.472571,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "db3f3a81c5d8aadd",
+      "name": "Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 72601109,
+      "modified": 1743296070.387881,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2c0be50543844386",
+      "name": "Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 86759419,
+      "modified": 1743309118.322353,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a55d2c56b6387f3a",
+      "name": "Lecture 13 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 13 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 13 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 17321322,
+      "modified": 1743260583.117987,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2e1a56b6a7205898",
+      "name": "Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 14654482,
+      "modified": 1743257748.3990784,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0c782d11529479cd",
+      "name": "Lecture 2 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 2 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 2 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 14368798,
+      "modified": 1743257897.787738,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "7c726f10e75ff777",
+      "name": "Lecture 3 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 3 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 3 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 3209829,
+      "modified": 1743257884.5879292,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0df17c2b3cb6dc29",
+      "name": "Lecture 4 2024-5 sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 4 2024-5 sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 4 2024-5 sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 31770025,
+      "modified": 1743481682.4485383,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2db4dff27ef31d2c",
+      "name": "Lecture 7 2024-5 sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 7 2024-5 sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 7 2024-5 sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 26072154,
+      "modified": 1743257863.6740177,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a54491447ae9505e",
+      "name": "Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "extension": ".pptx",
+      "bytes": 13115267,
+      "modified": 1743471288.8156278,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "05e00f8c216460f7",
+      "name": "Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "relativePath": "NLP/Lectures/Lectures/Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\NLP\\Lectures\\Lectures\\Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "extension": ".pptx",
+      "bytes": 33359400,
+      "modified": 1743257744.0022662,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "aeec955164266f08",
+      "name": "ChowLiu.2pp.pdf",
+      "relativePath": "Probabilistic Graphical Models/ChowLiu.2pp.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\ChowLiu.2pp.pdf",
+      "extension": ".pdf",
+      "bytes": 974682,
+      "modified": 1727618138.945794,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "b8f0f1a4b35b5af9",
+      "name": "DSeparationTheorems.pptx",
+      "relativePath": "Probabilistic Graphical Models/DSeparationTheorems.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\DSeparationTheorems.pptx",
+      "extension": ".pptx",
+      "bytes": 15175897,
+      "modified": 1727618139.2125256,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a370d8985521584b",
+      "name": "MarkovProofs.pdf",
+      "relativePath": "Probabilistic Graphical Models/MarkovProofs.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\MarkovProofs.pdf",
+      "extension": ".pdf",
+      "bytes": 1013834,
+      "modified": 1727618139.2455206,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "4fe420c9e2c52fc8",
+      "name": "PGM_10_BeliefPropagation Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_10_BeliefPropagation Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_10_BeliefPropagation Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 7940817,
+      "modified": 1727698631.8258588,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "8378da72bf63e3da",
+      "name": "PGM_11_ApproximateInference and MAP Inference Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_11_ApproximateInference and MAP Inference Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_11_ApproximateInference and MAP Inference Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 4114020,
+      "modified": 1727698596.4434364,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "deb0385fbf389565",
+      "name": "PGM_12_SamplingMethods Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_12_SamplingMethods Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_12_SamplingMethods Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 7234352,
+      "modified": 1727698569.0781898,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6858ea55103370cd",
+      "name": "PGM_13_Learning_BN_1 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_13_Learning_BN_1 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_13_Learning_BN_1 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 12406270,
+      "modified": 1727618140.3322294,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "77610f8387e13f5a",
+      "name": "PGM_14_Learning_BN_2 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_14_Learning_BN_2 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_14_Learning_BN_2 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 8466835,
+      "modified": 1727618140.4149327,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6552c1211ad3a219",
+      "name": "PGM_15_Learning_MN Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_15_Learning_MN Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_15_Learning_MN Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 3536601,
+      "modified": 1727618140.465328,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "d9a8e3f5db673063",
+      "name": "PGM_16 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_16 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_16 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 9089170,
+      "modified": 1727703222.7635658,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "98a832495b04e283",
+      "name": "PGM_1_Introduction Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_1_Introduction Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_1_Introduction Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 5413787,
+      "modified": 1727788285.4458606,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "548f478fe6576713",
+      "name": "PGM_2_Math_Prelims Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_2_Math_Prelims Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_2_Math_Prelims Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 6612579,
+      "modified": 1727790604.9579089,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0fd169db3ec30d40",
+      "name": "PGM_3_DGM_1.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_3_DGM_1.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_3_DGM_1.pdf",
+      "extension": ".pdf",
+      "bytes": 2981144,
+      "modified": 1727797273.2664046,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "1afa9aea55984039",
+      "name": "PGM_4_DGM_2 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_4_DGM_2 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_4_DGM_2 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 5993645,
+      "modified": 1727798105.5859096,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "aaf97b71142b64a4",
+      "name": "PGM_5_DGM_3 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_5_DGM_3 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_5_DGM_3 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 1237496,
+      "modified": 1727842070.917717,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "5e8422b89d59970a",
+      "name": "PGM_6_UGM_1 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_6_UGM_1 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_6_UGM_1 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 2967822,
+      "modified": 1727845654.2071662,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "223e5c1b4b9ea911",
+      "name": "PGM_7_UGM_2 Mod.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_7_UGM_2 Mod.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_7_UGM_2 Mod.pdf",
+      "extension": ".pdf",
+      "bytes": 11644356,
+      "modified": 1727849957.51029,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "509a3d2357cea8b9",
+      "name": "PGM_8_Problems.pptx",
+      "relativePath": "Probabilistic Graphical Models/PGM_8_Problems.pptx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_8_Problems.pptx",
+      "extension": ".pptx",
+      "bytes": 20819577,
+      "modified": 1727618142.4711747,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "4f024e7e515b8bd8",
+      "name": "PGM_9_ExactInference.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_9_ExactInference.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_9_ExactInference.pdf",
+      "extension": ".pdf",
+      "bytes": 7604853,
+      "modified": 1727928143.0418358,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ac639f9da99a3559",
+      "name": "PGM_AIML_ComprehensiveExamSolutionKey_April2024.docx",
+      "relativePath": "Probabilistic Graphical Models/PGM_AIML_ComprehensiveExamSolutionKey_April2024.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_AIML_ComprehensiveExamSolutionKey_April2024.docx",
+      "extension": ".docx",
+      "bytes": 1183914,
+      "modified": 1727618142.8322935,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a8e25a61dfd35814",
+      "name": "PGM_Lecture10_11.08.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture10_11.08.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture10_11.08.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 5141888,
+      "modified": 1727618142.9414575,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "9640821c6f00592d",
+      "name": "PGM_Lecture11_18.08.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture11_18.08.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture11_18.08.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 4274937,
+      "modified": 1727618142.9913113,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c542f4b6116bc1eb",
+      "name": "PGM_Lecture12_01.09.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture12_01.09.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture12_01.09.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 7111037,
+      "modified": 1727618143.0662892,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "39937af173b82cae",
+      "name": "PGM_Lecture13_05.09.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture13_05.09.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture13_05.09.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 9482821,
+      "modified": 1727618143.1525393,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "e1260fa026817121",
+      "name": "PGM_Lecture14_08.09.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture14_08.09.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture14_08.09.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 4427422,
+      "modified": 1727618143.2055585,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "e2b1849b0320e1a2",
+      "name": "PGM_Lecture15_15.09.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture15_15.09.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture15_15.09.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 3991028,
+      "modified": 1727618143.2555609,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "e0919ceb1e4dc481",
+      "name": "PGM_Lecture16_22.09.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture16_22.09.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture16_22.09.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 3263205,
+      "modified": 1727618143.302191,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "0405ec29a5f935ba",
+      "name": "PGM_Lecture17_23.09.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture17_23.09.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture17_23.09.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 0,
+      "modified": 1727618143.325562,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "7da41e2dc83cbb51",
+      "name": "PGM_Lecture1_26.05.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture1_26.05.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture1_26.05.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 3553252,
+      "modified": 1727618142.8791351,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "268f6c50ca6a271d",
+      "name": "PGM_Lecture2_02.06.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture2_02.06.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture2_02.06.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 2633634,
+      "modified": 1727618143.3708122,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "e32401dc636731ad",
+      "name": "PGM_Lecture3_09.06.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture3_09.06.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture3_09.06.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 3804561,
+      "modified": 1727618143.4180098,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6b8025fa5bb201c7",
+      "name": "PGM_Lecture4_16.06.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture4_16.06.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture4_16.06.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 2185525,
+      "modified": 1727618143.4563622,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a88dbc2394cb5ac4",
+      "name": "PGM_Lecture5_02.07.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture5_02.07.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture5_02.07.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 2529255,
+      "modified": 1727618143.4959493,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c08b16ac99e66ebd",
+      "name": "PGM_Lecture6_04.07.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture6_04.07.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture6_04.07.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 4355649,
+      "modified": 1727618143.5485673,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "5b17d3cde7893a84",
+      "name": "PGM_Lecture7_07.07.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture7_07.07.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture7_07.07.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 1045520,
+      "modified": 1727618143.577984,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "9b22bd3fe5a2ca7e",
+      "name": "PGM_Lecture8_15.07.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture8_15.07.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture8_15.07.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 3850282,
+      "modified": 1727618143.6280832,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "3952041db41bc08c",
+      "name": "PGM_Lecture9_04.08.2024.pdf",
+      "relativePath": "Probabilistic Graphical Models/PGM_Lecture9_04.08.2024.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_Lecture9_04.08.2024.pdf",
+      "extension": ".pdf",
+      "bytes": 4800731,
+      "modified": 1727618143.684945,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2419b6d54eb78155",
+      "name": "PGM_MidSem_DSE_AIML_Jan2024_SolutionKey.docx",
+      "relativePath": "Probabilistic Graphical Models/PGM_MidSem_DSE_AIML_Jan2024_SolutionKey.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\PGM_MidSem_DSE_AIML_Jan2024_SolutionKey.docx",
+      "extension": ".docx",
+      "bytes": 88868,
+      "modified": 1727618143.7149732,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "30802fc4cdd43478",
+      "name": "Probabilistic Graphical Model Handout.pdf",
+      "relativePath": "Probabilistic Graphical Models/Probabilistic Graphical Model Handout.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\Probabilistic Graphical Models\\Probabilistic Graphical Model Handout.pdf",
+      "extension": ".pdf",
+      "bytes": 351980,
+      "modified": 1727618143.7402706,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "bed51b489dd30bea",
+      "name": "repo.docx",
+      "relativePath": "agenticai/repo.docx",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\agenticai\\repo.docx",
+      "extension": ".docx",
+      "bytes": 417966,
+      "modified": 1779113393.0481975,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "cd60e4fdf0014493",
+      "name": "10.In-Context Learning & Induction Heads (2022).pdf",
+      "relativePath": "aipapers/10.In-Context Learning & Induction Heads (2022).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\10.In-Context Learning & Induction Heads (2022).pdf",
+      "extension": ".pdf",
+      "bytes": 2616253,
+      "modified": 1778286271.1544323,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "181eaa0bda080b59",
+      "name": "11.Instruction Tuning (2022.pdf",
+      "relativePath": "aipapers/11.Instruction Tuning (2022.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\11.Instruction Tuning (2022.pdf",
+      "extension": ".pdf",
+      "bytes": 1797405,
+      "modified": 1778286320.7309976,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "29a5d690fa9d11a0",
+      "name": "12.Toolformer (2023).pdf",
+      "relativePath": "aipapers/12.Toolformer (2023).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\12.Toolformer (2023).pdf",
+      "extension": ".pdf",
+      "bytes": 657966,
+      "modified": 1778286340.6904178,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ec0cdd335c351b12",
+      "name": "13.ColBERTv2 (2022).pdf",
+      "relativePath": "aipapers/13.ColBERTv2 (2022).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\13.ColBERTv2 (2022).pdf",
+      "extension": ".pdf",
+      "bytes": 1081592,
+      "modified": 1778286358.0613146,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a865cdf9ee2e3082",
+      "name": "14.LLMs as a Judge (2023).pdf",
+      "relativePath": "aipapers/14.LLMs as a Judge (2023).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\14.LLMs as a Judge (2023).pdf",
+      "extension": ".pdf",
+      "bytes": 1580141,
+      "modified": 1778286376.096903,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "da4cceb8f36fd847",
+      "name": "15.DeepSeek-R1 (2025).pdf",
+      "relativePath": "aipapers/15.DeepSeek-R1 (2025).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\15.DeepSeek-R1 (2025).pdf",
+      "extension": ".pdf",
+      "bytes": 5034998,
+      "modified": 1778286395.609833,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "6719322511ad0f48",
+      "name": "16. The Curved Spacetime of Transformer Architectures.pdf",
+      "relativePath": "aipapers/16. The Curved Spacetime of Transformer Architectures.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\16. The Curved Spacetime of Transformer Architectures.pdf",
+      "extension": ".pdf",
+      "bytes": 1996148,
+      "modified": 1791010863.9671373,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "c77549c603867234",
+      "name": "1Attention.pdf",
+      "relativePath": "aipapers/1Attention.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\1Attention.pdf",
+      "extension": ".pdf",
+      "bytes": 2215244,
+      "modified": 1778286054.073694,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "2c09b464929644e2",
+      "name": "2023_transformers2.pdf",
+      "relativePath": "aipapers/2023_transformers2.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\2023_transformers2.pdf",
+      "extension": ".pdf",
+      "bytes": 1449334,
+      "modified": 1778342380.203873,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "3fc73920cb95a1e5",
+      "name": "2BERT.pdf",
+      "relativePath": "aipapers/2BERT.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\2BERT.pdf",
+      "extension": ".pdf",
+      "bytes": 775166,
+      "modified": 1778286066.9025452,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "a65a8199b2bd2562",
+      "name": "3.GPT-3.pdf",
+      "relativePath": "aipapers/3.GPT-3.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\3.GPT-3.pdf",
+      "extension": ".pdf",
+      "bytes": 6768044,
+      "modified": 1778286084.8271363,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "d5bcd4d1d87b2bc7",
+      "name": "4.T5.pdf",
+      "relativePath": "aipapers/4.T5.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\4.T5.pdf",
+      "extension": ".pdf",
+      "bytes": 1190021,
+      "modified": 1778286112.4577131,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "8ff5a75ce67f879e",
+      "name": "5.Scaling Laws.pdf",
+      "relativePath": "aipapers/5.Scaling Laws.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\5.Scaling Laws.pdf",
+      "extension": ".pdf",
+      "bytes": 2493004,
+      "modified": 1778286130.4021065,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "14de6c5798b9b7a0",
+      "name": "6.RAG.pdf",
+      "relativePath": "aipapers/6.RAG.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\6.RAG.pdf",
+      "extension": ".pdf",
+      "bytes": 885323,
+      "modified": 1778286147.369044,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "ae382ed205e11db4",
+      "name": "7.LoRA.pdf",
+      "relativePath": "aipapers/7.LoRA.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\7.LoRA.pdf",
+      "extension": ".pdf",
+      "bytes": 1609513,
+      "modified": 1778286204.3198292,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "f85eec86a38bf534",
+      "name": "8.Chain-of-Thought Prompting (2022).pdf",
+      "relativePath": "aipapers/8.Chain-of-Thought Prompting (2022).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\8.Chain-of-Thought Prompting (2022).pdf",
+      "extension": ".pdf",
+      "bytes": 1609513,
+      "modified": 1778286221.3411212,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "67f770293004d849",
+      "name": "9.Self-Consistency (2022).pdf",
+      "relativePath": "aipapers/9.Self-Consistency (2022).pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\9.Self-Consistency (2022).pdf",
+      "extension": ".pdf",
+      "bytes": 10505941,
+      "modified": 1778286250.216479,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "8fbcb23a14f94076",
+      "name": "LLMs are zero shot Reasoners.pdf",
+      "relativePath": "aipapers/LLMs are zero shot Reasoners.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\LLMs are zero shot Reasoners.pdf",
+      "extension": ".pdf",
+      "bytes": 762445,
+      "modified": 1787962849.7822814,
+      "reviewLevel": "filename only"
+    },
+    {
+      "id": "286777f1d71d56b2",
+      "name": "TRANSFORMERS AS MEASURE-THEORETIC.pdf",
+      "relativePath": "aipapers/TRANSFORMERS AS MEASURE-THEORETIC.pdf",
+      "absolutePath": "C:\\codex\\codex-internals-course\\my_resources\\aipapers\\TRANSFORMERS AS MEASURE-THEORETIC.pdf",
+      "extension": ".pdf",
+      "bytes": 1115858,
+      "modified": 1778342995.0346484,
+      "reviewLevel": "filename only"
+    }
+  ],
+  "errors": [],
+  "excludedDirectories": [
+    ".git",
+    ".ipynb_checkpoints",
+    ".venv",
+    "__pycache__",
+    "bits",
+    "node_modules",
+    "venv"
+  ]
+}

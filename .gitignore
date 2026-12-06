@@ -1,0 +1,19 @@
+# Local libraries, model files, and personal configuration.
+/StudyMaterials/
+/.course-tutor/
+/curioverse.local.json
+/.env
+/.env.*
+*.gguf
+*.pdf
+/system-design-course/codex-internals/my_resources/
+/system-design-course/codex-internals/materials/previews/
+/system-design-course/codex-internals/materials/a2a-review/
+/system-design-course/codex-internals/validation/
+/system-design-course/codex-internals/archive/legacy-v1/original-files.zip
+
+# Local builds and generated tool output.
+node_modules/
+target/
+__pycache__/
+*.log

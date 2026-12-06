@@ -1,0 +1,11 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),file=path.join(root,'shared/course.js');
+let s=fs.readFileSync(file,'utf8');
+s=s.replace(/<nav class="footer-nav">\$\{d\.id>1[\s\S]*?<\/nav>/,'${dayNavigation(d)}');
+fs.writeFileSync(file,s);
+const expansion=path.join(root,'build/expand-course.mjs');let e=fs.readFileSync(expansion,'utf8');
+e=e.replace(" s=s.replace(/<nav class=\"footer-nav\">[\\s\\S]*?<\\/nav>/,'${dayNavigation(d)}');",' // Navigation is normalized by build/finalize-models.mjs.');
+fs.writeFileSync(expansion,e);
+const visuals=path.join(root,'shared/model-mechanisms.js');
+if(fs.existsSync(visuals))fs.writeFileSync(visuals,fs.readFileSync(visuals,'utf8').replace('w=Math.max(260,host.clientWidth),cell=',"w=Math.max(180,host.querySelector('svg').getBoundingClientRect().width),cell=").replace('w=Math.max(220,Math.min(450,host.clientWidth)),cell=',"w=Math.max(180,host.querySelector('svg').getBoundingClientRect().width),cell="));
+console.log('Normalized guided navigation.');

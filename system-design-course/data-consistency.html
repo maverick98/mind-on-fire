@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data and Consistency · Curioverse</title>
+  <link rel="stylesheet" href="course.css">
+<script defer src="course-tutor.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner">
+  <a class="wordmark" href="index.html#home">Curioverse</a>
+  <nav aria-label="Related course material">
+    <a href="data-consistency.html" aria-current="page">Data and Consistency</a>
+    <a href="java-enterprise.html">Java Enterprise</a>
+    <a href="index.html#systems-tracks">Messaging and Caching</a>
+  </nav>
+</div></header>
+<main class="frame" id="main"><article class="textbook-chapter">
+  <header class="lesson-heading">
+    <h1>Data and Consistency</h1>
+    <p>Design the rules for accepting an order, reserving inventory, and getting every derived view to catch up. Then choose a database and transaction model that enforce those rules.</p>
+  </header>
+
+  <nav class="panel" aria-label="On this page"><h2>Lessons</h2><ol>
+    <li><a href="#models">SQL and NoSQL data models</a></li>
+    <li><a href="#acid">ACID and business invariants</a></li>
+    <li><a href="#isolation">Concurrency, isolation, and retry</a></li>
+    <li><a href="#base">BASE, CAP, and replica reads</a></li>
+    <li><a href="#design">Combine authority with derived views</a></li>
+    <li><a href="#lab">Java lab and interview exercises</a></li>
+  </ol></nav>
+
+  <section class="panel chapter-section" id="models">
+    <h2>1. SQL and NoSQL data models</h2>
+    <p>Write down the critical queries and changes. In checkout you might read an order and its items, reserve a SKU, find all orders for a customer, and generate an audit report by merchant. Define which checks have to run together. An accepted order must reserve inventory atomically. The reporting projection can catch up later. Those are two different consistency requirements even if both are stored in tables.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Data models and access patterns"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Good fit</th><th scope="col">Architecture question</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Relational</th><td>Orders, line items, invoices, and reports that connect changing entities</td><td>Can constraints and one transaction enforce the invariant? How will you partition if writes eventually exceed one primary?</td></tr>
+        <tr><th scope="row">Document</th><td>Catalog item and its variants commonly read as a single aggregate</td><td>How many documents change together? Who owns duplicated fields, and what happens as a document grows?</td></tr>
+        <tr><th scope="row">Key–value</th><td>Fetch a catalog response or session by its known key</td><td>Where do secondary queries run? How do hot keys, TTL, and node loss affect the caller?</td></tr>
+        <tr><th scope="row">Wide-column</th><td>High-volume telemetry looked up by device and time range</td><td>Which partition and sort keys support those queries, and where does read or write pressure concentrate?</td></tr>
+        <tr><th scope="row">Graph</th><td>Repeated traversals through relationships such as fraud rings</td><td>How deep and broad are traversals? What changes when a high-degree node is on the hot path?</td></tr>
+      </tbody>
+    </table></div>
+    <p>Look at each engine’s contract. A document database may support multi-document transactions. A relational database can serve stale results from its asynchronous replicas. Compare the transaction scope, consistency knobs, indexes, query plans, failover, backup and operational cost. For example, embedding a product’s variants can make their joint update straightforward. It can also make a document with frequently changing or unbounded variants a poor unit of contention.</p>
+    <p><a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=49">DDIA, PDF p. 49 · Data models and query languages</a> · <a href="https://www.mongodb.com/docs/manual/core/transactions/">MongoDB transactions</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="acid">
+    <h2>2. ACID and business invariants</h2>
+    <dl>
+      <dt>Atomicity</dt><dd>All writes in the transaction commit together or roll back. Put inventory, the order, and its outbox row inside that transaction if the requirement couples them.</dd>
+      <dt>Consistency</dt><dd>A valid transition preserves the invariants enforced by constraints and application logic. Use a unique command ID, a foreign key where appropriate, and an inventory update that checks the current count. Spell out which rules depend on other rows or services.</dd>
+      <dt>Isolation</dt><dd>Concurrent transactions see effects according to the configured isolation level. Inspect the database’s actual guarantees for your read and update pattern.</dd>
+      <dt>Durability</dt><dd>Define the failures the commit acknowledgment survives. The loss of a process, storage device, or entire availability zone calls for different storage, replication, and recovery arrangements. Check how commit settings and promotion policy affect acknowledged writes.</dd>
+    </dl>
+    <p>An HTTP client can lose the response after the database commits. Its result is then ambiguous. Give the operation a client-supplied idempotency key, make the key unique at the authority, and retrieve the stored result on retry. Validate that a repeated key has the same operation and payload in the same caller scope.</p>
+    <p><a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=243">DDIA, PDF p. 243 · Transactions</a> · <a href="index.html#chapter-05">Course chapter on transactions</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="isolation">
+    <h2>3. Concurrency, isolation, and retry</h2>
+    <p>Read committed ordinarily prevents reading another transaction’s uncommitted changes. Reads within one transaction can see different committed states. Snapshot-based isolation can make repeat reads stable and still permit write skew. Serializable execution gives committed transactions a result consistent with some serial order, and its implementation can force a transaction to abort. Retry the entire transaction from new reads within the original request’s deadline.</p>
+    <p>Two doctors are on call. A and B both read that two are available and update separate rows to go off call. Under snapshot isolation both can commit, leaving zero doctors. A row version on each doctor detects concurrent updates to that doctor. The invariant spans both rows, so lock a shared shift record, maintain a transactionally protected count, or use serializable isolation with bounded whole-transaction retries.</p>
+    <p>Stock for one SKU can often be guarded by <code>UPDATE inventory SET available = available - 1 WHERE sku = ? AND available &gt; 0</code>. Treat a zero-row update as a rejected reservation and validate the engine’s behavior under contention. A multi-SKU cart introduces multiple rows. Use a single transaction, a deterministic lock order where applicable, and replay-safe handling of aborts and timeouts.</p>
+    <p>Linearizability is a real-time guarantee for operations. A completed write precedes a later operation in the observable order. Transaction serializability is about the existence of a serial execution. If you also need those serializable transactions to respect real-time order, ask for strict serializability at the relevant system boundary.</p>
+    <p><a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=269">DDIA, PDF p. 269 · Write skew and phantoms</a> · <a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL transaction isolation and retry behavior</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="base">
+    <h2>4. BASE, CAP, and replica reads</h2>
+    <p>BASE is short for basically available, soft state, and eventual consistency. In a derived order view, the query service can remain available while its projector lags, the displayed state can change when pending work arrives, and replicas can converge after writes stop if updates are delivered and conflicts resolved. “Eventually” gives no maximum staleness. Define a freshness budget, expose age or a revision, and decide how an overdue result should behave.</p>
+    <p>CAP gives a specific limit under a network partition. In the formal model, a system cannot guarantee both linearizable operations and a response to every request received by a nonfailing node despite loss of communication. A partitioned node can refuse to serve a checkout write if it cannot safely establish authority. A catalog read may still serve a known older version. Scope the guarantee by operation and data. Availability in the theorem is distinct from your measured uptime objective.</p>
+    <p>Say a customer commits revision 103 on the primary, then reads from a replica at revision 102. An immediate read-your-writes requirement could route that read to the authority or wait for replica progress using a token with a deadline. To avoid moving backward when reads switch replicas, carry the highest revision observed by the client. A version number is useful only with a known comparison domain and an explicit policy for what to do when the requested revision is unavailable.</p>
+    <p><a href="https://queue.acm.org/detail.cfm?id=1394128">ACM Queue · BASE</a> · <a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=343">DDIA, PDF p. 343 · Consistency and consensus</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="design">
+    <h2>5. Combine authority with derived views</h2>
+    <ol>
+      <li>Commit the order, reservation, and outbox row at the authority. Give the outbox event a stable ID and the order update a monotonically increasing revision scoped to the order.</li>
+      <li>The relay publishes the event and records its progress after broker confirmation. A crash between those steps can republish the event. Commit a consumer’s processed-event marker together with its database change. Use downstream idempotency or reconciliation for effects outside that database.</li>
+      <li>The view applies revisions safely and records a durable source position. A duplicate should leave the result unchanged. A version gap should trigger recovery if intermediate events carry indispensable changes. Full-state snapshots can converge by accepting the highest valid revision.</li>
+      <li>Serve the view within its freshness budget. A cache refill reads the relevant authority or projection. Give it a bounded timeout and protect the origin after node loss. An SSE reconnect reads retained history or gets a snapshot if its cursor is too old.</li>
+    </ol>
+    <p><a href="technology-choices.html">Follow the full order workflow</a> · <a href="index.html#systems-tracks">Messaging and Caching lessons</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="lab">
+    <h2>6. Java lab and interview exercises</h2>
+    <p>With JDK 21 and Maven, run these commands from the course folder. The lab uses Spring JDBC and H2 in the same JVM. It forces an exception after the order and outbox writes and verifies the rollback. A successful retry consumes stock once and creates one event. This checks the transaction boundary locally. Production replication durability and database-specific isolation require separate observations.</p>
+    <pre><code>cd examples/java-systems
+mvn compile exec:java "-Dexec.mainClass=course.labs.DataConsistencyDemo"</code></pre>
+    <p><a href="examples/java-systems/src/main/java/course/labs/DataConsistencyDemo.java">DataConsistencyDemo.java</a> · <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction.html">Spring transaction management</a></p>
+    <details><summary>Two independent transactions each see “room available”</summary><p>First ask whether the transactions contend on the same physical key. A unique room-night constraint can enforce exclusivity for an exact-night model. Under a broader overlap rule, model the conflict explicitly or choose a database constraint or serializable mechanism that covers it. Trace the rejected operation through retries and the API response.</p></details>
+    <details><summary>A payment is visible in SQL while the UI projection still shows pending</summary><p>If the requirement is read-your-writes, carry the committed payment revision into the next read. Wait within a deadline for a projection that has reached it, or read the authority. A refresh that silently accepts older data does not satisfy the requirement. If the read belongs to a different user or device, clarify whether the same session-level promise applies.</p></details>
+  </section>
+</article></main>
+<footer class="frame footer">System Design Lecture Series</footer>
+</body>
+</html>

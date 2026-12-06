@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Curioverse</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="foundations.js"></script>
+  <script defer src="models.js"></script>
+  <script defer src="delivery.js"></script>
+  <script defer src="media.js"></script>
+  <script defer src="location.js"></script>
+  <script defer src="transactions.js"></script>
+  <script defer src="operations.js"></script>
+  <script defer src="design-foundations.js"></script>
+  <script defer src="design-services.js"></script>
+  <script defer src="design-delivery.js"></script>
+  <script defer src="design-media-location.js"></script>
+  <script defer src="design-money-operations.js"></script>
+  <script defer src="lab-answers.js"></script>
+  <script defer src="topic-guide.js"></script>
+  <script defer src="textbook-foundations.js"></script>
+  <script defer src="textbook-distributed.js"></script>
+  <script defer src="textbook-case-patterns.js"></script>
+  <script defer src="textbook-production.js"></script>
+  <script defer src="textbook-references.js"></script>
+  <script defer src="textbook-notebooks.js"></script>
+  <script defer src="tracks.js"></script>
+  <script defer src="track-kafka.js"></script>
+  <script defer src="track-redis.js"></script>
+  <script defer src="track-load-balancing.js"></script>
+  <script defer src="track-rabbitmq-jms.js"></script>
+  <script defer src="track-mdb-memcached.js"></script>
+  <script defer src="track-labs.js"></script>
+  <script defer src="kafka-interview-questions.js"></script>
+  <script defer src="kafka-interview-advanced.js"></script>
+  <script defer src="redis-interview-questions.js"></script>
+  <script defer src="redis-interview-advanced.js"></script>
+  <script defer src="realtime-interview.js"></script>
+  <script defer src="realtime-interview-advanced.js"></script>
+  <script defer src="load-balancing-interview.js"></script>
+  <script defer src="load-balancing-interview-advanced.js"></script>
+  <script defer src="rabbitmq-interview.js"></script>
+  <script defer src="jms-interview.js"></script>
+  <script defer src="mdb-interview.js"></script>
+  <script defer src="memcached-interview.js"></script>
+  <script defer src="systems-practice-interview.js"></script>
+  <script defer src="ai-clock-practice-interview.js"></script>
+  <script defer src="interview.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="course-tutor.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame header-inner">
+      <a class="wordmark" href="#home">Curioverse</a>
+      <nav aria-label="Course navigation">
+        <a href="#home">Curriculum</a>
+        <a href="data-consistency.html">Data and Consistency</a>
+        <a href="java-enterprise.html">Java Enterprise</a>
+        <a href="#cases">Case studies</a>
+        <a href="#data-tracks">Kafka and Redis</a>
+        <a href="#systems-tracks">Messaging and Caching</a>
+        <a href="codex-study-path.html">Codex Internals</a>
+        <a href="#load-balancing">Load Balancing</a>
+        <a href="#topics">Topic guide</a>
+        <a href="#materials">Reading library</a>
+        <a href="#assessment">Assessment</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1"></main>
+  <template id="master-curriculum">
+    <section class="panel" aria-labelledby="curriculum-title">
+      <h2 id="curriculum-title">Software System Design</h2>
+      <p>The first learning path in Curioverse.</p>
+      <ol class="curriculum">
+        <li>
+          <h3>Requirements and architecture fundamentals</h3>
+          <p>Trace a request, define invariants, quantify traffic and storage, and locate the first bottleneck.</p>
+          <ul><li><a href="#chapter-01">Request to architecture</a></li><li><a href="#chapter-02">Capacity and performance</a></li><li><a href="#lesson-01">First design exercise</a></li></ul>
+        </li>
+        <li>
+          <h3>Mathematics and physical limits</h3>
+          <p>Derive capacity and latency models, quantify uncertainty, and calculate the floors imposed by distance, data movement, and hardware.</p>
+          <p><a href="physical-limits.html#practice">Clock and causality labs and interviews</a></p>
+          <ul><li><a href="engineering-math.html">Queueing, statistics, probability, linear algebra, and calculus</a></li><li><a href="physical-limits.html">Propagation, bandwidth, memory, energy, and heat</a></li><li><a href="quantum-mechanics.html">Quantum mechanics, computing, and cryptography</a></li><li><a href="engineering-math.html#queueing">Queueing calculator</a></li><li><a href="physical-limits.html#bandwidth">Link-budget calculator</a></li></ul>
+        </li>
+        <li>
+          <h3>Languages, compilers, and operating systems</h3>
+          <p>Compare Java and Kotlin, C#, Go, Rust and C++, Python, and JavaScript or TypeScript. Follow source through compilation, linking, runtime and machine execution.</p>
+          <p><a href="compilers-and-graphs.html#practice">Compiler and graph labs and interviews</a></p>
+          <ul><li><a href="runtime-networking.html#languages">Language selection</a></li><li><a href="runtime-networking.html#compilers">Compilers and JVM bytecode lab</a></li><li><a href="compilers-and-graphs.html">Compiler internals and graph algorithms</a></li><li><a href="runtime-networking.html#os">Processes, threads, virtual memory, and I/O</a></li></ul>
+        </li>
+        <li>
+          <h3>Networking, non-blocking I/O, and traffic control</h3>
+          <p>Follow DNS, TCP, TLS and HTTP. Explain setup, half-close, reset, keepalive, readiness, multiplexing and backpressure.</p>
+          <ul><li><a href="runtime-networking.html#tcp">TCP lifecycle and HTTP</a></li><li><a href="runtime-networking.html#nonblocking">epoll, Java NIO, and Netty</a></li><li><a href="#load-balancing">Load balancing and failover lab</a></li><li><a href="#lesson-07">Rate limiting</a></li></ul>
+        </li>
+        <li>
+          <h3>Application frameworks and enterprise Java</h3>
+          <p>Trace request dispatch and transaction ownership. Study the rise of J2EE, the costs of EJB 2, and the role of modern Jakarta EE and Spring.</p>
+          <ul><li><a href="frameworks-persistence.html#frameworks">Spring MVC, WebFlux, Boot, Struts, and alternatives</a></li><li><a href="java-enterprise.html">J2EE, EJB, and Jakarta EE</a></li><li><a href="frameworks-persistence.html#persistence">JDBC, JPA, Hibernate, and Spring Data</a></li><li><a href="production-design.html#boundaries">Modular monoliths, services, and API contracts</a></li></ul>
+        </li>
+        <li>
+          <h3>Data models, transactions, and database selection</h3>
+          <p>Choose an authority, enforce its invariants, and decide which views can lag. Compare engines by access pattern, operational cost, and failure semantics.</p>
+          <ul><li><a href="data-consistency.html">SQL, NoSQL, ACID, BASE, and CAP</a></li><li><a href="database-engines.html#relational">Oracle, MySQL, and PostgreSQL</a></li><li><a href="database-engines.html#mongodb">MongoDB</a></li><li><a href="database-engines.html#cassandra">Cassandra</a></li><li><a href="database-engines.html#graph">Neo4j</a></li><li><a href="database-engines.html#vector">Vector databases and hybrid search</a></li><li><a href="#chapter-04">Replication and coordination</a></li></ul>
+        </li>
+        <li>
+          <h3>Messaging, integration, caching, and data pipelines</h3>
+          <p>Choose where work waits, how readers recover, and what can be rebuilt. Trace lost confirmations, duplicate delivery, replay, and cache node loss.</p>
+          <ul><li><a href="technology-choices.html">Choosing messaging, caching, and live delivery</a></li><li><a href="#rabbitmq">RabbitMQ</a></li><li><a href="#jms">JMS and Spring JMS</a></li><li><a href="#mdb">Message-Driven Beans</a></li><li><a href="#kafka">Apache Kafka</a></li><li><a href="#redis">Redis</a></li><li><a href="#memcached">Memcached</a></li><li><a href="#chapter-06">Batch and stream processing</a></li></ul>
+        </li>
+        <li>
+          <h3>Real-time delivery and distributed application patterns</h3>
+          <p>Design live progress, chat, feeds, search, file sync, and object storage. Apply connection recovery and data recovery at their respective boundaries.</p>
+          <ul><li><a href="#lesson-15">SSE and WebSocket</a></li><li><a href="#chapter-07">Notifications, chat, and feeds</a></li><li><a href="#chapter-08">Search, media, and synchronization</a></li><li><a href="#chapter-09">Reservations, payments, wallets, and markets</a></li></ul>
+        </li>
+        <li>
+          <h3>Production engineering, security, and AI systems</h3>
+          <p>Set deadlines and SLOs. Practice overload, deployment rollback, failover, restoration, access control, and measuring search and model quality.</p>
+          <p><a href="performance-diagnosis.html#practice">Performance labs and interviews</a> · <a href="ai-production-lab.html#practice">AI reliability labs and interviews</a></p>
+          <ul><li><a href="production-design.html">Production design and operations</a></li><li><a href="#chapter-10">Reliability and security textbook chapter</a></li><li><a href="performance-diagnosis.html">Performance diagnosis and observability</a></li><li><a href="#chapter-11">AI application architecture</a></li><li><a href="ai-production-lab.html">AI serving, retrieval, and agent reliability</a></li><li><a href="codex-study-path.html">Codex Internals case study and 50-lesson track</a></li><li><a href="#lesson-31">Monitoring and SLO exercise</a></li></ul>
+        </li>
+        <li>
+          <h3>Design defenses, adaptive interviews, and references</h3>
+          <p>Defend your architecture under failure. Use adaptive follow-ups to uncover gaps and the reading library to go deeper at specific PDF pages.</p>
+          <ul><li><a href="#chapter-12">Live dispatch capstone</a></li><li><a href="#cases">All case-study lectures</a></li><li><a href="#assessment">Assessment</a></li><li><a href="#topics">Topic guide</a></li><li><a href="#materials">PDF reading library</a></li><li><a href="study-deep-dives.html">Study Materials deep dives</a></li></ul>
+        </li>
+      </ol>
+    </section>
+  </template>
+  <footer class="frame footer">Curioverse</footer>
+  <noscript><p class="frame">Enable JavaScript to open the course and use its models.</p></noscript>
+</body>
+</html>

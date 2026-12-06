@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/src/sandboxing/mod.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/sandboxing/mod.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/src/sandboxing/mod.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 ea390884ffedb069ed9f6d690f2e6ac983b316ad392e5b075d7a1eb5fb48730e</p><pre><code><span id="L1"><a href="#L1">    1</a>  /*</span>
+<span id="L2"><a href="#L2">    2</a>  Module: sandboxing</span>
+<span id="L3"><a href="#L3">    3</a>  </span>
+<span id="L4"><a href="#L4">    4</a>  Build platform wrappers and produce ExecEnv for execution. Owns low‑level</span>
+<span id="L5"><a href="#L5">    5</a>  sandbox placement and transformation of portable CommandSpec into a</span>
+<span id="L6"><a href="#L6">    6</a>  ready‑to‑spawn environment.</span>
+<span id="L7"><a href="#L7">    7</a>  */</span>
+<span id="L8"><a href="#L8">    8</a>  </span>
+<span id="L9"><a href="#L9">    9</a>  use crate::exec::ExecExpiration;</span>
+<span id="L10"><a href="#L10">   10</a>  use crate::exec::ExecToolCallOutput;</span>
+<span id="L11"><a href="#L11">   11</a>  use crate::exec::SandboxType;</span>
+<span id="L12"><a href="#L12">   12</a>  use crate::exec::StdoutStream;</span>
+<span id="L13"><a href="#L13">   13</a>  use crate::exec::execute_exec_env;</span>
+<span id="L14"><a href="#L14">   14</a>  use crate::landlock::create_linux_sandbox_command_args;</span>
+<span id="L15"><a href="#L15">   15</a>  use crate::protocol::SandboxPolicy;</span>
+<span id="L16"><a href="#L16">   16</a>  #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L17"><a href="#L17">   17</a>  use crate::seatbelt::MACOS_PATH_TO_SEATBELT_EXECUTABLE;</span>
+<span id="L18"><a href="#L18">   18</a>  #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L19"><a href="#L19">   19</a>  use crate::seatbelt::create_seatbelt_command_args;</span>
+<span id="L20"><a href="#L20">   20</a>  #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L21"><a href="#L21">   21</a>  use crate::spawn::CODEX_SANDBOX_ENV_VAR;</span>
+<span id="L22"><a href="#L22">   22</a>  use crate::spawn::CODEX_SANDBOX_NETWORK_DISABLED_ENV_VAR;</span>
+<span id="L23"><a href="#L23">   23</a>  use crate::tools::sandboxing::SandboxablePreference;</span>
+<span id="L24"><a href="#L24">   24</a>  pub use codex_protocol::models::SandboxPermissions;</span>
+<span id="L25"><a href="#L25">   25</a>  use std::collections::HashMap;</span>
+<span id="L26"><a href="#L26">   26</a>  use std::path::Path;</span>
+<span id="L27"><a href="#L27">   27</a>  use std::path::PathBuf;</span>
+<span id="L28"><a href="#L28">   28</a>  </span>
+<span id="L29"><a href="#L29">   29</a>  #[derive(Debug)]</span>
+<span id="L30"><a href="#L30">   30</a>  pub struct CommandSpec {</span>
+<span id="L31"><a href="#L31">   31</a>      pub program: String,</span>
+<span id="L32"><a href="#L32">   32</a>      pub args: Vec&lt;String&gt;,</span>
+<span id="L33"><a href="#L33">   33</a>      pub cwd: PathBuf,</span>
+<span id="L34"><a href="#L34">   34</a>      pub env: HashMap&lt;String, String&gt;,</span>
+<span id="L35"><a href="#L35">   35</a>      pub expiration: ExecExpiration,</span>
+<span id="L36"><a href="#L36">   36</a>      pub sandbox_permissions: SandboxPermissions,</span>
+<span id="L37"><a href="#L37">   37</a>      pub justification: Option&lt;String&gt;,</span>
+<span id="L38"><a href="#L38">   38</a>  }</span>
+<span id="L39"><a href="#L39">   39</a>  </span>
+<span id="L40"><a href="#L40">   40</a>  #[derive(Debug)]</span>
+<span id="L41"><a href="#L41">   41</a>  pub struct ExecEnv {</span>
+<span id="L42"><a href="#L42">   42</a>      pub command: Vec&lt;String&gt;,</span>
+<span id="L43"><a href="#L43">   43</a>      pub cwd: PathBuf,</span>
+<span id="L44"><a href="#L44">   44</a>      pub env: HashMap&lt;String, String&gt;,</span>
+<span id="L45"><a href="#L45">   45</a>      pub expiration: ExecExpiration,</span>
+<span id="L46"><a href="#L46">   46</a>      pub sandbox: SandboxType,</span>
+<span id="L47"><a href="#L47">   47</a>      pub sandbox_permissions: SandboxPermissions,</span>
+<span id="L48"><a href="#L48">   48</a>      pub justification: Option&lt;String&gt;,</span>
+<span id="L49"><a href="#L49">   49</a>      pub arg0: Option&lt;String&gt;,</span>
+<span id="L50"><a href="#L50">   50</a>  }</span>
+<span id="L51"><a href="#L51">   51</a>  </span>
+<span id="L52"><a href="#L52">   52</a>  pub enum SandboxPreference {</span>
+<span id="L53"><a href="#L53">   53</a>      Auto,</span>
+<span id="L54"><a href="#L54">   54</a>      Require,</span>
+<span id="L55"><a href="#L55">   55</a>      Forbid,</span>
+<span id="L56"><a href="#L56">   56</a>  }</span>
+<span id="L57"><a href="#L57">   57</a>  </span>
+<span id="L58"><a href="#L58">   58</a>  #[derive(Debug, thiserror::Error)]</span>
+<span id="L59"><a href="#L59">   59</a>  pub(crate) enum SandboxTransformError {</span>
+<span id="L60"><a href="#L60">   60</a>      #[error(&quot;missing codex-linux-sandbox executable path&quot;)]</span>
+<span id="L61"><a href="#L61">   61</a>      MissingLinuxSandboxExecutable,</span>
+<span id="L62"><a href="#L62">   62</a>      #[cfg(not(target_os = &quot;macos&quot;))]</span>
+<span id="L63"><a href="#L63">   63</a>      #[error(&quot;seatbelt sandbox is only available on macOS&quot;)]</span>
+<span id="L64"><a href="#L64">   64</a>      SeatbeltUnavailable,</span>
+<span id="L65"><a href="#L65">   65</a>  }</span>
+<span id="L66"><a href="#L66">   66</a>  </span>
+<span id="L67"><a href="#L67">   67</a>  #[derive(Default)]</span>
+<span id="L68"><a href="#L68">   68</a>  pub struct SandboxManager;</span>
+<span id="L69"><a href="#L69">   69</a>  </span>
+<span id="L70"><a href="#L70">   70</a>  impl SandboxManager {</span>
+<span id="L71"><a href="#L71">   71</a>      pub fn new() -&gt; Self {</span>
+<span id="L72"><a href="#L72">   72</a>          Self</span>
+<span id="L73"><a href="#L73">   73</a>      }</span>
+<span id="L74"><a href="#L74">   74</a>  </span>
+<span id="L75"><a href="#L75">   75</a>      pub(crate) fn select_initial(</span>
+<span id="L76"><a href="#L76">   76</a>          &amp;self,</span>
+<span id="L77"><a href="#L77">   77</a>          policy: &amp;SandboxPolicy,</span>
+<span id="L78"><a href="#L78">   78</a>          pref: SandboxablePreference,</span>
+<span id="L79"><a href="#L79">   79</a>      ) -&gt; SandboxType {</span>
+<span id="L80"><a href="#L80">   80</a>          match pref {</span>
+<span id="L81"><a href="#L81">   81</a>              SandboxablePreference::Forbid =&gt; SandboxType::None,</span>
+<span id="L82"><a href="#L82">   82</a>              SandboxablePreference::Require =&gt; {</span>
+<span id="L83"><a href="#L83">   83</a>                  // Require a platform sandbox when available; on Windows this</span>
+<span id="L84"><a href="#L84">   84</a>                  // respects the experimental_windows_sandbox feature.</span>
+<span id="L85"><a href="#L85">   85</a>                  crate::safety::get_platform_sandbox().unwrap_or(SandboxType::None)</span>
+<span id="L86"><a href="#L86">   86</a>              }</span>
+<span id="L87"><a href="#L87">   87</a>              SandboxablePreference::Auto =&gt; match policy {</span>
+<span id="L88"><a href="#L88">   88</a>                  SandboxPolicy::DangerFullAccess | SandboxPolicy::ExternalSandbox { .. } =&gt; {</span>
+<span id="L89"><a href="#L89">   89</a>                      SandboxType::None</span>
+<span id="L90"><a href="#L90">   90</a>                  }</span>
+<span id="L91"><a href="#L91">   91</a>                  _ =&gt; crate::safety::get_platform_sandbox().unwrap_or(SandboxType::None),</span>
+<span id="L92"><a href="#L92">   92</a>              },</span>
+<span id="L93"><a href="#L93">   93</a>          }</span>
+<span id="L94"><a href="#L94">   94</a>      }</span>
+<span id="L95"><a href="#L95">   95</a>  </span>
+<span id="L96"><a href="#L96">   96</a>      pub(crate) fn transform(</span>
+<span id="L97"><a href="#L97">   97</a>          &amp;self,</span>
+<span id="L98"><a href="#L98">   98</a>          mut spec: CommandSpec,</span>
+<span id="L99"><a href="#L99">   99</a>          policy: &amp;SandboxPolicy,</span>
+<span id="L100"><a href="#L100">  100</a>          sandbox: SandboxType,</span>
+<span id="L101"><a href="#L101">  101</a>          sandbox_policy_cwd: &amp;Path,</span>
+<span id="L102"><a href="#L102">  102</a>          codex_linux_sandbox_exe: Option&lt;&amp;PathBuf&gt;,</span>
+<span id="L103"><a href="#L103">  103</a>      ) -&gt; Result&lt;ExecEnv, SandboxTransformError&gt; {</span>
+<span id="L104"><a href="#L104">  104</a>          let mut env = spec.env;</span>
+<span id="L105"><a href="#L105">  105</a>          if !policy.has_full_network_access() {</span>
+<span id="L106"><a href="#L106">  106</a>              env.insert(</span>
+<span id="L107"><a href="#L107">  107</a>                  CODEX_SANDBOX_NETWORK_DISABLED_ENV_VAR.to_string(),</span>
+<span id="L108"><a href="#L108">  108</a>                  &quot;1&quot;.to_string(),</span>
+<span id="L109"><a href="#L109">  109</a>              );</span>
+<span id="L110"><a href="#L110">  110</a>          }</span>
+<span id="L111"><a href="#L111">  111</a>  </span>
+<span id="L112"><a href="#L112">  112</a>          let mut command = Vec::with_capacity(1 + spec.args.len());</span>
+<span id="L113"><a href="#L113">  113</a>          command.push(spec.program);</span>
+<span id="L114"><a href="#L114">  114</a>          command.append(&amp;mut spec.args);</span>
+<span id="L115"><a href="#L115">  115</a>  </span>
+<span id="L116"><a href="#L116">  116</a>          let (command, sandbox_env, arg0_override) = match sandbox {</span>
+<span id="L117"><a href="#L117">  117</a>              SandboxType::None =&gt; (command, HashMap::new(), None),</span>
+<span id="L118"><a href="#L118">  118</a>              #[cfg(target_os = &quot;macos&quot;)]</span>
+<span id="L119"><a href="#L119">  119</a>              SandboxType::MacosSeatbelt =&gt; {</span>
+<span id="L120"><a href="#L120">  120</a>                  let mut seatbelt_env = HashMap::new();</span>
+<span id="L121"><a href="#L121">  121</a>                  seatbelt_env.insert(CODEX_SANDBOX_ENV_VAR.to_string(), &quot;seatbelt&quot;.to_string());</span>
+<span id="L122"><a href="#L122">  122</a>                  let mut args =</span>
+<span id="L123"><a href="#L123">  123</a>                      create_seatbelt_command_args(command.clone(), policy, sandbox_policy_cwd);</span>
+<span id="L124"><a href="#L124">  124</a>                  let mut full_command = Vec::with_capacity(1 + args.len());</span>
+<span id="L125"><a href="#L125">  125</a>                  full_command.push(MACOS_PATH_TO_SEATBELT_EXECUTABLE.to_string());</span>
+<span id="L126"><a href="#L126">  126</a>                  full_command.append(&amp;mut args);</span>
+<span id="L127"><a href="#L127">  127</a>                  (full_command, seatbelt_env, None)</span>
+<span id="L128"><a href="#L128">  128</a>              }</span>
+<span id="L129"><a href="#L129">  129</a>              #[cfg(not(target_os = &quot;macos&quot;))]</span>
+<span id="L130"><a href="#L130">  130</a>              SandboxType::MacosSeatbelt =&gt; return Err(SandboxTransformError::SeatbeltUnavailable),</span>
+<span id="L131"><a href="#L131">  131</a>              SandboxType::LinuxSeccomp =&gt; {</span>
+<span id="L132"><a href="#L132">  132</a>                  let exe = codex_linux_sandbox_exe</span>
+<span id="L133"><a href="#L133">  133</a>                      .ok_or(SandboxTransformError::MissingLinuxSandboxExecutable)?;</span>
+<span id="L134"><a href="#L134">  134</a>                  let mut args =</span>
+<span id="L135"><a href="#L135">  135</a>                      create_linux_sandbox_command_args(command.clone(), policy, sandbox_policy_cwd);</span>
+<span id="L136"><a href="#L136">  136</a>                  let mut full_command = Vec::with_capacity(1 + args.len());</span>
+<span id="L137"><a href="#L137">  137</a>                  full_command.push(exe.to_string_lossy().to_string());</span>
+<span id="L138"><a href="#L138">  138</a>                  full_command.append(&amp;mut args);</span>
+<span id="L139"><a href="#L139">  139</a>                  (</span>
+<span id="L140"><a href="#L140">  140</a>                      full_command,</span>
+<span id="L141"><a href="#L141">  141</a>                      HashMap::new(),</span>
+<span id="L142"><a href="#L142">  142</a>                      Some(&quot;codex-linux-sandbox&quot;.to_string()),</span>
+<span id="L143"><a href="#L143">  143</a>                  )</span>
+<span id="L144"><a href="#L144">  144</a>              }</span>
+<span id="L145"><a href="#L145">  145</a>              // On Windows, the restricted token sandbox executes in-process via the</span>
+<span id="L146"><a href="#L146">  146</a>              // codex-windows-sandbox crate. We leave the command unchanged here and</span>
+<span id="L147"><a href="#L147">  147</a>              // branch during execution based on the sandbox type.</span>
+<span id="L148"><a href="#L148">  148</a>              #[cfg(target_os = &quot;windows&quot;)]</span>
+<span id="L149"><a href="#L149">  149</a>              SandboxType::WindowsRestrictedToken =&gt; (command, HashMap::new(), None),</span>
+<span id="L150"><a href="#L150">  150</a>              // When building for non-Windows targets, this variant is never constructed.</span>
+<span id="L151"><a href="#L151">  151</a>              #[cfg(not(target_os = &quot;windows&quot;))]</span>
+<span id="L152"><a href="#L152">  152</a>              SandboxType::WindowsRestrictedToken =&gt; (command, HashMap::new(), None),</span>
+<span id="L153"><a href="#L153">  153</a>          };</span>
+<span id="L154"><a href="#L154">  154</a>  </span>
+<span id="L155"><a href="#L155">  155</a>          env.extend(sandbox_env);</span>
+<span id="L156"><a href="#L156">  156</a>  </span>
+<span id="L157"><a href="#L157">  157</a>          Ok(ExecEnv {</span>
+<span id="L158"><a href="#L158">  158</a>              command,</span>
+<span id="L159"><a href="#L159">  159</a>              cwd: spec.cwd,</span>
+<span id="L160"><a href="#L160">  160</a>              env,</span>
+<span id="L161"><a href="#L161">  161</a>              expiration: spec.expiration,</span>
+<span id="L162"><a href="#L162">  162</a>              sandbox,</span>
+<span id="L163"><a href="#L163">  163</a>              sandbox_permissions: spec.sandbox_permissions,</span>
+<span id="L164"><a href="#L164">  164</a>              justification: spec.justification,</span>
+<span id="L165"><a href="#L165">  165</a>              arg0: arg0_override,</span>
+<span id="L166"><a href="#L166">  166</a>          })</span>
+<span id="L167"><a href="#L167">  167</a>      }</span>
+<span id="L168"><a href="#L168">  168</a>  </span>
+<span id="L169"><a href="#L169">  169</a>      pub fn denied(&amp;self, sandbox: SandboxType, out: &amp;ExecToolCallOutput) -&gt; bool {</span>
+<span id="L170"><a href="#L170">  170</a>          crate::exec::is_likely_sandbox_denied(sandbox, out)</span>
+<span id="L171"><a href="#L171">  171</a>      }</span>
+<span id="L172"><a href="#L172">  172</a>  }</span>
+<span id="L173"><a href="#L173">  173</a>  </span>
+<span id="L174"><a href="#L174">  174</a>  pub async fn execute_env(</span>
+<span id="L175"><a href="#L175">  175</a>      env: ExecEnv,</span>
+<span id="L176"><a href="#L176">  176</a>      policy: &amp;SandboxPolicy,</span>
+<span id="L177"><a href="#L177">  177</a>      stdout_stream: Option&lt;StdoutStream&gt;,</span>
+<span id="L178"><a href="#L178">  178</a>  ) -&gt; crate::error::Result&lt;ExecToolCallOutput&gt; {</span>
+<span id="L179"><a href="#L179">  179</a>      execute_exec_env(env, policy, stdout_stream).await</span>
+<span id="L180"><a href="#L180">  180</a>  }</span>
+<span id="L181"><a href="#L181">  181</a>  </span></code></pre></body></html>

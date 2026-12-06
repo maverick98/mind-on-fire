@@ -1,0 +1,586 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { once } from "node:events";
+import { fileURLToPath } from "node:url";
+
+const localRequire = createRequire(import.meta.url);
+const frameworkFile = join(homedir(), ".cache/codex-runtimes/codex-primary-runtime/selected-framework");
+function loadBrowser() {
+  if (process.env.SYSTEM_DESIGN_PLAYWRIGHT) return localRequire(process.env.SYSTEM_DESIGN_PLAYWRIGHT);
+  try {
+    return localRequire("playwright");
+  } catch {
+    if (!existsSync(frameworkFile)) throw new Error("Install Playwright or set SYSTEM_DESIGN_PLAYWRIGHT.");
+    const runtime = readFileSync(frameworkFile, "utf8").trim();
+    return localRequire(join(runtime, "dependencies/node/node_modules/playwright"));
+  }
+}
+
+const { chromium } = loadBrowser();
+const port = 18792;
+const base = "http://127.0.0.1:" + port;
+const tutorRequests = [];
+const tutorFixture = createServer(async (request, response) => {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  const body = JSON.parse(Buffer.concat(chunks).toString());
+  tutorRequests.push(body);
+  const input = JSON.parse(body.messages[1].content);
+  const review = input.rubric && Object.fromEntries(Object.keys(input.rubric).map((id, index) => [id, {
+    status: "met", evidence: index === 0 ? input.learnerText : "Invented evidence", feedback: "Compare the clock bounds."
+  }]));
+  const answer = body.messages[0].content.includes("Write a new interview question") ?
+    { question: "What changes if the intervals only touch?" } : { answer: "Compare whole uncertainty intervals." };
+  response.writeHead(200, { "Content-Type": "application/json" });
+  response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({
+    ...answer, criteria: review, reference_id: "R99"
+  }) } }] }));
+});
+tutorFixture.listen(0, "127.0.0.1");
+await once(tutorFixture, "listening");
+const server = spawn(process.execPath, [fileURLToPath(new URL("./serve.mjs", import.meta.url)), String(port)], {
+  env: { ...process.env, COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
+});
+let browser;
+let demo;
+try {
+  await Promise.race([
+    once(server.stdout, "data"),
+    once(server, "exit").then(([code]) => { throw new Error("Course server exited with " + code); })
+  ]);
+  browser = await chromium.launch({ channel: process.env.SYSTEM_DESIGN_BROWSER || "msedge", headless: true });
+  const context = await browser.newContext({ viewport: { width: 1250, height: 860 }, acceptDownloads: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const errors = [];
+  const outbound = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (!request.url().startsWith(base) && !request.url().startsWith("blob:")) outbound.push(request.url());
+  });
+  await page.goto(base);
+  await page.goto(base + "/physical-limits.html#clocks");
+  await page.getByRole("button", { name: "Tutor", exact: true }).click();
+  const tutor = page.locator("#course-tutor");
+  await tutor.getByText(/Local model/).waitFor();
+  assert.equal(tutorRequests.length, 0);
+  assert.equal(await tutor.getByLabel("Lesson or exercise").inputValue(), "physical-limits.html#clocks");
+  await tutor.getByLabel("Your question").fill("What if A and B overlap?");
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Tutor explanation" }).waitFor();
+  assert.equal(await tutor.locator('#tutor-output a[href$="physical-limits.html#clocks"]').count(), 1);
+  assert.equal(await tutor.locator('#tutor-output a[href$="study-pdf/ddia-clocks.pdf#page=316"]').count(), 1);
+  assert.match(JSON.parse(tutorRequests.at(-1).messages[1].content).courseNotes, /monotonic clock/);
+  await tutor.getByLabel("Action").selectOption("followup");
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByText("What changes if the intervals only touch?", { exact: true }).waitFor();
+  assert.equal(JSON.parse(tutorRequests.at(-1).messages[1].content).previousLearnerText, "What if A and B overlap?");
+
+  await page.goto(base + "/#clock-order-interview-design");
+  const written = "My written answer: compare the endpoints first.";
+  await page.locator("#design-clock-incident").fill(written);
+  await page.getByRole("button", { name: "Review with tutor", exact: true }).click();
+  await tutor.getByText(/Local model/).waitFor();
+  assert.equal(await tutor.getByLabel("Your written answer").inputValue(), written);
+  assert.equal(tutorRequests.length, 2);
+  await tutor.getByRole("button", { name: "Send to tutor" }).click();
+  await tutor.getByRole("heading", { name: "Provisional rubric review" }).waitFor();
+  assert.equal(await tutor.locator("#tutor-output blockquote").textContent(), written);
+  assert.equal(await tutor.getByText("Uncertain ·", { exact: false }).count(), 2);
+  assert.equal(await page.locator("#design-clock-incident").inputValue(), written);
+  const blocked = await fetch(base + "/api/tutor/respond", {
+    method: "POST", headers: { Origin: "http://external.example", "Content-Type": "application/json" }, body: "{}"
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(tutorRequests.length, 3);
+  await page.goto(base);
+  await page.getByRole("heading", { name: "Curioverse", exact: true }).waitFor();
+  assert.equal(await page.locator(".curriculum > li").count(), 10);
+  assert.match(await page.locator(".curriculum > li").nth(1).textContent(), /Mathematics and physical limits/);
+  assert.match(await page.locator(".curriculum > li").nth(5).textContent(), /Oracle, MySQL, and PostgreSQL/);
+  await page.getByRole("link", { name: "Choosing messaging, caching, and live delivery", exact: true }).click();
+  await page.getByRole("heading", { name: "Choosing messaging, caching, and live delivery", exact: true }).waitFor();
+  assert.equal(await page.locator("#roles tbody tr").count(), 8);
+  assert.equal(await page.locator("#exercise .readings a[href*='#page=']").count(), 3);
+  await page.getByRole("link", { name: "Recover a browser’s live update stream", exact: true }).click();
+  await page.waitForURL("**/technology-choices.html#browser");
+  await page.getByText("Review a worked design", { exact: true }).click();
+  assert.match(await page.locator("#exercise details[open]").textContent(), /processed event ID/);
+  await page.setViewportSize({ width: 360, height: 860 });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  for (const [route, name, lesson] of [
+    ["data-consistency.html", "Data and Consistency", "#isolation"],
+    ["java-enterprise.html", "Java Enterprise from J2EE to Jakarta EE and Spring", "#ejb"],
+    ["runtime-networking.html", "Languages, Runtimes, OS, and Networking", "#nonblocking"],
+    ["frameworks-persistence.html", "Application Frameworks and Persistence", "#persistence"],
+    ["database-engines.html", "Database Engines and Retrieval", "#vector"],
+    ["production-design.html", "Designing and Operating Production Systems", "#capstone"],
+    ["performance-diagnosis.html", "Performance Diagnosis and Observability", "#pools"],
+    ["compilers-and-graphs.html", "Compiler and Graph Foundations", "#dependencies"],
+    ["ai-production-lab.html", "AI Serving, Retrieval, and Agent Reliability", "#resume"],
+    ["study-deep-dives.html", "Study Materials Deep Dives", "#ai"],
+    ["quantum-mechanics.html", "Quantum Mechanics and System Design", "#pqc"],
+    ["engineering-math.html", "Mathematics for Software System Design", "#queueing"],
+    ["physical-limits.html", "Physics and Hardware Limits", "#bandwidth"]
+  ]) {
+    await page.goto(base + "/" + route);
+    await page.getByRole("heading", { name, exact: true }).waitFor();
+    await page.locator('nav a[href="' + lesson + '"]').click();
+    await page.locator(lesson + " h2").waitFor();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
+  }
+  assert.match(await page.locator("#link-result").textContent(), /RTT 60 ms · serialization 0\.839 ms · .*75 MB/);
+  await page.locator("#fiber-km").fill("3000");
+  assert.match(await page.locator("#link-result").textContent(), /RTT 30 ms · serialization 0\.839 ms.*37\.5 MB/);
+  await page.goto(base + "/#materials");
+  await page.getByRole("link", { name: "Study Materials deep dives by topic and PDF page" }).click();
+  const studyLinks = await page.locator('a[href^="study-pdf/"]').evaluateAll(links => links.map(link => link.href));
+  assert(studyLinks.length >= 40);
+  assert(studyLinks.every(link => /\.pdf#page=[1-9]\d*$/.test(link)));
+  for (const link of new Set(studyLinks.map(url => url.split("#")[0]))) {
+    const study = await fetch(link, { method: "HEAD" });
+    assert.equal(study.status, 200, link);
+    assert.equal(study.headers.get("content-type"), "application/pdf", link);
+  }
+  const graphPdf = await fetch(base + "/study-pdf/graph-ud.pdf", { headers: { Range: "bytes=0-7" } });
+  assert.equal(graphPdf.status, 206);
+  assert.match(await graphPdf.text(), /^%PDF-/);
+  assert.equal((await fetch(base + "/study-pdf/unlisted.pdf")).status, 404);
+  const practiceUnits = [
+    ["performance-diagnosis", "performance-diagnosis.html", "Performance Diagnosis", 12, "performance-diagnosis.html#triage", "perf-method", 57,
+      [
+        ["#arrival-lab", /200 arrivals/, { mode: "closed" }, /Peak waiting queue: 0/],
+        ["#sampling-lab", /Weighted error fraction: 0\.498%/, { successRate: "100" }, /Weighted error fraction: 33\.333%/]
+      ]],
+    ["compiler-graphs", "compilers-and-graphs.html", "Compiler and Graph Foundations", 12, "compilers-and-graphs.html#front-end", "compiler3", 1,
+      [
+        ["#ssa-lab", /fee_3 = 0/, { passes: "no", rejected: "13" }, /fee_3 = 13/],
+        ["#dag-lab", /complete at 12 s/, { slots: "1" }, /complete at 14 s/],
+        ["#dag-lab", /complete at 14 s/, { edge: "cycle" }, /Cycle: no runnable task/]
+      ]],
+    ["ai-reliability", "ai-production-lab.html", "AI Serving and Agent Reliability", 15, "ai-production-lab.html#admission", "llm-serving", 5,
+      [
+        ["#kv-admission-lab", /16 admitted · 8 deferred/, { tokens: "16384" }, /8 admitted · 16 deferred/],
+        ["#effect-recovery-lab", /deduplicates/, { recovery: "blind" }, /Total effects: 2/]
+      ]],
+    ["clock-order", "physical-limits.html", "Clocks and Distributed Order", 9, "physical-limits.html#clocks", "ddia-clocks", 316,
+      [
+        ["#clock-lab", /cannot establish strict order/, { evidence: "a-to-b" }, /causal link establishes A before B/],
+        ["#clock-lab", /causal link establishes A before B/, { clockB: "112" }, /equal at the touching endpoint/],
+        ["#clock-offset-lab", /Offset error: 4 ms/, { forward: "4", reverse: "12" }, /Offset error: -4 ms/]
+      ]]
+  ];
+  for (const [key, file, title, total, lesson, pdf, pdfPage, trials] of practiceUnits) {
+    await page.goto(base + "/" + file + "#practice");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), file);
+    for (const [id, before, fields, after] of trials) {
+      const form = page.locator(id);
+      const output = form.locator("output");
+      assert.match(await output.textContent(), before);
+      for (const [name, value] of Object.entries(fields)) {
+        const field = form.locator('[name="' + name + '"]');
+        if (await field.evaluate(input => input.tagName === "SELECT")) await field.selectOption(value);
+        else await field.fill(value);
+      }
+      await form.getByRole("button", { name: "Run experiment" }).click();
+      assert.match(await output.textContent(), after);
+    }
+    await page.getByRole("link", { name: "Adaptive interview practice" }).click();
+    await page.getByRole("heading", { name: title + " interview practice", exact: true }).waitFor();
+    assert.match(await page.locator("#interview-progress").textContent(), new RegExp("0 of " + total + " questions"));
+    const firstTitle = await page.locator("#interview-title").textContent();
+    await page.locator('input[name="answer"][value="1"]').check();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    const correction = page.locator(".interview-feedback");
+    assert.match(await correction.textContent(), /Where the reasoning breaks.*Best answer/is);
+    assert.equal(await correction.locator('a[href="study-pdf/' + pdf + '.pdf#page=' + pdfPage + '"]').count(), 1);
+    await correction.locator('a[href="' + lesson + '"]').click();
+    await page.waitForURL(base + "/" + lesson);
+    await page.goBack();
+    await page.getByRole("heading", { name: "Review this answer" }).waitFor();
+    await page.getByRole("button", { name: key === "clock-order" ? "Practice this topic" : "Next question" }).click();
+    assert.match(await page.locator(".interview-level").textContent(), /Follow-up on/);
+    assert.notEqual(await page.locator("#interview-title").textContent(), firstTitle);
+    await page.getByRole("link", { name: "Design interviews", exact: true }).click();
+    const draft = page.locator("[data-design]").first();
+    await draft.fill("State the invariant and force the expected failure.");
+    await page.reload();
+    assert.equal(await draft.inputValue(), "State the invariant and force the expected failure.");
+    await page.getByText("Reveal the design rubric and study links", { exact: true }).click();
+    assert(await page.locator('details[open] a[href^="study-pdf/"]').count() >= 3);
+  }
+  await page.goto(base + "/engineering-math.html#queueing");
+  const tex = page.locator('math annotation[encoding="application/x-tex"]');
+  assert.equal(await tex.count(), 92);
+  assert((await page.locator(".equation math[display=block] mfrac").count()) >= 10);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.match(await page.locator("#queue-result").textContent(), /80% utilization · mean 50 ms · p99 230\.259 ms/);
+  await page.locator("#arrival-rate").fill("95");
+  assert.match(await page.locator("#queue-result").textContent(), /mean 200 ms · p99 921\.034 ms/);
+  await page.locator("#arrival-rate").fill("100");
+  assert.match(await page.locator("#queue-result").textContent(), /No stationary M\/M\/1 solution/);
+  await page.goto(base);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.getByRole("link", { name: "Codex Internals", exact: true }).click();
+  await page.getByRole("heading", { name: "Codex Internals in Curioverse", exact: true }).waitFor();
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  const savedCodex = { version: 2, days: { 41: { attempts: [], notes: "Streaming milestone" } },
+    modules: {}, repairs: {}, exam: { drafts: {}, marks: {} } };
+  await page.locator("#codex-progress-file").setInputFiles({
+    name: "learning-record.json", mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ courseVersion: 2, record: savedCodex }))
+  });
+  await page.getByRole("button", { name: "Import Codex progress", exact: true }).click();
+  await page.getByText("Imported 1 Codex progress record(s).", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Open the Codex Internals track", exact: true }).click();
+  await page.locator("#recommendation").waitFor();
+  assert.equal(await page.locator(".module-list .lesson-list a").count(), 50);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("codex-window-to-internals-v2")).days[41].notes), "Streaming milestone");
+  await page.goto(base + "/codex-internals/learn/day-41/lesson.html");
+  await page.getByRole("heading", { name: "Client-server protocols, streaming and backpressure", exact: true }).waitFor();
+  await page.locator("#theory mjx-container").first().waitFor();
+  await page.getByRole("link", { name: "Read the SSE and WebSocket wire protocols" }).click();
+  assert.match(page.url(), /sse-websocket\.html$/);
+  await page.goto(base + "/#chapter-11");
+  await page.getByRole("link", { name: "Lesson 37 · RAG end to end", exact: true }).click();
+  await page.getByRole("link", { name: "Compare exact and approximate vector retrieval" }).waitFor();
+  const materialCatalog = await (await fetch(base + "/codex-internals/materials/catalog.json")).json();
+  for (const item of materialCatalog.files) {
+    const response = await fetch(base + "/codex-internals/" + item.href, { method: "HEAD" });
+    assert.equal(response.status, 200, item.href);
+    assert.equal(Number(response.headers.get("content-length")), item.bytes, item.href);
+  }
+  const codexPdf = materialCatalog.files.find(item => item.extension === ".pdf" && item.bytes > 10);
+  const partial = await fetch(base + "/codex-internals/" + codexPdf.href, { headers: { Range: "bytes=0-7" } });
+  assert.equal(partial.status, 206);
+  assert.match(await partial.text(), /^%PDF-/);
+  await page.setViewportSize({ width: 1250, height: 860 });
+  await page.goto(base);
+  const chapters = await page.locator(".textbook-list a").evaluateAll((links) => links.map((link) => link.href));
+  assert.equal(chapters.length, 12);
+  for (const width of [1250, 360]) {
+    await page.setViewportSize({ width, height: 860 });
+    for (const [index, href] of chapters.entries()) {
+      await page.goto(href);
+      await page.getByText("Chapter " + (index + 1) + " of 12", { exact: true }).waitFor();
+      assert(await page.locator(".chapter-section").count() >= 4, href);
+      assert(await page.locator(".chapter-notebook tbody tr").count() >= 4, href);
+      assert((await page.locator(".textbook-chapter").innerText()).split(/\s+/).length >= 700, href);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), href + " overflows");
+      await page.locator(".chapter-references summary").first().click();
+      assert.match(await page.locator(".chapter-references a").first().getAttribute("href"), /\.pdf#page=\d+$/);
+    }
+  }
+  await page.goto(chapters[0]);
+  await page.locator('#chapter-read').check();
+  await page.goto(base + '/#home');
+  await page.getByRole("heading", { name: "Curioverse", exact: true }).waitFor();
+  assert.equal(await page.locator(".progress-card strong").textContent(), "1 / 12");
+  await page.getByRole("link", { name: "Case studies", exact: true }).click();
+  await page.getByRole("heading", { name: "System Design Case Studies", exact: true }).waitFor();
+  const hrefs = await page.locator(".lesson-list a").evaluateAll((links) => links.map((link) => link.href));
+  assert.equal(hrefs.length, 34);
+  for (const width of [1250, 360]) {
+    await page.setViewportSize({ width, height: 860 });
+    for (const [index, href] of hrefs.entries()) {
+      await page.goto(href);
+      await page.getByText("Lecture " + (index + 1) + " of 34", { exact: true }).waitFor();
+      const result = page.locator("#model-result");
+      await result.waitFor();
+      assert.equal(await page.locator(".stages li").count(), 4);
+      assert.equal(await page.locator(".worked-design h3").count(), 4, href);
+      assert(await page.locator(".design-conclusion").isVisible(), href);
+      await page.locator(".lab-answer summary").click();
+      const labAnswer = await page.locator(".lab-answer p").innerText();
+      assert(labAnswer.length > 100 && !labAnswer.includes("undefined"), href);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), href + " overflows");
+      const before = await result.textContent();
+      assert.doesNotMatch(before, /NaN|Infinity/, href);
+      await page.locator("#model-range").press("End");
+      assert.notEqual(await result.textContent(), before, href);
+      await page.locator("#stage-next").click();
+      assert.match(await page.locator("#stage-status").textContent(), /Step 2/);
+      await page.locator("#flat-view").check();
+      assert.equal(await page.locator(".stages.flat").count(), 1);
+      assert(await page.locator(".readings a").count() > 0);
+    }
+  }
+  await page.goto(hrefs[0]);
+  await page.locator('input[value="wrong"]').check();
+  await page.locator("#numeric").fill("10");
+  await page.getByRole("button", { name: "Check answers" }).click();
+  assert.match(await page.locator("#daily-feedback").textContent(), /fresh identifier/);
+  assert.equal(await page.locator("#transfer").isVisible(), false);
+  await page.locator('input[value="correct"]').check();
+  await page.locator("#numeric").fill("200");
+  await page.getByRole("button", { name: "Check answers" }).click();
+  await page.locator("#transfer-number").fill("250");
+  await page.getByRole("button", { name: "Check transfer" }).click();
+  await page.locator("#draft").fill("One committed operation per caller and request ID.");
+  await page.locator("#reviewed").check();
+  assert.match(await page.locator("#completion").textContent(), /Lecture complete/);
+  await page.reload();
+  assert.match(await page.locator("#completion").textContent(), /Lecture complete/);
+  await page.locator("#draft").fill("One committed operation with the outcome stored in the transaction.");
+  assert.equal(await page.locator("#reviewed").isChecked(), false);
+  await page.locator("#reviewed").check();
+  await page.goto(base + "/#cases");
+  await page.getByRole("heading", { name: "System Design Case Studies", exact: true }).waitFor();
+  assert.equal(await page.locator(".progress-card strong").textContent(), "1 / 34");
+
+  await page.goto(base + "/#materials");
+  const pdfHrefs = await page.locator(".readings a").evaluateAll((links) => [...new Set(links.map((link) => link.href.split("#")[0]))]);
+  assert.equal(pdfHrefs.length, 9);
+  for (const pdf of pdfHrefs) {
+    const reply = await fetch(pdf, { headers: { Range: "bytes=0-4" } });
+    assert.equal(reply.status, 206, pdf);
+    assert.equal(await reply.text(), "%PDF-", pdf);
+  }
+  const outside = await fetch(base + "/__outside_test__");
+  assert.equal(outside.status, 404);
+  await page.locator("#filter").fill("watermarks");
+  assert(await page.locator(".readings li").count() >= 1);
+  await page.locator("#filter").fill("323");
+  assert.match(await page.locator("#readings").textContent(), /Queue sizing and load shedding/);
+  await page.locator("#filter").fill("no matching query 123");
+  assert.match(await page.locator("#readings").textContent(), /No matching/);
+
+  await page.getByRole("link", { name: "Topic guide", exact: true }).click();
+  await page.getByRole("heading", { name: "System design topic guide" }).waitFor();
+  assert.equal(await page.locator("section[id^=topic-]").count(), 8);
+  await page.getByRole("link", { name: "Consensus, clocks, and coordination", exact: true }).click();
+  await page.waitForURL("**/#topic-3");
+  await page.locator("#topic-3").getByRole("link", { name: "Replication, consistency, and failover", exact: true }).click();
+  await page.getByRole("heading", { name: "Replication, consistency, and failover", exact: true }).waitFor();
+
+  await page.goto(base + "/#assessment");
+  assert.equal(await page.locator(".assessments textarea").count(), 7);
+  await page.locator("#module-1").fill("Record module response.");
+  await page.reload();
+  assert.equal(await page.locator("#module-1").inputValue(), "Record module response.");
+  const downloadPending = page.waitForEvent("download");
+  await page.locator("#export").click();
+  const download = await downloadPending;
+  assert.equal(download.suggestedFilename(), "system-design-study-record.json");
+  const exported = JSON.parse(readFileSync(await download.path(), "utf8"));
+  assert.equal(exported.progress["module-1"], "Record module response.");
+
+  await page.goto(hrefs[14]);
+  await page.getByRole("link", { name: /Open the full SSE/ }).click();
+  assert.equal(await page.locator("h1").textContent(), "Server-Sent Events and WebSocket");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.getByRole("link", { name: "Return to lecture 15" }).click();
+  assert.equal(await page.locator("h1").textContent(), "SSE and WebSocket");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(outbound, []);
+  const newTracks = [["rabbitmq", "RabbitMQ"], ["jms", "JMS / Jakarta Messaging"],
+    ["mdb", "Message-Driven Beans"], ["memcached", "Memcached"]];
+  for (const [key, name, count] of [
+    ["kafka", "Apache Kafka", 10], ["redis", "Redis", 9], ["load-balancing", "Load Balancing", 9],
+    ...newTracks.map(([key, name]) => [key, name, 5])
+  ]) {
+    await page.goto(base + "/#" + key);
+    await page.getByRole("heading", {name, exact: true}).waitFor();
+    const urls = await page.locator(".track-list a").evaluateAll((links) => links.map((link) => link.href));
+    assert.equal(urls.length, count);
+    for (const width of [1250, 360]) {
+      await page.setViewportSize({ width, height: 860 });
+      for (const [index, url] of urls.entries()) {
+        await page.goto(url);
+        await page.getByText(name + " · Lesson " + (index + 1) + " of " + count, {exact: true}).waitFor();
+        assert(await page.locator(".chapter-section p").count() >= 4, url);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url);
+        await page.getByText("Check the answer", {exact: true}).click();
+        assert.match(await page.locator("details[open] p").textContent(), /\w{5}/);
+        assert(await page.locator("a[href*='.pdf#page=']").count() >= 2);
+      }
+    }
+    await page.locator("#track-read").check();
+    await page.reload();
+    assert.equal(await page.locator("#track-read").isChecked(), true);
+  }
+  await page.goto(base + "/#systems-tracks");
+  await page.getByRole("heading", { name: "Messaging and Caching", exact: true }).waitFor();
+  assert.equal(await page.locator("main .panel").count(), 4);
+  for (const [key, name] of newTracks) {
+    await page.goto(base + "/#" + key + "-01-lab");
+    for (const file of await page.locator("#track-lab a").evaluateAll(links => links.map(link => link.href))) {
+      assert.equal((await fetch(file)).status, 200, file);
+    }
+    await page.goto(base + "/#" + key + "-interview");
+    await page.getByRole("heading", { name: name + " interview practice", exact: true }).waitFor();
+    assert.match(await page.locator("#interview-progress").textContent(), /0 of 15/);
+    await page.locator('input[name="answer"][value="1"]').check();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    const correction = page.locator('.interview-feedback a[href^="#' + key + '-"][href*="-section-"]');
+    assert.equal(await correction.count(), 1);
+    await correction.click();
+    await page.locator("#track-section-" + new URL(page.url()).hash.split("-").at(-1) + " h2").waitFor();
+    await page.goBack();
+    await page.getByRole("button", { name: "Next question" }).click();
+    assert.match(await page.locator(".interview-level").textContent(), /Follow-up on/);
+    await page.getByRole("link", { name: "Design interviews", exact: true }).click();
+    assert.equal(await page.locator("[data-design]").count(), 2);
+    const draft = page.locator("[data-design]").first();
+    await draft.fill("Specify the failure window for " + key);
+    await page.reload();
+    assert.equal(await draft.inputValue(), "Specify the failure window for " + key);
+  }
+  const consistencyLab = "/examples/java-systems/src/main/java/course/labs/DataConsistencyDemo.java";
+  assert.match(await (await fetch(base + consistencyLab)).text(), /TransactionTemplate/);
+  await page.goto(base + "/#kafka-04");
+  const java = await page.getByRole("link", {name: "KafkaDemo.java", exact: true}).getAttribute("href");
+  assert.match(await (await fetch(new URL(java, base))).text(), /commitSync\(nextOffsets\)/);
+  await page.goto(base + "/#data-tracks");
+  await page.getByRole("heading", { name: "Kafka and Redis", exact: true }).waitFor();
+  assert.equal(await page.locator("tbody tr").count(), 3);
+  await page.getByRole("link", { name: "Adaptive Kafka interview practice", exact: true }).click();
+  await page.getByRole("heading", { name: "Kafka interview practice", exact: true }).waitFor();
+  assert.equal(await page.locator("#interview-title").textContent(), "Expansion breaks a hidden promise");
+  await page.locator('input[name="answer"][value="1"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await page.locator(".interview-feedback").textContent(), /original logs/);
+  const corrective = page.locator(".interview-feedback a[href='#kafka-02-section-1']");
+  assert.equal(await corrective.count(), 1);
+  assert.equal(await page.locator(".interview-feedback a[href*='.pdf#page=221']").count(), 1);
+  assert.equal(await page.locator(".interview-feedback a[href*='kafka.apache.org']").count(), 1);
+  await corrective.click();
+  await page.waitForURL("**/#kafka-02-section-1");
+  await page.locator("#track-section-1 h2").waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { name: "Review this answer", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.match(await page.locator(".interview-level").textContent(), /Follow-up on Partitioning/);
+  assert.equal(await page.locator("#interview-title").textContent(), "Which order wins?");
+  await page.locator('input[name="answer"][value="0"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.equal(await page.locator("#interview-title").textContent(), "The hot tenant cannot fit");
+  await page.locator('input[name="answer"][value="0"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.reload();
+  assert.match(await page.locator("#interview-topics summary").first().textContent(), /Evidence of understanding/);
+  await page.locator("#interview-mode").selectOption("expert");
+  assert.match(await page.locator(".interview-level").textContent(), /Expert/);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.getByRole("link", { name: "Design interviews", exact: true }).click();
+  await page.getByRole("heading", { name: "Kafka design interviews", exact: true }).waitFor();
+  assert.equal(await page.locator("[data-design]").count(), 6);
+  await page.locator("#design-sse").fill("The browser needs an authorized per-job revision.");
+  await page.reload();
+  assert.match(await page.locator("#design-sse").inputValue(), /per-job revision/);
+  await page.locator("#design-sse ~ details summary").click();
+  assert.match(await page.locator("#design-sse ~ details[open]").textContent(), /cannot broadcast/);
+  await page.goto(base + "/#data-tracks");
+  await page.getByRole("link", { name: "Adaptive Redis interview practice", exact: true }).click();
+  await page.getByRole("heading", { name: "Redis interview practice", exact: true }).waitFor();
+  assert.match(await page.locator("#interview-progress").textContent(), /0 of 27/);
+  assert.equal(await page.locator("#interview-title").textContent(), "Expired entries and an incomplete scan");
+  await page.locator('input[name="answer"][value="1"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await page.locator(".interview-feedback").textContent(), /does not take a snapshot/);
+  assert.equal(await page.locator(".interview-feedback a[href*='.pdf#page=49']").count(), 1);
+  assert.equal(await page.locator(".interview-feedback a[href*='redis.io'][href*='/scan/']").count(), 1);
+  await page.locator(".interview-feedback a[href='#redis-01-section-2']").click();
+  await page.locator("#track-section-2 h2").waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { name: "Review this answer", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.equal(await page.locator("#interview-title").textContent(), "A TTL goes missing");
+  await page.locator('input[name="answer"][value="0"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.equal(await page.locator("#interview-title").textContent(), "Atomic increments still count duplicate events");
+  await page.locator("#interview-mode").selectOption("expert");
+  assert.match(await page.locator(".interview-level").textContent(), /Expert/);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.getByRole("link", { name: "Design interviews", exact: true }).click();
+  await page.getByRole("heading", { name: "Redis design interviews", exact: true }).waitFor();
+  assert.equal(await page.locator("[data-design]").count(), 6);
+  assert.equal(await page.locator("#design-sse").inputValue(), "");
+  await page.locator("#design-sse").fill("Redis Pub/Sub can signal, while a stream can retain progress.");
+  await page.reload();
+  assert.match(await page.locator("#design-sse").inputValue(), /retain progress/);
+  await page.goto(base + "/#kafka-interview-design");
+  await page.getByRole("heading", { name: "Kafka design interviews", exact: true }).waitFor();
+  assert.match(await page.locator("#design-sse").inputValue(), /per-job revision/);
+
+  await page.goto(base + "/#lesson-15");
+  await page.getByRole("link", { name: "Adaptive SSE and WebSocket interview practice" }).click();
+  await page.getByRole("heading", { name: "SSE and WebSocket interview practice" }).waitFor();
+  assert.equal(await page.locator("#interview-title").textContent(), "The last ID advances without a data event");
+  await page.locator('input[name="answer"][value="1"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await page.locator(".interview-feedback").textContent(), /id-only block has no data/);
+  await page.locator(".interview-feedback a[href='sse-websocket.html#sse-framing']").click();
+  await page.locator("#sse-framing h2").waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { name: "Review this answer", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.equal(await page.locator("#interview-title").textContent(), "Flush does not complete the record");
+  await page.getByRole("link", { name: "Design interviews", exact: true }).click();
+  await page.getByRole("heading", { name: "SSE and WebSocket design interviews" }).waitFor();
+  assert.equal(await page.locator("[data-design]").count(), 6);
+  await page.locator("#design-replay").fill("Tail a retained log without opening a separate replay gap.");
+  await page.reload();
+  assert.match(await page.locator("#design-replay").inputValue(), /retained log/);
+  await page.goto(base + "/#load-balancing");
+  await page.getByRole("link", { name: "Start adaptive practice" }).click();
+  await page.getByRole("heading", { name: "Load Balancing interview practice" }).waitFor();
+  assert.equal(await page.locator("#interview-title").textContent(), "TLS passthrough with two URL routes");
+  await page.locator('input[name="answer"][value="1"]').check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await page.locator(".interview-feedback").textContent(), /hostname-related metadata/);
+  await page.locator(".interview-feedback a[href='#load-balancing-01-section-2']").click();
+  await page.locator("#track-section-2 h2").waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { name: "Review this answer", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Next question" }).click();
+  assert.equal(await page.locator("#interview-title").textContent(), "One connection, many requests");
+  await page.getByRole("link", { name: "Design interviews", exact: true }).click();
+  await page.getByRole("heading", { name: "Load Balancing design interviews" }).waitFor();
+  assert.equal(await page.locator("[data-design]").count(), 6);
+  assert.equal(await page.locator("#design-replay").inputValue(), "");
+  await page.locator("#design-replay").fill("Retry only before the downstream response starts.");
+  await page.reload();
+  assert.match(await page.locator("#design-replay").inputValue(), /downstream response/);
+
+  demo = spawn(process.execPath, [fileURLToPath(new URL("./examples/load-balancer/demo.mjs", import.meta.url)), "0"]);
+  const [startup] = await Promise.race([
+    once(demo.stdout, "data"),
+    once(demo, "exit").then(([code]) => { throw new Error("Load balancer demo exited with " + code); })
+  ]);
+  const demoUrl = startup.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+  const demoLogs = [];
+  demo.stdout.on("data", data => demoLogs.push(data.toString()));
+  const demoPage = await context.newPage();
+  await demoPage.goto(demoUrl);
+  await demoPage.getByRole("button", { name: "Fail C before headers" }).click();
+  await demoPage.getByText(/HTTP 200 · Backend [AB]/).waitFor();
+  await demoPage.getByRole("button", { name: "Fail C during SSE" }).click();
+  await demoPage.getByText("Complete · EventSource closed", { exact: true }).waitFor();
+  assert.deepEqual(await demoPage.locator("#output li").allTextContents(), [
+    "HTTP 200 · Backend A",
+    "SSE response opened", "Event 101 · 20%", "Event 102 · 40%",
+    "Interrupted after headers · EventSource reconnecting",
+    "SSE response opened", "Event 103 · 60%", "Event 104 · 80%",
+    "Event 105 · 100%", "Complete · EventSource closed"
+  ]);
+  assert.match(demoLogs.join(""), /C failed before headers/);
+  assert.match(demoLogs.join(""), /C response aborted after headers|C aborted after headers/);
+  assert.match(demoLogs.join(""), /Last-Event-ID: 102/);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(outbound, []);
+  console.log("PASS: course routes, tutor questions, rubric review, exact references, adaptive practice, and live EventSource replay.");
+} finally {
+  await browser?.close();
+  demo?.kill();
+  server.kill();
+  tutorFixture.close();
+}
+
+

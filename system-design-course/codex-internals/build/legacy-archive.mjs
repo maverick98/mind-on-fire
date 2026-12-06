@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import path from 'node:path';
+export function legacyRedirect(target){
+ if(!/^archive\/legacy-v1\/(index|assessments)\.html$/.test(target))throw Error('Unexpected archive target');
+ return `<!doctype html><meta charset="utf-8"><title>Opening preserved course</title><script>const u=new URL(${JSON.stringify(target)},location.href);u.search=location.search;u.hash=location.hash;location.replace(u.href)</script><noscript><meta http-equiv="refresh" content="0;url=${target}"></noscript><a href="${target}">Open preserved course</a>`;
+}
+export function buildLegacyArchive(root,lessons,shell){
+ const dir=path.join(root,'archive/legacy-v1');
+ if(!fs.existsSync(path.join(dir,'preservation-manifest.json')))throw Error('Run archive-duplicates.py before rebuilding');
+ for(const d of lessons){
+  const folder=path.join(dir,`day-${String(d.id).padStart(2,'0')}`);
+  if(!fs.existsSync(folder))throw Error('Missing preserved folder '+folder);
+  fs.writeFileSync(path.join(folder,'lesson.html'),shell(d.title,'day',d.id,'../../../',true));
+ }
+ fs.writeFileSync(path.join(dir,'index.html'),shell('Earlier course — preserved notes and learning record','index',0,'../../',true));
+ fs.writeFileSync(path.join(dir,'assessments.html'),shell('Earlier assessments and record','assessment',0,'../../',true));
+ fs.writeFileSync(path.join(dir,'README.md'),'# Earlier course archive\n\nThe active course is [../../index.html](../../index.html), with fifty lessons under learn/.\n\n- [Preserved notes, topic mappings and progress backup](preserved-work.html)\n- [Earlier lessons and learning record](index.html)\n- [Exact original files before cleanup](original-files.zip)\n- [Original file hashes](preservation-manifest.json)\n\nAll earlier Markdown files and notes retain their original bytes. Archived lesson.html files are viewer wrappers rebased to shared assets; the ZIP preserves their exact original versions. Do not merge old and current quiz records by day number. Browser progress remains in the original profile and origin.\n');
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const map=JSON.parse(fs.readFileSync(path.join(root,'learn/source-map.json'),'utf8'));
+ const rows=lessons.map(d=>{const day=`day-${String(d.id).padStart(2,'0')}`;const related=Object.entries(map).filter(([,v])=>v.integratedSources.includes(d.id));return `<tr><td>${d.id}: ${esc(d.title)}</td><td><a href="${day}/notes.md">Notes</a> · <a href="${day}/lesson.html">Earlier lesson &amp; browser notes</a></td><td>${related.map(([id,v])=>`<a href="../../learn/day-${String(id).padStart(2,'0')}/lesson.html">${id}: ${esc(v.title)}</a>`).join('<br>')}</td></tr>`;}).join('');
+ fs.writeFileSync(path.join(dir,'preserved-work.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preserved notes and progress</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><body><main><a href="../../index.html">← Active course</a><h1>Your preserved work</h1><p>The active fifty-lesson sequence lives under learn/. Earlier topics remain here with their original IDs, notes and assessment record. Day numbers in the two versions mean different topics.</p><p><a href="index.html">Earlier course and learning record</a> · <a href="original-files.zip">Exact original files (ZIP)</a> · <a href="preservation-manifest.json">SHA-256 preservation manifest</a></p><h2>Back up browser notes and progress</h2><p>Open this page using Start-Course.ps1 in the same browser profile you used to study. This exports the three course storage records exactly as stored, without changing them. Records from another browser, port or file URL are not accessible here; export them from their original browser location. Filesystem cleanup does not read or clear browser storage.</p><button id="backup-progress">Download all course progress records</button><p id="backup-status" role="status"></p><h2>Earlier notes → current topics</h2><p>Use these topic mappings to revisit older notes. Scores are kept separate rather than transferred to unrelated lesson numbers.</p><table><thead><tr><th>Earlier topic</th><th>Preserved work</th><th>Current lesson</th></tr></thead><tbody>${rows}</tbody></table></main><script src="../../shared/progress-backup.js"></script></body></html>`);
+}

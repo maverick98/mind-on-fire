@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Codex Internals in Curioverse · Curioverse</title><link rel="stylesheet" href="course.css"><script defer src="codex-progress.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Curioverse</a><nav aria-label="Course navigation"><a href="index.html#home">Curriculum</a><a href="index.html#cases">Case studies</a><a href="index.html#materials">Reading library</a></nav></div></header>
+<main class="frame" id="main"><article class="textbook-chapter"><header class="lesson-heading"><h1>Codex Internals in Curioverse</h1><p>Use Codex as a long-running case study. Follow the full 50-lesson sequence, or enter the relevant lesson when a design module introduces the same problem.</p></header>
+<nav class="panel" aria-label="On this page"><h2>Lessons</h2><ol><li><a href="#sequence">Study the 50 lessons in order</a></li><li><a href="#bridges">Pair theory with an implementation case</a></li><li><a href="#exercise">One design exercise across both courses</a></li><li><a href="#progress">Bring over existing Codex notes and progress</a></li></ol></nav>
+<section class="panel chapter-section" id="sequence"><h2>Study the 50 lessons in order</h2>
+<p>The imported sequence starts with the Codex window, then follows a request through context, tokens, transformers, tools, training, inference, retrieval and production operation. Its parameterized labs, adaptive practice, code excerpts, notes, assessments and source library are available in Curioverse.</p>
+<p><a class="button" href="codex-internals/index.html">Open the Codex Internals track</a></p>
+<p><a href="codex-internals/learn/assessments.html">Codex quizzes and exam</a> · <a href="codex-internals/materials.html">Codex reading library</a> · <a href="codex-internals/resource-labs.html">RAG, LoRA, and reasoning labs</a> · <a href="codex-internals/archive/legacy-v1/preserved-work.html">Earlier notes and preserved work</a></p>
+</section>
+<section class="panel chapter-section" id="bridges"><h2>Pair theory with an implementation case</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Study pairs"><table><thead><tr><th scope="col">Curioverse lesson</th><th scope="col">Codex Internals lesson</th><th scope="col">Study together</th></tr></thead><tbody>
+<tr><th scope="row"><a href="index.html#chapter-01">Request to architecture</a></th><td><a href="codex-internals/learn/day-11/lesson.html">11 · Trace one request</a></td><td>Draw the path from a user action to state and returned events. Mark where evidence and authority change.</td></tr>
+<tr><th scope="row"><a href="engineering-math.html#probability">Probability and measurement</a></th><td><a href="codex-internals/learn/day-20/lesson.html">20 · Decoding and uncertainty</a> · <a href="codex-internals/learn/day-45/lesson.html">45 · Evaluation statistics</a></td><td>Explain what a distribution measures and how to test an apparent quality change.</td></tr>
+<tr><th scope="row"><a href="runtime-networking.html#os">Processes and operating systems</a></th><td><a href="codex-internals/learn/day-23/lesson.html">23 · Processes, PTYs, and sessions</a></td><td>Separate a shell process, its output stream, and the lifetime of the tool session.</td></tr>
+<tr><th scope="row"><a href="engineering-math.html#linear-algebra">Linear algebra</a> and <a href="database-engines.html#vector">vector search</a></th><td><a href="codex-internals/learn/day-15/lesson.html">15 · Embeddings</a> · <a href="codex-internals/learn/day-17/lesson.html">17 · Attention</a> · <a href="codex-internals/learn/day-37/lesson.html">37 · RAG</a></td><td>Connect vector representations to model operations and a retrieval pipeline. Test whether access filtering affects relevance and recall.</td></tr>
+<tr><th scope="row"><a href="physical-limits.html#hardware">Memory bandwidth and compute ceilings</a></th><td><a href="codex-internals/learn/day-32/lesson.html">32 · Prefill and KV cache</a> · <a href="codex-internals/learn/day-33/lesson.html">33 · GPU serving</a></td><td>Estimate bytes moved and FLOPs across prefill and decode. Explain what batching does to queue delay and bandwidth.</td></tr>
+<tr><th scope="row"><a href="sse-websocket.html">SSE and WebSocket</a> and <a href="technology-choices.html#browser">replay</a></th><td><a href="codex-internals/learn/day-41/lesson.html">41 · Streaming and backpressure</a> · <a href="codex-internals/learn/day-43/lesson.html">43 · Flush, replay, and resume</a></td><td>Trace buffered bytes, application event framing, disconnect, and recovery from durable state. The SSE lecture remains the reference for SSE wire behavior.</td></tr>
+<tr><th scope="row"><a href="production-design.html#security">Security and trust boundaries</a></th><td><a href="codex-internals/learn/day-48/lesson.html">48 · Provenance and secure evidence</a></td><td>Identify which inputs supply evidence, which inputs can authorize actions, and which boundaries enforce the distinction.</td></tr>
+<tr><th scope="row"><a href="index.html#chapter-11">Production AI architecture</a></th><td><a href="codex-internals/learn/day-49/lesson.html">49 · Deployment and SLOs</a> · <a href="codex-internals/learn/day-50/lesson.html">50 · Full-system defense</a></td><td>Write a latency and quality budget. Defend what happens under overload, dependency failure, and bad evidence.</td></tr>
+</tbody></table></div>
+</section>
+<section class="panel chapter-section" id="exercise"><h2>One design exercise across both courses</h2>
+<p>Build a design for a document assistant that answers with sources and streams incomplete answers to the browser. Use the same dossier for the system design and Codex capstones. Define a source of truth, permissions, a retrieval index, the browser stream, cancellation, and the evidence that a cited claim can be verified.</p>
+<p>Trace a query at the socket, job, and model boundaries. Estimate your first-token budget, data movement and allowed queue age. Inject a crash after event 102, an indexing permission revocation, and a saturated inference pool. Show how you distinguish a live event that the browser missed, a model task that was retried, and a final result whose citations failed verification.</p>
+<p><a href="index.html#chapter-12">Software System Design defense</a> · <a href="codex-internals/learn/assessments.html?type=exam">Codex final written defense</a></p>
+</section>
+<section class="panel chapter-section" id="progress"><h2>Bring over existing Codex notes and progress</h2>
+<p>Earlier browser progress belongs to the original browser address. Use the old Codex course’s export in the same browser profile that holds your work. The learning record and the preserved-work backup are both supported.</p>
+<p><a href="http://127.0.0.1:8791/archive/legacy-v1/preserved-work.html">Old Codex progress export on port 8791</a> · <a href="codex-internals/archive/legacy-v1/preserved-work.html">Back up the current Codex records</a></p>
+<form id="import-codex-progress">
+<label for="codex-progress-file">Choose a Codex progress JSON export</label>
+<input id="codex-progress-file" type="file" accept=".json,application/json" required>
+<p><label><input type="checkbox" id="replace-codex-progress"> Replace an existing Codex record if it differs from this backup</label></p>
+<button type="submit">Import Codex progress</button>
+<p id="codex-import-status" role="status"></p>
+</form>
+<p>Reload any open Codex lesson after importing so it reads the restored record.</p>
+</section>
+<nav class="panel" aria-label="Continue studying"><a href="index.html#home">Curioverse curriculum</a> · <a href="index.html#materials">System design reading library</a> · <a href="codex-internals/index.html">Codex Internals track</a></nav></article></main><footer class="frame footer">Curioverse</footer></body></html>

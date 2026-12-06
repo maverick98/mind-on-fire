@@ -1,0 +1,581 @@
+{
+  "1": {
+    "title": "Your Codex window: places, actions and results",
+    "integratedSources": [
+      1
+    ],
+    "readings": [
+      "bf600966e78940e5"
+    ]
+  },
+  "2": {
+    "title": "New Chat, Recents and a conversation’s identity",
+    "integratedSources": [
+      4
+    ],
+    "readings": []
+  },
+  "3": {
+    "title": "Projects, folders and shared work",
+    "integratedSources": [
+      1,
+      27
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "40de429e2cd82843"
+    ]
+  },
+  "4": {
+    "title": "The composer, attachments and clear requests",
+    "integratedSources": [
+      6
+    ],
+    "readings": []
+  },
+  "5": {
+    "title": "Settings: app behavior before agent internals",
+    "integratedSources": [],
+    "readings": []
+  },
+  "6": {
+    "title": "Model names and reasoning effort",
+    "integratedSources": [
+      40,
+      49
+    ],
+    "readings": [
+      "627c493ce94b8e31",
+      "67f770293004d849",
+      "da4cceb8f36fd847",
+      "cd60e4fdf0014493",
+      "a865cdf9ee2e3082",
+      "40de429e2cd82843"
+    ]
+  },
+  "7": {
+    "title": "Instructions, personalization and configuration scope",
+    "integratedSources": [
+      6,
+      24
+    ],
+    "readings": [
+      "bf600966e78940e5"
+    ]
+  },
+  "8": {
+    "title": "Memory, saved chats and learned weights",
+    "integratedSources": [
+      35,
+      47
+    ],
+    "readings": [
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "9": {
+    "title": "Permissions: knowledge is different from authority",
+    "integratedSources": [
+      14,
+      15,
+      48
+    ],
+    "readings": [
+      "bf600966e78940e5"
+    ]
+  },
+  "10": {
+    "title": "Plugins, skills and MCP: what connects to what?",
+    "integratedSources": [
+      19
+    ],
+    "readings": [
+      "bf600966e78940e5"
+    ]
+  },
+  "11": {
+    "title": "Press Send: trace one complete request",
+    "integratedSources": [
+      5,
+      46
+    ],
+    "readings": [
+      "29a5d690fa9d11a0",
+      "4799be7d65b932af",
+      "29a5d690fa9d11a0",
+      "bf600966e78940e5"
+    ]
+  },
+  "12": {
+    "title": "Chats, turns, items and streamed events",
+    "integratedSources": [
+      4,
+      17
+    ],
+    "readings": []
+  },
+  "13": {
+    "title": "Context: what reaches the next model request?",
+    "integratedSources": [
+      8
+    ],
+    "readings": []
+  },
+  "14": {
+    "title": "Tokens and BPE: text becomes discrete symbols",
+    "integratedSources": [
+      31
+    ],
+    "readings": [
+      "c77549c603867234",
+      "a65a8199b2bd2562",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "15": {
+    "title": "Embeddings: from IDs to trainable representations",
+    "integratedSources": [
+      31,
+      35
+    ],
+    "readings": [
+      "c77549c603867234",
+      "a65a8199b2bd2562",
+      "cf66411d6a09fb6b",
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "16": {
+    "title": "Next-token probability, logits and likelihood",
+    "integratedSources": [
+      34,
+      7
+    ],
+    "readings": [
+      "cf66411d6a09fb6b",
+      "05573ca5453ec36a",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "17": {
+    "title": "Causal self-attention: routing information between tokens",
+    "integratedSources": [
+      32
+    ],
+    "readings": [
+      "c77549c603867234",
+      "ad6bbcc9fac18fee"
+    ]
+  },
+  "18": {
+    "title": "Decoder blocks, residual streams and gradients",
+    "integratedSources": [
+      33,
+      37
+    ],
+    "readings": [
+      "c77549c603867234",
+      "ad6bbcc9fac18fee",
+      "2c09b464929644e2",
+      "ad6bbcc9fac18fee",
+      "05573ca5453ec36a"
+    ]
+  },
+  "19": {
+    "title": "Positions, rotary embeddings and grouped-query heads",
+    "integratedSources": [
+      33,
+      42
+    ],
+    "readings": [
+      "c77549c603867234",
+      "ad6bbcc9fac18fee",
+      "2c09b464929644e2",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "20": {
+    "title": "Decoding: temperature, sampling and uncertainty",
+    "integratedSources": [
+      7,
+      34
+    ],
+    "readings": [
+      "cf66411d6a09fb6b",
+      "cf66411d6a09fb6b",
+      "05573ca5453ec36a"
+    ]
+  },
+  "21": {
+    "title": "Tool calls: structured intent becomes an operation",
+    "integratedSources": [
+      11,
+      19
+    ],
+    "readings": [
+      "29a5d690fa9d11a0",
+      "bf600966e78940e5"
+    ]
+  },
+  "22": {
+    "title": "Routing and parallel tool use",
+    "integratedSources": [
+      11,
+      23,
+      3
+    ],
+    "readings": [
+      "29a5d690fa9d11a0",
+      "40de429e2cd82843"
+    ]
+  },
+  "23": {
+    "title": "Shells, processes, PTYs and execution sessions",
+    "integratedSources": [
+      12,
+      15
+    ],
+    "readings": []
+  },
+  "24": {
+    "title": "Patches, Git and state-changing operations",
+    "integratedSources": [
+      13,
+      28
+    ],
+    "readings": []
+  },
+  "25": {
+    "title": "Tests as evidence: Bayesian diagnosis and contracts",
+    "integratedSources": [
+      21,
+      22
+    ],
+    "readings": [
+      "40de429e2cd82843",
+      "a865cdf9ee2e3082",
+      "677ebf5658e1385a"
+    ]
+  },
+  "26": {
+    "title": "Training data: where model capabilities come from",
+    "integratedSources": [
+      36,
+      47
+    ],
+    "readings": [
+      "8ff5a75ce67f879e",
+      "a65a8199b2bd2562"
+    ]
+  },
+  "27": {
+    "title": "Pretraining loss, backpropagation and optimizer state",
+    "integratedSources": [
+      37,
+      34
+    ],
+    "readings": [
+      "ad6bbcc9fac18fee",
+      "05573ca5453ec36a",
+      "cf66411d6a09fb6b",
+      "05573ca5453ec36a"
+    ]
+  },
+  "28": {
+    "title": "Scaling, compute allocation and training systems",
+    "integratedSources": [
+      36,
+      37,
+      43
+    ],
+    "readings": [
+      "8ff5a75ce67f879e",
+      "a65a8199b2bd2562",
+      "ad6bbcc9fac18fee",
+      "05573ca5453ec36a",
+      "bf600966e78940e5",
+      "40de429e2cd82843"
+    ]
+  },
+  "29": {
+    "title": "Instruction tuning, preferences and DPO",
+    "integratedSources": [
+      38,
+      39
+    ],
+    "readings": [
+      "181eaa0bda080b59",
+      "ae382ed205e11db4",
+      "181eaa0bda080b59",
+      "da4cceb8f36fd847"
+    ]
+  },
+  "30": {
+    "title": "Reasoning training, RL and inference-time verification",
+    "integratedSources": [
+      40,
+      39,
+      49
+    ],
+    "readings": [
+      "627c493ce94b8e31",
+      "67f770293004d849",
+      "da4cceb8f36fd847",
+      "cd60e4fdf0014493",
+      "181eaa0bda080b59",
+      "da4cceb8f36fd847",
+      "a865cdf9ee2e3082",
+      "40de429e2cd82843"
+    ]
+  },
+  "31": {
+    "title": "Where inference happens: device, provider and cloud",
+    "integratedSources": [
+      41,
+      46
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "29a5d690fa9d11a0",
+      "bf600966e78940e5"
+    ]
+  },
+  "32": {
+    "title": "Prefill, decoding and the KV cache",
+    "integratedSources": [
+      42,
+      10
+    ],
+    "readings": [
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "33": {
+    "title": "GPU serving: rooflines, FlashAttention and paging",
+    "integratedSources": [
+      43
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "40de429e2cd82843"
+    ]
+  },
+  "34": {
+    "title": "Speculative decoding: faster generation with correction",
+    "integratedSources": [
+      44
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "ae382ed205e11db4",
+      "40de429e2cd82843"
+    ]
+  },
+  "35": {
+    "title": "Compression: quantization, pruning and factorization",
+    "integratedSources": [
+      44
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "ae382ed205e11db4",
+      "40de429e2cd82843"
+    ]
+  },
+  "36": {
+    "title": "Repository search and retrieval as evidence selection",
+    "integratedSources": [
+      35,
+      19
+    ],
+    "readings": [
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b",
+      "bf600966e78940e5"
+    ]
+  },
+  "37": {
+    "title": "RAG end to end: ingestion, chunking and grounded answers",
+    "integratedSources": [
+      45,
+      35
+    ],
+    "readings": [
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b",
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "38": {
+    "title": "Long context and compaction as lossy compression",
+    "integratedSources": [
+      9,
+      8,
+      45
+    ],
+    "readings": [
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "39": {
+    "title": "Images, screenshots and multimodal representations",
+    "integratedSources": [
+      45,
+      31
+    ],
+    "readings": [
+      "14de6c5798b9b7a0",
+      "ec0cdd335c351b12",
+      "cf66411d6a09fb6b",
+      "c77549c603867234",
+      "a65a8199b2bd2562",
+      "cf66411d6a09fb6b"
+    ]
+  },
+  "40": {
+    "title": "Specialization: LoRA, distillation and small models",
+    "integratedSources": [
+      38,
+      39,
+      44
+    ],
+    "readings": [
+      "181eaa0bda080b59",
+      "ae382ed205e11db4",
+      "181eaa0bda080b59",
+      "da4cceb8f36fd847",
+      "bf600966e78940e5",
+      "ae382ed205e11db4",
+      "40de429e2cd82843"
+    ]
+  },
+  "41": {
+    "title": "Client-server protocols, streaming and backpressure",
+    "integratedSources": [
+      16,
+      17,
+      3
+    ],
+    "readings": []
+  },
+  "42": {
+    "title": "Async execution, ownership and cancellation",
+    "integratedSources": [
+      2,
+      3,
+      20
+    ],
+    "readings": []
+  },
+  "43": {
+    "title": "Persistence, flush, replay and resume",
+    "integratedSources": [
+      18,
+      27
+    ],
+    "readings": [
+      "40de429e2cd82843"
+    ]
+  },
+  "44": {
+    "title": "Observability: traces, latency and critical paths",
+    "integratedSources": [
+      23,
+      29,
+      43
+    ],
+    "readings": [
+      "40de429e2cd82843",
+      "a865cdf9ee2e3082",
+      "bf600966e78940e5",
+      "40de429e2cd82843"
+    ]
+  },
+  "45": {
+    "title": "Evaluation statistics, calibration and controlled comparisons",
+    "integratedSources": [
+      22,
+      49
+    ],
+    "readings": [
+      "a865cdf9ee2e3082",
+      "677ebf5658e1385a",
+      "a865cdf9ee2e3082",
+      "40de429e2cd82843"
+    ]
+  },
+  "46": {
+    "title": "Agent planning as feedback under partial observation",
+    "integratedSources": [
+      5,
+      26
+    ],
+    "readings": [
+      "29a5d690fa9d11a0",
+      "4799be7d65b932af",
+      "29a5d690fa9d11a0"
+    ]
+  },
+  "47": {
+    "title": "Multiple agents and shared-state coordination",
+    "integratedSources": [
+      25,
+      2
+    ],
+    "readings": [
+      "bf600966e78940e5"
+    ]
+  },
+  "48": {
+    "title": "Prompt injection, provenance and secure evidence flow",
+    "integratedSources": [
+      24,
+      48,
+      14
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "bf600966e78940e5"
+    ]
+  },
+  "49": {
+    "title": "Deployment, SLOs and operational reliability",
+    "integratedSources": [
+      23,
+      29,
+      43,
+      47
+    ],
+    "readings": [
+      "40de429e2cd82843",
+      "a865cdf9ee2e3082",
+      "bf600966e78940e5",
+      "40de429e2cd82843"
+    ]
+  },
+  "50": {
+    "title": "Capstone: defend the full window-to-model system",
+    "integratedSources": [
+      30,
+      50,
+      28,
+      29
+    ],
+    "readings": [
+      "bf600966e78940e5",
+      "da4cceb8f36fd847",
+      "bf600966e78940e5",
+      "a865cdf9ee2e3082"
+    ]
+  }
+}

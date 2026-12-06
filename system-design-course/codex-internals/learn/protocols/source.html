@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Original protocol teaching lab</title><link rel="stylesheet" href="../../shared/orientation.css"><style>pre{overflow:auto;background:#edf3fb;padding:20px}pre span:target{background:#ffe2aa}body{padding:20px}</style></head><body><a href="mcp.html">MCP</a> · <a href="a2a.html">A2A</a><h1>Original deterministic protocol lab</h1><p>Teaching subsets only. No transport, OAuth, inference, persistence or complete conformance implementation.</p><pre><span id="L1"><a href="#L1">1</a> /** Original deterministic teaching subsets. No transport, OAuth, LLM or full conformance implementation. */</span>
+<span id="L2"><a href="#L2">2</a> export const MCP_VERSION='2026-07-28';</span>
+<span id="L3"><a href="#L3">3</a> export const A2A_VERSION='1.0';</span>
+<span id="L4"><a href="#L4">4</a> export const TERMINAL=new Set(['COMPLETED','FAILED','CANCELED','REJECTED']);</span>
+<span id="L5"><a href="#L5">5</a> export const EDGES={SUBMITTED:['WORKING','CANCELED','REJECTED','FAILED'],WORKING:['INPUT_REQUIRED','AUTH_REQUIRED','COMPLETED','FAILED','CANCELED'],INPUT_REQUIRED:['WORKING','CANCELED','FAILED'],AUTH_REQUIRED:['WORKING','CANCELED','FAILED']};</span>
+<span id="L6"><a href="#L6">6</a> export function validateMessage(message){</span>
+<span id="L7"><a href="#L7">7</a>  if(!message||typeof message.messageId!=='string'||!message.messageId||message.role!=='ROLE_USER'||!Array.isArray(message.parts)||!message.parts.length)throw Error('invalid teaching Message');</span>
+<span id="L8"><a href="#L8">8</a>  for(const p of message.parts)if(!p||['text','raw','url','data'].filter(k=&gt;Object.hasOwn(p,k)).length!==1||typeof p.text!=='string')throw Error('teaching subset accepts text-only Parts with one content field');</span>
+<span id="L9"><a href="#L9">9</a>  return true;</span>
+<span id="L10"><a href="#L10">10</a> }</span>
+<span id="L11"><a href="#L11">11</a> export function createAgentLab(){</span>
+<span id="L12"><a href="#L12">12</a>  const tasks=new Map(),receipts=new Map(),chunks=new Map();let next=0;</span>
+<span id="L13"><a href="#L13">13</a>  function owned(id,principal){const task=tasks.get(id);if(!task||task.owner!==principal)throw Error('task unavailable');return task;}</span>
+<span id="L14"><a href="#L14">14</a>  function snapshot(t){const{owner,...wire}=t;return structuredClone(wire);}</span>
+<span id="L15"><a href="#L15">15</a>  return{</span>
+<span id="L16"><a href="#L16">16</a>  admit(message,principal='coordinator'){</span>
+<span id="L17"><a href="#L17">17</a>  validateMessage(message);if(!principal)throw Error('principal required');</span>
+<span id="L18"><a href="#L18">18</a>  const key=JSON.stringify([principal,message.messageId]),fingerprint=JSON.stringify(message),prior=receipts.get(key);</span>
+<span id="L19"><a href="#L19">19</a>  if(prior){if(prior.fingerprint!==fingerprint)throw Error('messageId reused with changed content');return snapshot(owned(prior.taskId,principal));}</span>
+<span id="L20"><a href="#L20">20</a>  let t;if(message.taskId){t=owned(message.taskId,principal);if(TERMINAL.has(t.status.state.replace('TASK_STATE_','')))throw Error('terminal task cannot restart');if(message.contextId&amp;&amp;message.contextId!==t.contextId)throw Error('context mismatch');}</span>
+<span id="L21"><a href="#L21">21</a>  else{next++;t={id:'task-'+next,contextId:message.contextId||'context-1',owner:principal,status:{state:'TASK_STATE_SUBMITTED'},artifacts:[],history:[]};tasks.set(t.id,t);}</span>
+<span id="L22"><a href="#L22">22</a>  t.history.push(structuredClone(message));receipts.set(key,{taskId:t.id,fingerprint});return snapshot(t);</span>
+<span id="L23"><a href="#L23">23</a>  },</span>
+<span id="L24"><a href="#L24">24</a>  step(id,state,principal='coordinator'){</span>
+<span id="L25"><a href="#L25">25</a>  const t=owned(id,principal),old=t.status.state.replace('TASK_STATE_','');if(!(EDGES[old]||[]).includes(state))throw Error('teaching transition not allowed: '+old+' → '+state);</span>
+<span id="L26"><a href="#L26">26</a>  t.status={state:'TASK_STATE_'+state};return snapshot(t);</span>
+<span id="L27"><a href="#L27">27</a>  },</span>
+<span id="L28"><a href="#L28">28</a>  cancel(id,principal='coordinator'){const t=owned(id,principal),s=t.status.state.replace('TASK_STATE_','');if(s==='CANCELED')return snapshot(t);if(TERMINAL.has(s))throw Error('task not cancelable');t.status={state:'TASK_STATE_CANCELED'};return snapshot(t);},</span>
+<span id="L29"><a href="#L29">29</a>  append(id,artifactId,text,deliveryKey,principal='coordinator'){</span>
+<span id="L30"><a href="#L30">30</a>  const t=owned(id,principal);if(t.status.state!=='TASK_STATE_WORKING')throw Error('teaching append requires working');</span>
+<span id="L31"><a href="#L31">31</a>  if(typeof text!=='string'||!artifactId||!deliveryKey)throw Error('invalid chunk');</span>
+<span id="L32"><a href="#L32">32</a>  const key=JSON.stringify([id,artifactId,deliveryKey]),prior=chunks.get(key);if(prior!==undefined){if(prior!==text)throw Error('delivery key changed content');return snapshot(t);}</span>
+<span id="L33"><a href="#L33">33</a>  let a=t.artifacts.find(a=&gt;a.artifactId===artifactId);if(!a){a={artifactId,name:'review-findings',parts:[{text:''}]};t.artifacts.push(a);}a.parts[0].text+=text;chunks.set(key,text);return snapshot(t);</span>
+<span id="L34"><a href="#L34">34</a>  },</span>
+<span id="L35"><a href="#L35">35</a>  get(id,principal='coordinator'){return snapshot(owned(id,principal));}</span>
+<span id="L36"><a href="#L36">36</a>  };</span>
+<span id="L37"><a href="#L37">37</a> }</span>
+<span id="L38"><a href="#L38">38</a> export function mcpRequest(method,params={},id=1){return{jsonrpc:'2.0',id,method,params:{...params,_meta:{'io.modelcontextprotocol/protocolVersion':MCP_VERSION,'io.modelcontextprotocol/clientInfo':{name:'course-client',version:'0.1.0'},'io.modelcontextprotocol/clientCapabilities':{}}}};}</span>
+<span id="L39"><a href="#L39">39</a> export function createNotesDispatcher(){</span>
+<span id="L40"><a href="#L40">40</a>  const metadata={resultType:'complete'},notes='Study note: distinguish a tool proposal from an observed result.';</span>
+<span id="L41"><a href="#L41">41</a>  function dispatch(request,{scope='notes:read'}={}){</span>
+<span id="L42"><a href="#L42">42</a>  const fail=(code,message)=&gt;({jsonrpc:'2.0',id:request?.id??null,error:{code,message}}),result=value=&gt;({jsonrpc:'2.0',id:request.id,result:{...metadata,...value}});</span>
+<span id="L43"><a href="#L43">43</a>  if(!request||request.jsonrpc!=='2.0'||!Object.hasOwn(request,'id')||typeof request.method!=='string')return fail(-32600,'invalid teaching request');</span>
+<span id="L44"><a href="#L44">44</a>  if(request.params?._meta?.['io.modelcontextprotocol/protocolVersion']!==MCP_VERSION)return fail(-32022,'unsupported teaching protocol version');</span>
+<span id="L45"><a href="#L45">45</a>  if(!request.params?._meta?.['io.modelcontextprotocol/clientCapabilities'])return fail(-32602,'capability metadata missing');</span>
+<span id="L46"><a href="#L46">46</a>  if(request.method==='server/discover')return result({supportedVersions:[MCP_VERSION],capabilities:{tools:{},resources:{},prompts:{}}});</span>
+<span id="L47"><a href="#L47">47</a>  if(scope!=='notes:read')return fail(-32000,'teaching scope denied');</span>
+<span id="L48"><a href="#L48">48</a>  if(request.method==='tools/list')return result({tools:[{name:'notes_read',description:'Read the allowlisted study note',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id'],additionalProperties:false}}]});</span>
+<span id="L49"><a href="#L49">49</a>  if(request.method==='resources/list')return result({resources:[{uri:'notes://study',name:'Study notes',mimeType:'text/plain'}]});</span>
+<span id="L50"><a href="#L50">50</a>  if(request.method==='prompts/list')return result({prompts:[{name:'review_notes',description:'Review supplied notes against evidence'}]});</span>
+<span id="L51"><a href="#L51">51</a>  if(request.method==='tools/call'){</span>
+<span id="L52"><a href="#L52">52</a>  if(request.params.name!=='notes_read')return fail(-32602,'unknown tool');</span>
+<span id="L53"><a href="#L53">53</a>  const args=request.params.arguments;if(!args||typeof args.id!=='string'||Object.keys(args).some(k=&gt;k!=='id'))return result({isError:true,content:[{type:'text',text:'expected one string id'}]});</span>
+<span id="L54"><a href="#L54">54</a>  return result({isError:args.id!=='study',content:[{type:'text',text:args.id==='study'?notes:'document unavailable'}]});</span>
+<span id="L55"><a href="#L55">55</a>  }</span>
+<span id="L56"><a href="#L56">56</a>  if(request.method==='resources/read')return request.params.uri==='notes://study'?result({contents:[{uri:'notes://study',mimeType:'text/plain',text:notes}]}):fail(-32602,'resource unavailable');</span>
+<span id="L57"><a href="#L57">57</a>  if(request.method==='prompts/get')return request.params.name==='review_notes'?result({messages:[{role:'user',content:{type:'text',text:'Review the supplied notes and cite concrete evidence.'}}]}):fail(-32602,'prompt unavailable');</span>
+<span id="L58"><a href="#L58">58</a>  return fail(-32601,'method outside teaching subset');</span>
+<span id="L59"><a href="#L59">59</a>  }</span>
+<span id="L60"><a href="#L60">60</a>  return{dispatch};</span>
+<span id="L61"><a href="#L61">61</a> }</span>
+<span id="L62"><a href="#L62">62</a> export function pollModel(active,interval,runtime=63){if(!Number.isFinite(active)||active&lt;1||!Number.isFinite(interval)||interval&lt;=0||!Number.isFinite(runtime)||runtime&lt;0)throw Error('invalid polling model');return{pollRate:active/interval,meanDelay:interval/2,actualDelay:Math.ceil(runtime/interval)*interval-runtime};}</span>
+<span id="L63"><a href="#L63">63</a> export function retryModel(q,k=3){if(!Number.isFinite(q)||q&lt;0||q&gt;1||!Number.isInteger(k)||k&lt;1)throw Error('invalid retry model');return{success:1-q**k,attempts:Array.from({length:k},(_,i)=&gt;q**i).reduce((a,b)=&gt;a+b,0)};}</span>
+<span id="L64"><a href="#L64">64</a> export function descriptionCost(total,selected,tokens=50){if(!Number.isInteger(total)||!Number.isInteger(selected)||selected&lt;0||selected&gt;total||tokens&lt;0)throw Error('invalid description model');return{all:total*tokens,selected:selected*tokens,saved:(total-selected)*tokens};}</span>
+<span id="L65"><a href="#L65">65</a> export function seriesSuccess(p,n){if(p&lt;0||p&gt;1||!Number.isInteger(n)||n&lt;1)throw Error('invalid series model');return p**n;}</span>
+<span id="L66"><a href="#L66">66</a> export function a2aCard(){return{name:'Course Review Specialist',description:'Review a supplied study-note diff; teaching card only',version:'0.1.0',supportedInterfaces:[{url:'https://review.example.invalid/rpc',protocolBinding:'JSONRPC',protocolVersion:A2A_VERSION}],capabilities:{streaming:true,pushNotifications:false},defaultInputModes:['text/plain'],defaultOutputModes:['text/plain'],skills:[{id:'review-patch',name:'Review patch',description:'Return evidence-grounded findings without applying edits',tags:['review']}]};}</span>
+<span id="L67"><a href="#L67">67</a> export function a2aSend(id='rpc-1',messageId='message-1'){return{jsonrpc:'2.0',id,method:'SendMessage',params:{message:{messageId,role:'ROLE_USER',parts:[{text:'Review the supplied study-notes diff; do not apply it.'}]}}};}</span>
+<span id="L68"><a href="#L68">68</a> export function a2aTrace(){</span>
+<span id="L69"><a href="#L69">69</a>  const task={id:'task-1',contextId:'context-1',status:{state:'TASK_STATE_SUBMITTED'}},wrap=(id,result)=&gt;({jsonrpc:'2.0',id,result});</span>
+<span id="L70"><a href="#L70">70</a>  const status=state=&gt;({statusUpdate:{taskId:task.id,contextId:task.contextId,status:{state:'TASK_STATE_'+state}}});</span>
+<span id="L71"><a href="#L71">71</a>  const initial={...a2aSend(),method:'SendStreamingMessage'},followup={...a2aSend('rpc-2','message-2'),method:'SendStreamingMessage'};</span>
+<span id="L72"><a href="#L72">72</a>  followup.params.message={...followup.params.message,taskId:task.id,contextId:task.contextId,parts:[{text:'Target revision: teaching-baseline.'}]};</span>
+<span id="L73"><a href="#L73">73</a>  const chunk=(text,append,lastChunk)=&gt;wrap('rpc-2',{artifactUpdate:{taskId:task.id,contextId:task.contextId,artifact:{artifactId:'review-1',parts:[{text}]},append,lastChunk}});</span>
+<span id="L74"><a href="#L74">74</a>  return[</span>
+<span id="L75"><a href="#L75">75</a>  ['Agent Card','Inspect the advertised binding, version and streaming capability.',a2aCard()],</span>
+<span id="L76"><a href="#L76">76</a>  ['Start stream','The client sends SendStreamingMessage; following responses are SSE data bodies.',initial],</span>
+<span id="L77"><a href="#L77">77</a>  ['Task admitted','The stream reports work identity, not review success.',wrap('rpc-1',{task})],</span>
+<span id="L78"><a href="#L78">78</a>  ['Input required','An interruption ends this stream; the task remains nonterminal.',wrap('rpc-1',status('INPUT_REQUIRED'))],</span>
+<span id="L79"><a href="#L79">79</a>  ['Follow-up stream','A new streaming RPC supplies input to the same active task.',followup],</span>
+<span id="L80"><a href="#L80">80</a>  ['Working','The second RPC stream reports progress.',wrap('rpc-2',status('WORKING'))],</span>
+<span id="L81"><a href="#L81">81</a>  ['First chunk','Begin one identified artifact; task success is still unresolved.',chunk('Finding: ',false,false)],</span>
+<span id="L82"><a href="#L82">82</a>  ['Last chunk','Finish the artifact, which is different from finishing the task.',chunk('verify evidence.',true,true)],</span>
+<span id="L83"><a href="#L83">83</a>  ['Completed','A terminal status ends the second stream.',wrap('rpc-2',status('COMPLETED'))]</span>
+<span id="L84"><a href="#L84">84</a>  ];</span>
+<span id="L85"><a href="#L85">85</a> }</span>
+<span id="L86"><a href="#L86">86</a> </span></pre></body></html>

@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+const runtime=fs.readFileSync(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/selected-framework'),'utf8').trim();
+const{chromium}=createRequire(import.meta.url)(path.join(runtime,'dependencies/node/node_modules/playwright'));
+const b=await chromium.launch({channel:'msedge',headless:true}),p=await b.newPage();
+await p.setViewportSize({width:320,height:844});await p.goto('http://127.0.0.1:8791/learn/day-32/lesson.html');await p.waitForSelector('mjx-container');await p.evaluate(()=>MathJax.startup.promise.then(()=>MathJax.typesetPromise()));
+console.log(await p.locator('[data-mml-node="merror"],mjx-merror').evaluateAll(es=>es.map(e=>({html:e.outerHTML,parent:e.closest('mjx-container')?.outerHTML.slice(0,1400)}))));
+console.log(await p.evaluate(()=>({inline:MathJax.config.tex.inlineMath,display:MathJax.config.tex.displayMath,formula:SPIRAL.lessons[16].math,html:document.querySelector('.equation').innerHTML.slice(0,1000)})));
+console.log(await p.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cl:e.className?.baseVal??e.className,width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right,text:e.textContent.slice(0,60)})).filter(e=>e.right>innerWidth+2&&e.width>0).slice(0,12)})));
+await b.close();

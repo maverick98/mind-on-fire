@@ -1,0 +1,1066 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/apply-patch/src/lib.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/apply-patch/src/lib.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/apply-patch/src/lib.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 b35046f0cfe1327a893f4d7ab2c43d5c3905a83de2be7e1448d5dabb6870abd7</p><pre><code><span id="L1"><a href="#L1">    1</a>  mod invocation;</span>
+<span id="L2"><a href="#L2">    2</a>  mod parser;</span>
+<span id="L3"><a href="#L3">    3</a>  mod seek_sequence;</span>
+<span id="L4"><a href="#L4">    4</a>  mod standalone_executable;</span>
+<span id="L5"><a href="#L5">    5</a>  </span>
+<span id="L6"><a href="#L6">    6</a>  use std::collections::HashMap;</span>
+<span id="L7"><a href="#L7">    7</a>  use std::path::Path;</span>
+<span id="L8"><a href="#L8">    8</a>  use std::path::PathBuf;</span>
+<span id="L9"><a href="#L9">    9</a>  </span>
+<span id="L10"><a href="#L10">   10</a>  use anyhow::Context;</span>
+<span id="L11"><a href="#L11">   11</a>  use anyhow::Result;</span>
+<span id="L12"><a href="#L12">   12</a>  pub use parser::Hunk;</span>
+<span id="L13"><a href="#L13">   13</a>  pub use parser::ParseError;</span>
+<span id="L14"><a href="#L14">   14</a>  use parser::ParseError::*;</span>
+<span id="L15"><a href="#L15">   15</a>  use parser::UpdateFileChunk;</span>
+<span id="L16"><a href="#L16">   16</a>  pub use parser::parse_patch;</span>
+<span id="L17"><a href="#L17">   17</a>  use similar::TextDiff;</span>
+<span id="L18"><a href="#L18">   18</a>  use thiserror::Error;</span>
+<span id="L19"><a href="#L19">   19</a>  </span>
+<span id="L20"><a href="#L20">   20</a>  pub use invocation::maybe_parse_apply_patch_verified;</span>
+<span id="L21"><a href="#L21">   21</a>  pub use standalone_executable::main;</span>
+<span id="L22"><a href="#L22">   22</a>  </span>
+<span id="L23"><a href="#L23">   23</a>  use crate::invocation::ExtractHeredocError;</span>
+<span id="L24"><a href="#L24">   24</a>  </span>
+<span id="L25"><a href="#L25">   25</a>  /// Detailed instructions for gpt-4.1 on how to use the `apply_patch` tool.</span>
+<span id="L26"><a href="#L26">   26</a>  pub const APPLY_PATCH_TOOL_INSTRUCTIONS: &amp;str = include_str!(&quot;../apply_patch_tool_instructions.md&quot;);</span>
+<span id="L27"><a href="#L27">   27</a>  </span>
+<span id="L28"><a href="#L28">   28</a>  #[derive(Debug, Error, PartialEq)]</span>
+<span id="L29"><a href="#L29">   29</a>  pub enum ApplyPatchError {</span>
+<span id="L30"><a href="#L30">   30</a>      #[error(transparent)]</span>
+<span id="L31"><a href="#L31">   31</a>      ParseError(#[from] ParseError),</span>
+<span id="L32"><a href="#L32">   32</a>      #[error(transparent)]</span>
+<span id="L33"><a href="#L33">   33</a>      IoError(#[from] IoError),</span>
+<span id="L34"><a href="#L34">   34</a>      /// Error that occurs while computing replacements when applying patch chunks</span>
+<span id="L35"><a href="#L35">   35</a>      #[error(&quot;{0}&quot;)]</span>
+<span id="L36"><a href="#L36">   36</a>      ComputeReplacements(String),</span>
+<span id="L37"><a href="#L37">   37</a>      /// A raw patch body was provided without an explicit `apply_patch` invocation.</span>
+<span id="L38"><a href="#L38">   38</a>      #[error(</span>
+<span id="L39"><a href="#L39">   39</a>          &quot;patch detected without explicit call to apply_patch. Rerun as [\&quot;apply_patch\&quot;, \&quot;&lt;patch&gt;\&quot;]&quot;</span>
+<span id="L40"><a href="#L40">   40</a>      )]</span>
+<span id="L41"><a href="#L41">   41</a>      ImplicitInvocation,</span>
+<span id="L42"><a href="#L42">   42</a>  }</span>
+<span id="L43"><a href="#L43">   43</a>  </span>
+<span id="L44"><a href="#L44">   44</a>  impl From&lt;std::io::Error&gt; for ApplyPatchError {</span>
+<span id="L45"><a href="#L45">   45</a>      fn from(err: std::io::Error) -&gt; Self {</span>
+<span id="L46"><a href="#L46">   46</a>          ApplyPatchError::IoError(IoError {</span>
+<span id="L47"><a href="#L47">   47</a>              context: &quot;I/O error&quot;.to_string(),</span>
+<span id="L48"><a href="#L48">   48</a>              source: err,</span>
+<span id="L49"><a href="#L49">   49</a>          })</span>
+<span id="L50"><a href="#L50">   50</a>      }</span>
+<span id="L51"><a href="#L51">   51</a>  }</span>
+<span id="L52"><a href="#L52">   52</a>  </span>
+<span id="L53"><a href="#L53">   53</a>  impl From&lt;&amp;std::io::Error&gt; for ApplyPatchError {</span>
+<span id="L54"><a href="#L54">   54</a>      fn from(err: &amp;std::io::Error) -&gt; Self {</span>
+<span id="L55"><a href="#L55">   55</a>          ApplyPatchError::IoError(IoError {</span>
+<span id="L56"><a href="#L56">   56</a>              context: &quot;I/O error&quot;.to_string(),</span>
+<span id="L57"><a href="#L57">   57</a>              source: std::io::Error::new(err.kind(), err.to_string()),</span>
+<span id="L58"><a href="#L58">   58</a>          })</span>
+<span id="L59"><a href="#L59">   59</a>      }</span>
+<span id="L60"><a href="#L60">   60</a>  }</span>
+<span id="L61"><a href="#L61">   61</a>  </span>
+<span id="L62"><a href="#L62">   62</a>  #[derive(Debug, Error)]</span>
+<span id="L63"><a href="#L63">   63</a>  #[error(&quot;{context}: {source}&quot;)]</span>
+<span id="L64"><a href="#L64">   64</a>  pub struct IoError {</span>
+<span id="L65"><a href="#L65">   65</a>      context: String,</span>
+<span id="L66"><a href="#L66">   66</a>      #[source]</span>
+<span id="L67"><a href="#L67">   67</a>      source: std::io::Error,</span>
+<span id="L68"><a href="#L68">   68</a>  }</span>
+<span id="L69"><a href="#L69">   69</a>  </span>
+<span id="L70"><a href="#L70">   70</a>  impl PartialEq for IoError {</span>
+<span id="L71"><a href="#L71">   71</a>      fn eq(&amp;self, other: &amp;Self) -&gt; bool {</span>
+<span id="L72"><a href="#L72">   72</a>          self.context == other.context &amp;&amp; self.source.to_string() == other.source.to_string()</span>
+<span id="L73"><a href="#L73">   73</a>      }</span>
+<span id="L74"><a href="#L74">   74</a>  }</span>
+<span id="L75"><a href="#L75">   75</a>  </span>
+<span id="L76"><a href="#L76">   76</a>  /// Both the raw PATCH argument to `apply_patch` as well as the PATCH argument</span>
+<span id="L77"><a href="#L77">   77</a>  /// parsed into hunks.</span>
+<span id="L78"><a href="#L78">   78</a>  #[derive(Debug, PartialEq)]</span>
+<span id="L79"><a href="#L79">   79</a>  pub struct ApplyPatchArgs {</span>
+<span id="L80"><a href="#L80">   80</a>      pub patch: String,</span>
+<span id="L81"><a href="#L81">   81</a>      pub hunks: Vec&lt;Hunk&gt;,</span>
+<span id="L82"><a href="#L82">   82</a>      pub workdir: Option&lt;String&gt;,</span>
+<span id="L83"><a href="#L83">   83</a>  }</span>
+<span id="L84"><a href="#L84">   84</a>  </span>
+<span id="L85"><a href="#L85">   85</a>  #[derive(Debug, PartialEq)]</span>
+<span id="L86"><a href="#L86">   86</a>  pub enum ApplyPatchFileChange {</span>
+<span id="L87"><a href="#L87">   87</a>      Add {</span>
+<span id="L88"><a href="#L88">   88</a>          content: String,</span>
+<span id="L89"><a href="#L89">   89</a>      },</span>
+<span id="L90"><a href="#L90">   90</a>      Delete {</span>
+<span id="L91"><a href="#L91">   91</a>          content: String,</span>
+<span id="L92"><a href="#L92">   92</a>      },</span>
+<span id="L93"><a href="#L93">   93</a>      Update {</span>
+<span id="L94"><a href="#L94">   94</a>          unified_diff: String,</span>
+<span id="L95"><a href="#L95">   95</a>          move_path: Option&lt;PathBuf&gt;,</span>
+<span id="L96"><a href="#L96">   96</a>          /// new_content that will result after the unified_diff is applied.</span>
+<span id="L97"><a href="#L97">   97</a>          new_content: String,</span>
+<span id="L98"><a href="#L98">   98</a>      },</span>
+<span id="L99"><a href="#L99">   99</a>  }</span>
+<span id="L100"><a href="#L100">  100</a>  </span>
+<span id="L101"><a href="#L101">  101</a>  #[derive(Debug, PartialEq)]</span>
+<span id="L102"><a href="#L102">  102</a>  pub enum MaybeApplyPatchVerified {</span>
+<span id="L103"><a href="#L103">  103</a>      /// `argv` corresponded to an `apply_patch` invocation, and these are the</span>
+<span id="L104"><a href="#L104">  104</a>      /// resulting proposed file changes.</span>
+<span id="L105"><a href="#L105">  105</a>      Body(ApplyPatchAction),</span>
+<span id="L106"><a href="#L106">  106</a>      /// `argv` could not be parsed to determine whether it corresponds to an</span>
+<span id="L107"><a href="#L107">  107</a>      /// `apply_patch` invocation.</span>
+<span id="L108"><a href="#L108">  108</a>      ShellParseError(ExtractHeredocError),</span>
+<span id="L109"><a href="#L109">  109</a>      /// `argv` corresponded to an `apply_patch` invocation, but it could not</span>
+<span id="L110"><a href="#L110">  110</a>      /// be fulfilled due to the specified error.</span>
+<span id="L111"><a href="#L111">  111</a>      CorrectnessError(ApplyPatchError),</span>
+<span id="L112"><a href="#L112">  112</a>      /// `argv` decidedly did not correspond to an `apply_patch` invocation.</span>
+<span id="L113"><a href="#L113">  113</a>      NotApplyPatch,</span>
+<span id="L114"><a href="#L114">  114</a>  }</span>
+<span id="L115"><a href="#L115">  115</a>  </span>
+<span id="L116"><a href="#L116">  116</a>  /// ApplyPatchAction is the result of parsing an `apply_patch` command. By</span>
+<span id="L117"><a href="#L117">  117</a>  /// construction, all paths should be absolute paths.</span>
+<span id="L118"><a href="#L118">  118</a>  #[derive(Debug, PartialEq)]</span>
+<span id="L119"><a href="#L119">  119</a>  pub struct ApplyPatchAction {</span>
+<span id="L120"><a href="#L120">  120</a>      changes: HashMap&lt;PathBuf, ApplyPatchFileChange&gt;,</span>
+<span id="L121"><a href="#L121">  121</a>  </span>
+<span id="L122"><a href="#L122">  122</a>      /// The raw patch argument that can be used with `apply_patch` as an exec</span>
+<span id="L123"><a href="#L123">  123</a>      /// call. i.e., if the original arg was parsed in &quot;lenient&quot; mode with a</span>
+<span id="L124"><a href="#L124">  124</a>      /// heredoc, this should be the value without the heredoc wrapper.</span>
+<span id="L125"><a href="#L125">  125</a>      pub patch: String,</span>
+<span id="L126"><a href="#L126">  126</a>  </span>
+<span id="L127"><a href="#L127">  127</a>      /// The working directory that was used to resolve relative paths in the patch.</span>
+<span id="L128"><a href="#L128">  128</a>      pub cwd: PathBuf,</span>
+<span id="L129"><a href="#L129">  129</a>  }</span>
+<span id="L130"><a href="#L130">  130</a>  </span>
+<span id="L131"><a href="#L131">  131</a>  impl ApplyPatchAction {</span>
+<span id="L132"><a href="#L132">  132</a>      pub fn is_empty(&amp;self) -&gt; bool {</span>
+<span id="L133"><a href="#L133">  133</a>          self.changes.is_empty()</span>
+<span id="L134"><a href="#L134">  134</a>      }</span>
+<span id="L135"><a href="#L135">  135</a>  </span>
+<span id="L136"><a href="#L136">  136</a>      /// Returns the changes that would be made by applying the patch.</span>
+<span id="L137"><a href="#L137">  137</a>      pub fn changes(&amp;self) -&gt; &amp;HashMap&lt;PathBuf, ApplyPatchFileChange&gt; {</span>
+<span id="L138"><a href="#L138">  138</a>          &amp;self.changes</span>
+<span id="L139"><a href="#L139">  139</a>      }</span>
+<span id="L140"><a href="#L140">  140</a>  </span>
+<span id="L141"><a href="#L141">  141</a>      /// Should be used exclusively for testing. (Not worth the overhead of</span>
+<span id="L142"><a href="#L142">  142</a>      /// creating a feature flag for this.)</span>
+<span id="L143"><a href="#L143">  143</a>      pub fn new_add_for_test(path: &amp;Path, content: String) -&gt; Self {</span>
+<span id="L144"><a href="#L144">  144</a>          if !path.is_absolute() {</span>
+<span id="L145"><a href="#L145">  145</a>              panic!(&quot;path must be absolute&quot;);</span>
+<span id="L146"><a href="#L146">  146</a>          }</span>
+<span id="L147"><a href="#L147">  147</a>  </span>
+<span id="L148"><a href="#L148">  148</a>          #[expect(clippy::expect_used)]</span>
+<span id="L149"><a href="#L149">  149</a>          let filename = path</span>
+<span id="L150"><a href="#L150">  150</a>              .file_name()</span>
+<span id="L151"><a href="#L151">  151</a>              .expect(&quot;path should not be empty&quot;)</span>
+<span id="L152"><a href="#L152">  152</a>              .to_string_lossy();</span>
+<span id="L153"><a href="#L153">  153</a>          let patch = format!(</span>
+<span id="L154"><a href="#L154">  154</a>              r#&quot;*** Begin Patch</span>
+<span id="L155"><a href="#L155">  155</a>  *** Update File: {filename}</span>
+<span id="L156"><a href="#L156">  156</a>  @@</span>
+<span id="L157"><a href="#L157">  157</a>  + {content}</span>
+<span id="L158"><a href="#L158">  158</a>  *** End Patch&quot;#,</span>
+<span id="L159"><a href="#L159">  159</a>          );</span>
+<span id="L160"><a href="#L160">  160</a>          let changes = HashMap::from([(path.to_path_buf(), ApplyPatchFileChange::Add { content })]);</span>
+<span id="L161"><a href="#L161">  161</a>          #[expect(clippy::expect_used)]</span>
+<span id="L162"><a href="#L162">  162</a>          Self {</span>
+<span id="L163"><a href="#L163">  163</a>              changes,</span>
+<span id="L164"><a href="#L164">  164</a>              cwd: path</span>
+<span id="L165"><a href="#L165">  165</a>                  .parent()</span>
+<span id="L166"><a href="#L166">  166</a>                  .expect(&quot;path should have parent&quot;)</span>
+<span id="L167"><a href="#L167">  167</a>                  .to_path_buf(),</span>
+<span id="L168"><a href="#L168">  168</a>              patch,</span>
+<span id="L169"><a href="#L169">  169</a>          }</span>
+<span id="L170"><a href="#L170">  170</a>      }</span>
+<span id="L171"><a href="#L171">  171</a>  }</span>
+<span id="L172"><a href="#L172">  172</a>  </span>
+<span id="L173"><a href="#L173">  173</a>  /// Applies the patch and prints the result to stdout/stderr.</span>
+<span id="L174"><a href="#L174">  174</a>  pub fn apply_patch(</span>
+<span id="L175"><a href="#L175">  175</a>      patch: &amp;str,</span>
+<span id="L176"><a href="#L176">  176</a>      stdout: &amp;mut impl std::io::Write,</span>
+<span id="L177"><a href="#L177">  177</a>      stderr: &amp;mut impl std::io::Write,</span>
+<span id="L178"><a href="#L178">  178</a>  ) -&gt; Result&lt;(), ApplyPatchError&gt; {</span>
+<span id="L179"><a href="#L179">  179</a>      let hunks = match parse_patch(patch) {</span>
+<span id="L180"><a href="#L180">  180</a>          Ok(source) =&gt; source.hunks,</span>
+<span id="L181"><a href="#L181">  181</a>          Err(e) =&gt; {</span>
+<span id="L182"><a href="#L182">  182</a>              match &amp;e {</span>
+<span id="L183"><a href="#L183">  183</a>                  InvalidPatchError(message) =&gt; {</span>
+<span id="L184"><a href="#L184">  184</a>                      writeln!(stderr, &quot;Invalid patch: {message}&quot;).map_err(ApplyPatchError::from)?;</span>
+<span id="L185"><a href="#L185">  185</a>                  }</span>
+<span id="L186"><a href="#L186">  186</a>                  InvalidHunkError {</span>
+<span id="L187"><a href="#L187">  187</a>                      message,</span>
+<span id="L188"><a href="#L188">  188</a>                      line_number,</span>
+<span id="L189"><a href="#L189">  189</a>                  } =&gt; {</span>
+<span id="L190"><a href="#L190">  190</a>                      writeln!(</span>
+<span id="L191"><a href="#L191">  191</a>                          stderr,</span>
+<span id="L192"><a href="#L192">  192</a>                          &quot;Invalid patch hunk on line {line_number}: {message}&quot;</span>
+<span id="L193"><a href="#L193">  193</a>                      )</span>
+<span id="L194"><a href="#L194">  194</a>                      .map_err(ApplyPatchError::from)?;</span>
+<span id="L195"><a href="#L195">  195</a>                  }</span>
+<span id="L196"><a href="#L196">  196</a>              }</span>
+<span id="L197"><a href="#L197">  197</a>              return Err(ApplyPatchError::ParseError(e));</span>
+<span id="L198"><a href="#L198">  198</a>          }</span>
+<span id="L199"><a href="#L199">  199</a>      };</span>
+<span id="L200"><a href="#L200">  200</a>  </span>
+<span id="L201"><a href="#L201">  201</a>      apply_hunks(&amp;hunks, stdout, stderr)?;</span>
+<span id="L202"><a href="#L202">  202</a>  </span>
+<span id="L203"><a href="#L203">  203</a>      Ok(())</span>
+<span id="L204"><a href="#L204">  204</a>  }</span>
+<span id="L205"><a href="#L205">  205</a>  </span>
+<span id="L206"><a href="#L206">  206</a>  /// Applies hunks and continues to update stdout/stderr</span>
+<span id="L207"><a href="#L207">  207</a>  pub fn apply_hunks(</span>
+<span id="L208"><a href="#L208">  208</a>      hunks: &amp;[Hunk],</span>
+<span id="L209"><a href="#L209">  209</a>      stdout: &amp;mut impl std::io::Write,</span>
+<span id="L210"><a href="#L210">  210</a>      stderr: &amp;mut impl std::io::Write,</span>
+<span id="L211"><a href="#L211">  211</a>  ) -&gt; Result&lt;(), ApplyPatchError&gt; {</span>
+<span id="L212"><a href="#L212">  212</a>      let _existing_paths: Vec&lt;&amp;Path&gt; = hunks</span>
+<span id="L213"><a href="#L213">  213</a>          .iter()</span>
+<span id="L214"><a href="#L214">  214</a>          .filter_map(|hunk| match hunk {</span>
+<span id="L215"><a href="#L215">  215</a>              Hunk::AddFile { .. } =&gt; {</span>
+<span id="L216"><a href="#L216">  216</a>                  // The file is being added, so it doesn't exist yet.</span>
+<span id="L217"><a href="#L217">  217</a>                  None</span>
+<span id="L218"><a href="#L218">  218</a>              }</span>
+<span id="L219"><a href="#L219">  219</a>              Hunk::DeleteFile { path } =&gt; Some(path.as_path()),</span>
+<span id="L220"><a href="#L220">  220</a>              Hunk::UpdateFile {</span>
+<span id="L221"><a href="#L221">  221</a>                  path, move_path, ..</span>
+<span id="L222"><a href="#L222">  222</a>              } =&gt; match move_path {</span>
+<span id="L223"><a href="#L223">  223</a>                  Some(move_path) =&gt; {</span>
+<span id="L224"><a href="#L224">  224</a>                      if std::fs::metadata(move_path)</span>
+<span id="L225"><a href="#L225">  225</a>                          .map(|m| m.is_file())</span>
+<span id="L226"><a href="#L226">  226</a>                          .unwrap_or(false)</span>
+<span id="L227"><a href="#L227">  227</a>                      {</span>
+<span id="L228"><a href="#L228">  228</a>                          Some(move_path.as_path())</span>
+<span id="L229"><a href="#L229">  229</a>                      } else {</span>
+<span id="L230"><a href="#L230">  230</a>                          None</span>
+<span id="L231"><a href="#L231">  231</a>                      }</span>
+<span id="L232"><a href="#L232">  232</a>                  }</span>
+<span id="L233"><a href="#L233">  233</a>                  None =&gt; Some(path.as_path()),</span>
+<span id="L234"><a href="#L234">  234</a>              },</span>
+<span id="L235"><a href="#L235">  235</a>          })</span>
+<span id="L236"><a href="#L236">  236</a>          .collect::&lt;Vec&lt;&amp;Path&gt;&gt;();</span>
+<span id="L237"><a href="#L237">  237</a>  </span>
+<span id="L238"><a href="#L238">  238</a>      // Delegate to a helper that applies each hunk to the filesystem.</span>
+<span id="L239"><a href="#L239">  239</a>      match apply_hunks_to_files(hunks) {</span>
+<span id="L240"><a href="#L240">  240</a>          Ok(affected) =&gt; {</span>
+<span id="L241"><a href="#L241">  241</a>              print_summary(&amp;affected, stdout).map_err(ApplyPatchError::from)?;</span>
+<span id="L242"><a href="#L242">  242</a>              Ok(())</span>
+<span id="L243"><a href="#L243">  243</a>          }</span>
+<span id="L244"><a href="#L244">  244</a>          Err(err) =&gt; {</span>
+<span id="L245"><a href="#L245">  245</a>              let msg = err.to_string();</span>
+<span id="L246"><a href="#L246">  246</a>              writeln!(stderr, &quot;{msg}&quot;).map_err(ApplyPatchError::from)?;</span>
+<span id="L247"><a href="#L247">  247</a>              if let Some(io) = err.downcast_ref::&lt;std::io::Error&gt;() {</span>
+<span id="L248"><a href="#L248">  248</a>                  Err(ApplyPatchError::from(io))</span>
+<span id="L249"><a href="#L249">  249</a>              } else {</span>
+<span id="L250"><a href="#L250">  250</a>                  Err(ApplyPatchError::IoError(IoError {</span>
+<span id="L251"><a href="#L251">  251</a>                      context: msg,</span>
+<span id="L252"><a href="#L252">  252</a>                      source: std::io::Error::other(err),</span>
+<span id="L253"><a href="#L253">  253</a>                  }))</span>
+<span id="L254"><a href="#L254">  254</a>              }</span>
+<span id="L255"><a href="#L255">  255</a>          }</span>
+<span id="L256"><a href="#L256">  256</a>      }</span>
+<span id="L257"><a href="#L257">  257</a>  }</span>
+<span id="L258"><a href="#L258">  258</a>  </span>
+<span id="L259"><a href="#L259">  259</a>  /// Applies each parsed patch hunk to the filesystem.</span>
+<span id="L260"><a href="#L260">  260</a>  /// Returns an error if any of the changes could not be applied.</span>
+<span id="L261"><a href="#L261">  261</a>  /// Tracks file paths affected by applying a patch.</span>
+<span id="L262"><a href="#L262">  262</a>  pub struct AffectedPaths {</span>
+<span id="L263"><a href="#L263">  263</a>      pub added: Vec&lt;PathBuf&gt;,</span>
+<span id="L264"><a href="#L264">  264</a>      pub modified: Vec&lt;PathBuf&gt;,</span>
+<span id="L265"><a href="#L265">  265</a>      pub deleted: Vec&lt;PathBuf&gt;,</span>
+<span id="L266"><a href="#L266">  266</a>  }</span>
+<span id="L267"><a href="#L267">  267</a>  </span>
+<span id="L268"><a href="#L268">  268</a>  /// Apply the hunks to the filesystem, returning which files were added, modified, or deleted.</span>
+<span id="L269"><a href="#L269">  269</a>  /// Returns an error if the patch could not be applied.</span>
+<span id="L270"><a href="#L270">  270</a>  fn apply_hunks_to_files(hunks: &amp;[Hunk]) -&gt; anyhow::Result&lt;AffectedPaths&gt; {</span>
+<span id="L271"><a href="#L271">  271</a>      if hunks.is_empty() {</span>
+<span id="L272"><a href="#L272">  272</a>          anyhow::bail!(&quot;No files were modified.&quot;);</span>
+<span id="L273"><a href="#L273">  273</a>      }</span>
+<span id="L274"><a href="#L274">  274</a>  </span>
+<span id="L275"><a href="#L275">  275</a>      let mut added: Vec&lt;PathBuf&gt; = Vec::new();</span>
+<span id="L276"><a href="#L276">  276</a>      let mut modified: Vec&lt;PathBuf&gt; = Vec::new();</span>
+<span id="L277"><a href="#L277">  277</a>      let mut deleted: Vec&lt;PathBuf&gt; = Vec::new();</span>
+<span id="L278"><a href="#L278">  278</a>      for hunk in hunks {</span>
+<span id="L279"><a href="#L279">  279</a>          match hunk {</span>
+<span id="L280"><a href="#L280">  280</a>              Hunk::AddFile { path, contents } =&gt; {</span>
+<span id="L281"><a href="#L281">  281</a>                  if let Some(parent) = path.parent()</span>
+<span id="L282"><a href="#L282">  282</a>                      &amp;&amp; !parent.as_os_str().is_empty()</span>
+<span id="L283"><a href="#L283">  283</a>                  {</span>
+<span id="L284"><a href="#L284">  284</a>                      std::fs::create_dir_all(parent).with_context(|| {</span>
+<span id="L285"><a href="#L285">  285</a>                          format!(&quot;Failed to create parent directories for {}&quot;, path.display())</span>
+<span id="L286"><a href="#L286">  286</a>                      })?;</span>
+<span id="L287"><a href="#L287">  287</a>                  }</span>
+<span id="L288"><a href="#L288">  288</a>                  std::fs::write(path, contents)</span>
+<span id="L289"><a href="#L289">  289</a>                      .with_context(|| format!(&quot;Failed to write file {}&quot;, path.display()))?;</span>
+<span id="L290"><a href="#L290">  290</a>                  added.push(path.clone());</span>
+<span id="L291"><a href="#L291">  291</a>              }</span>
+<span id="L292"><a href="#L292">  292</a>              Hunk::DeleteFile { path } =&gt; {</span>
+<span id="L293"><a href="#L293">  293</a>                  std::fs::remove_file(path)</span>
+<span id="L294"><a href="#L294">  294</a>                      .with_context(|| format!(&quot;Failed to delete file {}&quot;, path.display()))?;</span>
+<span id="L295"><a href="#L295">  295</a>                  deleted.push(path.clone());</span>
+<span id="L296"><a href="#L296">  296</a>              }</span>
+<span id="L297"><a href="#L297">  297</a>              Hunk::UpdateFile {</span>
+<span id="L298"><a href="#L298">  298</a>                  path,</span>
+<span id="L299"><a href="#L299">  299</a>                  move_path,</span>
+<span id="L300"><a href="#L300">  300</a>                  chunks,</span>
+<span id="L301"><a href="#L301">  301</a>              } =&gt; {</span>
+<span id="L302"><a href="#L302">  302</a>                  let AppliedPatch { new_contents, .. } =</span>
+<span id="L303"><a href="#L303">  303</a>                      derive_new_contents_from_chunks(path, chunks)?;</span>
+<span id="L304"><a href="#L304">  304</a>                  if let Some(dest) = move_path {</span>
+<span id="L305"><a href="#L305">  305</a>                      if let Some(parent) = dest.parent()</span>
+<span id="L306"><a href="#L306">  306</a>                          &amp;&amp; !parent.as_os_str().is_empty()</span>
+<span id="L307"><a href="#L307">  307</a>                      {</span>
+<span id="L308"><a href="#L308">  308</a>                          std::fs::create_dir_all(parent).with_context(|| {</span>
+<span id="L309"><a href="#L309">  309</a>                              format!(&quot;Failed to create parent directories for {}&quot;, dest.display())</span>
+<span id="L310"><a href="#L310">  310</a>                          })?;</span>
+<span id="L311"><a href="#L311">  311</a>                      }</span>
+<span id="L312"><a href="#L312">  312</a>                      std::fs::write(dest, new_contents)</span>
+<span id="L313"><a href="#L313">  313</a>                          .with_context(|| format!(&quot;Failed to write file {}&quot;, dest.display()))?;</span>
+<span id="L314"><a href="#L314">  314</a>                      std::fs::remove_file(path)</span>
+<span id="L315"><a href="#L315">  315</a>                          .with_context(|| format!(&quot;Failed to remove original {}&quot;, path.display()))?;</span>
+<span id="L316"><a href="#L316">  316</a>                      modified.push(dest.clone());</span>
+<span id="L317"><a href="#L317">  317</a>                  } else {</span>
+<span id="L318"><a href="#L318">  318</a>                      std::fs::write(path, new_contents)</span>
+<span id="L319"><a href="#L319">  319</a>                          .with_context(|| format!(&quot;Failed to write file {}&quot;, path.display()))?;</span>
+<span id="L320"><a href="#L320">  320</a>                      modified.push(path.clone());</span>
+<span id="L321"><a href="#L321">  321</a>                  }</span>
+<span id="L322"><a href="#L322">  322</a>              }</span>
+<span id="L323"><a href="#L323">  323</a>          }</span>
+<span id="L324"><a href="#L324">  324</a>      }</span>
+<span id="L325"><a href="#L325">  325</a>      Ok(AffectedPaths {</span>
+<span id="L326"><a href="#L326">  326</a>          added,</span>
+<span id="L327"><a href="#L327">  327</a>          modified,</span>
+<span id="L328"><a href="#L328">  328</a>          deleted,</span>
+<span id="L329"><a href="#L329">  329</a>      })</span>
+<span id="L330"><a href="#L330">  330</a>  }</span>
+<span id="L331"><a href="#L331">  331</a>  </span>
+<span id="L332"><a href="#L332">  332</a>  struct AppliedPatch {</span>
+<span id="L333"><a href="#L333">  333</a>      original_contents: String,</span>
+<span id="L334"><a href="#L334">  334</a>      new_contents: String,</span>
+<span id="L335"><a href="#L335">  335</a>  }</span>
+<span id="L336"><a href="#L336">  336</a>  </span>
+<span id="L337"><a href="#L337">  337</a>  /// Return *only* the new file contents (joined into a single `String`) after</span>
+<span id="L338"><a href="#L338">  338</a>  /// applying the chunks to the file at `path`.</span>
+<span id="L339"><a href="#L339">  339</a>  fn derive_new_contents_from_chunks(</span>
+<span id="L340"><a href="#L340">  340</a>      path: &amp;Path,</span>
+<span id="L341"><a href="#L341">  341</a>      chunks: &amp;[UpdateFileChunk],</span>
+<span id="L342"><a href="#L342">  342</a>  ) -&gt; std::result::Result&lt;AppliedPatch, ApplyPatchError&gt; {</span>
+<span id="L343"><a href="#L343">  343</a>      let original_contents = match std::fs::read_to_string(path) {</span>
+<span id="L344"><a href="#L344">  344</a>          Ok(contents) =&gt; contents,</span>
+<span id="L345"><a href="#L345">  345</a>          Err(err) =&gt; {</span>
+<span id="L346"><a href="#L346">  346</a>              return Err(ApplyPatchError::IoError(IoError {</span>
+<span id="L347"><a href="#L347">  347</a>                  context: format!(&quot;Failed to read file to update {}&quot;, path.display()),</span>
+<span id="L348"><a href="#L348">  348</a>                  source: err,</span>
+<span id="L349"><a href="#L349">  349</a>              }));</span>
+<span id="L350"><a href="#L350">  350</a>          }</span>
+<span id="L351"><a href="#L351">  351</a>      };</span>
+<span id="L352"><a href="#L352">  352</a>  </span>
+<span id="L353"><a href="#L353">  353</a>      let mut original_lines: Vec&lt;String&gt; = original_contents.split('\n').map(String::from).collect();</span>
+<span id="L354"><a href="#L354">  354</a>  </span>
+<span id="L355"><a href="#L355">  355</a>      // Drop the trailing empty element that results from the final newline so</span>
+<span id="L356"><a href="#L356">  356</a>      // that line counts match the behaviour of standard `diff`.</span>
+<span id="L357"><a href="#L357">  357</a>      if original_lines.last().is_some_and(String::is_empty) {</span>
+<span id="L358"><a href="#L358">  358</a>          original_lines.pop();</span>
+<span id="L359"><a href="#L359">  359</a>      }</span>
+<span id="L360"><a href="#L360">  360</a>  </span>
+<span id="L361"><a href="#L361">  361</a>      let replacements = compute_replacements(&amp;original_lines, path, chunks)?;</span>
+<span id="L362"><a href="#L362">  362</a>      let new_lines = apply_replacements(original_lines, &amp;replacements);</span>
+<span id="L363"><a href="#L363">  363</a>      let mut new_lines = new_lines;</span>
+<span id="L364"><a href="#L364">  364</a>      if !new_lines.last().is_some_and(String::is_empty) {</span>
+<span id="L365"><a href="#L365">  365</a>          new_lines.push(String::new());</span>
+<span id="L366"><a href="#L366">  366</a>      }</span>
+<span id="L367"><a href="#L367">  367</a>      let new_contents = new_lines.join(&quot;\n&quot;);</span>
+<span id="L368"><a href="#L368">  368</a>      Ok(AppliedPatch {</span>
+<span id="L369"><a href="#L369">  369</a>          original_contents,</span>
+<span id="L370"><a href="#L370">  370</a>          new_contents,</span>
+<span id="L371"><a href="#L371">  371</a>      })</span>
+<span id="L372"><a href="#L372">  372</a>  }</span>
+<span id="L373"><a href="#L373">  373</a>  </span>
+<span id="L374"><a href="#L374">  374</a>  /// Compute a list of replacements needed to transform `original_lines` into the</span>
+<span id="L375"><a href="#L375">  375</a>  /// new lines, given the patch `chunks`. Each replacement is returned as</span>
+<span id="L376"><a href="#L376">  376</a>  /// `(start_index, old_len, new_lines)`.</span>
+<span id="L377"><a href="#L377">  377</a>  fn compute_replacements(</span>
+<span id="L378"><a href="#L378">  378</a>      original_lines: &amp;[String],</span>
+<span id="L379"><a href="#L379">  379</a>      path: &amp;Path,</span>
+<span id="L380"><a href="#L380">  380</a>      chunks: &amp;[UpdateFileChunk],</span>
+<span id="L381"><a href="#L381">  381</a>  ) -&gt; std::result::Result&lt;Vec&lt;(usize, usize, Vec&lt;String&gt;)&gt;, ApplyPatchError&gt; {</span>
+<span id="L382"><a href="#L382">  382</a>      let mut replacements: Vec&lt;(usize, usize, Vec&lt;String&gt;)&gt; = Vec::new();</span>
+<span id="L383"><a href="#L383">  383</a>      let mut line_index: usize = 0;</span>
+<span id="L384"><a href="#L384">  384</a>  </span>
+<span id="L385"><a href="#L385">  385</a>      for chunk in chunks {</span>
+<span id="L386"><a href="#L386">  386</a>          // If a chunk has a `change_context`, we use seek_sequence to find it, then</span>
+<span id="L387"><a href="#L387">  387</a>          // adjust our `line_index` to continue from there.</span>
+<span id="L388"><a href="#L388">  388</a>          if let Some(ctx_line) = &amp;chunk.change_context {</span>
+<span id="L389"><a href="#L389">  389</a>              if let Some(idx) = seek_sequence::seek_sequence(</span>
+<span id="L390"><a href="#L390">  390</a>                  original_lines,</span>
+<span id="L391"><a href="#L391">  391</a>                  std::slice::from_ref(ctx_line),</span>
+<span id="L392"><a href="#L392">  392</a>                  line_index,</span>
+<span id="L393"><a href="#L393">  393</a>                  false,</span>
+<span id="L394"><a href="#L394">  394</a>              ) {</span>
+<span id="L395"><a href="#L395">  395</a>                  line_index = idx + 1;</span>
+<span id="L396"><a href="#L396">  396</a>              } else {</span>
+<span id="L397"><a href="#L397">  397</a>                  return Err(ApplyPatchError::ComputeReplacements(format!(</span>
+<span id="L398"><a href="#L398">  398</a>                      &quot;Failed to find context '{}' in {}&quot;,</span>
+<span id="L399"><a href="#L399">  399</a>                      ctx_line,</span>
+<span id="L400"><a href="#L400">  400</a>                      path.display()</span>
+<span id="L401"><a href="#L401">  401</a>                  )));</span>
+<span id="L402"><a href="#L402">  402</a>              }</span>
+<span id="L403"><a href="#L403">  403</a>          }</span>
+<span id="L404"><a href="#L404">  404</a>  </span>
+<span id="L405"><a href="#L405">  405</a>          if chunk.old_lines.is_empty() {</span>
+<span id="L406"><a href="#L406">  406</a>              // Pure addition (no old lines). We'll add them at the end or just</span>
+<span id="L407"><a href="#L407">  407</a>              // before the final empty line if one exists.</span>
+<span id="L408"><a href="#L408">  408</a>              let insertion_idx = if original_lines.last().is_some_and(String::is_empty) {</span>
+<span id="L409"><a href="#L409">  409</a>                  original_lines.len() - 1</span>
+<span id="L410"><a href="#L410">  410</a>              } else {</span>
+<span id="L411"><a href="#L411">  411</a>                  original_lines.len()</span>
+<span id="L412"><a href="#L412">  412</a>              };</span>
+<span id="L413"><a href="#L413">  413</a>              replacements.push((insertion_idx, 0, chunk.new_lines.clone()));</span>
+<span id="L414"><a href="#L414">  414</a>              continue;</span>
+<span id="L415"><a href="#L415">  415</a>          }</span>
+<span id="L416"><a href="#L416">  416</a>  </span>
+<span id="L417"><a href="#L417">  417</a>          // Otherwise, try to match the existing lines in the file with the old lines</span>
+<span id="L418"><a href="#L418">  418</a>          // from the chunk. If found, schedule that region for replacement.</span>
+<span id="L419"><a href="#L419">  419</a>          // Attempt to locate the `old_lines` verbatim within the file.  In many</span>
+<span id="L420"><a href="#L420">  420</a>          // real‑world diffs the last element of `old_lines` is an *empty* string</span>
+<span id="L421"><a href="#L421">  421</a>          // representing the terminating newline of the region being replaced.</span>
+<span id="L422"><a href="#L422">  422</a>          // This sentinel is not present in `original_lines` because we strip the</span>
+<span id="L423"><a href="#L423">  423</a>          // trailing empty slice emitted by `split('\n')`.  If a direct search</span>
+<span id="L424"><a href="#L424">  424</a>          // fails and the pattern ends with an empty string, retry without that</span>
+<span id="L425"><a href="#L425">  425</a>          // final element so that modifications touching the end‑of‑file can be</span>
+<span id="L426"><a href="#L426">  426</a>          // located reliably.</span>
+<span id="L427"><a href="#L427">  427</a>  </span>
+<span id="L428"><a href="#L428">  428</a>          let mut pattern: &amp;[String] = &amp;chunk.old_lines;</span>
+<span id="L429"><a href="#L429">  429</a>          let mut found =</span>
+<span id="L430"><a href="#L430">  430</a>              seek_sequence::seek_sequence(original_lines, pattern, line_index, chunk.is_end_of_file);</span>
+<span id="L431"><a href="#L431">  431</a>  </span>
+<span id="L432"><a href="#L432">  432</a>          let mut new_slice: &amp;[String] = &amp;chunk.new_lines;</span>
+<span id="L433"><a href="#L433">  433</a>  </span>
+<span id="L434"><a href="#L434">  434</a>          if found.is_none() &amp;&amp; pattern.last().is_some_and(String::is_empty) {</span>
+<span id="L435"><a href="#L435">  435</a>              // Retry without the trailing empty line which represents the final</span>
+<span id="L436"><a href="#L436">  436</a>              // newline in the file.</span>
+<span id="L437"><a href="#L437">  437</a>              pattern = &amp;pattern[..pattern.len() - 1];</span>
+<span id="L438"><a href="#L438">  438</a>              if new_slice.last().is_some_and(String::is_empty) {</span>
+<span id="L439"><a href="#L439">  439</a>                  new_slice = &amp;new_slice[..new_slice.len() - 1];</span>
+<span id="L440"><a href="#L440">  440</a>              }</span>
+<span id="L441"><a href="#L441">  441</a>  </span>
+<span id="L442"><a href="#L442">  442</a>              found = seek_sequence::seek_sequence(</span>
+<span id="L443"><a href="#L443">  443</a>                  original_lines,</span>
+<span id="L444"><a href="#L444">  444</a>                  pattern,</span>
+<span id="L445"><a href="#L445">  445</a>                  line_index,</span>
+<span id="L446"><a href="#L446">  446</a>                  chunk.is_end_of_file,</span>
+<span id="L447"><a href="#L447">  447</a>              );</span>
+<span id="L448"><a href="#L448">  448</a>          }</span>
+<span id="L449"><a href="#L449">  449</a>  </span>
+<span id="L450"><a href="#L450">  450</a>          if let Some(start_idx) = found {</span>
+<span id="L451"><a href="#L451">  451</a>              replacements.push((start_idx, pattern.len(), new_slice.to_vec()));</span>
+<span id="L452"><a href="#L452">  452</a>              line_index = start_idx + pattern.len();</span>
+<span id="L453"><a href="#L453">  453</a>          } else {</span>
+<span id="L454"><a href="#L454">  454</a>              return Err(ApplyPatchError::ComputeReplacements(format!(</span>
+<span id="L455"><a href="#L455">  455</a>                  &quot;Failed to find expected lines in {}:\n{}&quot;,</span>
+<span id="L456"><a href="#L456">  456</a>                  path.display(),</span>
+<span id="L457"><a href="#L457">  457</a>                  chunk.old_lines.join(&quot;\n&quot;),</span>
+<span id="L458"><a href="#L458">  458</a>              )));</span>
+<span id="L459"><a href="#L459">  459</a>          }</span>
+<span id="L460"><a href="#L460">  460</a>      }</span>
+<span id="L461"><a href="#L461">  461</a>  </span>
+<span id="L462"><a href="#L462">  462</a>      replacements.sort_by(|(lhs_idx, _, _), (rhs_idx, _, _)| lhs_idx.cmp(rhs_idx));</span>
+<span id="L463"><a href="#L463">  463</a>  </span>
+<span id="L464"><a href="#L464">  464</a>      Ok(replacements)</span>
+<span id="L465"><a href="#L465">  465</a>  }</span>
+<span id="L466"><a href="#L466">  466</a>  </span>
+<span id="L467"><a href="#L467">  467</a>  /// Apply the `(start_index, old_len, new_lines)` replacements to `original_lines`,</span>
+<span id="L468"><a href="#L468">  468</a>  /// returning the modified file contents as a vector of lines.</span>
+<span id="L469"><a href="#L469">  469</a>  fn apply_replacements(</span>
+<span id="L470"><a href="#L470">  470</a>      mut lines: Vec&lt;String&gt;,</span>
+<span id="L471"><a href="#L471">  471</a>      replacements: &amp;[(usize, usize, Vec&lt;String&gt;)],</span>
+<span id="L472"><a href="#L472">  472</a>  ) -&gt; Vec&lt;String&gt; {</span>
+<span id="L473"><a href="#L473">  473</a>      // We must apply replacements in descending order so that earlier replacements</span>
+<span id="L474"><a href="#L474">  474</a>      // don't shift the positions of later ones.</span>
+<span id="L475"><a href="#L475">  475</a>      for (start_idx, old_len, new_segment) in replacements.iter().rev() {</span>
+<span id="L476"><a href="#L476">  476</a>          let start_idx = *start_idx;</span>
+<span id="L477"><a href="#L477">  477</a>          let old_len = *old_len;</span>
+<span id="L478"><a href="#L478">  478</a>  </span>
+<span id="L479"><a href="#L479">  479</a>          // Remove old lines.</span>
+<span id="L480"><a href="#L480">  480</a>          for _ in 0..old_len {</span>
+<span id="L481"><a href="#L481">  481</a>              if start_idx &lt; lines.len() {</span>
+<span id="L482"><a href="#L482">  482</a>                  lines.remove(start_idx);</span>
+<span id="L483"><a href="#L483">  483</a>              }</span>
+<span id="L484"><a href="#L484">  484</a>          }</span>
+<span id="L485"><a href="#L485">  485</a>  </span>
+<span id="L486"><a href="#L486">  486</a>          // Insert new lines.</span>
+<span id="L487"><a href="#L487">  487</a>          for (offset, new_line) in new_segment.iter().enumerate() {</span>
+<span id="L488"><a href="#L488">  488</a>              lines.insert(start_idx + offset, new_line.clone());</span>
+<span id="L489"><a href="#L489">  489</a>          }</span>
+<span id="L490"><a href="#L490">  490</a>      }</span>
+<span id="L491"><a href="#L491">  491</a>  </span>
+<span id="L492"><a href="#L492">  492</a>      lines</span>
+<span id="L493"><a href="#L493">  493</a>  }</span>
+<span id="L494"><a href="#L494">  494</a>  </span>
+<span id="L495"><a href="#L495">  495</a>  /// Intended result of a file update for apply_patch.</span>
+<span id="L496"><a href="#L496">  496</a>  #[derive(Debug, Eq, PartialEq)]</span>
+<span id="L497"><a href="#L497">  497</a>  pub struct ApplyPatchFileUpdate {</span>
+<span id="L498"><a href="#L498">  498</a>      unified_diff: String,</span>
+<span id="L499"><a href="#L499">  499</a>      content: String,</span>
+<span id="L500"><a href="#L500">  500</a>  }</span>
+<span id="L501"><a href="#L501">  501</a>  </span>
+<span id="L502"><a href="#L502">  502</a>  pub fn unified_diff_from_chunks(</span>
+<span id="L503"><a href="#L503">  503</a>      path: &amp;Path,</span>
+<span id="L504"><a href="#L504">  504</a>      chunks: &amp;[UpdateFileChunk],</span>
+<span id="L505"><a href="#L505">  505</a>  ) -&gt; std::result::Result&lt;ApplyPatchFileUpdate, ApplyPatchError&gt; {</span>
+<span id="L506"><a href="#L506">  506</a>      unified_diff_from_chunks_with_context(path, chunks, 1)</span>
+<span id="L507"><a href="#L507">  507</a>  }</span>
+<span id="L508"><a href="#L508">  508</a>  </span>
+<span id="L509"><a href="#L509">  509</a>  pub fn unified_diff_from_chunks_with_context(</span>
+<span id="L510"><a href="#L510">  510</a>      path: &amp;Path,</span>
+<span id="L511"><a href="#L511">  511</a>      chunks: &amp;[UpdateFileChunk],</span>
+<span id="L512"><a href="#L512">  512</a>      context: usize,</span>
+<span id="L513"><a href="#L513">  513</a>  ) -&gt; std::result::Result&lt;ApplyPatchFileUpdate, ApplyPatchError&gt; {</span>
+<span id="L514"><a href="#L514">  514</a>      let AppliedPatch {</span>
+<span id="L515"><a href="#L515">  515</a>          original_contents,</span>
+<span id="L516"><a href="#L516">  516</a>          new_contents,</span>
+<span id="L517"><a href="#L517">  517</a>      } = derive_new_contents_from_chunks(path, chunks)?;</span>
+<span id="L518"><a href="#L518">  518</a>      let text_diff = TextDiff::from_lines(&amp;original_contents, &amp;new_contents);</span>
+<span id="L519"><a href="#L519">  519</a>      let unified_diff = text_diff.unified_diff().context_radius(context).to_string();</span>
+<span id="L520"><a href="#L520">  520</a>      Ok(ApplyPatchFileUpdate {</span>
+<span id="L521"><a href="#L521">  521</a>          unified_diff,</span>
+<span id="L522"><a href="#L522">  522</a>          content: new_contents,</span>
+<span id="L523"><a href="#L523">  523</a>      })</span>
+<span id="L524"><a href="#L524">  524</a>  }</span>
+<span id="L525"><a href="#L525">  525</a>  </span>
+<span id="L526"><a href="#L526">  526</a>  /// Print the summary of changes in git-style format.</span>
+<span id="L527"><a href="#L527">  527</a>  /// Write a summary of changes to the given writer.</span>
+<span id="L528"><a href="#L528">  528</a>  pub fn print_summary(</span>
+<span id="L529"><a href="#L529">  529</a>      affected: &amp;AffectedPaths,</span>
+<span id="L530"><a href="#L530">  530</a>      out: &amp;mut impl std::io::Write,</span>
+<span id="L531"><a href="#L531">  531</a>  ) -&gt; std::io::Result&lt;()&gt; {</span>
+<span id="L532"><a href="#L532">  532</a>      writeln!(out, &quot;Success. Updated the following files:&quot;)?;</span>
+<span id="L533"><a href="#L533">  533</a>      for path in &amp;affected.added {</span>
+<span id="L534"><a href="#L534">  534</a>          writeln!(out, &quot;A {}&quot;, path.display())?;</span>
+<span id="L535"><a href="#L535">  535</a>      }</span>
+<span id="L536"><a href="#L536">  536</a>      for path in &amp;affected.modified {</span>
+<span id="L537"><a href="#L537">  537</a>          writeln!(out, &quot;M {}&quot;, path.display())?;</span>
+<span id="L538"><a href="#L538">  538</a>      }</span>
+<span id="L539"><a href="#L539">  539</a>      for path in &amp;affected.deleted {</span>
+<span id="L540"><a href="#L540">  540</a>          writeln!(out, &quot;D {}&quot;, path.display())?;</span>
+<span id="L541"><a href="#L541">  541</a>      }</span>
+<span id="L542"><a href="#L542">  542</a>      Ok(())</span>
+<span id="L543"><a href="#L543">  543</a>  }</span>
+<span id="L544"><a href="#L544">  544</a>  </span>
+<span id="L545"><a href="#L545">  545</a>  #[cfg(test)]</span>
+<span id="L546"><a href="#L546">  546</a>  mod tests {</span>
+<span id="L547"><a href="#L547">  547</a>      use super::*;</span>
+<span id="L548"><a href="#L548">  548</a>      use pretty_assertions::assert_eq;</span>
+<span id="L549"><a href="#L549">  549</a>      use std::fs;</span>
+<span id="L550"><a href="#L550">  550</a>      use std::string::ToString;</span>
+<span id="L551"><a href="#L551">  551</a>      use tempfile::tempdir;</span>
+<span id="L552"><a href="#L552">  552</a>  </span>
+<span id="L553"><a href="#L553">  553</a>      /// Helper to construct a patch with the given body.</span>
+<span id="L554"><a href="#L554">  554</a>      fn wrap_patch(body: &amp;str) -&gt; String {</span>
+<span id="L555"><a href="#L555">  555</a>          format!(&quot;*** Begin Patch\n{body}\n*** End Patch&quot;)</span>
+<span id="L556"><a href="#L556">  556</a>      }</span>
+<span id="L557"><a href="#L557">  557</a>  </span>
+<span id="L558"><a href="#L558">  558</a>      #[test]</span>
+<span id="L559"><a href="#L559">  559</a>      fn test_add_file_hunk_creates_file_with_contents() {</span>
+<span id="L560"><a href="#L560">  560</a>          let dir = tempdir().unwrap();</span>
+<span id="L561"><a href="#L561">  561</a>          let path = dir.path().join(&quot;add.txt&quot;);</span>
+<span id="L562"><a href="#L562">  562</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L563"><a href="#L563">  563</a>              r#&quot;*** Add File: {}</span>
+<span id="L564"><a href="#L564">  564</a>  +ab</span>
+<span id="L565"><a href="#L565">  565</a>  +cd&quot;#,</span>
+<span id="L566"><a href="#L566">  566</a>              path.display()</span>
+<span id="L567"><a href="#L567">  567</a>          ));</span>
+<span id="L568"><a href="#L568">  568</a>          let mut stdout = Vec::new();</span>
+<span id="L569"><a href="#L569">  569</a>          let mut stderr = Vec::new();</span>
+<span id="L570"><a href="#L570">  570</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L571"><a href="#L571">  571</a>          // Verify expected stdout and stderr outputs.</span>
+<span id="L572"><a href="#L572">  572</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L573"><a href="#L573">  573</a>          let stderr_str = String::from_utf8(stderr).unwrap();</span>
+<span id="L574"><a href="#L574">  574</a>          let expected_out = format!(</span>
+<span id="L575"><a href="#L575">  575</a>              &quot;Success. Updated the following files:\nA {}\n&quot;,</span>
+<span id="L576"><a href="#L576">  576</a>              path.display()</span>
+<span id="L577"><a href="#L577">  577</a>          );</span>
+<span id="L578"><a href="#L578">  578</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L579"><a href="#L579">  579</a>          assert_eq!(stderr_str, &quot;&quot;);</span>
+<span id="L580"><a href="#L580">  580</a>          let contents = fs::read_to_string(path).unwrap();</span>
+<span id="L581"><a href="#L581">  581</a>          assert_eq!(contents, &quot;ab\ncd\n&quot;);</span>
+<span id="L582"><a href="#L582">  582</a>      }</span>
+<span id="L583"><a href="#L583">  583</a>  </span>
+<span id="L584"><a href="#L584">  584</a>      #[test]</span>
+<span id="L585"><a href="#L585">  585</a>      fn test_delete_file_hunk_removes_file() {</span>
+<span id="L586"><a href="#L586">  586</a>          let dir = tempdir().unwrap();</span>
+<span id="L587"><a href="#L587">  587</a>          let path = dir.path().join(&quot;del.txt&quot;);</span>
+<span id="L588"><a href="#L588">  588</a>          fs::write(&amp;path, &quot;x&quot;).unwrap();</span>
+<span id="L589"><a href="#L589">  589</a>          let patch = wrap_patch(&amp;format!(&quot;*** Delete File: {}&quot;, path.display()));</span>
+<span id="L590"><a href="#L590">  590</a>          let mut stdout = Vec::new();</span>
+<span id="L591"><a href="#L591">  591</a>          let mut stderr = Vec::new();</span>
+<span id="L592"><a href="#L592">  592</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L593"><a href="#L593">  593</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L594"><a href="#L594">  594</a>          let stderr_str = String::from_utf8(stderr).unwrap();</span>
+<span id="L595"><a href="#L595">  595</a>          let expected_out = format!(</span>
+<span id="L596"><a href="#L596">  596</a>              &quot;Success. Updated the following files:\nD {}\n&quot;,</span>
+<span id="L597"><a href="#L597">  597</a>              path.display()</span>
+<span id="L598"><a href="#L598">  598</a>          );</span>
+<span id="L599"><a href="#L599">  599</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L600"><a href="#L600">  600</a>          assert_eq!(stderr_str, &quot;&quot;);</span>
+<span id="L601"><a href="#L601">  601</a>          assert!(!path.exists());</span>
+<span id="L602"><a href="#L602">  602</a>      }</span>
+<span id="L603"><a href="#L603">  603</a>  </span>
+<span id="L604"><a href="#L604">  604</a>      #[test]</span>
+<span id="L605"><a href="#L605">  605</a>      fn test_update_file_hunk_modifies_content() {</span>
+<span id="L606"><a href="#L606">  606</a>          let dir = tempdir().unwrap();</span>
+<span id="L607"><a href="#L607">  607</a>          let path = dir.path().join(&quot;update.txt&quot;);</span>
+<span id="L608"><a href="#L608">  608</a>          fs::write(&amp;path, &quot;foo\nbar\n&quot;).unwrap();</span>
+<span id="L609"><a href="#L609">  609</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L610"><a href="#L610">  610</a>              r#&quot;*** Update File: {}</span>
+<span id="L611"><a href="#L611">  611</a>  @@</span>
+<span id="L612"><a href="#L612">  612</a>   foo</span>
+<span id="L613"><a href="#L613">  613</a>  -bar</span>
+<span id="L614"><a href="#L614">  614</a>  +baz&quot;#,</span>
+<span id="L615"><a href="#L615">  615</a>              path.display()</span>
+<span id="L616"><a href="#L616">  616</a>          ));</span>
+<span id="L617"><a href="#L617">  617</a>          let mut stdout = Vec::new();</span>
+<span id="L618"><a href="#L618">  618</a>          let mut stderr = Vec::new();</span>
+<span id="L619"><a href="#L619">  619</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L620"><a href="#L620">  620</a>          // Validate modified file contents and expected stdout/stderr.</span>
+<span id="L621"><a href="#L621">  621</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L622"><a href="#L622">  622</a>          let stderr_str = String::from_utf8(stderr).unwrap();</span>
+<span id="L623"><a href="#L623">  623</a>          let expected_out = format!(</span>
+<span id="L624"><a href="#L624">  624</a>              &quot;Success. Updated the following files:\nM {}\n&quot;,</span>
+<span id="L625"><a href="#L625">  625</a>              path.display()</span>
+<span id="L626"><a href="#L626">  626</a>          );</span>
+<span id="L627"><a href="#L627">  627</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L628"><a href="#L628">  628</a>          assert_eq!(stderr_str, &quot;&quot;);</span>
+<span id="L629"><a href="#L629">  629</a>          let contents = fs::read_to_string(&amp;path).unwrap();</span>
+<span id="L630"><a href="#L630">  630</a>          assert_eq!(contents, &quot;foo\nbaz\n&quot;);</span>
+<span id="L631"><a href="#L631">  631</a>      }</span>
+<span id="L632"><a href="#L632">  632</a>  </span>
+<span id="L633"><a href="#L633">  633</a>      #[test]</span>
+<span id="L634"><a href="#L634">  634</a>      fn test_update_file_hunk_can_move_file() {</span>
+<span id="L635"><a href="#L635">  635</a>          let dir = tempdir().unwrap();</span>
+<span id="L636"><a href="#L636">  636</a>          let src = dir.path().join(&quot;src.txt&quot;);</span>
+<span id="L637"><a href="#L637">  637</a>          let dest = dir.path().join(&quot;dst.txt&quot;);</span>
+<span id="L638"><a href="#L638">  638</a>          fs::write(&amp;src, &quot;line\n&quot;).unwrap();</span>
+<span id="L639"><a href="#L639">  639</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L640"><a href="#L640">  640</a>              r#&quot;*** Update File: {}</span>
+<span id="L641"><a href="#L641">  641</a>  *** Move to: {}</span>
+<span id="L642"><a href="#L642">  642</a>  @@</span>
+<span id="L643"><a href="#L643">  643</a>  -line</span>
+<span id="L644"><a href="#L644">  644</a>  +line2&quot;#,</span>
+<span id="L645"><a href="#L645">  645</a>              src.display(),</span>
+<span id="L646"><a href="#L646">  646</a>              dest.display()</span>
+<span id="L647"><a href="#L647">  647</a>          ));</span>
+<span id="L648"><a href="#L648">  648</a>          let mut stdout = Vec::new();</span>
+<span id="L649"><a href="#L649">  649</a>          let mut stderr = Vec::new();</span>
+<span id="L650"><a href="#L650">  650</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L651"><a href="#L651">  651</a>          // Validate move semantics and expected stdout/stderr.</span>
+<span id="L652"><a href="#L652">  652</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L653"><a href="#L653">  653</a>          let stderr_str = String::from_utf8(stderr).unwrap();</span>
+<span id="L654"><a href="#L654">  654</a>          let expected_out = format!(</span>
+<span id="L655"><a href="#L655">  655</a>              &quot;Success. Updated the following files:\nM {}\n&quot;,</span>
+<span id="L656"><a href="#L656">  656</a>              dest.display()</span>
+<span id="L657"><a href="#L657">  657</a>          );</span>
+<span id="L658"><a href="#L658">  658</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L659"><a href="#L659">  659</a>          assert_eq!(stderr_str, &quot;&quot;);</span>
+<span id="L660"><a href="#L660">  660</a>          assert!(!src.exists());</span>
+<span id="L661"><a href="#L661">  661</a>          let contents = fs::read_to_string(&amp;dest).unwrap();</span>
+<span id="L662"><a href="#L662">  662</a>          assert_eq!(contents, &quot;line2\n&quot;);</span>
+<span id="L663"><a href="#L663">  663</a>      }</span>
+<span id="L664"><a href="#L664">  664</a>  </span>
+<span id="L665"><a href="#L665">  665</a>      /// Verify that a single `Update File` hunk with multiple change chunks can update different</span>
+<span id="L666"><a href="#L666">  666</a>      /// parts of a file and that the file is listed only once in the summary.</span>
+<span id="L667"><a href="#L667">  667</a>      #[test]</span>
+<span id="L668"><a href="#L668">  668</a>      fn test_multiple_update_chunks_apply_to_single_file() {</span>
+<span id="L669"><a href="#L669">  669</a>          // Start with a file containing four lines.</span>
+<span id="L670"><a href="#L670">  670</a>          let dir = tempdir().unwrap();</span>
+<span id="L671"><a href="#L671">  671</a>          let path = dir.path().join(&quot;multi.txt&quot;);</span>
+<span id="L672"><a href="#L672">  672</a>          fs::write(&amp;path, &quot;foo\nbar\nbaz\nqux\n&quot;).unwrap();</span>
+<span id="L673"><a href="#L673">  673</a>          // Construct an update patch with two separate change chunks.</span>
+<span id="L674"><a href="#L674">  674</a>          // The first chunk uses the line `foo` as context and transforms `bar` into `BAR`.</span>
+<span id="L675"><a href="#L675">  675</a>          // The second chunk uses `baz` as context and transforms `qux` into `QUX`.</span>
+<span id="L676"><a href="#L676">  676</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L677"><a href="#L677">  677</a>              r#&quot;*** Update File: {}</span>
+<span id="L678"><a href="#L678">  678</a>  @@</span>
+<span id="L679"><a href="#L679">  679</a>   foo</span>
+<span id="L680"><a href="#L680">  680</a>  -bar</span>
+<span id="L681"><a href="#L681">  681</a>  +BAR</span>
+<span id="L682"><a href="#L682">  682</a>  @@</span>
+<span id="L683"><a href="#L683">  683</a>   baz</span>
+<span id="L684"><a href="#L684">  684</a>  -qux</span>
+<span id="L685"><a href="#L685">  685</a>  +QUX&quot;#,</span>
+<span id="L686"><a href="#L686">  686</a>              path.display()</span>
+<span id="L687"><a href="#L687">  687</a>          ));</span>
+<span id="L688"><a href="#L688">  688</a>          let mut stdout = Vec::new();</span>
+<span id="L689"><a href="#L689">  689</a>          let mut stderr = Vec::new();</span>
+<span id="L690"><a href="#L690">  690</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L691"><a href="#L691">  691</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L692"><a href="#L692">  692</a>          let stderr_str = String::from_utf8(stderr).unwrap();</span>
+<span id="L693"><a href="#L693">  693</a>          let expected_out = format!(</span>
+<span id="L694"><a href="#L694">  694</a>              &quot;Success. Updated the following files:\nM {}\n&quot;,</span>
+<span id="L695"><a href="#L695">  695</a>              path.display()</span>
+<span id="L696"><a href="#L696">  696</a>          );</span>
+<span id="L697"><a href="#L697">  697</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L698"><a href="#L698">  698</a>          assert_eq!(stderr_str, &quot;&quot;);</span>
+<span id="L699"><a href="#L699">  699</a>          let contents = fs::read_to_string(&amp;path).unwrap();</span>
+<span id="L700"><a href="#L700">  700</a>          assert_eq!(contents, &quot;foo\nBAR\nbaz\nQUX\n&quot;);</span>
+<span id="L701"><a href="#L701">  701</a>      }</span>
+<span id="L702"><a href="#L702">  702</a>  </span>
+<span id="L703"><a href="#L703">  703</a>      /// A more involved `Update File` hunk that exercises additions, deletions and</span>
+<span id="L704"><a href="#L704">  704</a>      /// replacements in separate chunks that appear in non‑adjacent parts of the</span>
+<span id="L705"><a href="#L705">  705</a>      /// file.  Verifies that all edits are applied and that the summary lists the</span>
+<span id="L706"><a href="#L706">  706</a>      /// file only once.</span>
+<span id="L707"><a href="#L707">  707</a>      #[test]</span>
+<span id="L708"><a href="#L708">  708</a>      fn test_update_file_hunk_interleaved_changes() {</span>
+<span id="L709"><a href="#L709">  709</a>          let dir = tempdir().unwrap();</span>
+<span id="L710"><a href="#L710">  710</a>          let path = dir.path().join(&quot;interleaved.txt&quot;);</span>
+<span id="L711"><a href="#L711">  711</a>  </span>
+<span id="L712"><a href="#L712">  712</a>          // Original file: six numbered lines.</span>
+<span id="L713"><a href="#L713">  713</a>          fs::write(&amp;path, &quot;a\nb\nc\nd\ne\nf\n&quot;).unwrap();</span>
+<span id="L714"><a href="#L714">  714</a>  </span>
+<span id="L715"><a href="#L715">  715</a>          // Patch performs:</span>
+<span id="L716"><a href="#L716">  716</a>          //  • Replace `b` → `B`</span>
+<span id="L717"><a href="#L717">  717</a>          //  • Replace `e` → `E` (using surrounding context)</span>
+<span id="L718"><a href="#L718">  718</a>          //  • Append new line `g` at the end‑of‑file</span>
+<span id="L719"><a href="#L719">  719</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L720"><a href="#L720">  720</a>              r#&quot;*** Update File: {}</span>
+<span id="L721"><a href="#L721">  721</a>  @@</span>
+<span id="L722"><a href="#L722">  722</a>   a</span>
+<span id="L723"><a href="#L723">  723</a>  -b</span>
+<span id="L724"><a href="#L724">  724</a>  +B</span>
+<span id="L725"><a href="#L725">  725</a>  @@</span>
+<span id="L726"><a href="#L726">  726</a>   c</span>
+<span id="L727"><a href="#L727">  727</a>   d</span>
+<span id="L728"><a href="#L728">  728</a>  -e</span>
+<span id="L729"><a href="#L729">  729</a>  +E</span>
+<span id="L730"><a href="#L730">  730</a>  @@</span>
+<span id="L731"><a href="#L731">  731</a>   f</span>
+<span id="L732"><a href="#L732">  732</a>  +g</span>
+<span id="L733"><a href="#L733">  733</a>  *** End of File&quot;#,</span>
+<span id="L734"><a href="#L734">  734</a>              path.display()</span>
+<span id="L735"><a href="#L735">  735</a>          ));</span>
+<span id="L736"><a href="#L736">  736</a>  </span>
+<span id="L737"><a href="#L737">  737</a>          let mut stdout = Vec::new();</span>
+<span id="L738"><a href="#L738">  738</a>          let mut stderr = Vec::new();</span>
+<span id="L739"><a href="#L739">  739</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L740"><a href="#L740">  740</a>  </span>
+<span id="L741"><a href="#L741">  741</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L742"><a href="#L742">  742</a>          let stderr_str = String::from_utf8(stderr).unwrap();</span>
+<span id="L743"><a href="#L743">  743</a>  </span>
+<span id="L744"><a href="#L744">  744</a>          let expected_out = format!(</span>
+<span id="L745"><a href="#L745">  745</a>              &quot;Success. Updated the following files:\nM {}\n&quot;,</span>
+<span id="L746"><a href="#L746">  746</a>              path.display()</span>
+<span id="L747"><a href="#L747">  747</a>          );</span>
+<span id="L748"><a href="#L748">  748</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L749"><a href="#L749">  749</a>          assert_eq!(stderr_str, &quot;&quot;);</span>
+<span id="L750"><a href="#L750">  750</a>  </span>
+<span id="L751"><a href="#L751">  751</a>          let contents = fs::read_to_string(&amp;path).unwrap();</span>
+<span id="L752"><a href="#L752">  752</a>          assert_eq!(contents, &quot;a\nB\nc\nd\nE\nf\ng\n&quot;);</span>
+<span id="L753"><a href="#L753">  753</a>      }</span>
+<span id="L754"><a href="#L754">  754</a>  </span>
+<span id="L755"><a href="#L755">  755</a>      #[test]</span>
+<span id="L756"><a href="#L756">  756</a>      fn test_pure_addition_chunk_followed_by_removal() {</span>
+<span id="L757"><a href="#L757">  757</a>          let dir = tempdir().unwrap();</span>
+<span id="L758"><a href="#L758">  758</a>          let path = dir.path().join(&quot;panic.txt&quot;);</span>
+<span id="L759"><a href="#L759">  759</a>          fs::write(&amp;path, &quot;line1\nline2\nline3\n&quot;).unwrap();</span>
+<span id="L760"><a href="#L760">  760</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L761"><a href="#L761">  761</a>              r#&quot;*** Update File: {}</span>
+<span id="L762"><a href="#L762">  762</a>  @@</span>
+<span id="L763"><a href="#L763">  763</a>  +after-context</span>
+<span id="L764"><a href="#L764">  764</a>  +second-line</span>
+<span id="L765"><a href="#L765">  765</a>  @@</span>
+<span id="L766"><a href="#L766">  766</a>   line1</span>
+<span id="L767"><a href="#L767">  767</a>  -line2</span>
+<span id="L768"><a href="#L768">  768</a>  -line3</span>
+<span id="L769"><a href="#L769">  769</a>  +line2-replacement&quot;#,</span>
+<span id="L770"><a href="#L770">  770</a>              path.display()</span>
+<span id="L771"><a href="#L771">  771</a>          ));</span>
+<span id="L772"><a href="#L772">  772</a>          let mut stdout = Vec::new();</span>
+<span id="L773"><a href="#L773">  773</a>          let mut stderr = Vec::new();</span>
+<span id="L774"><a href="#L774">  774</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L775"><a href="#L775">  775</a>          let contents = fs::read_to_string(path).unwrap();</span>
+<span id="L776"><a href="#L776">  776</a>          assert_eq!(</span>
+<span id="L777"><a href="#L777">  777</a>              contents,</span>
+<span id="L778"><a href="#L778">  778</a>              &quot;line1\nline2-replacement\nafter-context\nsecond-line\n&quot;</span>
+<span id="L779"><a href="#L779">  779</a>          );</span>
+<span id="L780"><a href="#L780">  780</a>      }</span>
+<span id="L781"><a href="#L781">  781</a>  </span>
+<span id="L782"><a href="#L782">  782</a>      /// Ensure that patches authored with ASCII characters can update lines that</span>
+<span id="L783"><a href="#L783">  783</a>      /// contain typographic Unicode punctuation (e.g. EN DASH, NON-BREAKING</span>
+<span id="L784"><a href="#L784">  784</a>      /// HYPHEN). Historically `git apply` succeeds in such scenarios but our</span>
+<span id="L785"><a href="#L785">  785</a>      /// internal matcher failed requiring an exact byte-for-byte match.  The</span>
+<span id="L786"><a href="#L786">  786</a>      /// fuzzy-matching pass that normalises common punctuation should now bridge</span>
+<span id="L787"><a href="#L787">  787</a>      /// the gap.</span>
+<span id="L788"><a href="#L788">  788</a>      #[test]</span>
+<span id="L789"><a href="#L789">  789</a>      fn test_update_line_with_unicode_dash() {</span>
+<span id="L790"><a href="#L790">  790</a>          let dir = tempdir().unwrap();</span>
+<span id="L791"><a href="#L791">  791</a>          let path = dir.path().join(&quot;unicode.py&quot;);</span>
+<span id="L792"><a href="#L792">  792</a>  </span>
+<span id="L793"><a href="#L793">  793</a>          // Original line contains EN DASH (\u{2013}) and NON-BREAKING HYPHEN (\u{2011}).</span>
+<span id="L794"><a href="#L794">  794</a>          let original = &quot;import asyncio  # local import \u{2013} avoids top\u{2011}level dep\n&quot;;</span>
+<span id="L795"><a href="#L795">  795</a>          std::fs::write(&amp;path, original).unwrap();</span>
+<span id="L796"><a href="#L796">  796</a>  </span>
+<span id="L797"><a href="#L797">  797</a>          // Patch uses plain ASCII dash / hyphen.</span>
+<span id="L798"><a href="#L798">  798</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L799"><a href="#L799">  799</a>              r#&quot;*** Update File: {}</span>
+<span id="L800"><a href="#L800">  800</a>  @@</span>
+<span id="L801"><a href="#L801">  801</a>  -import asyncio  # local import - avoids top-level dep</span>
+<span id="L802"><a href="#L802">  802</a>  +import asyncio  # HELLO&quot;#,</span>
+<span id="L803"><a href="#L803">  803</a>              path.display()</span>
+<span id="L804"><a href="#L804">  804</a>          ));</span>
+<span id="L805"><a href="#L805">  805</a>  </span>
+<span id="L806"><a href="#L806">  806</a>          let mut stdout = Vec::new();</span>
+<span id="L807"><a href="#L807">  807</a>          let mut stderr = Vec::new();</span>
+<span id="L808"><a href="#L808">  808</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L809"><a href="#L809">  809</a>  </span>
+<span id="L810"><a href="#L810">  810</a>          // File should now contain the replaced comment.</span>
+<span id="L811"><a href="#L811">  811</a>          let expected = &quot;import asyncio  # HELLO\n&quot;;</span>
+<span id="L812"><a href="#L812">  812</a>          let contents = std::fs::read_to_string(&amp;path).unwrap();</span>
+<span id="L813"><a href="#L813">  813</a>          assert_eq!(contents, expected);</span>
+<span id="L814"><a href="#L814">  814</a>  </span>
+<span id="L815"><a href="#L815">  815</a>          // Ensure success summary lists the file as modified.</span>
+<span id="L816"><a href="#L816">  816</a>          let stdout_str = String::from_utf8(stdout).unwrap();</span>
+<span id="L817"><a href="#L817">  817</a>          let expected_out = format!(</span>
+<span id="L818"><a href="#L818">  818</a>              &quot;Success. Updated the following files:\nM {}\n&quot;,</span>
+<span id="L819"><a href="#L819">  819</a>              path.display()</span>
+<span id="L820"><a href="#L820">  820</a>          );</span>
+<span id="L821"><a href="#L821">  821</a>          assert_eq!(stdout_str, expected_out);</span>
+<span id="L822"><a href="#L822">  822</a>  </span>
+<span id="L823"><a href="#L823">  823</a>          // No stderr expected.</span>
+<span id="L824"><a href="#L824">  824</a>          assert_eq!(String::from_utf8(stderr).unwrap(), &quot;&quot;);</span>
+<span id="L825"><a href="#L825">  825</a>      }</span>
+<span id="L826"><a href="#L826">  826</a>  </span>
+<span id="L827"><a href="#L827">  827</a>      #[test]</span>
+<span id="L828"><a href="#L828">  828</a>      fn test_unified_diff() {</span>
+<span id="L829"><a href="#L829">  829</a>          // Start with a file containing four lines.</span>
+<span id="L830"><a href="#L830">  830</a>          let dir = tempdir().unwrap();</span>
+<span id="L831"><a href="#L831">  831</a>          let path = dir.path().join(&quot;multi.txt&quot;);</span>
+<span id="L832"><a href="#L832">  832</a>          fs::write(&amp;path, &quot;foo\nbar\nbaz\nqux\n&quot;).unwrap();</span>
+<span id="L833"><a href="#L833">  833</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L834"><a href="#L834">  834</a>              r#&quot;*** Update File: {}</span>
+<span id="L835"><a href="#L835">  835</a>  @@</span>
+<span id="L836"><a href="#L836">  836</a>   foo</span>
+<span id="L837"><a href="#L837">  837</a>  -bar</span>
+<span id="L838"><a href="#L838">  838</a>  +BAR</span>
+<span id="L839"><a href="#L839">  839</a>  @@</span>
+<span id="L840"><a href="#L840">  840</a>   baz</span>
+<span id="L841"><a href="#L841">  841</a>  -qux</span>
+<span id="L842"><a href="#L842">  842</a>  +QUX&quot;#,</span>
+<span id="L843"><a href="#L843">  843</a>              path.display()</span>
+<span id="L844"><a href="#L844">  844</a>          ));</span>
+<span id="L845"><a href="#L845">  845</a>          let patch = parse_patch(&amp;patch).unwrap();</span>
+<span id="L846"><a href="#L846">  846</a>  </span>
+<span id="L847"><a href="#L847">  847</a>          let update_file_chunks = match patch.hunks.as_slice() {</span>
+<span id="L848"><a href="#L848">  848</a>              [Hunk::UpdateFile { chunks, .. }] =&gt; chunks,</span>
+<span id="L849"><a href="#L849">  849</a>              _ =&gt; panic!(&quot;Expected a single UpdateFile hunk&quot;),</span>
+<span id="L850"><a href="#L850">  850</a>          };</span>
+<span id="L851"><a href="#L851">  851</a>          let diff = unified_diff_from_chunks(&amp;path, update_file_chunks).unwrap();</span>
+<span id="L852"><a href="#L852">  852</a>          let expected_diff = r#&quot;@@ -1,4 +1,4 @@</span>
+<span id="L853"><a href="#L853">  853</a>   foo</span>
+<span id="L854"><a href="#L854">  854</a>  -bar</span>
+<span id="L855"><a href="#L855">  855</a>  +BAR</span>
+<span id="L856"><a href="#L856">  856</a>   baz</span>
+<span id="L857"><a href="#L857">  857</a>  -qux</span>
+<span id="L858"><a href="#L858">  858</a>  +QUX</span>
+<span id="L859"><a href="#L859">  859</a>  &quot;#;</span>
+<span id="L860"><a href="#L860">  860</a>          let expected = ApplyPatchFileUpdate {</span>
+<span id="L861"><a href="#L861">  861</a>              unified_diff: expected_diff.to_string(),</span>
+<span id="L862"><a href="#L862">  862</a>              content: &quot;foo\nBAR\nbaz\nQUX\n&quot;.to_string(),</span>
+<span id="L863"><a href="#L863">  863</a>          };</span>
+<span id="L864"><a href="#L864">  864</a>          assert_eq!(expected, diff);</span>
+<span id="L865"><a href="#L865">  865</a>      }</span>
+<span id="L866"><a href="#L866">  866</a>  </span>
+<span id="L867"><a href="#L867">  867</a>      #[test]</span>
+<span id="L868"><a href="#L868">  868</a>      fn test_unified_diff_first_line_replacement() {</span>
+<span id="L869"><a href="#L869">  869</a>          // Replace the very first line of the file.</span>
+<span id="L870"><a href="#L870">  870</a>          let dir = tempdir().unwrap();</span>
+<span id="L871"><a href="#L871">  871</a>          let path = dir.path().join(&quot;first.txt&quot;);</span>
+<span id="L872"><a href="#L872">  872</a>          fs::write(&amp;path, &quot;foo\nbar\nbaz\n&quot;).unwrap();</span>
+<span id="L873"><a href="#L873">  873</a>  </span>
+<span id="L874"><a href="#L874">  874</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L875"><a href="#L875">  875</a>              r#&quot;*** Update File: {}</span>
+<span id="L876"><a href="#L876">  876</a>  @@</span>
+<span id="L877"><a href="#L877">  877</a>  -foo</span>
+<span id="L878"><a href="#L878">  878</a>  +FOO</span>
+<span id="L879"><a href="#L879">  879</a>   bar</span>
+<span id="L880"><a href="#L880">  880</a>  &quot;#,</span>
+<span id="L881"><a href="#L881">  881</a>              path.display()</span>
+<span id="L882"><a href="#L882">  882</a>          ));</span>
+<span id="L883"><a href="#L883">  883</a>  </span>
+<span id="L884"><a href="#L884">  884</a>          let patch = parse_patch(&amp;patch).unwrap();</span>
+<span id="L885"><a href="#L885">  885</a>          let chunks = match patch.hunks.as_slice() {</span>
+<span id="L886"><a href="#L886">  886</a>              [Hunk::UpdateFile { chunks, .. }] =&gt; chunks,</span>
+<span id="L887"><a href="#L887">  887</a>              _ =&gt; panic!(&quot;Expected a single UpdateFile hunk&quot;),</span>
+<span id="L888"><a href="#L888">  888</a>          };</span>
+<span id="L889"><a href="#L889">  889</a>  </span>
+<span id="L890"><a href="#L890">  890</a>          let diff = unified_diff_from_chunks(&amp;path, chunks).unwrap();</span>
+<span id="L891"><a href="#L891">  891</a>          let expected_diff = r#&quot;@@ -1,2 +1,2 @@</span>
+<span id="L892"><a href="#L892">  892</a>  -foo</span>
+<span id="L893"><a href="#L893">  893</a>  +FOO</span>
+<span id="L894"><a href="#L894">  894</a>   bar</span>
+<span id="L895"><a href="#L895">  895</a>  &quot;#;</span>
+<span id="L896"><a href="#L896">  896</a>          let expected = ApplyPatchFileUpdate {</span>
+<span id="L897"><a href="#L897">  897</a>              unified_diff: expected_diff.to_string(),</span>
+<span id="L898"><a href="#L898">  898</a>              content: &quot;FOO\nbar\nbaz\n&quot;.to_string(),</span>
+<span id="L899"><a href="#L899">  899</a>          };</span>
+<span id="L900"><a href="#L900">  900</a>          assert_eq!(expected, diff);</span>
+<span id="L901"><a href="#L901">  901</a>      }</span>
+<span id="L902"><a href="#L902">  902</a>  </span>
+<span id="L903"><a href="#L903">  903</a>      #[test]</span>
+<span id="L904"><a href="#L904">  904</a>      fn test_unified_diff_last_line_replacement() {</span>
+<span id="L905"><a href="#L905">  905</a>          // Replace the very last line of the file.</span>
+<span id="L906"><a href="#L906">  906</a>          let dir = tempdir().unwrap();</span>
+<span id="L907"><a href="#L907">  907</a>          let path = dir.path().join(&quot;last.txt&quot;);</span>
+<span id="L908"><a href="#L908">  908</a>          fs::write(&amp;path, &quot;foo\nbar\nbaz\n&quot;).unwrap();</span>
+<span id="L909"><a href="#L909">  909</a>  </span>
+<span id="L910"><a href="#L910">  910</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L911"><a href="#L911">  911</a>              r#&quot;*** Update File: {}</span>
+<span id="L912"><a href="#L912">  912</a>  @@</span>
+<span id="L913"><a href="#L913">  913</a>   foo</span>
+<span id="L914"><a href="#L914">  914</a>   bar</span>
+<span id="L915"><a href="#L915">  915</a>  -baz</span>
+<span id="L916"><a href="#L916">  916</a>  +BAZ</span>
+<span id="L917"><a href="#L917">  917</a>  &quot;#,</span>
+<span id="L918"><a href="#L918">  918</a>              path.display()</span>
+<span id="L919"><a href="#L919">  919</a>          ));</span>
+<span id="L920"><a href="#L920">  920</a>  </span>
+<span id="L921"><a href="#L921">  921</a>          let patch = parse_patch(&amp;patch).unwrap();</span>
+<span id="L922"><a href="#L922">  922</a>          let chunks = match patch.hunks.as_slice() {</span>
+<span id="L923"><a href="#L923">  923</a>              [Hunk::UpdateFile { chunks, .. }] =&gt; chunks,</span>
+<span id="L924"><a href="#L924">  924</a>              _ =&gt; panic!(&quot;Expected a single UpdateFile hunk&quot;),</span>
+<span id="L925"><a href="#L925">  925</a>          };</span>
+<span id="L926"><a href="#L926">  926</a>  </span>
+<span id="L927"><a href="#L927">  927</a>          let diff = unified_diff_from_chunks(&amp;path, chunks).unwrap();</span>
+<span id="L928"><a href="#L928">  928</a>          let expected_diff = r#&quot;@@ -2,2 +2,2 @@</span>
+<span id="L929"><a href="#L929">  929</a>   bar</span>
+<span id="L930"><a href="#L930">  930</a>  -baz</span>
+<span id="L931"><a href="#L931">  931</a>  +BAZ</span>
+<span id="L932"><a href="#L932">  932</a>  &quot;#;</span>
+<span id="L933"><a href="#L933">  933</a>          let expected = ApplyPatchFileUpdate {</span>
+<span id="L934"><a href="#L934">  934</a>              unified_diff: expected_diff.to_string(),</span>
+<span id="L935"><a href="#L935">  935</a>              content: &quot;foo\nbar\nBAZ\n&quot;.to_string(),</span>
+<span id="L936"><a href="#L936">  936</a>          };</span>
+<span id="L937"><a href="#L937">  937</a>          assert_eq!(expected, diff);</span>
+<span id="L938"><a href="#L938">  938</a>      }</span>
+<span id="L939"><a href="#L939">  939</a>  </span>
+<span id="L940"><a href="#L940">  940</a>      #[test]</span>
+<span id="L941"><a href="#L941">  941</a>      fn test_unified_diff_insert_at_eof() {</span>
+<span id="L942"><a href="#L942">  942</a>          // Insert a new line at end‑of‑file.</span>
+<span id="L943"><a href="#L943">  943</a>          let dir = tempdir().unwrap();</span>
+<span id="L944"><a href="#L944">  944</a>          let path = dir.path().join(&quot;insert.txt&quot;);</span>
+<span id="L945"><a href="#L945">  945</a>          fs::write(&amp;path, &quot;foo\nbar\nbaz\n&quot;).unwrap();</span>
+<span id="L946"><a href="#L946">  946</a>  </span>
+<span id="L947"><a href="#L947">  947</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L948"><a href="#L948">  948</a>              r#&quot;*** Update File: {}</span>
+<span id="L949"><a href="#L949">  949</a>  @@</span>
+<span id="L950"><a href="#L950">  950</a>  +quux</span>
+<span id="L951"><a href="#L951">  951</a>  *** End of File</span>
+<span id="L952"><a href="#L952">  952</a>  &quot;#,</span>
+<span id="L953"><a href="#L953">  953</a>              path.display()</span>
+<span id="L954"><a href="#L954">  954</a>          ));</span>
+<span id="L955"><a href="#L955">  955</a>  </span>
+<span id="L956"><a href="#L956">  956</a>          let patch = parse_patch(&amp;patch).unwrap();</span>
+<span id="L957"><a href="#L957">  957</a>          let chunks = match patch.hunks.as_slice() {</span>
+<span id="L958"><a href="#L958">  958</a>              [Hunk::UpdateFile { chunks, .. }] =&gt; chunks,</span>
+<span id="L959"><a href="#L959">  959</a>              _ =&gt; panic!(&quot;Expected a single UpdateFile hunk&quot;),</span>
+<span id="L960"><a href="#L960">  960</a>          };</span>
+<span id="L961"><a href="#L961">  961</a>  </span>
+<span id="L962"><a href="#L962">  962</a>          let diff = unified_diff_from_chunks(&amp;path, chunks).unwrap();</span>
+<span id="L963"><a href="#L963">  963</a>          let expected_diff = r#&quot;@@ -3 +3,2 @@</span>
+<span id="L964"><a href="#L964">  964</a>   baz</span>
+<span id="L965"><a href="#L965">  965</a>  +quux</span>
+<span id="L966"><a href="#L966">  966</a>  &quot;#;</span>
+<span id="L967"><a href="#L967">  967</a>          let expected = ApplyPatchFileUpdate {</span>
+<span id="L968"><a href="#L968">  968</a>              unified_diff: expected_diff.to_string(),</span>
+<span id="L969"><a href="#L969">  969</a>              content: &quot;foo\nbar\nbaz\nquux\n&quot;.to_string(),</span>
+<span id="L970"><a href="#L970">  970</a>          };</span>
+<span id="L971"><a href="#L971">  971</a>          assert_eq!(expected, diff);</span>
+<span id="L972"><a href="#L972">  972</a>      }</span>
+<span id="L973"><a href="#L973">  973</a>  </span>
+<span id="L974"><a href="#L974">  974</a>      #[test]</span>
+<span id="L975"><a href="#L975">  975</a>      fn test_unified_diff_interleaved_changes() {</span>
+<span id="L976"><a href="#L976">  976</a>          // Original file with six lines.</span>
+<span id="L977"><a href="#L977">  977</a>          let dir = tempdir().unwrap();</span>
+<span id="L978"><a href="#L978">  978</a>          let path = dir.path().join(&quot;interleaved.txt&quot;);</span>
+<span id="L979"><a href="#L979">  979</a>          fs::write(&amp;path, &quot;a\nb\nc\nd\ne\nf\n&quot;).unwrap();</span>
+<span id="L980"><a href="#L980">  980</a>  </span>
+<span id="L981"><a href="#L981">  981</a>          // Patch replaces two separate lines and appends a new one at EOF using</span>
+<span id="L982"><a href="#L982">  982</a>          // three distinct chunks.</span>
+<span id="L983"><a href="#L983">  983</a>          let patch_body = format!(</span>
+<span id="L984"><a href="#L984">  984</a>              r#&quot;*** Update File: {}</span>
+<span id="L985"><a href="#L985">  985</a>  @@</span>
+<span id="L986"><a href="#L986">  986</a>   a</span>
+<span id="L987"><a href="#L987">  987</a>  -b</span>
+<span id="L988"><a href="#L988">  988</a>  +B</span>
+<span id="L989"><a href="#L989">  989</a>  @@</span>
+<span id="L990"><a href="#L990">  990</a>   d</span>
+<span id="L991"><a href="#L991">  991</a>  -e</span>
+<span id="L992"><a href="#L992">  992</a>  +E</span>
+<span id="L993"><a href="#L993">  993</a>  @@</span>
+<span id="L994"><a href="#L994">  994</a>   f</span>
+<span id="L995"><a href="#L995">  995</a>  +g</span>
+<span id="L996"><a href="#L996">  996</a>  *** End of File&quot;#,</span>
+<span id="L997"><a href="#L997">  997</a>              path.display()</span>
+<span id="L998"><a href="#L998">  998</a>          );</span>
+<span id="L999"><a href="#L999">  999</a>          let patch = wrap_patch(&amp;patch_body);</span>
+<span id="L1000"><a href="#L1000"> 1000</a>  </span>
+<span id="L1001"><a href="#L1001"> 1001</a>          // Extract chunks then build the unified diff.</span>
+<span id="L1002"><a href="#L1002"> 1002</a>          let parsed = parse_patch(&amp;patch).unwrap();</span>
+<span id="L1003"><a href="#L1003"> 1003</a>          let chunks = match parsed.hunks.as_slice() {</span>
+<span id="L1004"><a href="#L1004"> 1004</a>              [Hunk::UpdateFile { chunks, .. }] =&gt; chunks,</span>
+<span id="L1005"><a href="#L1005"> 1005</a>              _ =&gt; panic!(&quot;Expected a single UpdateFile hunk&quot;),</span>
+<span id="L1006"><a href="#L1006"> 1006</a>          };</span>
+<span id="L1007"><a href="#L1007"> 1007</a>  </span>
+<span id="L1008"><a href="#L1008"> 1008</a>          let diff = unified_diff_from_chunks(&amp;path, chunks).unwrap();</span>
+<span id="L1009"><a href="#L1009"> 1009</a>  </span>
+<span id="L1010"><a href="#L1010"> 1010</a>          let expected_diff = r#&quot;@@ -1,6 +1,7 @@</span>
+<span id="L1011"><a href="#L1011"> 1011</a>   a</span>
+<span id="L1012"><a href="#L1012"> 1012</a>  -b</span>
+<span id="L1013"><a href="#L1013"> 1013</a>  +B</span>
+<span id="L1014"><a href="#L1014"> 1014</a>   c</span>
+<span id="L1015"><a href="#L1015"> 1015</a>   d</span>
+<span id="L1016"><a href="#L1016"> 1016</a>  -e</span>
+<span id="L1017"><a href="#L1017"> 1017</a>  +E</span>
+<span id="L1018"><a href="#L1018"> 1018</a>   f</span>
+<span id="L1019"><a href="#L1019"> 1019</a>  +g</span>
+<span id="L1020"><a href="#L1020"> 1020</a>  &quot;#;</span>
+<span id="L1021"><a href="#L1021"> 1021</a>  </span>
+<span id="L1022"><a href="#L1022"> 1022</a>          let expected = ApplyPatchFileUpdate {</span>
+<span id="L1023"><a href="#L1023"> 1023</a>              unified_diff: expected_diff.to_string(),</span>
+<span id="L1024"><a href="#L1024"> 1024</a>              content: &quot;a\nB\nc\nd\nE\nf\ng\n&quot;.to_string(),</span>
+<span id="L1025"><a href="#L1025"> 1025</a>          };</span>
+<span id="L1026"><a href="#L1026"> 1026</a>  </span>
+<span id="L1027"><a href="#L1027"> 1027</a>          assert_eq!(expected, diff);</span>
+<span id="L1028"><a href="#L1028"> 1028</a>  </span>
+<span id="L1029"><a href="#L1029"> 1029</a>          let mut stdout = Vec::new();</span>
+<span id="L1030"><a href="#L1030"> 1030</a>          let mut stderr = Vec::new();</span>
+<span id="L1031"><a href="#L1031"> 1031</a>          apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr).unwrap();</span>
+<span id="L1032"><a href="#L1032"> 1032</a>          let contents = fs::read_to_string(path).unwrap();</span>
+<span id="L1033"><a href="#L1033"> 1033</a>          assert_eq!(</span>
+<span id="L1034"><a href="#L1034"> 1034</a>              contents,</span>
+<span id="L1035"><a href="#L1035"> 1035</a>              r#&quot;a</span>
+<span id="L1036"><a href="#L1036"> 1036</a>  B</span>
+<span id="L1037"><a href="#L1037"> 1037</a>  c</span>
+<span id="L1038"><a href="#L1038"> 1038</a>  d</span>
+<span id="L1039"><a href="#L1039"> 1039</a>  E</span>
+<span id="L1040"><a href="#L1040"> 1040</a>  f</span>
+<span id="L1041"><a href="#L1041"> 1041</a>  g</span>
+<span id="L1042"><a href="#L1042"> 1042</a>  &quot;#</span>
+<span id="L1043"><a href="#L1043"> 1043</a>          );</span>
+<span id="L1044"><a href="#L1044"> 1044</a>      }</span>
+<span id="L1045"><a href="#L1045"> 1045</a>  </span>
+<span id="L1046"><a href="#L1046"> 1046</a>      #[test]</span>
+<span id="L1047"><a href="#L1047"> 1047</a>      fn test_apply_patch_fails_on_write_error() {</span>
+<span id="L1048"><a href="#L1048"> 1048</a>          let dir = tempdir().unwrap();</span>
+<span id="L1049"><a href="#L1049"> 1049</a>          let path = dir.path().join(&quot;readonly.txt&quot;);</span>
+<span id="L1050"><a href="#L1050"> 1050</a>          fs::write(&amp;path, &quot;before\n&quot;).unwrap();</span>
+<span id="L1051"><a href="#L1051"> 1051</a>          let mut perms = fs::metadata(&amp;path).unwrap().permissions();</span>
+<span id="L1052"><a href="#L1052"> 1052</a>          perms.set_readonly(true);</span>
+<span id="L1053"><a href="#L1053"> 1053</a>          fs::set_permissions(&amp;path, perms).unwrap();</span>
+<span id="L1054"><a href="#L1054"> 1054</a>  </span>
+<span id="L1055"><a href="#L1055"> 1055</a>          let patch = wrap_patch(&amp;format!(</span>
+<span id="L1056"><a href="#L1056"> 1056</a>              &quot;*** Update File: {}\n@@\n-before\n+after\n*** End Patch&quot;,</span>
+<span id="L1057"><a href="#L1057"> 1057</a>              path.display()</span>
+<span id="L1058"><a href="#L1058"> 1058</a>          ));</span>
+<span id="L1059"><a href="#L1059"> 1059</a>  </span>
+<span id="L1060"><a href="#L1060"> 1060</a>          let mut stdout = Vec::new();</span>
+<span id="L1061"><a href="#L1061"> 1061</a>          let mut stderr = Vec::new();</span>
+<span id="L1062"><a href="#L1062"> 1062</a>          let result = apply_patch(&amp;patch, &amp;mut stdout, &amp;mut stderr);</span>
+<span id="L1063"><a href="#L1063"> 1063</a>          assert!(result.is_err());</span>
+<span id="L1064"><a href="#L1064"> 1064</a>      }</span>
+<span id="L1065"><a href="#L1065"> 1065</a>  }</span>
+<span id="L1066"><a href="#L1066"> 1066</a>  </span></code></pre></body></html>

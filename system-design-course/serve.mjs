@@ -1,0 +1,221 @@
+import { createServer } from "node:http";
+import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { basename, extname, relative, resolve, sep } from "node:path";
+import { createTutorHandler } from "./course-tutor-server.mjs";
+
+const directory = fileURLToPath(new URL("./", import.meta.url));
+const courseFiles = [
+  "index.html", "sse-websocket.html", "technology-choices.html", "course.css", "catalog.js", "foundations.js",
+  "models.js", "delivery.js", "media.js", "location.js", "transactions.js", "operations.js", "app.js",
+  "design-foundations.js", "design-services.js", "design-delivery.js", "design-media-location.js",
+  "design-money-operations.js", "lab-answers.js", "topic-guide.js", "textbook-foundations.js",
+  "textbook-distributed.js", "textbook-case-patterns.js", "textbook-production.js", "textbook-references.js",
+  "textbook-notebooks.js", "tracks.js", "track-kafka.js", "track-redis.js", "track-labs.js",
+  "kafka-interview-questions.js", "kafka-interview-advanced.js",
+  "redis-interview-questions.js", "redis-interview-advanced.js", "interview.js",
+  "realtime-interview.js", "realtime-interview-advanced.js", "track-load-balancing.js",
+  "load-balancing-interview.js", "load-balancing-interview-advanced.js",
+  "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
+  "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "production-design.html",
+  "engineering-math.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
+  "codex-study-path.html", "codex-progress.js",
+  "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
+  "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",
+  "course-tutor.js",
+  "rabbitmq-interview.js", "jms-interview.js", "mdb-interview.js", "memcached-interview.js",
+  "examples/java-systems/pom.xml",
+  ...["RabbitDemo", "JmsDemo", "DataConsistencyDemo", "MemcachedDemo"].map(name =>
+    "examples/java-systems/src/main/java/course/labs/" + name + ".java"),
+  ...["InvoiceMdb", "MdbLabTest"].map(name =>
+    "examples/java-systems/src/test/java/course/labs/" + name + ".java"),
+  "examples/load-balancer/demo.mjs",
+  "examples/kafka-java/pom.xml", "examples/kafka-java/src/main/java/KafkaDemo.java"
+];
+const books = [
+  "System Design Interview by Alex Xu.pdf", "System Design Vol 2 - Alex Xu.pdf",
+  "Designing Data Intensive Applications by Martin Kleppmann.pdf",
+  "Principles of Computer System Design An Introduction (Jerome H. Saltzer, M. Frans Kaashoek) (z-lib.org).pdf",
+  "Principles of Computer System Design An Introduction Part II (MIT 6.004) (it-ebooks) (z-lib.org).pdf",
+  "Site Reliability Engineering.pdf",
+  "Streaming Systems The What, Where, When, and How of Large-Scale Data Processing. (Akidau, Tyler Chernyak, Slava Lax, Reuven) (z-lib.org).pdf",
+  "Grokking the System Design Interview.pdf",
+  "_OceanofPDF.com_AI_Engineering_Building_Applications_-_Chip_Huyen.pdf"
+];
+const types = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".pdf": "application/pdf",
+  ".java": "text/plain; charset=utf-8", ".xml": "text/plain; charset=utf-8",
+  ".mjs": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8", ".rs": "text/plain; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
+  ".zip": "application/zip", ".woff": "font/woff", ".woff2": "font/woff2",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+};
+const codexRoot = resolve(directory, "codex-internals");
+const workspace = resolve(directory, "..");
+const adjacentLibrary = resolve(workspace, "StudyMaterials");
+const localConfig = resolve(workspace, "curioverse.local.json");
+let studyRoot;
+const studyPdfs = new Map(Object.entries(JSON.parse(readFileSync(resolve(directory, "study-pdfs.json"), "utf8"))));
+const codexOriginals = new Map(JSON.parse(readFileSync(resolve(codexRoot, "materials/catalog.json"), "utf8"))
+  .files.map(entry => [decodeURIComponent(entry.href), entry.bytes]));
+let relocatedMaterials;
+
+function refreshStudyRoot() {
+  let configured = process.env.CURIOVERSE_MATERIALS || process.env.SYSTEM_DESIGN_MATERIALS;
+  if (!configured && existsSync(localConfig)) {
+    const config = JSON.parse(readFileSync(localConfig, "utf8").replace(/^\uFEFF/, ""));
+    if (typeof config?.materialsRoot !== "string" || !config.materialsRoot.trim()) {
+      throw new Error("Set materialsRoot in curioverse.local.json.");
+    }
+    configured = config.materialsRoot.trim();
+  }
+  const fallback = existsSync(adjacentLibrary) ? adjacentLibrary :
+    (process.platform === "win32" ? "C:/personal/StudyMaterials" : workspace);
+  const root = resolve(workspace, configured || fallback);
+  if (root !== studyRoot) {
+    studyRoot = root;
+    relocatedMaterials = undefined;
+  }
+}
+
+function fileUnder(root, name) {
+  const realRoot = realpathSync(root);
+  const file = resolve(realRoot, name);
+  if (!file.startsWith(realRoot + sep)) return null;
+  const realFile = realpathSync(file);
+  return realFile.startsWith(realRoot + sep) ? realFile : null;
+}
+
+function firstExisting(roots, name) {
+  for (const root of roots) {
+    try {
+      const file = fileUnder(root, name);
+      if (file && statSync(file).isFile()) return file;
+    } catch {}
+  }
+  return null;
+}
+
+function relocatedMaterial(name, bytes) {
+  if (!relocatedMaterials) {
+    const wanted = new Set([...codexOriginals.keys()].map(path => basename(path).toLowerCase()));
+    relocatedMaterials = new Map();
+    const pending = [studyRoot];
+    while (pending.length) {
+      const parent = pending.pop();
+      let entries;
+      try { entries = readdirSync(parent, { withFileTypes: true }); }
+      catch { continue; }
+      for (const entry of entries) {
+        const path = resolve(parent, entry.name);
+        if (entry.isDirectory()) {
+          pending.push(path);
+        } else if (entry.isFile() && wanted.has(entry.name.toLowerCase())) {
+          try {
+            const key = entry.name.toLowerCase() + ":" + statSync(path).size;
+            const matches = relocatedMaterials.get(key) ?? [];
+            matches.push(relative(studyRoot, path));
+            relocatedMaterials.set(key, matches);
+          } catch {}
+        }
+      }
+    }
+  }
+  const matches = relocatedMaterials.get(basename(name).toLowerCase() + ":" + bytes);
+  return matches?.length === 1 ? firstExisting([studyRoot], matches[0]) : null;
+}
+
+function codexAsset(name) {
+  const relative = name.slice("codex-internals/".length);
+  if (relative.includes("\\") || relative.split("/").some(part => part.startsWith("."))) return null;
+  if (codexOriginals.has(relative)) {
+    const material = relative.slice("my_resources/".length);
+    const file = firstExisting([resolve(studyRoot, "my_resources"), resolve(studyRoot, "Codex Originals"), studyRoot], material)
+      ?? relocatedMaterial(material, codexOriginals.get(relative))
+      ?? firstExisting([resolve(codexRoot, "my_resources"),
+        resolve(directory, "..", "..", "codex-internals-course", "my_resources")], material);
+    return file ? { file, original: true } : null;
+  }
+  if (relative.startsWith("my_resources/")) return null;
+  if (relative.includes("/") && !/^(learn|shared|materials|sources|archive|examples|validation)\//.test(relative)) return null;
+  const file = fileUnder(codexRoot, relative === "" || relative.endsWith("/") ? relative + "index.html" : relative);
+  return file ? { file, original: false } : null;
+}
+
+const port = Number(process.argv[2] || 8792);
+const tutorApi = createTutorHandler(directory, studyPdfs);
+
+createServer((request, response) => {
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  const fail = (status) => { response.writeHead(status); response.end(); };
+  let name;
+  try { name = decodeURIComponent(request.url.split("?")[0]).slice(1); }
+  catch { return fail(400); }
+  if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
+  if (!["GET", "HEAD"].includes(request.method)) return fail(405);
+
+  if (name === "__course_health") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    return response.end(JSON.stringify({ course: "system-design-lecture-series" }));
+  }
+  if (name === "favicon.ico") return fail(204);
+  if (!name) name = "index.html";
+  const isBook = books.includes(name);
+  const studyPdfId = /^study-pdf\/([a-z0-9-]+)\.pdf$/.exec(name)?.[1];
+  const studyPdf = studyPdfs.get(studyPdfId);
+  const isCodex = name.startsWith("codex-internals/");
+  let file, size, original = false;
+  try {
+    if (isBook || studyPdf || name.startsWith("codex-internals/my_resources/")) refreshStudyRoot();
+    if (isCodex) {
+      const asset = codexAsset(name);
+      if (!asset) return fail(404);
+      ({ file, original } = asset);
+    } else if (studyPdf) {
+      file = firstExisting([studyRoot], studyPdf);
+    } else {
+      if (!isBook && !courseFiles.includes(name)) return fail(404);
+      file = isBook
+        ? firstExisting([resolve(studyRoot, "system design books"), studyRoot, resolve(directory, "..")], name)
+        : resolve(directory, name);
+    }
+    if (!file) return fail(404);
+    const info = statSync(file);
+    if (!info.isFile()) return fail(404);
+    size = info.size;
+  } catch { return fail(404); }
+  const extension = extname(file).toLowerCase();
+  const headers = { "Content-Type": types[extension] || "application/octet-stream", "Content-Length": size };
+  if (original && ![".pdf", ".png", ".jpg", ".jpeg", ".gif", ".txt"].includes(extension)) {
+    headers["Content-Type"] = "application/octet-stream";
+    headers["Content-Disposition"] = "attachment";
+  }
+  let range;
+  if (isBook || studyPdf || isCodex) {
+    headers["Accept-Ranges"] = "bytes";
+    if (request.headers.range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range);
+      if (match && (match[1] || match[2])) {
+        const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+        const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+        if (start >= 0 && start <= end && end < size) range = { start, end };
+      }
+      if (!range) {
+        response.setHeader("Content-Range", "bytes */" + size);
+        return fail(416);
+      }
+      headers["Content-Range"] = "bytes " + range.start + "-" + range.end + "/" + size;
+      headers["Content-Length"] = range.end - range.start + 1;
+    }
+  }
+  response.writeHead(range ? 206 : 200, headers);
+  if (request.method === "HEAD") return response.end();
+  const stream = createReadStream(file, range);
+  stream.on("error", () => response.destroy());
+  response.on("close", () => stream.destroy());
+  stream.pipe(response);
+}).listen(port, "127.0.0.1", () => console.log("Curioverse at http://127.0.0.1:" + port));

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSE job progress</title>
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; margin: 3rem auto; padding: 0 1rem; max-width: 38rem; }
+  progress { width: 100%; }
+  li { font-family: ui-monospace, Consolas, monospace; }
+</style>
+<main>
+  <h1>Job 42 progress</h1>
+  <p id="status" role="status">Connecting…</p>
+  <progress id="bar" value="0" max="100" aria-label="Job progress"></progress>
+  <ol id="log" aria-label="Browser events"></ol>
+</main>
+<script>
+  const status = document.querySelector('#status');
+  const bar = document.querySelector('#bar');
+  const log = document.querySelector('#log');
+  const source = new EventSource('/jobs/42/events');
+
+  function logLine(text) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    log.append(item);
+  }
+
+  function showProgress(event) {
+    const percent = Number(event.data);
+    bar.value = percent;
+    logLine(`Event ${event.lastEventId} · ${percent}%`);
+  }
+
+  source.addEventListener('open', () => {
+    status.textContent = 'Connected';
+    logLine('Stream opened');
+  });
+  source.addEventListener('progress', showProgress);
+  source.addEventListener('error', () => {
+    if (source.readyState === EventSource.CONNECTING) {
+      status.textContent = 'Reconnecting…';
+      logLine('Connection ended · EventSource will reconnect');
+    } else {
+      status.textContent = 'Stream closed';
+    }
+  });
+  source.addEventListener('done', event => {
+    showProgress(event);
+    source.close();
+    status.textContent = 'Complete · stream closed';
+  });
+</script>
+</html>

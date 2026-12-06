@@ -1,0 +1,188 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/src/tools/router.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/tools/router.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/src/tools/router.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 3fdeda889fa356d1f2aed570e84f4eaea2dcb6862a6f66d976a8f47e8efa3642</p><pre><code><span id="L1"><a href="#L1">    1</a>  use crate::client_common::tools::ToolSpec;</span>
+<span id="L2"><a href="#L2">    2</a>  use crate::codex::Session;</span>
+<span id="L3"><a href="#L3">    3</a>  use crate::codex::TurnContext;</span>
+<span id="L4"><a href="#L4">    4</a>  use crate::function_tool::FunctionCallError;</span>
+<span id="L5"><a href="#L5">    5</a>  use crate::sandboxing::SandboxPermissions;</span>
+<span id="L6"><a href="#L6">    6</a>  use crate::tools::context::SharedTurnDiffTracker;</span>
+<span id="L7"><a href="#L7">    7</a>  use crate::tools::context::ToolInvocation;</span>
+<span id="L8"><a href="#L8">    8</a>  use crate::tools::context::ToolPayload;</span>
+<span id="L9"><a href="#L9">    9</a>  use crate::tools::registry::ConfiguredToolSpec;</span>
+<span id="L10"><a href="#L10">   10</a>  use crate::tools::registry::ToolRegistry;</span>
+<span id="L11"><a href="#L11">   11</a>  use crate::tools::spec::ToolsConfig;</span>
+<span id="L12"><a href="#L12">   12</a>  use crate::tools::spec::build_specs;</span>
+<span id="L13"><a href="#L13">   13</a>  use codex_protocol::models::LocalShellAction;</span>
+<span id="L14"><a href="#L14">   14</a>  use codex_protocol::models::ResponseInputItem;</span>
+<span id="L15"><a href="#L15">   15</a>  use codex_protocol::models::ResponseItem;</span>
+<span id="L16"><a href="#L16">   16</a>  use codex_protocol::models::ShellToolCallParams;</span>
+<span id="L17"><a href="#L17">   17</a>  use std::collections::HashMap;</span>
+<span id="L18"><a href="#L18">   18</a>  use std::sync::Arc;</span>
+<span id="L19"><a href="#L19">   19</a>  use tracing::instrument;</span>
+<span id="L20"><a href="#L20">   20</a>  </span>
+<span id="L21"><a href="#L21">   21</a>  #[derive(Clone, Debug)]</span>
+<span id="L22"><a href="#L22">   22</a>  pub struct ToolCall {</span>
+<span id="L23"><a href="#L23">   23</a>      pub tool_name: String,</span>
+<span id="L24"><a href="#L24">   24</a>      pub call_id: String,</span>
+<span id="L25"><a href="#L25">   25</a>      pub payload: ToolPayload,</span>
+<span id="L26"><a href="#L26">   26</a>  }</span>
+<span id="L27"><a href="#L27">   27</a>  </span>
+<span id="L28"><a href="#L28">   28</a>  pub struct ToolRouter {</span>
+<span id="L29"><a href="#L29">   29</a>      registry: ToolRegistry,</span>
+<span id="L30"><a href="#L30">   30</a>      specs: Vec&lt;ConfiguredToolSpec&gt;,</span>
+<span id="L31"><a href="#L31">   31</a>  }</span>
+<span id="L32"><a href="#L32">   32</a>  </span>
+<span id="L33"><a href="#L33">   33</a>  impl ToolRouter {</span>
+<span id="L34"><a href="#L34">   34</a>      pub fn from_config(</span>
+<span id="L35"><a href="#L35">   35</a>          config: &amp;ToolsConfig,</span>
+<span id="L36"><a href="#L36">   36</a>          mcp_tools: Option&lt;HashMap&lt;String, mcp_types::Tool&gt;&gt;,</span>
+<span id="L37"><a href="#L37">   37</a>      ) -&gt; Self {</span>
+<span id="L38"><a href="#L38">   38</a>          let builder = build_specs(config, mcp_tools);</span>
+<span id="L39"><a href="#L39">   39</a>          let (specs, registry) = builder.build();</span>
+<span id="L40"><a href="#L40">   40</a>  </span>
+<span id="L41"><a href="#L41">   41</a>          Self { registry, specs }</span>
+<span id="L42"><a href="#L42">   42</a>      }</span>
+<span id="L43"><a href="#L43">   43</a>  </span>
+<span id="L44"><a href="#L44">   44</a>      pub fn specs(&amp;self) -&gt; Vec&lt;ToolSpec&gt; {</span>
+<span id="L45"><a href="#L45">   45</a>          self.specs</span>
+<span id="L46"><a href="#L46">   46</a>              .iter()</span>
+<span id="L47"><a href="#L47">   47</a>              .map(|config| config.spec.clone())</span>
+<span id="L48"><a href="#L48">   48</a>              .collect()</span>
+<span id="L49"><a href="#L49">   49</a>      }</span>
+<span id="L50"><a href="#L50">   50</a>  </span>
+<span id="L51"><a href="#L51">   51</a>      pub fn tool_supports_parallel(&amp;self, tool_name: &amp;str) -&gt; bool {</span>
+<span id="L52"><a href="#L52">   52</a>          self.specs</span>
+<span id="L53"><a href="#L53">   53</a>              .iter()</span>
+<span id="L54"><a href="#L54">   54</a>              .filter(|config| config.supports_parallel_tool_calls)</span>
+<span id="L55"><a href="#L55">   55</a>              .any(|config| config.spec.name() == tool_name)</span>
+<span id="L56"><a href="#L56">   56</a>      }</span>
+<span id="L57"><a href="#L57">   57</a>  </span>
+<span id="L58"><a href="#L58">   58</a>      #[instrument(level = &quot;trace&quot;, skip_all, err)]</span>
+<span id="L59"><a href="#L59">   59</a>      pub async fn build_tool_call(</span>
+<span id="L60"><a href="#L60">   60</a>          session: &amp;Session,</span>
+<span id="L61"><a href="#L61">   61</a>          item: ResponseItem,</span>
+<span id="L62"><a href="#L62">   62</a>      ) -&gt; Result&lt;Option&lt;ToolCall&gt;, FunctionCallError&gt; {</span>
+<span id="L63"><a href="#L63">   63</a>          match item {</span>
+<span id="L64"><a href="#L64">   64</a>              ResponseItem::FunctionCall {</span>
+<span id="L65"><a href="#L65">   65</a>                  name,</span>
+<span id="L66"><a href="#L66">   66</a>                  arguments,</span>
+<span id="L67"><a href="#L67">   67</a>                  call_id,</span>
+<span id="L68"><a href="#L68">   68</a>                  ..</span>
+<span id="L69"><a href="#L69">   69</a>              } =&gt; {</span>
+<span id="L70"><a href="#L70">   70</a>                  if let Some((server, tool)) = session.parse_mcp_tool_name(&amp;name).await {</span>
+<span id="L71"><a href="#L71">   71</a>                      Ok(Some(ToolCall {</span>
+<span id="L72"><a href="#L72">   72</a>                          tool_name: name,</span>
+<span id="L73"><a href="#L73">   73</a>                          call_id,</span>
+<span id="L74"><a href="#L74">   74</a>                          payload: ToolPayload::Mcp {</span>
+<span id="L75"><a href="#L75">   75</a>                              server,</span>
+<span id="L76"><a href="#L76">   76</a>                              tool,</span>
+<span id="L77"><a href="#L77">   77</a>                              raw_arguments: arguments,</span>
+<span id="L78"><a href="#L78">   78</a>                          },</span>
+<span id="L79"><a href="#L79">   79</a>                      }))</span>
+<span id="L80"><a href="#L80">   80</a>                  } else {</span>
+<span id="L81"><a href="#L81">   81</a>                      Ok(Some(ToolCall {</span>
+<span id="L82"><a href="#L82">   82</a>                          tool_name: name,</span>
+<span id="L83"><a href="#L83">   83</a>                          call_id,</span>
+<span id="L84"><a href="#L84">   84</a>                          payload: ToolPayload::Function { arguments },</span>
+<span id="L85"><a href="#L85">   85</a>                      }))</span>
+<span id="L86"><a href="#L86">   86</a>                  }</span>
+<span id="L87"><a href="#L87">   87</a>              }</span>
+<span id="L88"><a href="#L88">   88</a>              ResponseItem::CustomToolCall {</span>
+<span id="L89"><a href="#L89">   89</a>                  name,</span>
+<span id="L90"><a href="#L90">   90</a>                  input,</span>
+<span id="L91"><a href="#L91">   91</a>                  call_id,</span>
+<span id="L92"><a href="#L92">   92</a>                  ..</span>
+<span id="L93"><a href="#L93">   93</a>              } =&gt; Ok(Some(ToolCall {</span>
+<span id="L94"><a href="#L94">   94</a>                  tool_name: name,</span>
+<span id="L95"><a href="#L95">   95</a>                  call_id,</span>
+<span id="L96"><a href="#L96">   96</a>                  payload: ToolPayload::Custom { input },</span>
+<span id="L97"><a href="#L97">   97</a>              })),</span>
+<span id="L98"><a href="#L98">   98</a>              ResponseItem::LocalShellCall {</span>
+<span id="L99"><a href="#L99">   99</a>                  id,</span>
+<span id="L100"><a href="#L100">  100</a>                  call_id,</span>
+<span id="L101"><a href="#L101">  101</a>                  action,</span>
+<span id="L102"><a href="#L102">  102</a>                  ..</span>
+<span id="L103"><a href="#L103">  103</a>              } =&gt; {</span>
+<span id="L104"><a href="#L104">  104</a>                  let call_id = call_id</span>
+<span id="L105"><a href="#L105">  105</a>                      .or(id)</span>
+<span id="L106"><a href="#L106">  106</a>                      .ok_or(FunctionCallError::MissingLocalShellCallId)?;</span>
+<span id="L107"><a href="#L107">  107</a>  </span>
+<span id="L108"><a href="#L108">  108</a>                  match action {</span>
+<span id="L109"><a href="#L109">  109</a>                      LocalShellAction::Exec(exec) =&gt; {</span>
+<span id="L110"><a href="#L110">  110</a>                          let params = ShellToolCallParams {</span>
+<span id="L111"><a href="#L111">  111</a>                              command: exec.command,</span>
+<span id="L112"><a href="#L112">  112</a>                              workdir: exec.working_directory,</span>
+<span id="L113"><a href="#L113">  113</a>                              timeout_ms: exec.timeout_ms,</span>
+<span id="L114"><a href="#L114">  114</a>                              sandbox_permissions: Some(SandboxPermissions::UseDefault),</span>
+<span id="L115"><a href="#L115">  115</a>                              justification: None,</span>
+<span id="L116"><a href="#L116">  116</a>                          };</span>
+<span id="L117"><a href="#L117">  117</a>                          Ok(Some(ToolCall {</span>
+<span id="L118"><a href="#L118">  118</a>                              tool_name: &quot;local_shell&quot;.to_string(),</span>
+<span id="L119"><a href="#L119">  119</a>                              call_id,</span>
+<span id="L120"><a href="#L120">  120</a>                              payload: ToolPayload::LocalShell { params },</span>
+<span id="L121"><a href="#L121">  121</a>                          }))</span>
+<span id="L122"><a href="#L122">  122</a>                      }</span>
+<span id="L123"><a href="#L123">  123</a>                  }</span>
+<span id="L124"><a href="#L124">  124</a>              }</span>
+<span id="L125"><a href="#L125">  125</a>              _ =&gt; Ok(None),</span>
+<span id="L126"><a href="#L126">  126</a>          }</span>
+<span id="L127"><a href="#L127">  127</a>      }</span>
+<span id="L128"><a href="#L128">  128</a>  </span>
+<span id="L129"><a href="#L129">  129</a>      #[instrument(level = &quot;trace&quot;, skip_all, err)]</span>
+<span id="L130"><a href="#L130">  130</a>      pub async fn dispatch_tool_call(</span>
+<span id="L131"><a href="#L131">  131</a>          &amp;self,</span>
+<span id="L132"><a href="#L132">  132</a>          session: Arc&lt;Session&gt;,</span>
+<span id="L133"><a href="#L133">  133</a>          turn: Arc&lt;TurnContext&gt;,</span>
+<span id="L134"><a href="#L134">  134</a>          tracker: SharedTurnDiffTracker,</span>
+<span id="L135"><a href="#L135">  135</a>          call: ToolCall,</span>
+<span id="L136"><a href="#L136">  136</a>      ) -&gt; Result&lt;ResponseInputItem, FunctionCallError&gt; {</span>
+<span id="L137"><a href="#L137">  137</a>          let ToolCall {</span>
+<span id="L138"><a href="#L138">  138</a>              tool_name,</span>
+<span id="L139"><a href="#L139">  139</a>              call_id,</span>
+<span id="L140"><a href="#L140">  140</a>              payload,</span>
+<span id="L141"><a href="#L141">  141</a>          } = call;</span>
+<span id="L142"><a href="#L142">  142</a>          let payload_outputs_custom = matches!(payload, ToolPayload::Custom { .. });</span>
+<span id="L143"><a href="#L143">  143</a>          let failure_call_id = call_id.clone();</span>
+<span id="L144"><a href="#L144">  144</a>  </span>
+<span id="L145"><a href="#L145">  145</a>          let invocation = ToolInvocation {</span>
+<span id="L146"><a href="#L146">  146</a>              session,</span>
+<span id="L147"><a href="#L147">  147</a>              turn,</span>
+<span id="L148"><a href="#L148">  148</a>              tracker,</span>
+<span id="L149"><a href="#L149">  149</a>              call_id,</span>
+<span id="L150"><a href="#L150">  150</a>              tool_name,</span>
+<span id="L151"><a href="#L151">  151</a>              payload,</span>
+<span id="L152"><a href="#L152">  152</a>          };</span>
+<span id="L153"><a href="#L153">  153</a>  </span>
+<span id="L154"><a href="#L154">  154</a>          match self.registry.dispatch(invocation).await {</span>
+<span id="L155"><a href="#L155">  155</a>              Ok(response) =&gt; Ok(response),</span>
+<span id="L156"><a href="#L156">  156</a>              Err(FunctionCallError::Fatal(message)) =&gt; Err(FunctionCallError::Fatal(message)),</span>
+<span id="L157"><a href="#L157">  157</a>              Err(err) =&gt; Ok(Self::failure_response(</span>
+<span id="L158"><a href="#L158">  158</a>                  failure_call_id,</span>
+<span id="L159"><a href="#L159">  159</a>                  payload_outputs_custom,</span>
+<span id="L160"><a href="#L160">  160</a>                  err,</span>
+<span id="L161"><a href="#L161">  161</a>              )),</span>
+<span id="L162"><a href="#L162">  162</a>          }</span>
+<span id="L163"><a href="#L163">  163</a>      }</span>
+<span id="L164"><a href="#L164">  164</a>  </span>
+<span id="L165"><a href="#L165">  165</a>      fn failure_response(</span>
+<span id="L166"><a href="#L166">  166</a>          call_id: String,</span>
+<span id="L167"><a href="#L167">  167</a>          payload_outputs_custom: bool,</span>
+<span id="L168"><a href="#L168">  168</a>          err: FunctionCallError,</span>
+<span id="L169"><a href="#L169">  169</a>      ) -&gt; ResponseInputItem {</span>
+<span id="L170"><a href="#L170">  170</a>          let message = err.to_string();</span>
+<span id="L171"><a href="#L171">  171</a>          if payload_outputs_custom {</span>
+<span id="L172"><a href="#L172">  172</a>              ResponseInputItem::CustomToolCallOutput {</span>
+<span id="L173"><a href="#L173">  173</a>                  call_id,</span>
+<span id="L174"><a href="#L174">  174</a>                  output: message,</span>
+<span id="L175"><a href="#L175">  175</a>              }</span>
+<span id="L176"><a href="#L176">  176</a>          } else {</span>
+<span id="L177"><a href="#L177">  177</a>              ResponseInputItem::FunctionCallOutput {</span>
+<span id="L178"><a href="#L178">  178</a>                  call_id,</span>
+<span id="L179"><a href="#L179">  179</a>                  output: codex_protocol::models::FunctionCallOutputPayload {</span>
+<span id="L180"><a href="#L180">  180</a>                      content: message,</span>
+<span id="L181"><a href="#L181">  181</a>                      success: Some(false),</span>
+<span id="L182"><a href="#L182">  182</a>                      ..Default::default()</span>
+<span id="L183"><a href="#L183">  183</a>                  },</span>
+<span id="L184"><a href="#L184">  184</a>              }</span>
+<span id="L185"><a href="#L185">  185</a>          }</span>
+<span id="L186"><a href="#L186">  186</a>      }</span>
+<span id="L187"><a href="#L187">  187</a>  }</span>
+<span id="L188"><a href="#L188">  188</a>  </span></code></pre></body></html>

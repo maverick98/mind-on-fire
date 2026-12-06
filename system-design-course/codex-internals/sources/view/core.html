@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/src/lib.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/lib.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/src/lib.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 80667d10e3abb4295a60117dc20cff5139a86b8224751948f59ac498eee7bbef</p><pre><code><span id="L1"><a href="#L1">    1</a>  //! Root of the `codex-core` library.</span>
+<span id="L2"><a href="#L2">    2</a>  </span>
+<span id="L3"><a href="#L3">    3</a>  // Prevent accidental direct writes to stdout/stderr in library code. All</span>
+<span id="L4"><a href="#L4">    4</a>  // user-visible output must go through the appropriate abstraction (e.g.,</span>
+<span id="L5"><a href="#L5">    5</a>  // the TUI or the tracing stack).</span>
+<span id="L6"><a href="#L6">    6</a>  #![deny(clippy::print_stdout, clippy::print_stderr)]</span>
+<span id="L7"><a href="#L7">    7</a>  </span>
+<span id="L8"><a href="#L8">    8</a>  pub mod api_bridge;</span>
+<span id="L9"><a href="#L9">    9</a>  mod apply_patch;</span>
+<span id="L10"><a href="#L10">   10</a>  pub mod auth;</span>
+<span id="L11"><a href="#L11">   11</a>  pub mod bash;</span>
+<span id="L12"><a href="#L12">   12</a>  mod client;</span>
+<span id="L13"><a href="#L13">   13</a>  mod client_common;</span>
+<span id="L14"><a href="#L14">   14</a>  pub mod codex;</span>
+<span id="L15"><a href="#L15">   15</a>  mod codex_thread;</span>
+<span id="L16"><a href="#L16">   16</a>  mod compact_remote;</span>
+<span id="L17"><a href="#L17">   17</a>  pub use codex_thread::CodexThread;</span>
+<span id="L18"><a href="#L18">   18</a>  mod agent;</span>
+<span id="L19"><a href="#L19">   19</a>  mod codex_delegate;</span>
+<span id="L20"><a href="#L20">   20</a>  mod command_safety;</span>
+<span id="L21"><a href="#L21">   21</a>  pub mod config;</span>
+<span id="L22"><a href="#L22">   22</a>  pub mod config_loader;</span>
+<span id="L23"><a href="#L23">   23</a>  mod context_manager;</span>
+<span id="L24"><a href="#L24">   24</a>  pub mod custom_prompts;</span>
+<span id="L25"><a href="#L25">   25</a>  pub mod env;</span>
+<span id="L26"><a href="#L26">   26</a>  mod environment_context;</span>
+<span id="L27"><a href="#L27">   27</a>  pub mod error;</span>
+<span id="L28"><a href="#L28">   28</a>  pub mod exec;</span>
+<span id="L29"><a href="#L29">   29</a>  pub mod exec_env;</span>
+<span id="L30"><a href="#L30">   30</a>  mod exec_policy;</span>
+<span id="L31"><a href="#L31">   31</a>  pub mod features;</span>
+<span id="L32"><a href="#L32">   32</a>  mod flags;</span>
+<span id="L33"><a href="#L33">   33</a>  pub mod git_info;</span>
+<span id="L34"><a href="#L34">   34</a>  pub mod landlock;</span>
+<span id="L35"><a href="#L35">   35</a>  pub mod mcp;</span>
+<span id="L36"><a href="#L36">   36</a>  mod mcp_connection_manager;</span>
+<span id="L37"><a href="#L37">   37</a>  pub mod models_manager;</span>
+<span id="L38"><a href="#L38">   38</a>  pub use mcp_connection_manager::MCP_SANDBOX_STATE_CAPABILITY;</span>
+<span id="L39"><a href="#L39">   39</a>  pub use mcp_connection_manager::MCP_SANDBOX_STATE_METHOD;</span>
+<span id="L40"><a href="#L40">   40</a>  pub use mcp_connection_manager::SandboxState;</span>
+<span id="L41"><a href="#L41">   41</a>  mod mcp_tool_call;</span>
+<span id="L42"><a href="#L42">   42</a>  mod message_history;</span>
+<span id="L43"><a href="#L43">   43</a>  mod model_provider_info;</span>
+<span id="L44"><a href="#L44">   44</a>  pub mod parse_command;</span>
+<span id="L45"><a href="#L45">   45</a>  pub mod path_utils;</span>
+<span id="L46"><a href="#L46">   46</a>  pub mod powershell;</span>
+<span id="L47"><a href="#L47">   47</a>  pub mod sandboxing;</span>
+<span id="L48"><a href="#L48">   48</a>  mod stream_events_utils;</span>
+<span id="L49"><a href="#L49">   49</a>  mod text_encoding;</span>
+<span id="L50"><a href="#L50">   50</a>  pub mod token_data;</span>
+<span id="L51"><a href="#L51">   51</a>  mod truncate;</span>
+<span id="L52"><a href="#L52">   52</a>  mod unified_exec;</span>
+<span id="L53"><a href="#L53">   53</a>  mod user_instructions;</span>
+<span id="L54"><a href="#L54">   54</a>  pub mod windows_sandbox;</span>
+<span id="L55"><a href="#L55">   55</a>  pub use model_provider_info::CHAT_WIRE_API_DEPRECATION_SUMMARY;</span>
+<span id="L56"><a href="#L56">   56</a>  pub use model_provider_info::DEFAULT_LMSTUDIO_PORT;</span>
+<span id="L57"><a href="#L57">   57</a>  pub use model_provider_info::DEFAULT_OLLAMA_PORT;</span>
+<span id="L58"><a href="#L58">   58</a>  pub use model_provider_info::LMSTUDIO_OSS_PROVIDER_ID;</span>
+<span id="L59"><a href="#L59">   59</a>  pub use model_provider_info::ModelProviderInfo;</span>
+<span id="L60"><a href="#L60">   60</a>  pub use model_provider_info::OLLAMA_CHAT_PROVIDER_ID;</span>
+<span id="L61"><a href="#L61">   61</a>  pub use model_provider_info::OLLAMA_OSS_PROVIDER_ID;</span>
+<span id="L62"><a href="#L62">   62</a>  pub use model_provider_info::WireApi;</span>
+<span id="L63"><a href="#L63">   63</a>  pub use model_provider_info::built_in_model_providers;</span>
+<span id="L64"><a href="#L64">   64</a>  pub use model_provider_info::create_oss_provider_with_base_url;</span>
+<span id="L65"><a href="#L65">   65</a>  mod event_mapping;</span>
+<span id="L66"><a href="#L66">   66</a>  pub mod review_format;</span>
+<span id="L67"><a href="#L67">   67</a>  pub mod review_prompts;</span>
+<span id="L68"><a href="#L68">   68</a>  mod thread_manager;</span>
+<span id="L69"><a href="#L69">   69</a>  pub use codex_protocol::protocol::InitialHistory;</span>
+<span id="L70"><a href="#L70">   70</a>  pub use thread_manager::NewThread;</span>
+<span id="L71"><a href="#L71">   71</a>  pub use thread_manager::ThreadManager;</span>
+<span id="L72"><a href="#L72">   72</a>  #[deprecated(note = &quot;use ThreadManager&quot;)]</span>
+<span id="L73"><a href="#L73">   73</a>  pub type ConversationManager = ThreadManager;</span>
+<span id="L74"><a href="#L74">   74</a>  #[deprecated(note = &quot;use NewThread&quot;)]</span>
+<span id="L75"><a href="#L75">   75</a>  pub type NewConversation = NewThread;</span>
+<span id="L76"><a href="#L76">   76</a>  #[deprecated(note = &quot;use CodexThread&quot;)]</span>
+<span id="L77"><a href="#L77">   77</a>  pub type CodexConversation = CodexThread;</span>
+<span id="L78"><a href="#L78">   78</a>  // Re-export common auth types for workspace consumers</span>
+<span id="L79"><a href="#L79">   79</a>  pub use auth::AuthManager;</span>
+<span id="L80"><a href="#L80">   80</a>  pub use auth::CodexAuth;</span>
+<span id="L81"><a href="#L81">   81</a>  pub mod default_client;</span>
+<span id="L82"><a href="#L82">   82</a>  pub mod project_doc;</span>
+<span id="L83"><a href="#L83">   83</a>  mod rollout;</span>
+<span id="L84"><a href="#L84">   84</a>  pub(crate) mod safety;</span>
+<span id="L85"><a href="#L85">   85</a>  pub mod seatbelt;</span>
+<span id="L86"><a href="#L86">   86</a>  pub mod shell;</span>
+<span id="L87"><a href="#L87">   87</a>  pub mod shell_snapshot;</span>
+<span id="L88"><a href="#L88">   88</a>  pub mod skills;</span>
+<span id="L89"><a href="#L89">   89</a>  pub mod spawn;</span>
+<span id="L90"><a href="#L90">   90</a>  pub mod terminal;</span>
+<span id="L91"><a href="#L91">   91</a>  mod tools;</span>
+<span id="L92"><a href="#L92">   92</a>  pub mod turn_diff_tracker;</span>
+<span id="L93"><a href="#L93">   93</a>  pub use rollout::ARCHIVED_SESSIONS_SUBDIR;</span>
+<span id="L94"><a href="#L94">   94</a>  pub use rollout::INTERACTIVE_SESSION_SOURCES;</span>
+<span id="L95"><a href="#L95">   95</a>  pub use rollout::RolloutRecorder;</span>
+<span id="L96"><a href="#L96">   96</a>  pub use rollout::SESSIONS_SUBDIR;</span>
+<span id="L97"><a href="#L97">   97</a>  pub use rollout::SessionMeta;</span>
+<span id="L98"><a href="#L98">   98</a>  #[deprecated(note = &quot;use find_thread_path_by_id_str&quot;)]</span>
+<span id="L99"><a href="#L99">   99</a>  pub use rollout::find_conversation_path_by_id_str;</span>
+<span id="L100"><a href="#L100">  100</a>  pub use rollout::find_thread_path_by_id_str;</span>
+<span id="L101"><a href="#L101">  101</a>  pub use rollout::list::Cursor;</span>
+<span id="L102"><a href="#L102">  102</a>  pub use rollout::list::ThreadItem;</span>
+<span id="L103"><a href="#L103">  103</a>  pub use rollout::list::ThreadsPage;</span>
+<span id="L104"><a href="#L104">  104</a>  pub use rollout::list::parse_cursor;</span>
+<span id="L105"><a href="#L105">  105</a>  pub use rollout::list::read_head_for_summary;</span>
+<span id="L106"><a href="#L106">  106</a>  mod function_tool;</span>
+<span id="L107"><a href="#L107">  107</a>  mod state;</span>
+<span id="L108"><a href="#L108">  108</a>  mod tasks;</span>
+<span id="L109"><a href="#L109">  109</a>  mod user_notification;</span>
+<span id="L110"><a href="#L110">  110</a>  mod user_shell_command;</span>
+<span id="L111"><a href="#L111">  111</a>  pub mod util;</span>
+<span id="L112"><a href="#L112">  112</a>  </span>
+<span id="L113"><a href="#L113">  113</a>  pub use apply_patch::CODEX_APPLY_PATCH_ARG1;</span>
+<span id="L114"><a href="#L114">  114</a>  pub use client::WEB_SEARCH_ELIGIBLE_HEADER;</span>
+<span id="L115"><a href="#L115">  115</a>  pub use command_safety::is_dangerous_command;</span>
+<span id="L116"><a href="#L116">  116</a>  pub use command_safety::is_safe_command;</span>
+<span id="L117"><a href="#L117">  117</a>  pub use exec_policy::ExecPolicyError;</span>
+<span id="L118"><a href="#L118">  118</a>  pub use exec_policy::check_execpolicy_for_warnings;</span>
+<span id="L119"><a href="#L119">  119</a>  pub use exec_policy::load_exec_policy;</span>
+<span id="L120"><a href="#L120">  120</a>  pub use safety::get_platform_sandbox;</span>
+<span id="L121"><a href="#L121">  121</a>  pub use safety::is_windows_elevated_sandbox_enabled;</span>
+<span id="L122"><a href="#L122">  122</a>  pub use safety::set_windows_elevated_sandbox_enabled;</span>
+<span id="L123"><a href="#L123">  123</a>  pub use safety::set_windows_sandbox_enabled;</span>
+<span id="L124"><a href="#L124">  124</a>  // Re-export the protocol types from the standalone `codex-protocol` crate so existing</span>
+<span id="L125"><a href="#L125">  125</a>  // `codex_core::protocol::...` references continue to work across the workspace.</span>
+<span id="L126"><a href="#L126">  126</a>  pub use codex_protocol::protocol;</span>
+<span id="L127"><a href="#L127">  127</a>  // Re-export protocol config enums to ensure call sites can use the same types</span>
+<span id="L128"><a href="#L128">  128</a>  // as those in the protocol crate when constructing protocol messages.</span>
+<span id="L129"><a href="#L129">  129</a>  pub use codex_protocol::config_types as protocol_config_types;</span>
+<span id="L130"><a href="#L130">  130</a>  </span>
+<span id="L131"><a href="#L131">  131</a>  pub use client::ModelClient;</span>
+<span id="L132"><a href="#L132">  132</a>  pub use client::ModelClientSession;</span>
+<span id="L133"><a href="#L133">  133</a>  pub use client_common::Prompt;</span>
+<span id="L134"><a href="#L134">  134</a>  pub use client_common::REVIEW_PROMPT;</span>
+<span id="L135"><a href="#L135">  135</a>  pub use client_common::ResponseEvent;</span>
+<span id="L136"><a href="#L136">  136</a>  pub use client_common::ResponseStream;</span>
+<span id="L137"><a href="#L137">  137</a>  pub use codex_protocol::models::ContentItem;</span>
+<span id="L138"><a href="#L138">  138</a>  pub use codex_protocol::models::LocalShellAction;</span>
+<span id="L139"><a href="#L139">  139</a>  pub use codex_protocol::models::LocalShellExecAction;</span>
+<span id="L140"><a href="#L140">  140</a>  pub use codex_protocol::models::LocalShellStatus;</span>
+<span id="L141"><a href="#L141">  141</a>  pub use codex_protocol::models::ResponseItem;</span>
+<span id="L142"><a href="#L142">  142</a>  pub use compact::content_items_to_text;</span>
+<span id="L143"><a href="#L143">  143</a>  pub use event_mapping::parse_turn_item;</span>
+<span id="L144"><a href="#L144">  144</a>  pub mod compact;</span>
+<span id="L145"><a href="#L145">  145</a>  pub mod otel_init;</span>
+<span id="L146"><a href="#L146">  146</a>  </span></code></pre></body></html>

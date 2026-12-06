@@ -1,0 +1,12 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url);
+const {chromium}=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage({viewport:{width:1365,height:960}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto('http://127.0.0.1:8791/day-32/lesson.html');await page.waitForFunction(()=>document.querySelectorAll('mjx-container').length>=2);
+ const shape=await page.locator('#attention-matrix').evaluate(el=>({view:el.viewBox.baseVal.width,rendered:el.getBoundingClientRect().width}));assert(Math.abs(shape.view-shape.rendered)<2);assert.equal(shape.view,450);
+ await page.locator('.model-mechanism').screenshot({path:path.join(root,'validation/attention-model.png')});
+ await page.goto('http://127.0.0.1:8791/model-atlas.html');await page.locator('#deployment-mode').selectOption('cloud');await page.locator('#deployment-step').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(root,'validation/inference-atlas.png'),fullPage:true});
+ await page.setViewportSize({width:320,height:850});await page.goto('http://127.0.0.1:8791/day-32/lesson.html');await page.waitForFunction(()=>document.querySelectorAll('mjx-container').length>=2);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));const mobile=await page.locator('#attention-matrix').evaluate(el=>({view:el.viewBox.baseVal.width,rendered:el.getBoundingClientRect().width}));assert(Math.abs(mobile.view-mobile.rendered)<2);assert.deepEqual(errors,[]);
+ fs.writeFileSync(path.join(root,'validation/model-visual-report.json'),JSON.stringify({status:'passed',desktopAttention:shape,mobileAttention:mobile,checks:['SVG coordinate width matches rendered width; labels are not shrunk by a mismatched viewBox','causal attention and deployment atlas screenshots refreshed','320-pixel attention page has no horizontal overflow'],errors},null,2));console.log('PASS: attention SVG scale and mobile layout; refreshed atlas and attention screenshots.');
+}finally{await browser.close();}

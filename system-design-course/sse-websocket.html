@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSE and WebSocket · Protocol lab</title>
+  <link rel="stylesheet" href="course.css">
+<script defer src="course-tutor.js"></script></head>
+<body>
+<header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Curioverse</a><a href="index.html#lesson-15">Return to lecture 15</a></div></header>
+<main class="frame">
+  <h1>Server-Sent Events and WebSocket</h1>
+  <p>A progress panel receives updates from a backend. A collaborative editor also sends operations upstream throughout the session. Follow each message from browser API to wire format, then recover after a disconnect.</p>
+  <p><a href="index.html#realtime-interview">Adaptive interview practice</a> · <a href="index.html#realtime-interview-design">Design interviews</a></p>
+
+  <section class="panel" id="http-exchange"><h2>1. Follow the HTTP exchange</h2>
+    <p>Ordinary polling repeats a request. Long polling holds a request until an update or timeout, then starts another request. SSE holds an HTTP response open and writes a series of events to it. WebSocket begins with a handshake and carries application messages independently in both directions.</p>
+    <p>HTTP/1.1 connection reuse concerns the underlying socket. An SSE response is itself still active. HTTP/2 can have multiple logical streams on one connection, so account for sockets and streams independently. <a href="https://www.rfc-editor.org/rfc/rfc9113.html">HTTP/2 standard</a></p>
+  </section>
+
+  <section class="panel" id="sse-framing"><h2>2. Parse an SSE stream</h2>
+    <p>The browser requests an event response. The example shows the decoded response body, after HTTP transfer framing. Preserve parser state across reads because reads and events have different boundaries.</p>
+    <pre><code>GET /jobs/42/events HTTP/1.1
+Host: example.com
+Accept: text/event-stream
+
+HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-cache
+
+retry: 3000
+
+id: 101
+event: progress
+data: {"percent":40}
+
+: heartbeat
+
+id: 102
+event: progress
+data: {"percent":80}
+
+id: 103
+event: done
+data: {"percent":100}
+
+</code></pre>
+    <p>A blank line ends an event block. Multiple <code>data:</code> lines are joined with newlines. The default event type is <code>message</code>. Comments can pass through the network without dispatching an application event. Native EventSource parses UTF-8, tracks the last event ID, and attempts eligible reconnects. Call <code>close()</code> on terminal application events. HTTP 204 can tell EventSource to stop reconnecting. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html">WHATWG SSE standard</a></p>
+    <pre><code>const source = new EventSource("/jobs/42/events");
+source.addEventListener("progress", (event) =&gt; {
+  console.log(event.lastEventId, JSON.parse(event.data));
+});
+source.addEventListener("done", (event) =&gt; {
+  console.log(JSON.parse(event.data));
+  source.close();
+});</code></pre>
+  </section>
+
+  <section class="panel" id="replay"><h2>3. Resume safely</h2>
+    <p>If the browser reconnects with <code>Last-Event-ID: 102</code>, read the durable per-job log strictly after 102. A log that can read history and then tail the same sequence avoids a race between the final historical read and live subscription. An independent pub/sub design must buffer live events while it catches up and merge them by sequence.</p>
+    <p>A reload creates a new EventSource. Persist an application cursor if recovery must survive reload. Use event IDs or state versions for safe reapplication. If history before cursor 102 has expired, fetch a new snapshot with a matching revision and continue from that revision. A browser-tracked cursor cannot confirm a durable application effect.</p>
+    <ol>
+      <li>Gateway A streams through 102. Before A shuts down, the job writes 103.</li>
+      <li>The load balancer sends the reconnect to gateway B. B verifies the caller and reads after 102.</li>
+      <li>Event 104 is written during replay. B’s tail catches it after 103 without a gap.</li>
+      <li>If the system can repeat a delivery, the client applies only versions newer than the version it already rendered.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="websocket"><h2>4. Open and use a WebSocket</h2>
+    <pre><code>GET /ws HTTP/1.1
+Host: example.com
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+Origin: https://example.com
+
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</code></pre>
+    <p>The response accepts this HTTP/1.1 opening handshake. HTTP/2 and HTTP/3 can bootstrap WebSocket with extended CONNECT on supported paths. A WebSocket message can span multiple frames. Opcodes distinguish continuation, text, binary, close, Ping, and Pong. Clients mask outbound frames. TLS through <code>wss://</code> supplies confidentiality. Browsers handle protocol Pong below the JavaScript API. <a href="https://www.rfc-editor.org/rfc/rfc6455.html">RFC 6455</a>, <a href="https://www.rfc-editor.org/rfc/rfc8441.html">RFC 8441</a>, <a href="https://www.rfc-editor.org/rfc/rfc9220.html">RFC 9220</a>, <a href="https://websockets.spec.whatwg.org/">Browser API</a></p>
+    <pre><code>const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+const socket = new WebSocket(scheme + "//" + location.host + "/ws");
+socket.onopen = () =&gt; socket.send("hello");
+socket.onmessage = (event) =&gt; console.log(event.data);
+socket.onclose = (event) =&gt; console.log(event.code);</code></pre>
+    <p>Choose the application subprotocol explicitly. An edit can carry <code>requestId</code>, document ID, base version, and operation. A server records the ID with the committed outcome so a lost reply can be retried safely. A reconnect can send a new subscribe message with the last applied document version. Use capped exponential backoff with jitter and authorize the new subscription.</p>
+  </section>
+
+  <section class="panel" id="java"><h2>5. Run both endpoints in Java</h2>
+    <p>In a Spring Boot application with <code>spring-boot-starter-webflux</code>, place this class in the application package or a scanned subpackage. The SSE endpoint generates five timed updates and the socket echoes text. The lab endpoints demonstrate framing and lifecycle. The replay design in section 3 needs persistent event history. <a href="https://docs.spring.io/spring-framework/reference/web/webflux-websocket.html">Spring WebFlux WebSocket reference</a></p>
+    <pre><code>import java.time.Duration;
+import java.util.Map;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.handler.SimpleUrlHandlerMapping;
+import org.springframework.web.reactive.socket.WebSocketHandler;
+import org.springframework.web.reactive.socket.server.support.WebSocketHandlerAdapter;
+import reactor.core.publisher.Flux;
+
+@RestController
+class ProgressController {
+    record Progress(int percent) {}
+
+    @GetMapping(value = "/jobs/42/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    Flux&lt;ServerSentEvent&lt;Progress&gt;&gt; progress() {
+        return Flux.range(1, 5)
+                .delayElements(Duration.ofSeconds(1))
+                .map(step -&gt; ServerSentEvent.builder(new Progress(step * 20))
+                        .id(Integer.toString(step))
+                        .event(step == 5 ? "done" : "progress")
+                        .build());
+    }
+}
+
+@Configuration
+class SocketConfig {
+    @Bean
+    SimpleUrlHandlerMapping socketMapping() {
+        WebSocketHandler echo = session -&gt; session.send(
+                session.receive().map(message -&gt; session.textMessage(
+                        "Echo: " + message.getPayloadAsText())));
+        return new SimpleUrlHandlerMapping(Map.of("/ws", echo), -1);
+    }
+
+    @Bean
+    WebSocketHandlerAdapter socketAdapter() {
+        return new WebSocketHandlerAdapter();
+    }
+}</code></pre>
+    <ol>
+      <li>Run <code>curl -N -i http://localhost:8080/jobs/42/events</code>. Observe four progress blocks and one terminal event, about a second apart.</li>
+      <li>From a browser page on the Spring application’s origin, run each JavaScript example above. Inspect the event stream and the WebSocket messages in your network tools.</li>
+      <li>Disconnect before the terminal SSE event. The demo starts again. Describe what both endpoints would store and send to recover the original stream across gateway restarts.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="operations"><h2>6. Size and operate the connection tier</h2>
+    <div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Estimate for 100,000 streams</th></tr></thead>
+    <tbody>
+      <tr><td>Incremental memory at 32 KiB per stream</td><td>3.05 GiB</td></tr>
+      <tr><td>Two 400-byte events per second per stream</td><td>200,000 deliveries/s and 640 Mb/s payload egress</td></tr>
+      <tr><td>Heartbeat every 30 seconds</td><td>About 3,333 sends/s when staggered</td></tr>
+      <tr><td>Reconnection over 20 seconds</td><td>5,000 reconnects/s on average</td></tr>
+    </tbody></table></div>
+    <p>Measure socket, TLS, application state, and queued bytes separately. One slow reader offered 1,000 messages/s and draining 100 messages/s at 500 bytes per message adds 450 KB/s to its queue. It fills a 256 KiB cap in about 0.58 seconds. Coalesce stale progress messages. Disconnect and resume ordered durable traffic. Apply both per-client and fleet-wide bounds.</p>
+    <p>Test through the actual load balancer. Check flush and buffering, time to first event, idle and maximum-duration limits, slow readers, reconnect surges, and a gateway restart. TLS, browser Origin validation on WebSocket, and topic authorization belong in the connection design. Native EventSource and browser WebSocket offer no arbitrary request-header option. An HTTP <code>fetch</code> that streams SSE framing lets you send a POST or bearer header and implement parsing and resume in your application.</p>
+    <p>In an AI text stream, the user typically sends a prompt once and receives output deltas. A POST with a streamed response or a POST followed by an EventSource GET both fit that direction of data flow. The public OpenAI Responses API exposes typed SSE events including output deltas and completion. <a href="https://developers.openai.com/api/docs/guides/streaming-responses">OpenAI API streaming guide</a></p>
+  </section>
+  <nav class="lesson-nav" aria-label="Course navigation"><a href="index.html#lesson-15">Return to model and assessment</a><a href="index.html#lesson-16">Next lecture · Chat</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/app-server/README.md</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/app-server/README.md">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/app-server/README.md</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 9dd65a81f2359873daf66126c1e2dd275832fc15833c72b990c1bb48e225b869</p><pre><code><span id="L1"><a href="#L1">    1</a>  # codex-app-server</span>
+<span id="L2"><a href="#L2">    2</a>  </span>
+<span id="L3"><a href="#L3">    3</a>  `codex app-server` is the interface Codex uses to power rich interfaces such as the [Codex VS Code extension](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt).</span>
+<span id="L4"><a href="#L4">    4</a>  </span>
+<span id="L5"><a href="#L5">    5</a>  ## Table of Contents</span>
+<span id="L6"><a href="#L6">    6</a>  </span>
+<span id="L7"><a href="#L7">    7</a>  - [Protocol](#protocol)</span>
+<span id="L8"><a href="#L8">    8</a>  - [Message Schema](#message-schema)</span>
+<span id="L9"><a href="#L9">    9</a>  - [Core Primitives](#core-primitives)</span>
+<span id="L10"><a href="#L10">   10</a>  - [Lifecycle Overview](#lifecycle-overview)</span>
+<span id="L11"><a href="#L11">   11</a>  - [Initialization](#initialization)</span>
+<span id="L12"><a href="#L12">   12</a>  - [API Overview](#api-overview)</span>
+<span id="L13"><a href="#L13">   13</a>  - [Events](#events)</span>
+<span id="L14"><a href="#L14">   14</a>  - [Approvals](#approvals)</span>
+<span id="L15"><a href="#L15">   15</a>  - [Skills](#skills)</span>
+<span id="L16"><a href="#L16">   16</a>  - [Auth endpoints](#auth-endpoints)</span>
+<span id="L17"><a href="#L17">   17</a>  </span>
+<span id="L18"><a href="#L18">   18</a>  ## Protocol</span>
+<span id="L19"><a href="#L19">   19</a>  </span>
+<span id="L20"><a href="#L20">   20</a>  Similar to [MCP](https://modelcontextprotocol.io/), `codex app-server` supports bidirectional communication, streaming JSONL over stdio. The protocol is JSON-RPC 2.0, though the `&quot;jsonrpc&quot;:&quot;2.0&quot;` header is omitted.</span>
+<span id="L21"><a href="#L21">   21</a>  </span>
+<span id="L22"><a href="#L22">   22</a>  ## Message Schema</span>
+<span id="L23"><a href="#L23">   23</a>  </span>
+<span id="L24"><a href="#L24">   24</a>  Currently, you can dump a TypeScript version of the schema using `codex app-server generate-ts`, or a JSON Schema bundle via `codex app-server generate-json-schema`. Each output is specific to the version of Codex you used to run the command, so the generated artifacts are guaranteed to match that version.</span>
+<span id="L25"><a href="#L25">   25</a>  </span>
+<span id="L26"><a href="#L26">   26</a>  ```</span>
+<span id="L27"><a href="#L27">   27</a>  codex app-server generate-ts --out DIR</span>
+<span id="L28"><a href="#L28">   28</a>  codex app-server generate-json-schema --out DIR</span>
+<span id="L29"><a href="#L29">   29</a>  ```</span>
+<span id="L30"><a href="#L30">   30</a>  </span>
+<span id="L31"><a href="#L31">   31</a>  ## Core Primitives</span>
+<span id="L32"><a href="#L32">   32</a>  </span>
+<span id="L33"><a href="#L33">   33</a>  The API exposes three top level primitives representing an interaction between a user and Codex:</span>
+<span id="L34"><a href="#L34">   34</a>  </span>
+<span id="L35"><a href="#L35">   35</a>  - **Thread**: A conversation between a user and the Codex agent. Each thread contains multiple turns.</span>
+<span id="L36"><a href="#L36">   36</a>  - **Turn**: One turn of the conversation, typically starting with a user message and finishing with an agent message. Each turn contains multiple items.</span>
+<span id="L37"><a href="#L37">   37</a>  - **Item**: Represents user inputs and agent outputs as part of the turn, persisted and used as the context for future conversations. Example items include user message, agent reasoning, agent message, shell command, file edit, etc.</span>
+<span id="L38"><a href="#L38">   38</a>  </span>
+<span id="L39"><a href="#L39">   39</a>  Use the thread APIs to create, list, or archive conversations. Drive a conversation with turn APIs and stream progress via turn notifications.</span>
+<span id="L40"><a href="#L40">   40</a>  </span>
+<span id="L41"><a href="#L41">   41</a>  ## Lifecycle Overview</span>
+<span id="L42"><a href="#L42">   42</a>  </span>
+<span id="L43"><a href="#L43">   43</a>  - Initialize once: Immediately after launching the codex app-server process, send an `initialize` request with your client metadata, then emit an `initialized` notification. Any other request before this handshake gets rejected.</span>
+<span id="L44"><a href="#L44">   44</a>  - Start (or resume) a thread: Call `thread/start` to open a fresh conversation. The response returns the thread object and you’ll also get a `thread/started` notification. If you’re continuing an existing conversation, call `thread/resume` with its ID instead. If you want to branch from an existing conversation, call `thread/fork` to create a new thread id with copied history.</span>
+<span id="L45"><a href="#L45">   45</a>  - Begin a turn: To send user input, call `turn/start` with the target `threadId` and the user's input. Optional fields let you override model, cwd, sandbox policy, etc. This immediately returns the new turn object and triggers a `turn/started` notification.</span>
+<span id="L46"><a href="#L46">   46</a>  - Stream events: After `turn/start`, keep reading JSON-RPC notifications on stdout. You’ll see `item/started`, `item/completed`, deltas like `item/agentMessage/delta`, tool progress, etc. These represent streaming model output plus any side effects (commands, tool calls, reasoning notes).</span>
+<span id="L47"><a href="#L47">   47</a>  - Finish the turn: When the model is done (or the turn is interrupted via making the `turn/interrupt` call), the server sends `turn/completed` with the final turn state and token usage.</span>
+<span id="L48"><a href="#L48">   48</a>  </span>
+<span id="L49"><a href="#L49">   49</a>  ## Initialization</span>
+<span id="L50"><a href="#L50">   50</a>  </span>
+<span id="L51"><a href="#L51">   51</a>  Clients must send a single `initialize` request before invoking any other method, then acknowledge with an `initialized` notification. The server returns the user agent string it will present to upstream services; subsequent requests issued before initialization receive a `&quot;Not initialized&quot;` error, and repeated `initialize` calls receive an `&quot;Already initialized&quot;` error.</span>
+<span id="L52"><a href="#L52">   52</a>  </span>
+<span id="L53"><a href="#L53">   53</a>  Applications building on top of `codex app-server` should identify themselves via the `clientInfo` parameter.</span>
+<span id="L54"><a href="#L54">   54</a>  </span>
+<span id="L55"><a href="#L55">   55</a>  **Important**: `clientInfo.name` is used to identify the client for the OpenAI Compliance Logs Platform. If</span>
+<span id="L56"><a href="#L56">   56</a>  you are developing a new Codex integration that is intended for enterprise use, please contact us to get it</span>
+<span id="L57"><a href="#L57">   57</a>  added to a known clients list. For more context: https://chatgpt.com/admin/api-reference#tag/Logs:-Codex</span>
+<span id="L58"><a href="#L58">   58</a>  </span>
+<span id="L59"><a href="#L59">   59</a>  Example (from OpenAI's official VSCode extension):</span>
+<span id="L60"><a href="#L60">   60</a>  </span>
+<span id="L61"><a href="#L61">   61</a>  ```json</span>
+<span id="L62"><a href="#L62">   62</a>  {</span>
+<span id="L63"><a href="#L63">   63</a>    &quot;method&quot;: &quot;initialize&quot;,</span>
+<span id="L64"><a href="#L64">   64</a>    &quot;id&quot;: 0,</span>
+<span id="L65"><a href="#L65">   65</a>    &quot;params&quot;: {</span>
+<span id="L66"><a href="#L66">   66</a>      &quot;clientInfo&quot;: {</span>
+<span id="L67"><a href="#L67">   67</a>        &quot;name&quot;: &quot;codex_vscode&quot;,</span>
+<span id="L68"><a href="#L68">   68</a>        &quot;title&quot;: &quot;Codex VS Code Extension&quot;,</span>
+<span id="L69"><a href="#L69">   69</a>        &quot;version&quot;: &quot;0.1.0&quot;</span>
+<span id="L70"><a href="#L70">   70</a>      }</span>
+<span id="L71"><a href="#L71">   71</a>    }</span>
+<span id="L72"><a href="#L72">   72</a>  }</span>
+<span id="L73"><a href="#L73">   73</a>  ```</span>
+<span id="L74"><a href="#L74">   74</a>  </span>
+<span id="L75"><a href="#L75">   75</a>  ## API Overview</span>
+<span id="L76"><a href="#L76">   76</a>  </span>
+<span id="L77"><a href="#L77">   77</a>  - `thread/start` — create a new thread; emits `thread/started` and auto-subscribes you to turn/item events for that thread.</span>
+<span id="L78"><a href="#L78">   78</a>  - `thread/resume` — reopen an existing thread by id so subsequent `turn/start` calls append to it.</span>
+<span id="L79"><a href="#L79">   79</a>  - `thread/fork` — fork an existing thread into a new thread id by copying the stored history; emits `thread/started` and auto-subscribes you to turn/item events for the new thread.</span>
+<span id="L80"><a href="#L80">   80</a>  - `thread/list` — page through stored rollouts; supports cursor-based pagination and optional `modelProviders` filtering.</span>
+<span id="L81"><a href="#L81">   81</a>  - `thread/loaded/list` — list the thread ids currently loaded in memory.</span>
+<span id="L82"><a href="#L82">   82</a>  - `thread/archive` — move a thread’s rollout file into the archived directory; returns `{}` on success.</span>
+<span id="L83"><a href="#L83">   83</a>  - `thread/rollback` — drop the last N turns from the agent’s in-memory context and persist a rollback marker in the rollout so future resumes see the pruned history; returns the updated `thread` (with `turns` populated) on success.</span>
+<span id="L84"><a href="#L84">   84</a>  - `turn/start` — add user input to a thread and begin Codex generation; responds with the initial `turn` object and streams `turn/started`, `item/*`, and `turn/completed` notifications.</span>
+<span id="L85"><a href="#L85">   85</a>  - `turn/interrupt` — request cancellation of an in-flight turn by `(thread_id, turn_id)`; success is an empty `{}` response and the turn finishes with `status: &quot;interrupted&quot;`.</span>
+<span id="L86"><a href="#L86">   86</a>  - `review/start` — kick off Codex’s automated reviewer for a thread; responds like `turn/start` and emits `item/started`/`item/completed` notifications with `enteredReviewMode` and `exitedReviewMode` items, plus a final assistant `agentMessage` containing the review.</span>
+<span id="L87"><a href="#L87">   87</a>  - `command/exec` — run a single command under the server sandbox without starting a thread/turn (handy for utilities and validation).</span>
+<span id="L88"><a href="#L88">   88</a>  - `model/list` — list available models (with reasoning effort options).</span>
+<span id="L89"><a href="#L89">   89</a>  - `skills/list` — list skills for one or more `cwd` values (optional `forceReload`).</span>
+<span id="L90"><a href="#L90">   90</a>  - `mcpServer/oauth/login` — start an OAuth login for a configured MCP server; returns an `authorization_url` and later emits `mcpServer/oauthLogin/completed` once the browser flow finishes.</span>
+<span id="L91"><a href="#L91">   91</a>  - `config/mcpServer/reload` — reload MCP server config from disk and queue a refresh for loaded threads (applied on each thread's next active turn); returns `{}`. Use this after editing `config.toml` without restarting the server.</span>
+<span id="L92"><a href="#L92">   92</a>  - `mcpServerStatus/list` — enumerate configured MCP servers with their tools, resources, resource templates, and auth status; supports cursor+limit pagination.</span>
+<span id="L93"><a href="#L93">   93</a>  - `feedback/upload` — submit a feedback report (classification + optional reason/logs and conversation_id); returns the tracking thread id.</span>
+<span id="L94"><a href="#L94">   94</a>  - `command/exec` — run a single command under the server sandbox without starting a thread/turn (handy for utilities and validation).</span>
+<span id="L95"><a href="#L95">   95</a>  - `config/read` — fetch the effective config on disk after resolving config layering.</span>
+<span id="L96"><a href="#L96">   96</a>  - `config/value/write` — write a single config key/value to the user's config.toml on disk.</span>
+<span id="L97"><a href="#L97">   97</a>  - `config/batchWrite` — apply multiple config edits atomically to the user's config.toml on disk.</span>
+<span id="L98"><a href="#L98">   98</a>  - `configRequirements/read` — fetch the loaded requirements allow-lists from `requirements.toml` and/or MDM (or `null` if none are configured).</span>
+<span id="L99"><a href="#L99">   99</a>  </span>
+<span id="L100"><a href="#L100">  100</a>  ### Example: Start or resume a thread</span>
+<span id="L101"><a href="#L101">  101</a>  </span>
+<span id="L102"><a href="#L102">  102</a>  Start a fresh thread when you need a new Codex conversation.</span>
+<span id="L103"><a href="#L103">  103</a>  </span>
+<span id="L104"><a href="#L104">  104</a>  ```json</span>
+<span id="L105"><a href="#L105">  105</a>  { &quot;method&quot;: &quot;thread/start&quot;, &quot;id&quot;: 10, &quot;params&quot;: {</span>
+<span id="L106"><a href="#L106">  106</a>      // Optionally set config settings. If not specified, will use the user's</span>
+<span id="L107"><a href="#L107">  107</a>      // current config settings.</span>
+<span id="L108"><a href="#L108">  108</a>      &quot;model&quot;: &quot;gpt-5.1-codex&quot;,</span>
+<span id="L109"><a href="#L109">  109</a>      &quot;cwd&quot;: &quot;/Users/me/project&quot;,</span>
+<span id="L110"><a href="#L110">  110</a>      &quot;approvalPolicy&quot;: &quot;never&quot;,</span>
+<span id="L111"><a href="#L111">  111</a>      &quot;sandbox&quot;: &quot;workspaceWrite&quot;,</span>
+<span id="L112"><a href="#L112">  112</a>  } }</span>
+<span id="L113"><a href="#L113">  113</a>  { &quot;id&quot;: 10, &quot;result&quot;: {</span>
+<span id="L114"><a href="#L114">  114</a>      &quot;thread&quot;: {</span>
+<span id="L115"><a href="#L115">  115</a>          &quot;id&quot;: &quot;thr_123&quot;,</span>
+<span id="L116"><a href="#L116">  116</a>          &quot;preview&quot;: &quot;&quot;,</span>
+<span id="L117"><a href="#L117">  117</a>          &quot;modelProvider&quot;: &quot;openai&quot;,</span>
+<span id="L118"><a href="#L118">  118</a>          &quot;createdAt&quot;: 1730910000</span>
+<span id="L119"><a href="#L119">  119</a>      }</span>
+<span id="L120"><a href="#L120">  120</a>  } }</span>
+<span id="L121"><a href="#L121">  121</a>  { &quot;method&quot;: &quot;thread/started&quot;, &quot;params&quot;: { &quot;thread&quot;: { … } } }</span>
+<span id="L122"><a href="#L122">  122</a>  ```</span>
+<span id="L123"><a href="#L123">  123</a>  </span>
+<span id="L124"><a href="#L124">  124</a>  To continue a stored session, call `thread/resume` with the `thread.id` you previously recorded. The response shape matches `thread/start`, and no additional notifications are emitted:</span>
+<span id="L125"><a href="#L125">  125</a>  </span>
+<span id="L126"><a href="#L126">  126</a>  ```json</span>
+<span id="L127"><a href="#L127">  127</a>  { &quot;method&quot;: &quot;thread/resume&quot;, &quot;id&quot;: 11, &quot;params&quot;: { &quot;threadId&quot;: &quot;thr_123&quot; } }</span>
+<span id="L128"><a href="#L128">  128</a>  { &quot;id&quot;: 11, &quot;result&quot;: { &quot;thread&quot;: { &quot;id&quot;: &quot;thr_123&quot;, … } } }</span>
+<span id="L129"><a href="#L129">  129</a>  ```</span>
+<span id="L130"><a href="#L130">  130</a>  </span>
+<span id="L131"><a href="#L131">  131</a>  To branch from a stored session, call `thread/fork` with the `thread.id`. This creates a new thread id and emits a `thread/started` notification for it:</span>
+<span id="L132"><a href="#L132">  132</a>  </span>
+<span id="L133"><a href="#L133">  133</a>  ```json</span>
+<span id="L134"><a href="#L134">  134</a>  { &quot;method&quot;: &quot;thread/fork&quot;, &quot;id&quot;: 12, &quot;params&quot;: { &quot;threadId&quot;: &quot;thr_123&quot; } }</span>
+<span id="L135"><a href="#L135">  135</a>  { &quot;id&quot;: 12, &quot;result&quot;: { &quot;thread&quot;: { &quot;id&quot;: &quot;thr_456&quot;, … } } }</span>
+<span id="L136"><a href="#L136">  136</a>  { &quot;method&quot;: &quot;thread/started&quot;, &quot;params&quot;: { &quot;thread&quot;: { … } } }</span>
+<span id="L137"><a href="#L137">  137</a>  ```</span>
+<span id="L138"><a href="#L138">  138</a>  </span>
+<span id="L139"><a href="#L139">  139</a>  ### Example: List threads (with pagination &amp; filters)</span>
+<span id="L140"><a href="#L140">  140</a>  </span>
+<span id="L141"><a href="#L141">  141</a>  `thread/list` lets you render a history UI. Pass any combination of:</span>
+<span id="L142"><a href="#L142">  142</a>  </span>
+<span id="L143"><a href="#L143">  143</a>  - `cursor` — opaque string from a prior response; omit for the first page.</span>
+<span id="L144"><a href="#L144">  144</a>  - `limit` — server defaults to a reasonable page size if unset.</span>
+<span id="L145"><a href="#L145">  145</a>  - `modelProviders` — restrict results to specific providers; unset, null, or an empty array will include all providers.</span>
+<span id="L146"><a href="#L146">  146</a>  </span>
+<span id="L147"><a href="#L147">  147</a>  Example:</span>
+<span id="L148"><a href="#L148">  148</a>  </span>
+<span id="L149"><a href="#L149">  149</a>  ```json</span>
+<span id="L150"><a href="#L150">  150</a>  { &quot;method&quot;: &quot;thread/list&quot;, &quot;id&quot;: 20, &quot;params&quot;: {</span>
+<span id="L151"><a href="#L151">  151</a>      &quot;cursor&quot;: null,</span>
+<span id="L152"><a href="#L152">  152</a>      &quot;limit&quot;: 25,</span>
+<span id="L153"><a href="#L153">  153</a>  } }</span>
+<span id="L154"><a href="#L154">  154</a>  { &quot;id&quot;: 20, &quot;result&quot;: {</span>
+<span id="L155"><a href="#L155">  155</a>      &quot;data&quot;: [</span>
+<span id="L156"><a href="#L156">  156</a>          { &quot;id&quot;: &quot;thr_a&quot;, &quot;preview&quot;: &quot;Create a TUI&quot;, &quot;modelProvider&quot;: &quot;openai&quot;, &quot;createdAt&quot;: 1730831111 },</span>
+<span id="L157"><a href="#L157">  157</a>          { &quot;id&quot;: &quot;thr_b&quot;, &quot;preview&quot;: &quot;Fix tests&quot;, &quot;modelProvider&quot;: &quot;openai&quot;, &quot;createdAt&quot;: 1730750000 }</span>
+<span id="L158"><a href="#L158">  158</a>      ],</span>
+<span id="L159"><a href="#L159">  159</a>      &quot;nextCursor&quot;: &quot;opaque-token-or-null&quot;</span>
+<span id="L160"><a href="#L160">  160</a>  } }</span>
+<span id="L161"><a href="#L161">  161</a>  ```</span>
+<span id="L162"><a href="#L162">  162</a>  </span>
+<span id="L163"><a href="#L163">  163</a>  When `nextCursor` is `null`, you’ve reached the final page.</span>
+<span id="L164"><a href="#L164">  164</a>  </span>
+<span id="L165"><a href="#L165">  165</a>  ### Example: List loaded threads</span>
+<span id="L166"><a href="#L166">  166</a>  </span>
+<span id="L167"><a href="#L167">  167</a>  `thread/loaded/list` returns thread ids currently loaded in memory. This is useful when you want to check which sessions are active without scanning rollouts on disk.</span>
+<span id="L168"><a href="#L168">  168</a>  </span>
+<span id="L169"><a href="#L169">  169</a>  ```json</span>
+<span id="L170"><a href="#L170">  170</a>  { &quot;method&quot;: &quot;thread/loaded/list&quot;, &quot;id&quot;: 21 }</span>
+<span id="L171"><a href="#L171">  171</a>  { &quot;id&quot;: 21, &quot;result&quot;: {</span>
+<span id="L172"><a href="#L172">  172</a>      &quot;data&quot;: [&quot;thr_123&quot;, &quot;thr_456&quot;]</span>
+<span id="L173"><a href="#L173">  173</a>  } }</span>
+<span id="L174"><a href="#L174">  174</a>  ```</span>
+<span id="L175"><a href="#L175">  175</a>  </span>
+<span id="L176"><a href="#L176">  176</a>  ### Example: Archive a thread</span>
+<span id="L177"><a href="#L177">  177</a>  </span>
+<span id="L178"><a href="#L178">  178</a>  Use `thread/archive` to move the persisted rollout (stored as a JSONL file on disk) into the archived sessions directory.</span>
+<span id="L179"><a href="#L179">  179</a>  </span>
+<span id="L180"><a href="#L180">  180</a>  ```json</span>
+<span id="L181"><a href="#L181">  181</a>  { &quot;method&quot;: &quot;thread/archive&quot;, &quot;id&quot;: 21, &quot;params&quot;: { &quot;threadId&quot;: &quot;thr_b&quot; } }</span>
+<span id="L182"><a href="#L182">  182</a>  { &quot;id&quot;: 21, &quot;result&quot;: {} }</span>
+<span id="L183"><a href="#L183">  183</a>  ```</span>
+<span id="L184"><a href="#L184">  184</a>  </span>
+<span id="L185"><a href="#L185">  185</a>  An archived thread will not appear in future calls to `thread/list`.</span>
+<span id="L186"><a href="#L186">  186</a>  </span>
+<span id="L187"><a href="#L187">  187</a>  ### Example: Start a turn (send user input)</span>
+<span id="L188"><a href="#L188">  188</a>  </span>
+<span id="L189"><a href="#L189">  189</a>  Turns attach user input (text or images) to a thread and trigger Codex generation. The `input` field is a list of discriminated unions:</span>
+<span id="L190"><a href="#L190">  190</a>  </span>
+<span id="L191"><a href="#L191">  191</a>  - `{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Explain this diff&quot;}`</span>
+<span id="L192"><a href="#L192">  192</a>  - `{&quot;type&quot;:&quot;image&quot;,&quot;url&quot;:&quot;https://…png&quot;}`</span>
+<span id="L193"><a href="#L193">  193</a>  - `{&quot;type&quot;:&quot;localImage&quot;,&quot;path&quot;:&quot;/tmp/screenshot.png&quot;}`</span>
+<span id="L194"><a href="#L194">  194</a>  </span>
+<span id="L195"><a href="#L195">  195</a>  You can optionally specify config overrides on the new turn. If specified, these settings become the default for subsequent turns on the same thread. `outputSchema` applies only to the current turn.</span>
+<span id="L196"><a href="#L196">  196</a>  </span>
+<span id="L197"><a href="#L197">  197</a>  ```json</span>
+<span id="L198"><a href="#L198">  198</a>  { &quot;method&quot;: &quot;turn/start&quot;, &quot;id&quot;: 30, &quot;params&quot;: {</span>
+<span id="L199"><a href="#L199">  199</a>      &quot;threadId&quot;: &quot;thr_123&quot;,</span>
+<span id="L200"><a href="#L200">  200</a>      &quot;input&quot;: [ { &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Run tests&quot; } ],</span>
+<span id="L201"><a href="#L201">  201</a>      // Below are optional config overrides</span>
+<span id="L202"><a href="#L202">  202</a>      &quot;cwd&quot;: &quot;/Users/me/project&quot;,</span>
+<span id="L203"><a href="#L203">  203</a>      &quot;approvalPolicy&quot;: &quot;unlessTrusted&quot;,</span>
+<span id="L204"><a href="#L204">  204</a>      &quot;sandboxPolicy&quot;: {</span>
+<span id="L205"><a href="#L205">  205</a>          &quot;type&quot;: &quot;workspaceWrite&quot;,</span>
+<span id="L206"><a href="#L206">  206</a>          &quot;writableRoots&quot;: [&quot;/Users/me/project&quot;],</span>
+<span id="L207"><a href="#L207">  207</a>          &quot;networkAccess&quot;: true</span>
+<span id="L208"><a href="#L208">  208</a>      },</span>
+<span id="L209"><a href="#L209">  209</a>      &quot;model&quot;: &quot;gpt-5.1-codex&quot;,</span>
+<span id="L210"><a href="#L210">  210</a>      &quot;effort&quot;: &quot;medium&quot;,</span>
+<span id="L211"><a href="#L211">  211</a>      &quot;summary&quot;: &quot;concise&quot;,</span>
+<span id="L212"><a href="#L212">  212</a>      // Optional JSON Schema to constrain the final assistant message for this turn.</span>
+<span id="L213"><a href="#L213">  213</a>      &quot;outputSchema&quot;: {</span>
+<span id="L214"><a href="#L214">  214</a>          &quot;type&quot;: &quot;object&quot;,</span>
+<span id="L215"><a href="#L215">  215</a>          &quot;properties&quot;: { &quot;answer&quot;: { &quot;type&quot;: &quot;string&quot; } },</span>
+<span id="L216"><a href="#L216">  216</a>          &quot;required&quot;: [&quot;answer&quot;],</span>
+<span id="L217"><a href="#L217">  217</a>          &quot;additionalProperties&quot;: false</span>
+<span id="L218"><a href="#L218">  218</a>      }</span>
+<span id="L219"><a href="#L219">  219</a>  } }</span>
+<span id="L220"><a href="#L220">  220</a>  { &quot;id&quot;: 30, &quot;result&quot;: { &quot;turn&quot;: {</span>
+<span id="L221"><a href="#L221">  221</a>      &quot;id&quot;: &quot;turn_456&quot;,</span>
+<span id="L222"><a href="#L222">  222</a>      &quot;status&quot;: &quot;inProgress&quot;,</span>
+<span id="L223"><a href="#L223">  223</a>      &quot;items&quot;: [],</span>
+<span id="L224"><a href="#L224">  224</a>      &quot;error&quot;: null</span>
+<span id="L225"><a href="#L225">  225</a>  } } }</span>
+<span id="L226"><a href="#L226">  226</a>  ```</span>
+<span id="L227"><a href="#L227">  227</a>  </span>
+<span id="L228"><a href="#L228">  228</a>  ### Example: Start a turn (invoke a skill)</span>
+<span id="L229"><a href="#L229">  229</a>  </span>
+<span id="L230"><a href="#L230">  230</a>  Invoke a skill explicitly by including `$&lt;skill-name&gt;` in the text input and adding a `skill` input item alongside it.</span>
+<span id="L231"><a href="#L231">  231</a>  </span>
+<span id="L232"><a href="#L232">  232</a>  ```json</span>
+<span id="L233"><a href="#L233">  233</a>  { &quot;method&quot;: &quot;turn/start&quot;, &quot;id&quot;: 33, &quot;params&quot;: {</span>
+<span id="L234"><a href="#L234">  234</a>      &quot;threadId&quot;: &quot;thr_123&quot;,</span>
+<span id="L235"><a href="#L235">  235</a>      &quot;input&quot;: [</span>
+<span id="L236"><a href="#L236">  236</a>          { &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;$skill-creator Add a new skill for triaging flaky CI and include step-by-step usage.&quot; },</span>
+<span id="L237"><a href="#L237">  237</a>          { &quot;type&quot;: &quot;skill&quot;, &quot;name&quot;: &quot;skill-creator&quot;, &quot;path&quot;: &quot;/Users/me/.codex/skills/skill-creator/SKILL.md&quot; }</span>
+<span id="L238"><a href="#L238">  238</a>      ]</span>
+<span id="L239"><a href="#L239">  239</a>  } }</span>
+<span id="L240"><a href="#L240">  240</a>  { &quot;id&quot;: 33, &quot;result&quot;: { &quot;turn&quot;: {</span>
+<span id="L241"><a href="#L241">  241</a>      &quot;id&quot;: &quot;turn_457&quot;,</span>
+<span id="L242"><a href="#L242">  242</a>      &quot;status&quot;: &quot;inProgress&quot;,</span>
+<span id="L243"><a href="#L243">  243</a>      &quot;items&quot;: [],</span>
+<span id="L244"><a href="#L244">  244</a>      &quot;error&quot;: null</span>
+<span id="L245"><a href="#L245">  245</a>  } } }</span>
+<span id="L246"><a href="#L246">  246</a>  ```</span>
+<span id="L247"><a href="#L247">  247</a>  </span>
+<span id="L248"><a href="#L248">  248</a>  ### Example: Interrupt an active turn</span>
+<span id="L249"><a href="#L249">  249</a>  </span>
+<span id="L250"><a href="#L250">  250</a>  You can cancel a running Turn with `turn/interrupt`.</span>
+<span id="L251"><a href="#L251">  251</a>  </span>
+<span id="L252"><a href="#L252">  252</a>  ```json</span>
+<span id="L253"><a href="#L253">  253</a>  { &quot;method&quot;: &quot;turn/interrupt&quot;, &quot;id&quot;: 31, &quot;params&quot;: {</span>
+<span id="L254"><a href="#L254">  254</a>      &quot;threadId&quot;: &quot;thr_123&quot;,</span>
+<span id="L255"><a href="#L255">  255</a>      &quot;turnId&quot;: &quot;turn_456&quot;</span>
+<span id="L256"><a href="#L256">  256</a>  } }</span>
+<span id="L257"><a href="#L257">  257</a>  { &quot;id&quot;: 31, &quot;result&quot;: {} }</span>
+<span id="L258"><a href="#L258">  258</a>  ```</span>
+<span id="L259"><a href="#L259">  259</a>  </span>
+<span id="L260"><a href="#L260">  260</a>  The server requests cancellations for running subprocesses, then emits a `turn/completed` event with `status: &quot;interrupted&quot;`. Rely on the `turn/completed` to know when Codex-side cleanup is done.</span>
+<span id="L261"><a href="#L261">  261</a>  </span>
+<span id="L262"><a href="#L262">  262</a>  ### Example: Request a code review</span>
+<span id="L263"><a href="#L263">  263</a>  </span>
+<span id="L264"><a href="#L264">  264</a>  Use `review/start` to run Codex’s reviewer on the currently checked-out project. The request takes the thread id plus a `target` describing what should be reviewed:</span>
+<span id="L265"><a href="#L265">  265</a>  </span>
+<span id="L266"><a href="#L266">  266</a>  - `{&quot;type&quot;:&quot;uncommittedChanges&quot;}` — staged, unstaged, and untracked files.</span>
+<span id="L267"><a href="#L267">  267</a>  - `{&quot;type&quot;:&quot;baseBranch&quot;,&quot;branch&quot;:&quot;main&quot;}` — diff against the provided branch’s upstream (see prompt for the exact `git merge-base`/`git diff` instructions Codex will run).</span>
+<span id="L268"><a href="#L268">  268</a>  - `{&quot;type&quot;:&quot;commit&quot;,&quot;sha&quot;:&quot;abc1234&quot;,&quot;title&quot;:&quot;Optional subject&quot;}` — review a specific commit.</span>
+<span id="L269"><a href="#L269">  269</a>  - `{&quot;type&quot;:&quot;custom&quot;,&quot;instructions&quot;:&quot;Free-form reviewer instructions&quot;}` — fallback prompt equivalent to the legacy manual review request.</span>
+<span id="L270"><a href="#L270">  270</a>  - `delivery` (`&quot;inline&quot;` or `&quot;detached&quot;`, default `&quot;inline&quot;`) — where the review runs:</span>
+<span id="L271"><a href="#L271">  271</a>    - `&quot;inline&quot;`: run the review as a new turn on the existing thread. The response’s `reviewThreadId` equals the original `threadId`, and no new `thread/started` notification is emitted.</span>
+<span id="L272"><a href="#L272">  272</a>    - `&quot;detached&quot;`: fork a new review thread from the parent conversation and run the review there. The response’s `reviewThreadId` is the id of this new review thread, and the server emits a `thread/started` notification for it before streaming review items.</span>
+<span id="L273"><a href="#L273">  273</a>  </span>
+<span id="L274"><a href="#L274">  274</a>  Example request/response:</span>
+<span id="L275"><a href="#L275">  275</a>  </span>
+<span id="L276"><a href="#L276">  276</a>  ```json</span>
+<span id="L277"><a href="#L277">  277</a>  { &quot;method&quot;: &quot;review/start&quot;, &quot;id&quot;: 40, &quot;params&quot;: {</span>
+<span id="L278"><a href="#L278">  278</a>      &quot;threadId&quot;: &quot;thr_123&quot;,</span>
+<span id="L279"><a href="#L279">  279</a>      &quot;delivery&quot;: &quot;inline&quot;,</span>
+<span id="L280"><a href="#L280">  280</a>      &quot;target&quot;: { &quot;type&quot;: &quot;commit&quot;, &quot;sha&quot;: &quot;1234567deadbeef&quot;, &quot;title&quot;: &quot;Polish tui colors&quot; }</span>
+<span id="L281"><a href="#L281">  281</a>  } }</span>
+<span id="L282"><a href="#L282">  282</a>  { &quot;id&quot;: 40, &quot;result&quot;: {</span>
+<span id="L283"><a href="#L283">  283</a>      &quot;turn&quot;: {</span>
+<span id="L284"><a href="#L284">  284</a>          &quot;id&quot;: &quot;turn_900&quot;,</span>
+<span id="L285"><a href="#L285">  285</a>          &quot;status&quot;: &quot;inProgress&quot;,</span>
+<span id="L286"><a href="#L286">  286</a>          &quot;items&quot;: [</span>
+<span id="L287"><a href="#L287">  287</a>              { &quot;type&quot;: &quot;userMessage&quot;, &quot;id&quot;: &quot;turn_900&quot;, &quot;content&quot;: [ { &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Review commit 1234567: Polish tui colors&quot; } ] }</span>
+<span id="L288"><a href="#L288">  288</a>          ],</span>
+<span id="L289"><a href="#L289">  289</a>          &quot;error&quot;: null</span>
+<span id="L290"><a href="#L290">  290</a>      },</span>
+<span id="L291"><a href="#L291">  291</a>      &quot;reviewThreadId&quot;: &quot;thr_123&quot;</span>
+<span id="L292"><a href="#L292">  292</a>  } }</span>
+<span id="L293"><a href="#L293">  293</a>  ```</span>
+<span id="L294"><a href="#L294">  294</a>  </span>
+<span id="L295"><a href="#L295">  295</a>  For a detached review, use `&quot;delivery&quot;: &quot;detached&quot;`. The response is the same shape, but `reviewThreadId` will be the id of the new review thread (different from the original `threadId`). The server also emits a `thread/started` notification for that new thread before streaming the review turn.</span>
+<span id="L296"><a href="#L296">  296</a>  </span>
+<span id="L297"><a href="#L297">  297</a>  Codex streams the usual `turn/started` notification followed by an `item/started`</span>
+<span id="L298"><a href="#L298">  298</a>  with an `enteredReviewMode` item so clients can show progress:</span>
+<span id="L299"><a href="#L299">  299</a>  </span>
+<span id="L300"><a href="#L300">  300</a>  ```json</span>
+<span id="L301"><a href="#L301">  301</a>  {</span>
+<span id="L302"><a href="#L302">  302</a>    &quot;method&quot;: &quot;item/started&quot;,</span>
+<span id="L303"><a href="#L303">  303</a>    &quot;params&quot;: {</span>
+<span id="L304"><a href="#L304">  304</a>      &quot;item&quot;: {</span>
+<span id="L305"><a href="#L305">  305</a>        &quot;type&quot;: &quot;enteredReviewMode&quot;,</span>
+<span id="L306"><a href="#L306">  306</a>        &quot;id&quot;: &quot;turn_900&quot;,</span>
+<span id="L307"><a href="#L307">  307</a>        &quot;review&quot;: &quot;current changes&quot;</span>
+<span id="L308"><a href="#L308">  308</a>      }</span>
+<span id="L309"><a href="#L309">  309</a>    }</span>
+<span id="L310"><a href="#L310">  310</a>  }</span>
+<span id="L311"><a href="#L311">  311</a>  ```</span>
+<span id="L312"><a href="#L312">  312</a>  </span>
+<span id="L313"><a href="#L313">  313</a>  When the reviewer finishes, the server emits `item/started` and `item/completed`</span>
+<span id="L314"><a href="#L314">  314</a>  containing an `exitedReviewMode` item with the final review text:</span>
+<span id="L315"><a href="#L315">  315</a>  </span>
+<span id="L316"><a href="#L316">  316</a>  ```json</span>
+<span id="L317"><a href="#L317">  317</a>  {</span>
+<span id="L318"><a href="#L318">  318</a>    &quot;method&quot;: &quot;item/completed&quot;,</span>
+<span id="L319"><a href="#L319">  319</a>    &quot;params&quot;: {</span>
+<span id="L320"><a href="#L320">  320</a>      &quot;item&quot;: {</span>
+<span id="L321"><a href="#L321">  321</a>        &quot;type&quot;: &quot;exitedReviewMode&quot;,</span>
+<span id="L322"><a href="#L322">  322</a>        &quot;id&quot;: &quot;turn_900&quot;,</span>
+<span id="L323"><a href="#L323">  323</a>        &quot;review&quot;: &quot;Looks solid overall...\n\n- Prefer Stylize helpers — app.rs:10-20\n  ...&quot;</span>
+<span id="L324"><a href="#L324">  324</a>      }</span>
+<span id="L325"><a href="#L325">  325</a>    }</span>
+<span id="L326"><a href="#L326">  326</a>  }</span>
+<span id="L327"><a href="#L327">  327</a>  ```</span>
+<span id="L328"><a href="#L328">  328</a>  </span>
+<span id="L329"><a href="#L329">  329</a>  The `review` string is plain text that already bundles the overall explanation plus a bullet list for each structured finding (matching `ThreadItem::ExitedReviewMode` in the generated schema). Use this notification to render the reviewer output in your client.</span>
+<span id="L330"><a href="#L330">  330</a>  </span>
+<span id="L331"><a href="#L331">  331</a>  ### Example: One-off command execution</span>
+<span id="L332"><a href="#L332">  332</a>  </span>
+<span id="L333"><a href="#L333">  333</a>  Run a standalone command (argv vector) in the server’s sandbox without creating a thread or turn:</span>
+<span id="L334"><a href="#L334">  334</a>  </span>
+<span id="L335"><a href="#L335">  335</a>  ```json</span>
+<span id="L336"><a href="#L336">  336</a>  { &quot;method&quot;: &quot;command/exec&quot;, &quot;id&quot;: 32, &quot;params&quot;: {</span>
+<span id="L337"><a href="#L337">  337</a>      &quot;command&quot;: [&quot;ls&quot;, &quot;-la&quot;],</span>
+<span id="L338"><a href="#L338">  338</a>      &quot;cwd&quot;: &quot;/Users/me/project&quot;,                    // optional; defaults to server cwd</span>
+<span id="L339"><a href="#L339">  339</a>      &quot;sandboxPolicy&quot;: { &quot;type&quot;: &quot;workspaceWrite&quot; }, // optional; defaults to user config</span>
+<span id="L340"><a href="#L340">  340</a>      &quot;timeoutMs&quot;: 10000                             // optional; ms timeout; defaults to server timeout</span>
+<span id="L341"><a href="#L341">  341</a>  } }</span>
+<span id="L342"><a href="#L342">  342</a>  { &quot;id&quot;: 32, &quot;result&quot;: { &quot;exitCode&quot;: 0, &quot;stdout&quot;: &quot;...&quot;, &quot;stderr&quot;: &quot;&quot; } }</span>
+<span id="L343"><a href="#L343">  343</a>  ```</span>
+<span id="L344"><a href="#L344">  344</a>  </span>
+<span id="L345"><a href="#L345">  345</a>  - For clients that are already sandboxed externally, set `sandboxPolicy` to `{&quot;type&quot;:&quot;externalSandbox&quot;,&quot;networkAccess&quot;:&quot;enabled&quot;}` (or omit `networkAccess` to keep it restricted). Codex will not enforce its own sandbox in this mode; it tells the model it has full file-system access and passes the `networkAccess` state through `environment_context`.</span>
+<span id="L346"><a href="#L346">  346</a>  </span>
+<span id="L347"><a href="#L347">  347</a>  Notes:</span>
+<span id="L348"><a href="#L348">  348</a>  </span>
+<span id="L349"><a href="#L349">  349</a>  - Empty `command` arrays are rejected.</span>
+<span id="L350"><a href="#L350">  350</a>  - `sandboxPolicy` accepts the same shape used by `turn/start` (e.g., `dangerFullAccess`, `readOnly`, `workspaceWrite` with flags, `externalSandbox` with `networkAccess` `restricted|enabled`).</span>
+<span id="L351"><a href="#L351">  351</a>  - When omitted, `timeoutMs` falls back to the server default.</span>
+<span id="L352"><a href="#L352">  352</a>  </span>
+<span id="L353"><a href="#L353">  353</a>  ## Events</span>
+<span id="L354"><a href="#L354">  354</a>  </span>
+<span id="L355"><a href="#L355">  355</a>  Event notifications are the server-initiated event stream for thread lifecycles, turn lifecycles, and the items within them. After you start or resume a thread, keep reading stdout for `thread/started`, `turn/*`, and `item/*` notifications.</span>
+<span id="L356"><a href="#L356">  356</a>  </span>
+<span id="L357"><a href="#L357">  357</a>  ### Turn events</span>
+<span id="L358"><a href="#L358">  358</a>  </span>
+<span id="L359"><a href="#L359">  359</a>  The app-server streams JSON-RPC notifications while a turn is running. Each turn starts with `turn/started` (initial `turn`) and ends with `turn/completed` (final `turn` status). Token usage events stream separately via `thread/tokenUsage/updated`. Clients subscribe to the events they care about, rendering each item incrementally as updates arrive. The per-item lifecycle is always: `item/started` → zero or more item-specific deltas → `item/completed`.</span>
+<span id="L360"><a href="#L360">  360</a>  </span>
+<span id="L361"><a href="#L361">  361</a>  - `turn/started` — `{ turn }` with the turn id, empty `items`, and `status: &quot;inProgress&quot;`.</span>
+<span id="L362"><a href="#L362">  362</a>  - `turn/completed` — `{ turn }` where `turn.status` is `completed`, `interrupted`, or `failed`; failures carry `{ error: { message, codexErrorInfo?, additionalDetails? } }`.</span>
+<span id="L363"><a href="#L363">  363</a>  - `turn/diff/updated` — `{ threadId, turnId, diff }` represents the up-to-date snapshot of the turn-level unified diff, emitted after every FileChange item. `diff` is the latest aggregated unified diff across every file change in the turn. UIs can render this to show the full &quot;what changed&quot; view without stitching individual `fileChange` items.</span>
+<span id="L364"><a href="#L364">  364</a>  - `turn/plan/updated` — `{ turnId, explanation?, plan }` whenever the agent shares or changes its plan; each `plan` entry is `{ step, status }` with `status` in `pending`, `inProgress`, or `completed`.</span>
+<span id="L365"><a href="#L365">  365</a>  </span>
+<span id="L366"><a href="#L366">  366</a>  Today both notifications carry an empty `items` array even when item events were streamed; rely on `item/*` notifications for the canonical item list until this is fixed.</span>
+<span id="L367"><a href="#L367">  367</a>  </span>
+<span id="L368"><a href="#L368">  368</a>  #### Items</span>
+<span id="L369"><a href="#L369">  369</a>  </span>
+<span id="L370"><a href="#L370">  370</a>  `ThreadItem` is the tagged union carried in turn responses and `item/*` notifications. Currently we support events for the following items:</span>
+<span id="L371"><a href="#L371">  371</a>  </span>
+<span id="L372"><a href="#L372">  372</a>  - `userMessage` — `{id, content}` where `content` is a list of user inputs (`text`, `image`, or `localImage`).</span>
+<span id="L373"><a href="#L373">  373</a>  - `agentMessage` — `{id, text}` containing the accumulated agent reply.</span>
+<span id="L374"><a href="#L374">  374</a>  - `reasoning` — `{id, summary, content}` where `summary` holds streamed reasoning summaries (applicable for most OpenAI models) and `content` holds raw reasoning blocks (applicable for e.g. open source models).</span>
+<span id="L375"><a href="#L375">  375</a>  - `commandExecution` — `{id, command, cwd, status, commandActions, aggregatedOutput?, exitCode?, durationMs?}` for sandboxed commands; `status` is `inProgress`, `completed`, `failed`, or `declined`.</span>
+<span id="L376"><a href="#L376">  376</a>  - `fileChange` — `{id, changes, status}` describing proposed edits; `changes` list `{path, kind, diff}` and `status` is `inProgress`, `completed`, `failed`, or `declined`.</span>
+<span id="L377"><a href="#L377">  377</a>  - `mcpToolCall` — `{id, server, tool, status, arguments, result?, error?}` describing MCP calls; `status` is `inProgress`, `completed`, or `failed`.</span>
+<span id="L378"><a href="#L378">  378</a>  - `collabToolCall` — `{id, tool, status, senderThreadId, receiverThreadId?, newThreadId?, prompt?, agentStatus?}` describing collab tool calls (`spawn_agent`, `send_input`, `wait`, `close_agent`); `status` is `inProgress`, `completed`, or `failed`.</span>
+<span id="L379"><a href="#L379">  379</a>  - `webSearch` — `{id, query}` for a web search request issued by the agent.</span>
+<span id="L380"><a href="#L380">  380</a>  - `imageView` — `{id, path}` emitted when the agent invokes the image viewer tool.</span>
+<span id="L381"><a href="#L381">  381</a>  - `enteredReviewMode` — `{id, review}` sent when the reviewer starts; `review` is a short user-facing label such as `&quot;current changes&quot;` or the requested target description.</span>
+<span id="L382"><a href="#L382">  382</a>  - `exitedReviewMode` — `{id, review}` emitted when the reviewer finishes; `review` is the full plain-text review (usually, overall notes plus bullet point findings).</span>
+<span id="L383"><a href="#L383">  383</a>  - `compacted` - `{threadId, turnId}` when codex compacts the conversation history. This can happen automatically.</span>
+<span id="L384"><a href="#L384">  384</a>  </span>
+<span id="L385"><a href="#L385">  385</a>  All items emit two shared lifecycle events:</span>
+<span id="L386"><a href="#L386">  386</a>  </span>
+<span id="L387"><a href="#L387">  387</a>  - `item/started` — emits the full `item` when a new unit of work begins so the UI can render it immediately; the `item.id` in this payload matches the `itemId` used by deltas.</span>
+<span id="L388"><a href="#L388">  388</a>  - `item/completed` — sends the final `item` once that work finishes (e.g., after a tool call or message completes); treat this as the authoritative state.</span>
+<span id="L389"><a href="#L389">  389</a>  </span>
+<span id="L390"><a href="#L390">  390</a>  There are additional item-specific events:</span>
+<span id="L391"><a href="#L391">  391</a>  </span>
+<span id="L392"><a href="#L392">  392</a>  #### agentMessage</span>
+<span id="L393"><a href="#L393">  393</a>  </span>
+<span id="L394"><a href="#L394">  394</a>  - `item/agentMessage/delta` — appends streamed text for the agent message; concatenate `delta` values for the same `itemId` in order to reconstruct the full reply.</span>
+<span id="L395"><a href="#L395">  395</a>  </span>
+<span id="L396"><a href="#L396">  396</a>  #### reasoning</span>
+<span id="L397"><a href="#L397">  397</a>  </span>
+<span id="L398"><a href="#L398">  398</a>  - `item/reasoning/summaryTextDelta` — streams readable reasoning summaries; `summaryIndex` increments when a new summary section opens.</span>
+<span id="L399"><a href="#L399">  399</a>  - `item/reasoning/summaryPartAdded` — marks the boundary between reasoning summary sections for an `itemId`; subsequent `summaryTextDelta` entries share the same `summaryIndex`.</span>
+<span id="L400"><a href="#L400">  400</a>  - `item/reasoning/textDelta` — streams raw reasoning text (only applicable for e.g. open source models); use `contentIndex` to group deltas that belong together before showing them in the UI.</span>
+<span id="L401"><a href="#L401">  401</a>  </span>
+<span id="L402"><a href="#L402">  402</a>  #### commandExecution</span>
+<span id="L403"><a href="#L403">  403</a>  </span>
+<span id="L404"><a href="#L404">  404</a>  - `item/commandExecution/outputDelta` — streams stdout/stderr for the command; append deltas in order to render live output alongside `aggregatedOutput` in the final item.</span>
+<span id="L405"><a href="#L405">  405</a>    Final `commandExecution` items include parsed `commandActions`, `status`, `exitCode`, and `durationMs` so the UI can summarize what ran and whether it succeeded.</span>
+<span id="L406"><a href="#L406">  406</a>  </span>
+<span id="L407"><a href="#L407">  407</a>  #### fileChange</span>
+<span id="L408"><a href="#L408">  408</a>  </span>
+<span id="L409"><a href="#L409">  409</a>  - `item/fileChange/outputDelta` - contains the tool call response of the underlying `apply_patch` tool call.</span>
+<span id="L410"><a href="#L410">  410</a>  </span>
+<span id="L411"><a href="#L411">  411</a>  ### Errors</span>
+<span id="L412"><a href="#L412">  412</a>  </span>
+<span id="L413"><a href="#L413">  413</a>  `error` event is emitted whenever the server hits an error mid-turn (for example, upstream model errors or quota limits). Carries the same `{ error: { message, codexErrorInfo?, additionalDetails? } }` payload as `turn.status: &quot;failed&quot;` and may precede that terminal notification.</span>
+<span id="L414"><a href="#L414">  414</a>  </span>
+<span id="L415"><a href="#L415">  415</a>  `codexErrorInfo` maps to the `CodexErrorInfo` enum. Common values:</span>
+<span id="L416"><a href="#L416">  416</a>  </span>
+<span id="L417"><a href="#L417">  417</a>  - `ContextWindowExceeded`</span>
+<span id="L418"><a href="#L418">  418</a>  - `UsageLimitExceeded`</span>
+<span id="L419"><a href="#L419">  419</a>  - `HttpConnectionFailed { httpStatusCode? }`: upstream HTTP failures including 4xx/5xx</span>
+<span id="L420"><a href="#L420">  420</a>  - `ResponseStreamConnectionFailed { httpStatusCode? }`: failure to connect to the response SSE stream</span>
+<span id="L421"><a href="#L421">  421</a>  - `ResponseStreamDisconnected { httpStatusCode? }`: disconnect of the response SSE stream in the middle of a turn before completion</span>
+<span id="L422"><a href="#L422">  422</a>  - `ResponseTooManyFailedAttempts { httpStatusCode? }`</span>
+<span id="L423"><a href="#L423">  423</a>  - `BadRequest`</span>
+<span id="L424"><a href="#L424">  424</a>  - `Unauthorized`</span>
+<span id="L425"><a href="#L425">  425</a>  - `SandboxError`</span>
+<span id="L426"><a href="#L426">  426</a>  - `InternalServerError`</span>
+<span id="L427"><a href="#L427">  427</a>  - `Other`: all unclassified errors</span>
+<span id="L428"><a href="#L428">  428</a>  </span>
+<span id="L429"><a href="#L429">  429</a>  When an upstream HTTP status is available (for example, from the Responses API or a provider), it is forwarded in `httpStatusCode` on the relevant `codexErrorInfo` variant.</span>
+<span id="L430"><a href="#L430">  430</a>  </span>
+<span id="L431"><a href="#L431">  431</a>  ## Approvals</span>
+<span id="L432"><a href="#L432">  432</a>  </span>
+<span id="L433"><a href="#L433">  433</a>  Certain actions (shell commands or modifying files) may require explicit user approval depending on the user's config. When `turn/start` is used, the app-server drives an approval flow by sending a server-initiated JSON-RPC request to the client. The client must respond to tell Codex whether to proceed. UIs should present these requests inline with the active turn so users can review the proposed command or diff before choosing.</span>
+<span id="L434"><a href="#L434">  434</a>  </span>
+<span id="L435"><a href="#L435">  435</a>  - Requests include `threadId` and `turnId`—use them to scope UI state to the active conversation.</span>
+<span id="L436"><a href="#L436">  436</a>  - Respond with a single `{ &quot;decision&quot;: &quot;accept&quot; | &quot;decline&quot; }` payload (plus optional `acceptSettings` on command executions). The server resumes or declines the work and ends the item with `item/completed`.</span>
+<span id="L437"><a href="#L437">  437</a>  </span>
+<span id="L438"><a href="#L438">  438</a>  ### Command execution approvals</span>
+<span id="L439"><a href="#L439">  439</a>  </span>
+<span id="L440"><a href="#L440">  440</a>  Order of messages:</span>
+<span id="L441"><a href="#L441">  441</a>  </span>
+<span id="L442"><a href="#L442">  442</a>  1. `item/started` — shows the pending `commandExecution` item with `command`, `cwd`, and other fields so you can render the proposed action.</span>
+<span id="L443"><a href="#L443">  443</a>  2. `item/commandExecution/requestApproval` (request) — carries the same `itemId`, `threadId`, `turnId`, optionally `reason` or `risk`, plus `parsedCmd` for friendly display.</span>
+<span id="L444"><a href="#L444">  444</a>  3. Client response — `{ &quot;decision&quot;: &quot;accept&quot;, &quot;acceptSettings&quot;: { &quot;forSession&quot;: false } }` or `{ &quot;decision&quot;: &quot;decline&quot; }`.</span>
+<span id="L445"><a href="#L445">  445</a>  4. `item/completed` — final `commandExecution` item with `status: &quot;completed&quot; | &quot;failed&quot; | &quot;declined&quot;` and execution output. Render this as the authoritative result.</span>
+<span id="L446"><a href="#L446">  446</a>  </span>
+<span id="L447"><a href="#L447">  447</a>  ### File change approvals</span>
+<span id="L448"><a href="#L448">  448</a>  </span>
+<span id="L449"><a href="#L449">  449</a>  Order of messages:</span>
+<span id="L450"><a href="#L450">  450</a>  </span>
+<span id="L451"><a href="#L451">  451</a>  1. `item/started` — emits a `fileChange` item with `changes` (diff chunk summaries) and `status: &quot;inProgress&quot;`. Show the proposed edits and paths to the user.</span>
+<span id="L452"><a href="#L452">  452</a>  2. `item/fileChange/requestApproval` (request) — includes `itemId`, `threadId`, `turnId`, and an optional `reason`.</span>
+<span id="L453"><a href="#L453">  453</a>  3. Client response — `{ &quot;decision&quot;: &quot;accept&quot; }` or `{ &quot;decision&quot;: &quot;decline&quot; }`.</span>
+<span id="L454"><a href="#L454">  454</a>  4. `item/completed` — returns the same `fileChange` item with `status` updated to `completed`, `failed`, or `declined` after the patch attempt. Rely on this to show success/failure and finalize the diff state in your UI.</span>
+<span id="L455"><a href="#L455">  455</a>  </span>
+<span id="L456"><a href="#L456">  456</a>  UI guidance for IDEs: surface an approval dialog as soon as the request arrives. The turn will proceed after the server receives a response to the approval request. The terminal `item/completed` notification will be sent with the appropriate status.</span>
+<span id="L457"><a href="#L457">  457</a>  </span>
+<span id="L458"><a href="#L458">  458</a>  ## Skills</span>
+<span id="L459"><a href="#L459">  459</a>  </span>
+<span id="L460"><a href="#L460">  460</a>  Invoke a skill by including `$&lt;skill-name&gt;` in the text input. Add a `skill` input item (recommended) so the backend injects full skill instructions instead of relying on the model to resolve the name.</span>
+<span id="L461"><a href="#L461">  461</a>  </span>
+<span id="L462"><a href="#L462">  462</a>  ```json</span>
+<span id="L463"><a href="#L463">  463</a>  {</span>
+<span id="L464"><a href="#L464">  464</a>    &quot;method&quot;: &quot;turn/start&quot;,</span>
+<span id="L465"><a href="#L465">  465</a>    &quot;id&quot;: 101,</span>
+<span id="L466"><a href="#L466">  466</a>    &quot;params&quot;: {</span>
+<span id="L467"><a href="#L467">  467</a>      &quot;threadId&quot;: &quot;thread-1&quot;,</span>
+<span id="L468"><a href="#L468">  468</a>      &quot;input&quot;: [</span>
+<span id="L469"><a href="#L469">  469</a>        { &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;$skill-creator Add a new skill for triaging flaky CI.&quot; },</span>
+<span id="L470"><a href="#L470">  470</a>        { &quot;type&quot;: &quot;skill&quot;, &quot;name&quot;: &quot;skill-creator&quot;, &quot;path&quot;: &quot;/Users/me/.codex/skills/skill-creator/SKILL.md&quot; }</span>
+<span id="L471"><a href="#L471">  471</a>      ]</span>
+<span id="L472"><a href="#L472">  472</a>    }</span>
+<span id="L473"><a href="#L473">  473</a>  }</span>
+<span id="L474"><a href="#L474">  474</a>  ```</span>
+<span id="L475"><a href="#L475">  475</a>  </span>
+<span id="L476"><a href="#L476">  476</a>  If you omit the `skill` item, the model will still parse the `$&lt;skill-name&gt;` marker and try to locate the skill, which can add latency.</span>
+<span id="L477"><a href="#L477">  477</a>  </span>
+<span id="L478"><a href="#L478">  478</a>  Example:</span>
+<span id="L479"><a href="#L479">  479</a>  </span>
+<span id="L480"><a href="#L480">  480</a>  ```</span>
+<span id="L481"><a href="#L481">  481</a>  $skill-creator Add a new skill for triaging flaky CI and include step-by-step usage.</span>
+<span id="L482"><a href="#L482">  482</a>  ```</span>
+<span id="L483"><a href="#L483">  483</a>  </span>
+<span id="L484"><a href="#L484">  484</a>  Use `skills/list` to fetch the available skills (optionally scoped by `cwd` and/or with `forceReload`).</span>
+<span id="L485"><a href="#L485">  485</a>  </span>
+<span id="L486"><a href="#L486">  486</a>  ```json</span>
+<span id="L487"><a href="#L487">  487</a>  { &quot;method&quot;: &quot;skills/list&quot;, &quot;id&quot;: 25, &quot;params&quot;: {</span>
+<span id="L488"><a href="#L488">  488</a>      &quot;cwd&quot;: &quot;/Users/me/project&quot;,</span>
+<span id="L489"><a href="#L489">  489</a>      &quot;forceReload&quot;: false</span>
+<span id="L490"><a href="#L490">  490</a>  } }</span>
+<span id="L491"><a href="#L491">  491</a>  { &quot;id&quot;: 25, &quot;result&quot;: {</span>
+<span id="L492"><a href="#L492">  492</a>      &quot;skills&quot;: [</span>
+<span id="L493"><a href="#L493">  493</a>          { &quot;name&quot;: &quot;skill-creator&quot;, &quot;description&quot;: &quot;Create or update a Codex skill&quot; }</span>
+<span id="L494"><a href="#L494">  494</a>      ]</span>
+<span id="L495"><a href="#L495">  495</a>  } }</span>
+<span id="L496"><a href="#L496">  496</a>  ```</span>
+<span id="L497"><a href="#L497">  497</a>  </span>
+<span id="L498"><a href="#L498">  498</a>  ## Auth endpoints</span>
+<span id="L499"><a href="#L499">  499</a>  </span>
+<span id="L500"><a href="#L500">  500</a>  The JSON-RPC auth/account surface exposes request/response methods plus server-initiated notifications (no `id`). Use these to determine auth state, start or cancel logins, logout, and inspect ChatGPT rate limits.</span>
+<span id="L501"><a href="#L501">  501</a>  </span>
+<span id="L502"><a href="#L502">  502</a>  ### API Overview</span>
+<span id="L503"><a href="#L503">  503</a>  </span>
+<span id="L504"><a href="#L504">  504</a>  - `account/read` — fetch current account info; optionally refresh tokens.</span>
+<span id="L505"><a href="#L505">  505</a>  - `account/login/start` — begin login (`apiKey` or `chatgpt`).</span>
+<span id="L506"><a href="#L506">  506</a>  - `account/login/completed` (notify) — emitted when a login attempt finishes (success or error).</span>
+<span id="L507"><a href="#L507">  507</a>  - `account/login/cancel` — cancel a pending ChatGPT login by `loginId`.</span>
+<span id="L508"><a href="#L508">  508</a>  - `account/logout` — sign out; triggers `account/updated`.</span>
+<span id="L509"><a href="#L509">  509</a>  - `account/updated` (notify) — emitted whenever auth mode changes (`authMode`: `apikey`, `chatgpt`, or `null`).</span>
+<span id="L510"><a href="#L510">  510</a>  - `account/rateLimits/read` — fetch ChatGPT rate limits; updates arrive via `account/rateLimits/updated` (notify).</span>
+<span id="L511"><a href="#L511">  511</a>  - `account/rateLimits/updated` (notify) — emitted whenever a user's ChatGPT rate limits change.</span>
+<span id="L512"><a href="#L512">  512</a>  - `mcpServer/oauthLogin/completed` (notify) — emitted after a `mcpServer/oauth/login` flow finishes for a server; payload includes `{ name, success, error? }`.</span>
+<span id="L513"><a href="#L513">  513</a>  </span>
+<span id="L514"><a href="#L514">  514</a>  ### 1) Check auth state</span>
+<span id="L515"><a href="#L515">  515</a>  </span>
+<span id="L516"><a href="#L516">  516</a>  Request:</span>
+<span id="L517"><a href="#L517">  517</a>  </span>
+<span id="L518"><a href="#L518">  518</a>  ```json</span>
+<span id="L519"><a href="#L519">  519</a>  { &quot;method&quot;: &quot;account/read&quot;, &quot;id&quot;: 1, &quot;params&quot;: { &quot;refreshToken&quot;: false } }</span>
+<span id="L520"><a href="#L520">  520</a>  ```</span>
+<span id="L521"><a href="#L521">  521</a>  </span>
+<span id="L522"><a href="#L522">  522</a>  Response examples:</span>
+<span id="L523"><a href="#L523">  523</a>  </span>
+<span id="L524"><a href="#L524">  524</a>  ```json</span>
+<span id="L525"><a href="#L525">  525</a>  { &quot;id&quot;: 1, &quot;result&quot;: { &quot;account&quot;: null, &quot;requiresOpenaiAuth&quot;: false } } // No OpenAI auth needed (e.g., OSS/local models)</span>
+<span id="L526"><a href="#L526">  526</a>  { &quot;id&quot;: 1, &quot;result&quot;: { &quot;account&quot;: null, &quot;requiresOpenaiAuth&quot;: true } }  // OpenAI auth required (typical for OpenAI-hosted models)</span>
+<span id="L527"><a href="#L527">  527</a>  { &quot;id&quot;: 1, &quot;result&quot;: { &quot;account&quot;: { &quot;type&quot;: &quot;apiKey&quot; }, &quot;requiresOpenaiAuth&quot;: true } }</span>
+<span id="L528"><a href="#L528">  528</a>  { &quot;id&quot;: 1, &quot;result&quot;: { &quot;account&quot;: { &quot;type&quot;: &quot;chatgpt&quot;, &quot;email&quot;: &quot;user@example.com&quot;, &quot;planType&quot;: &quot;pro&quot; }, &quot;requiresOpenaiAuth&quot;: true } }</span>
+<span id="L529"><a href="#L529">  529</a>  ```</span>
+<span id="L530"><a href="#L530">  530</a>  </span>
+<span id="L531"><a href="#L531">  531</a>  Field notes:</span>
+<span id="L532"><a href="#L532">  532</a>  </span>
+<span id="L533"><a href="#L533">  533</a>  - `refreshToken` (bool): set `true` to force a token refresh.</span>
+<span id="L534"><a href="#L534">  534</a>  - `requiresOpenaiAuth` reflects the active provider; when `false`, Codex can run without OpenAI credentials.</span>
+<span id="L535"><a href="#L535">  535</a>  </span>
+<span id="L536"><a href="#L536">  536</a>  ### 2) Log in with an API key</span>
+<span id="L537"><a href="#L537">  537</a>  </span>
+<span id="L538"><a href="#L538">  538</a>  1. Send:</span>
+<span id="L539"><a href="#L539">  539</a>     ```json</span>
+<span id="L540"><a href="#L540">  540</a>     {</span>
+<span id="L541"><a href="#L541">  541</a>       &quot;method&quot;: &quot;account/login/start&quot;,</span>
+<span id="L542"><a href="#L542">  542</a>       &quot;id&quot;: 2,</span>
+<span id="L543"><a href="#L543">  543</a>       &quot;params&quot;: { &quot;type&quot;: &quot;apiKey&quot;, &quot;apiKey&quot;: &quot;sk-…&quot; }</span>
+<span id="L544"><a href="#L544">  544</a>     }</span>
+<span id="L545"><a href="#L545">  545</a>     ```</span>
+<span id="L546"><a href="#L546">  546</a>  2. Expect:</span>
+<span id="L547"><a href="#L547">  547</a>     ```json</span>
+<span id="L548"><a href="#L548">  548</a>     { &quot;id&quot;: 2, &quot;result&quot;: { &quot;type&quot;: &quot;apiKey&quot; } }</span>
+<span id="L549"><a href="#L549">  549</a>     ```</span>
+<span id="L550"><a href="#L550">  550</a>  3. Notifications:</span>
+<span id="L551"><a href="#L551">  551</a>     ```json</span>
+<span id="L552"><a href="#L552">  552</a>     { &quot;method&quot;: &quot;account/login/completed&quot;, &quot;params&quot;: { &quot;loginId&quot;: null, &quot;success&quot;: true, &quot;error&quot;: null } }</span>
+<span id="L553"><a href="#L553">  553</a>     { &quot;method&quot;: &quot;account/updated&quot;, &quot;params&quot;: { &quot;authMode&quot;: &quot;apikey&quot; } }</span>
+<span id="L554"><a href="#L554">  554</a>     ```</span>
+<span id="L555"><a href="#L555">  555</a>  </span>
+<span id="L556"><a href="#L556">  556</a>  ### 3) Log in with ChatGPT (browser flow)</span>
+<span id="L557"><a href="#L557">  557</a>  </span>
+<span id="L558"><a href="#L558">  558</a>  1. Start:</span>
+<span id="L559"><a href="#L559">  559</a>     ```json</span>
+<span id="L560"><a href="#L560">  560</a>     { &quot;method&quot;: &quot;account/login/start&quot;, &quot;id&quot;: 3, &quot;params&quot;: { &quot;type&quot;: &quot;chatgpt&quot; } }</span>
+<span id="L561"><a href="#L561">  561</a>     { &quot;id&quot;: 3, &quot;result&quot;: { &quot;type&quot;: &quot;chatgpt&quot;, &quot;loginId&quot;: &quot;&lt;uuid&gt;&quot;, &quot;authUrl&quot;: &quot;https://chatgpt.com/…&amp;redirect_uri=http%3A%2F%2Flocalhost%3A&lt;port&gt;%2Fauth%2Fcallback&quot; } }</span>
+<span id="L562"><a href="#L562">  562</a>     ```</span>
+<span id="L563"><a href="#L563">  563</a>  2. Open `authUrl` in a browser; the app-server hosts the local callback.</span>
+<span id="L564"><a href="#L564">  564</a>  3. Wait for notifications:</span>
+<span id="L565"><a href="#L565">  565</a>     ```json</span>
+<span id="L566"><a href="#L566">  566</a>     { &quot;method&quot;: &quot;account/login/completed&quot;, &quot;params&quot;: { &quot;loginId&quot;: &quot;&lt;uuid&gt;&quot;, &quot;success&quot;: true, &quot;error&quot;: null } }</span>
+<span id="L567"><a href="#L567">  567</a>     { &quot;method&quot;: &quot;account/updated&quot;, &quot;params&quot;: { &quot;authMode&quot;: &quot;chatgpt&quot; } }</span>
+<span id="L568"><a href="#L568">  568</a>     ```</span>
+<span id="L569"><a href="#L569">  569</a>  </span>
+<span id="L570"><a href="#L570">  570</a>  ### 4) Cancel a ChatGPT login</span>
+<span id="L571"><a href="#L571">  571</a>  </span>
+<span id="L572"><a href="#L572">  572</a>  ```json</span>
+<span id="L573"><a href="#L573">  573</a>  { &quot;method&quot;: &quot;account/login/cancel&quot;, &quot;id&quot;: 4, &quot;params&quot;: { &quot;loginId&quot;: &quot;&lt;uuid&gt;&quot; } }</span>
+<span id="L574"><a href="#L574">  574</a>  { &quot;method&quot;: &quot;account/login/completed&quot;, &quot;params&quot;: { &quot;loginId&quot;: &quot;&lt;uuid&gt;&quot;, &quot;success&quot;: false, &quot;error&quot;: &quot;…&quot; } }</span>
+<span id="L575"><a href="#L575">  575</a>  ```</span>
+<span id="L576"><a href="#L576">  576</a>  </span>
+<span id="L577"><a href="#L577">  577</a>  ### 5) Logout</span>
+<span id="L578"><a href="#L578">  578</a>  </span>
+<span id="L579"><a href="#L579">  579</a>  ```json</span>
+<span id="L580"><a href="#L580">  580</a>  { &quot;method&quot;: &quot;account/logout&quot;, &quot;id&quot;: 5 }</span>
+<span id="L581"><a href="#L581">  581</a>  { &quot;id&quot;: 5, &quot;result&quot;: {} }</span>
+<span id="L582"><a href="#L582">  582</a>  { &quot;method&quot;: &quot;account/updated&quot;, &quot;params&quot;: { &quot;authMode&quot;: null } }</span>
+<span id="L583"><a href="#L583">  583</a>  ```</span>
+<span id="L584"><a href="#L584">  584</a>  </span>
+<span id="L585"><a href="#L585">  585</a>  ### 6) Rate limits (ChatGPT)</span>
+<span id="L586"><a href="#L586">  586</a>  </span>
+<span id="L587"><a href="#L587">  587</a>  ```json</span>
+<span id="L588"><a href="#L588">  588</a>  { &quot;method&quot;: &quot;account/rateLimits/read&quot;, &quot;id&quot;: 6 }</span>
+<span id="L589"><a href="#L589">  589</a>  { &quot;id&quot;: 6, &quot;result&quot;: { &quot;rateLimits&quot;: { &quot;primary&quot;: { &quot;usedPercent&quot;: 25, &quot;windowDurationMins&quot;: 15, &quot;resetsAt&quot;: 1730947200 }, &quot;secondary&quot;: null } } }</span>
+<span id="L590"><a href="#L590">  590</a>  { &quot;method&quot;: &quot;account/rateLimits/updated&quot;, &quot;params&quot;: { &quot;rateLimits&quot;: { … } } }</span>
+<span id="L591"><a href="#L591">  591</a>  ```</span>
+<span id="L592"><a href="#L592">  592</a>  </span>
+<span id="L593"><a href="#L593">  593</a>  Field notes:</span>
+<span id="L594"><a href="#L594">  594</a>  </span>
+<span id="L595"><a href="#L595">  595</a>  - `usedPercent` is current usage within the OpenAI quota window.</span>
+<span id="L596"><a href="#L596">  596</a>  - `windowDurationMins` is the quota window length.</span>
+<span id="L597"><a href="#L597">  597</a>  - `resetsAt` is a Unix timestamp (seconds) for the next reset.</span>
+<span id="L598"><a href="#L598">  598</a>  </span></code></pre></body></html>

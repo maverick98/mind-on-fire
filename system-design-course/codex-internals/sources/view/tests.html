@@ -1,0 +1,1840 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/tests/suite/approvals.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/tests/suite/approvals.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/tests/suite/approvals.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 902da78266480d2ee909ba2b12a9580d2fbeae6d74e1d39a599dcc1781e1b967</p><pre><code><span id="L1"><a href="#L1">    1</a>  #![allow(clippy::unwrap_used, clippy::expect_used)]</span>
+<span id="L2"><a href="#L2">    2</a>  </span>
+<span id="L3"><a href="#L3">    3</a>  use anyhow::Result;</span>
+<span id="L4"><a href="#L4">    4</a>  use codex_core::config::Constrained;</span>
+<span id="L5"><a href="#L5">    5</a>  use codex_core::features::Feature;</span>
+<span id="L6"><a href="#L6">    6</a>  use codex_core::protocol::ApplyPatchApprovalRequestEvent;</span>
+<span id="L7"><a href="#L7">    7</a>  use codex_core::protocol::AskForApproval;</span>
+<span id="L8"><a href="#L8">    8</a>  use codex_core::protocol::EventMsg;</span>
+<span id="L9"><a href="#L9">    9</a>  use codex_core::protocol::ExecApprovalRequestEvent;</span>
+<span id="L10"><a href="#L10">   10</a>  use codex_core::protocol::ExecPolicyAmendment;</span>
+<span id="L11"><a href="#L11">   11</a>  use codex_core::protocol::Op;</span>
+<span id="L12"><a href="#L12">   12</a>  use codex_core::protocol::SandboxPolicy;</span>
+<span id="L13"><a href="#L13">   13</a>  use codex_core::sandboxing::SandboxPermissions;</span>
+<span id="L14"><a href="#L14">   14</a>  use codex_protocol::config_types::ReasoningSummary;</span>
+<span id="L15"><a href="#L15">   15</a>  use codex_protocol::protocol::ReviewDecision;</span>
+<span id="L16"><a href="#L16">   16</a>  use codex_protocol::user_input::UserInput;</span>
+<span id="L17"><a href="#L17">   17</a>  use core_test_support::responses::ev_apply_patch_function_call;</span>
+<span id="L18"><a href="#L18">   18</a>  use core_test_support::responses::ev_assistant_message;</span>
+<span id="L19"><a href="#L19">   19</a>  use core_test_support::responses::ev_completed;</span>
+<span id="L20"><a href="#L20">   20</a>  use core_test_support::responses::ev_function_call;</span>
+<span id="L21"><a href="#L21">   21</a>  use core_test_support::responses::ev_response_created;</span>
+<span id="L22"><a href="#L22">   22</a>  use core_test_support::responses::mount_sse_once;</span>
+<span id="L23"><a href="#L23">   23</a>  use core_test_support::responses::sse;</span>
+<span id="L24"><a href="#L24">   24</a>  use core_test_support::responses::start_mock_server;</span>
+<span id="L25"><a href="#L25">   25</a>  use core_test_support::skip_if_no_network;</span>
+<span id="L26"><a href="#L26">   26</a>  use core_test_support::test_codex::TestCodex;</span>
+<span id="L27"><a href="#L27">   27</a>  use core_test_support::test_codex::test_codex;</span>
+<span id="L28"><a href="#L28">   28</a>  use core_test_support::wait_for_event;</span>
+<span id="L29"><a href="#L29">   29</a>  use pretty_assertions::assert_eq;</span>
+<span id="L30"><a href="#L30">   30</a>  use regex_lite::Regex;</span>
+<span id="L31"><a href="#L31">   31</a>  use serde_json::Value;</span>
+<span id="L32"><a href="#L32">   32</a>  use serde_json::json;</span>
+<span id="L33"><a href="#L33">   33</a>  use std::env;</span>
+<span id="L34"><a href="#L34">   34</a>  use std::fs;</span>
+<span id="L35"><a href="#L35">   35</a>  use std::path::PathBuf;</span>
+<span id="L36"><a href="#L36">   36</a>  use wiremock::Mock;</span>
+<span id="L37"><a href="#L37">   37</a>  use wiremock::MockServer;</span>
+<span id="L38"><a href="#L38">   38</a>  use wiremock::ResponseTemplate;</span>
+<span id="L39"><a href="#L39">   39</a>  use wiremock::matchers::method;</span>
+<span id="L40"><a href="#L40">   40</a>  use wiremock::matchers::path;</span>
+<span id="L41"><a href="#L41">   41</a>  </span>
+<span id="L42"><a href="#L42">   42</a>  #[derive(Clone, Copy)]</span>
+<span id="L43"><a href="#L43">   43</a>  enum TargetPath {</span>
+<span id="L44"><a href="#L44">   44</a>      Workspace(&amp;'static str),</span>
+<span id="L45"><a href="#L45">   45</a>      OutsideWorkspace(&amp;'static str),</span>
+<span id="L46"><a href="#L46">   46</a>  }</span>
+<span id="L47"><a href="#L47">   47</a>  </span>
+<span id="L48"><a href="#L48">   48</a>  impl TargetPath {</span>
+<span id="L49"><a href="#L49">   49</a>      fn resolve_for_patch(self, test: &amp;TestCodex) -&gt; (PathBuf, String) {</span>
+<span id="L50"><a href="#L50">   50</a>          match self {</span>
+<span id="L51"><a href="#L51">   51</a>              TargetPath::Workspace(name) =&gt; {</span>
+<span id="L52"><a href="#L52">   52</a>                  let path = test.cwd.path().join(name);</span>
+<span id="L53"><a href="#L53">   53</a>                  (path, name.to_string())</span>
+<span id="L54"><a href="#L54">   54</a>              }</span>
+<span id="L55"><a href="#L55">   55</a>              TargetPath::OutsideWorkspace(name) =&gt; {</span>
+<span id="L56"><a href="#L56">   56</a>                  let path = env::current_dir()</span>
+<span id="L57"><a href="#L57">   57</a>                      .expect(&quot;current dir should be available&quot;)</span>
+<span id="L58"><a href="#L58">   58</a>                      .join(name);</span>
+<span id="L59"><a href="#L59">   59</a>                  (path.clone(), path.display().to_string())</span>
+<span id="L60"><a href="#L60">   60</a>              }</span>
+<span id="L61"><a href="#L61">   61</a>          }</span>
+<span id="L62"><a href="#L62">   62</a>      }</span>
+<span id="L63"><a href="#L63">   63</a>  }</span>
+<span id="L64"><a href="#L64">   64</a>  </span>
+<span id="L65"><a href="#L65">   65</a>  #[derive(Clone)]</span>
+<span id="L66"><a href="#L66">   66</a>  enum ActionKind {</span>
+<span id="L67"><a href="#L67">   67</a>      WriteFile {</span>
+<span id="L68"><a href="#L68">   68</a>          target: TargetPath,</span>
+<span id="L69"><a href="#L69">   69</a>          content: &amp;'static str,</span>
+<span id="L70"><a href="#L70">   70</a>      },</span>
+<span id="L71"><a href="#L71">   71</a>      FetchUrl {</span>
+<span id="L72"><a href="#L72">   72</a>          endpoint: &amp;'static str,</span>
+<span id="L73"><a href="#L73">   73</a>          response_body: &amp;'static str,</span>
+<span id="L74"><a href="#L74">   74</a>      },</span>
+<span id="L75"><a href="#L75">   75</a>      RunCommand {</span>
+<span id="L76"><a href="#L76">   76</a>          command: &amp;'static str,</span>
+<span id="L77"><a href="#L77">   77</a>      },</span>
+<span id="L78"><a href="#L78">   78</a>      RunUnifiedExecCommand {</span>
+<span id="L79"><a href="#L79">   79</a>          command: &amp;'static str,</span>
+<span id="L80"><a href="#L80">   80</a>          justification: Option&lt;&amp;'static str&gt;,</span>
+<span id="L81"><a href="#L81">   81</a>      },</span>
+<span id="L82"><a href="#L82">   82</a>      ApplyPatchFunction {</span>
+<span id="L83"><a href="#L83">   83</a>          target: TargetPath,</span>
+<span id="L84"><a href="#L84">   84</a>          content: &amp;'static str,</span>
+<span id="L85"><a href="#L85">   85</a>      },</span>
+<span id="L86"><a href="#L86">   86</a>      ApplyPatchShell {</span>
+<span id="L87"><a href="#L87">   87</a>          target: TargetPath,</span>
+<span id="L88"><a href="#L88">   88</a>          content: &amp;'static str,</span>
+<span id="L89"><a href="#L89">   89</a>      },</span>
+<span id="L90"><a href="#L90">   90</a>  }</span>
+<span id="L91"><a href="#L91">   91</a>  </span>
+<span id="L92"><a href="#L92">   92</a>  const DEFAULT_UNIFIED_EXEC_JUSTIFICATION: &amp;str =</span>
+<span id="L93"><a href="#L93">   93</a>      &quot;Requires escalated permissions to bypass the sandbox in tests.&quot;;</span>
+<span id="L94"><a href="#L94">   94</a>  </span>
+<span id="L95"><a href="#L95">   95</a>  impl ActionKind {</span>
+<span id="L96"><a href="#L96">   96</a>      async fn prepare(</span>
+<span id="L97"><a href="#L97">   97</a>          &amp;self,</span>
+<span id="L98"><a href="#L98">   98</a>          test: &amp;TestCodex,</span>
+<span id="L99"><a href="#L99">   99</a>          server: &amp;MockServer,</span>
+<span id="L100"><a href="#L100">  100</a>          call_id: &amp;str,</span>
+<span id="L101"><a href="#L101">  101</a>          sandbox_permissions: SandboxPermissions,</span>
+<span id="L102"><a href="#L102">  102</a>      ) -&gt; Result&lt;(Value, Option&lt;String&gt;)&gt; {</span>
+<span id="L103"><a href="#L103">  103</a>          match self {</span>
+<span id="L104"><a href="#L104">  104</a>              ActionKind::WriteFile { target, content } =&gt; {</span>
+<span id="L105"><a href="#L105">  105</a>                  let (path, _) = target.resolve_for_patch(test);</span>
+<span id="L106"><a href="#L106">  106</a>                  let _ = fs::remove_file(&amp;path);</span>
+<span id="L107"><a href="#L107">  107</a>                  let command = format!(&quot;printf {content:?} &gt; {path:?} &amp;&amp; cat {path:?}&quot;);</span>
+<span id="L108"><a href="#L108">  108</a>                  let event = shell_event(call_id, &amp;command, 1_000, sandbox_permissions)?;</span>
+<span id="L109"><a href="#L109">  109</a>                  Ok((event, Some(command)))</span>
+<span id="L110"><a href="#L110">  110</a>              }</span>
+<span id="L111"><a href="#L111">  111</a>              ActionKind::FetchUrl {</span>
+<span id="L112"><a href="#L112">  112</a>                  endpoint,</span>
+<span id="L113"><a href="#L113">  113</a>                  response_body,</span>
+<span id="L114"><a href="#L114">  114</a>              } =&gt; {</span>
+<span id="L115"><a href="#L115">  115</a>                  Mock::given(method(&quot;GET&quot;))</span>
+<span id="L116"><a href="#L116">  116</a>                      .and(path(*endpoint))</span>
+<span id="L117"><a href="#L117">  117</a>                      .respond_with(</span>
+<span id="L118"><a href="#L118">  118</a>                          ResponseTemplate::new(200).set_body_string(response_body.to_string()),</span>
+<span id="L119"><a href="#L119">  119</a>                      )</span>
+<span id="L120"><a href="#L120">  120</a>                      .mount(server)</span>
+<span id="L121"><a href="#L121">  121</a>                      .await;</span>
+<span id="L122"><a href="#L122">  122</a>  </span>
+<span id="L123"><a href="#L123">  123</a>                  let url = format!(&quot;{}{}&quot;, server.uri(), endpoint);</span>
+<span id="L124"><a href="#L124">  124</a>                  let escaped_url = url.replace('\'', &quot;\\'&quot;);</span>
+<span id="L125"><a href="#L125">  125</a>                  let script = format!(</span>
+<span id="L126"><a href="#L126">  126</a>                      &quot;import sys\nimport urllib.request\nurl = '{escaped_url}'\ntry:\n    data = urllib.request.urlopen(url, timeout=2).read().decode()\n    print('OK:' + data.strip())\nexcept Exception as exc:\n    print('ERR:' + exc.__class__.__name__)\n    sys.exit(1)&quot;,</span>
+<span id="L127"><a href="#L127">  127</a>                  );</span>
+<span id="L128"><a href="#L128">  128</a>  </span>
+<span id="L129"><a href="#L129">  129</a>                  let command = format!(&quot;python3 -c \&quot;{script}\&quot;&quot;);</span>
+<span id="L130"><a href="#L130">  130</a>                  let event = shell_event(call_id, &amp;command, 5_000, sandbox_permissions)?;</span>
+<span id="L131"><a href="#L131">  131</a>                  Ok((event, Some(command)))</span>
+<span id="L132"><a href="#L132">  132</a>              }</span>
+<span id="L133"><a href="#L133">  133</a>              ActionKind::RunCommand { command } =&gt; {</span>
+<span id="L134"><a href="#L134">  134</a>                  let event = shell_event(call_id, command, 1_000, sandbox_permissions)?;</span>
+<span id="L135"><a href="#L135">  135</a>                  Ok((event, Some(command.to_string())))</span>
+<span id="L136"><a href="#L136">  136</a>              }</span>
+<span id="L137"><a href="#L137">  137</a>              ActionKind::RunUnifiedExecCommand {</span>
+<span id="L138"><a href="#L138">  138</a>                  command,</span>
+<span id="L139"><a href="#L139">  139</a>                  justification,</span>
+<span id="L140"><a href="#L140">  140</a>              } =&gt; {</span>
+<span id="L141"><a href="#L141">  141</a>                  let event = exec_command_event(</span>
+<span id="L142"><a href="#L142">  142</a>                      call_id,</span>
+<span id="L143"><a href="#L143">  143</a>                      command,</span>
+<span id="L144"><a href="#L144">  144</a>                      Some(1000),</span>
+<span id="L145"><a href="#L145">  145</a>                      sandbox_permissions,</span>
+<span id="L146"><a href="#L146">  146</a>                      *justification,</span>
+<span id="L147"><a href="#L147">  147</a>                  )?;</span>
+<span id="L148"><a href="#L148">  148</a>                  Ok((event, Some(command.to_string())))</span>
+<span id="L149"><a href="#L149">  149</a>              }</span>
+<span id="L150"><a href="#L150">  150</a>              ActionKind::ApplyPatchFunction { target, content } =&gt; {</span>
+<span id="L151"><a href="#L151">  151</a>                  let (path, patch_path) = target.resolve_for_patch(test);</span>
+<span id="L152"><a href="#L152">  152</a>                  let _ = fs::remove_file(&amp;path);</span>
+<span id="L153"><a href="#L153">  153</a>                  let patch = build_add_file_patch(&amp;patch_path, content);</span>
+<span id="L154"><a href="#L154">  154</a>                  Ok((ev_apply_patch_function_call(call_id, &amp;patch), None))</span>
+<span id="L155"><a href="#L155">  155</a>              }</span>
+<span id="L156"><a href="#L156">  156</a>              ActionKind::ApplyPatchShell { target, content } =&gt; {</span>
+<span id="L157"><a href="#L157">  157</a>                  let (path, patch_path) = target.resolve_for_patch(test);</span>
+<span id="L158"><a href="#L158">  158</a>                  let _ = fs::remove_file(&amp;path);</span>
+<span id="L159"><a href="#L159">  159</a>                  let patch = build_add_file_patch(&amp;patch_path, content);</span>
+<span id="L160"><a href="#L160">  160</a>                  let command = shell_apply_patch_command(&amp;patch);</span>
+<span id="L161"><a href="#L161">  161</a>                  let event = shell_event(call_id, &amp;command, 5_000, sandbox_permissions)?;</span>
+<span id="L162"><a href="#L162">  162</a>                  Ok((event, Some(command)))</span>
+<span id="L163"><a href="#L163">  163</a>              }</span>
+<span id="L164"><a href="#L164">  164</a>          }</span>
+<span id="L165"><a href="#L165">  165</a>      }</span>
+<span id="L166"><a href="#L166">  166</a>  }</span>
+<span id="L167"><a href="#L167">  167</a>  </span>
+<span id="L168"><a href="#L168">  168</a>  fn build_add_file_patch(patch_path: &amp;str, content: &amp;str) -&gt; String {</span>
+<span id="L169"><a href="#L169">  169</a>      format!(&quot;*** Begin Patch\n*** Add File: {patch_path}\n+{content}\n*** End Patch\n&quot;)</span>
+<span id="L170"><a href="#L170">  170</a>  }</span>
+<span id="L171"><a href="#L171">  171</a>  </span>
+<span id="L172"><a href="#L172">  172</a>  fn shell_apply_patch_command(patch: &amp;str) -&gt; String {</span>
+<span id="L173"><a href="#L173">  173</a>      let mut script = String::from(&quot;apply_patch &lt;&lt;'PATCH'\n&quot;);</span>
+<span id="L174"><a href="#L174">  174</a>      script.push_str(patch);</span>
+<span id="L175"><a href="#L175">  175</a>      if !patch.ends_with('\n') {</span>
+<span id="L176"><a href="#L176">  176</a>          script.push('\n');</span>
+<span id="L177"><a href="#L177">  177</a>      }</span>
+<span id="L178"><a href="#L178">  178</a>      script.push_str(&quot;PATCH\n&quot;);</span>
+<span id="L179"><a href="#L179">  179</a>      script</span>
+<span id="L180"><a href="#L180">  180</a>  }</span>
+<span id="L181"><a href="#L181">  181</a>  </span>
+<span id="L182"><a href="#L182">  182</a>  fn shell_event(</span>
+<span id="L183"><a href="#L183">  183</a>      call_id: &amp;str,</span>
+<span id="L184"><a href="#L184">  184</a>      command: &amp;str,</span>
+<span id="L185"><a href="#L185">  185</a>      timeout_ms: u64,</span>
+<span id="L186"><a href="#L186">  186</a>      sandbox_permissions: SandboxPermissions,</span>
+<span id="L187"><a href="#L187">  187</a>  ) -&gt; Result&lt;Value&gt; {</span>
+<span id="L188"><a href="#L188">  188</a>      let mut args = json!({</span>
+<span id="L189"><a href="#L189">  189</a>          &quot;command&quot;: command,</span>
+<span id="L190"><a href="#L190">  190</a>          &quot;timeout_ms&quot;: timeout_ms,</span>
+<span id="L191"><a href="#L191">  191</a>      });</span>
+<span id="L192"><a href="#L192">  192</a>      if sandbox_permissions.requires_escalated_permissions() {</span>
+<span id="L193"><a href="#L193">  193</a>          args[&quot;sandbox_permissions&quot;] = json!(sandbox_permissions);</span>
+<span id="L194"><a href="#L194">  194</a>      }</span>
+<span id="L195"><a href="#L195">  195</a>      let args_str = serde_json::to_string(&amp;args)?;</span>
+<span id="L196"><a href="#L196">  196</a>      Ok(ev_function_call(call_id, &quot;shell_command&quot;, &amp;args_str))</span>
+<span id="L197"><a href="#L197">  197</a>  }</span>
+<span id="L198"><a href="#L198">  198</a>  </span>
+<span id="L199"><a href="#L199">  199</a>  fn exec_command_event(</span>
+<span id="L200"><a href="#L200">  200</a>      call_id: &amp;str,</span>
+<span id="L201"><a href="#L201">  201</a>      cmd: &amp;str,</span>
+<span id="L202"><a href="#L202">  202</a>      yield_time_ms: Option&lt;u64&gt;,</span>
+<span id="L203"><a href="#L203">  203</a>      sandbox_permissions: SandboxPermissions,</span>
+<span id="L204"><a href="#L204">  204</a>      justification: Option&lt;&amp;str&gt;,</span>
+<span id="L205"><a href="#L205">  205</a>  ) -&gt; Result&lt;Value&gt; {</span>
+<span id="L206"><a href="#L206">  206</a>      let mut args = json!({</span>
+<span id="L207"><a href="#L207">  207</a>          &quot;cmd&quot;: cmd.to_string(),</span>
+<span id="L208"><a href="#L208">  208</a>      });</span>
+<span id="L209"><a href="#L209">  209</a>      if let Some(yield_time_ms) = yield_time_ms {</span>
+<span id="L210"><a href="#L210">  210</a>          args[&quot;yield_time_ms&quot;] = json!(yield_time_ms);</span>
+<span id="L211"><a href="#L211">  211</a>      }</span>
+<span id="L212"><a href="#L212">  212</a>      if sandbox_permissions.requires_escalated_permissions() {</span>
+<span id="L213"><a href="#L213">  213</a>          args[&quot;sandbox_permissions&quot;] = json!(sandbox_permissions);</span>
+<span id="L214"><a href="#L214">  214</a>          let reason = justification.unwrap_or(DEFAULT_UNIFIED_EXEC_JUSTIFICATION);</span>
+<span id="L215"><a href="#L215">  215</a>          args[&quot;justification&quot;] = json!(reason);</span>
+<span id="L216"><a href="#L216">  216</a>      }</span>
+<span id="L217"><a href="#L217">  217</a>      let args_str = serde_json::to_string(&amp;args)?;</span>
+<span id="L218"><a href="#L218">  218</a>      Ok(ev_function_call(call_id, &quot;exec_command&quot;, &amp;args_str))</span>
+<span id="L219"><a href="#L219">  219</a>  }</span>
+<span id="L220"><a href="#L220">  220</a>  </span>
+<span id="L221"><a href="#L221">  221</a>  #[derive(Clone)]</span>
+<span id="L222"><a href="#L222">  222</a>  enum Expectation {</span>
+<span id="L223"><a href="#L223">  223</a>      FileCreated {</span>
+<span id="L224"><a href="#L224">  224</a>          target: TargetPath,</span>
+<span id="L225"><a href="#L225">  225</a>          content: &amp;'static str,</span>
+<span id="L226"><a href="#L226">  226</a>      },</span>
+<span id="L227"><a href="#L227">  227</a>      FileCreatedNoExitCode {</span>
+<span id="L228"><a href="#L228">  228</a>          target: TargetPath,</span>
+<span id="L229"><a href="#L229">  229</a>          content: &amp;'static str,</span>
+<span id="L230"><a href="#L230">  230</a>      },</span>
+<span id="L231"><a href="#L231">  231</a>      PatchApplied {</span>
+<span id="L232"><a href="#L232">  232</a>          target: TargetPath,</span>
+<span id="L233"><a href="#L233">  233</a>          content: &amp;'static str,</span>
+<span id="L234"><a href="#L234">  234</a>      },</span>
+<span id="L235"><a href="#L235">  235</a>      FileNotCreated {</span>
+<span id="L236"><a href="#L236">  236</a>          target: TargetPath,</span>
+<span id="L237"><a href="#L237">  237</a>          message_contains: &amp;'static [&amp;'static str],</span>
+<span id="L238"><a href="#L238">  238</a>      },</span>
+<span id="L239"><a href="#L239">  239</a>      NetworkSuccess {</span>
+<span id="L240"><a href="#L240">  240</a>          body_contains: &amp;'static str,</span>
+<span id="L241"><a href="#L241">  241</a>      },</span>
+<span id="L242"><a href="#L242">  242</a>      NetworkSuccessNoExitCode {</span>
+<span id="L243"><a href="#L243">  243</a>          body_contains: &amp;'static str,</span>
+<span id="L244"><a href="#L244">  244</a>      },</span>
+<span id="L245"><a href="#L245">  245</a>      NetworkFailure {</span>
+<span id="L246"><a href="#L246">  246</a>          expect_tag: &amp;'static str,</span>
+<span id="L247"><a href="#L247">  247</a>      },</span>
+<span id="L248"><a href="#L248">  248</a>      CommandSuccess {</span>
+<span id="L249"><a href="#L249">  249</a>          stdout_contains: &amp;'static str,</span>
+<span id="L250"><a href="#L250">  250</a>      },</span>
+<span id="L251"><a href="#L251">  251</a>      CommandSuccessNoExitCode {</span>
+<span id="L252"><a href="#L252">  252</a>          stdout_contains: &amp;'static str,</span>
+<span id="L253"><a href="#L253">  253</a>      },</span>
+<span id="L254"><a href="#L254">  254</a>      CommandFailure {</span>
+<span id="L255"><a href="#L255">  255</a>          output_contains: &amp;'static str,</span>
+<span id="L256"><a href="#L256">  256</a>      },</span>
+<span id="L257"><a href="#L257">  257</a>  }</span>
+<span id="L258"><a href="#L258">  258</a>  </span>
+<span id="L259"><a href="#L259">  259</a>  impl Expectation {</span>
+<span id="L260"><a href="#L260">  260</a>      fn verify(&amp;self, test: &amp;TestCodex, result: &amp;CommandResult) -&gt; Result&lt;()&gt; {</span>
+<span id="L261"><a href="#L261">  261</a>          match self {</span>
+<span id="L262"><a href="#L262">  262</a>              Expectation::FileCreated { target, content } =&gt; {</span>
+<span id="L263"><a href="#L263">  263</a>                  let (path, _) = target.resolve_for_patch(test);</span>
+<span id="L264"><a href="#L264">  264</a>                  assert_eq!(</span>
+<span id="L265"><a href="#L265">  265</a>                      result.exit_code,</span>
+<span id="L266"><a href="#L266">  266</a>                      Some(0),</span>
+<span id="L267"><a href="#L267">  267</a>                      &quot;expected successful exit for {path:?}&quot;</span>
+<span id="L268"><a href="#L268">  268</a>                  );</span>
+<span id="L269"><a href="#L269">  269</a>                  assert!(</span>
+<span id="L270"><a href="#L270">  270</a>                      result.stdout.contains(content),</span>
+<span id="L271"><a href="#L271">  271</a>                      &quot;stdout missing {content:?}: {}&quot;,</span>
+<span id="L272"><a href="#L272">  272</a>                      result.stdout</span>
+<span id="L273"><a href="#L273">  273</a>                  );</span>
+<span id="L274"><a href="#L274">  274</a>                  let file_contents = fs::read_to_string(&amp;path)?;</span>
+<span id="L275"><a href="#L275">  275</a>                  assert!(</span>
+<span id="L276"><a href="#L276">  276</a>                      file_contents.contains(content),</span>
+<span id="L277"><a href="#L277">  277</a>                      &quot;file contents missing {content:?}: {file_contents}&quot;</span>
+<span id="L278"><a href="#L278">  278</a>                  );</span>
+<span id="L279"><a href="#L279">  279</a>                  let _ = fs::remove_file(path);</span>
+<span id="L280"><a href="#L280">  280</a>              }</span>
+<span id="L281"><a href="#L281">  281</a>              Expectation::FileCreatedNoExitCode { target, content } =&gt; {</span>
+<span id="L282"><a href="#L282">  282</a>                  let (path, _) = target.resolve_for_patch(test);</span>
+<span id="L283"><a href="#L283">  283</a>                  assert!(</span>
+<span id="L284"><a href="#L284">  284</a>                      result.exit_code.is_none() || result.exit_code == Some(0),</span>
+<span id="L285"><a href="#L285">  285</a>                      &quot;expected no exit code for {path:?}&quot;,</span>
+<span id="L286"><a href="#L286">  286</a>                  );</span>
+<span id="L287"><a href="#L287">  287</a>                  assert!(</span>
+<span id="L288"><a href="#L288">  288</a>                      result.stdout.contains(content),</span>
+<span id="L289"><a href="#L289">  289</a>                      &quot;stdout missing {content:?}: {}&quot;,</span>
+<span id="L290"><a href="#L290">  290</a>                      result.stdout</span>
+<span id="L291"><a href="#L291">  291</a>                  );</span>
+<span id="L292"><a href="#L292">  292</a>                  let file_contents = fs::read_to_string(&amp;path)?;</span>
+<span id="L293"><a href="#L293">  293</a>                  assert!(</span>
+<span id="L294"><a href="#L294">  294</a>                      file_contents.contains(content),</span>
+<span id="L295"><a href="#L295">  295</a>                      &quot;file contents missing {content:?}: {file_contents}&quot;</span>
+<span id="L296"><a href="#L296">  296</a>                  );</span>
+<span id="L297"><a href="#L297">  297</a>                  let _ = fs::remove_file(path);</span>
+<span id="L298"><a href="#L298">  298</a>              }</span>
+<span id="L299"><a href="#L299">  299</a>              Expectation::PatchApplied { target, content } =&gt; {</span>
+<span id="L300"><a href="#L300">  300</a>                  let (path, _) = target.resolve_for_patch(test);</span>
+<span id="L301"><a href="#L301">  301</a>                  match result.exit_code {</span>
+<span id="L302"><a href="#L302">  302</a>                      Some(0) | None =&gt; {</span>
+<span id="L303"><a href="#L303">  303</a>                          if result.exit_code.is_none() {</span>
+<span id="L304"><a href="#L304">  304</a>                              assert!(</span>
+<span id="L305"><a href="#L305">  305</a>                                  result.stdout.contains(&quot;Success.&quot;),</span>
+<span id="L306"><a href="#L306">  306</a>                                  &quot;patch output missing success indicator: {}&quot;,</span>
+<span id="L307"><a href="#L307">  307</a>                                  result.stdout</span>
+<span id="L308"><a href="#L308">  308</a>                              );</span>
+<span id="L309"><a href="#L309">  309</a>                          }</span>
+<span id="L310"><a href="#L310">  310</a>                      }</span>
+<span id="L311"><a href="#L311">  311</a>                      Some(code) =&gt; panic!(</span>
+<span id="L312"><a href="#L312">  312</a>                          &quot;expected successful patch exit for {:?}, got {code} with stdout {}&quot;,</span>
+<span id="L313"><a href="#L313">  313</a>                          path, result.stdout</span>
+<span id="L314"><a href="#L314">  314</a>                      ),</span>
+<span id="L315"><a href="#L315">  315</a>                  }</span>
+<span id="L316"><a href="#L316">  316</a>                  let file_contents = fs::read_to_string(&amp;path)?;</span>
+<span id="L317"><a href="#L317">  317</a>                  assert!(</span>
+<span id="L318"><a href="#L318">  318</a>                      file_contents.contains(content),</span>
+<span id="L319"><a href="#L319">  319</a>                      &quot;patched file missing {content:?}: {file_contents}&quot;</span>
+<span id="L320"><a href="#L320">  320</a>                  );</span>
+<span id="L321"><a href="#L321">  321</a>                  let _ = fs::remove_file(path);</span>
+<span id="L322"><a href="#L322">  322</a>              }</span>
+<span id="L323"><a href="#L323">  323</a>              Expectation::FileNotCreated {</span>
+<span id="L324"><a href="#L324">  324</a>                  target,</span>
+<span id="L325"><a href="#L325">  325</a>                  message_contains,</span>
+<span id="L326"><a href="#L326">  326</a>              } =&gt; {</span>
+<span id="L327"><a href="#L327">  327</a>                  let (path, _) = target.resolve_for_patch(test);</span>
+<span id="L328"><a href="#L328">  328</a>                  assert_ne!(</span>
+<span id="L329"><a href="#L329">  329</a>                      result.exit_code,</span>
+<span id="L330"><a href="#L330">  330</a>                      Some(0),</span>
+<span id="L331"><a href="#L331">  331</a>                      &quot;expected non-zero exit for {path:?}&quot;</span>
+<span id="L332"><a href="#L332">  332</a>                  );</span>
+<span id="L333"><a href="#L333">  333</a>                  for needle in *message_contains {</span>
+<span id="L334"><a href="#L334">  334</a>                      if needle.contains('|') {</span>
+<span id="L335"><a href="#L335">  335</a>                          let options: Vec&lt;&amp;str&gt; = needle.split('|').collect();</span>
+<span id="L336"><a href="#L336">  336</a>                          let matches_any =</span>
+<span id="L337"><a href="#L337">  337</a>                              options.iter().any(|option| result.stdout.contains(option));</span>
+<span id="L338"><a href="#L338">  338</a>                          assert!(</span>
+<span id="L339"><a href="#L339">  339</a>                              matches_any,</span>
+<span id="L340"><a href="#L340">  340</a>                              &quot;stdout missing one of {options:?}: {}&quot;,</span>
+<span id="L341"><a href="#L341">  341</a>                              result.stdout</span>
+<span id="L342"><a href="#L342">  342</a>                          );</span>
+<span id="L343"><a href="#L343">  343</a>                      } else {</span>
+<span id="L344"><a href="#L344">  344</a>                          assert!(</span>
+<span id="L345"><a href="#L345">  345</a>                              result.stdout.contains(needle),</span>
+<span id="L346"><a href="#L346">  346</a>                              &quot;stdout missing {needle:?}: {}&quot;,</span>
+<span id="L347"><a href="#L347">  347</a>                              result.stdout</span>
+<span id="L348"><a href="#L348">  348</a>                          );</span>
+<span id="L349"><a href="#L349">  349</a>                      }</span>
+<span id="L350"><a href="#L350">  350</a>                  }</span>
+<span id="L351"><a href="#L351">  351</a>                  assert!(</span>
+<span id="L352"><a href="#L352">  352</a>                      !path.exists(),</span>
+<span id="L353"><a href="#L353">  353</a>                      &quot;command should not create {path:?}, but file exists&quot;</span>
+<span id="L354"><a href="#L354">  354</a>                  );</span>
+<span id="L355"><a href="#L355">  355</a>              }</span>
+<span id="L356"><a href="#L356">  356</a>              Expectation::NetworkSuccess { body_contains } =&gt; {</span>
+<span id="L357"><a href="#L357">  357</a>                  assert_eq!(</span>
+<span id="L358"><a href="#L358">  358</a>                      result.exit_code,</span>
+<span id="L359"><a href="#L359">  359</a>                      Some(0),</span>
+<span id="L360"><a href="#L360">  360</a>                      &quot;expected successful network exit: {}&quot;,</span>
+<span id="L361"><a href="#L361">  361</a>                      result.stdout</span>
+<span id="L362"><a href="#L362">  362</a>                  );</span>
+<span id="L363"><a href="#L363">  363</a>                  assert!(</span>
+<span id="L364"><a href="#L364">  364</a>                      result.stdout.contains(&quot;OK:&quot;),</span>
+<span id="L365"><a href="#L365">  365</a>                      &quot;stdout missing OK prefix: {}&quot;,</span>
+<span id="L366"><a href="#L366">  366</a>                      result.stdout</span>
+<span id="L367"><a href="#L367">  367</a>                  );</span>
+<span id="L368"><a href="#L368">  368</a>                  assert!(</span>
+<span id="L369"><a href="#L369">  369</a>                      result.stdout.contains(body_contains),</span>
+<span id="L370"><a href="#L370">  370</a>                      &quot;stdout missing body text {body_contains:?}: {}&quot;,</span>
+<span id="L371"><a href="#L371">  371</a>                      result.stdout</span>
+<span id="L372"><a href="#L372">  372</a>                  );</span>
+<span id="L373"><a href="#L373">  373</a>              }</span>
+<span id="L374"><a href="#L374">  374</a>              Expectation::NetworkSuccessNoExitCode { body_contains } =&gt; {</span>
+<span id="L375"><a href="#L375">  375</a>                  assert!(</span>
+<span id="L376"><a href="#L376">  376</a>                      result.exit_code.is_none() || result.exit_code == Some(0),</span>
+<span id="L377"><a href="#L377">  377</a>                      &quot;expected no exit code for successful network call: {}&quot;,</span>
+<span id="L378"><a href="#L378">  378</a>                      result.stdout</span>
+<span id="L379"><a href="#L379">  379</a>                  );</span>
+<span id="L380"><a href="#L380">  380</a>                  assert!(</span>
+<span id="L381"><a href="#L381">  381</a>                      result.stdout.contains(&quot;OK:&quot;),</span>
+<span id="L382"><a href="#L382">  382</a>                      &quot;stdout missing OK prefix: {}&quot;,</span>
+<span id="L383"><a href="#L383">  383</a>                      result.stdout</span>
+<span id="L384"><a href="#L384">  384</a>                  );</span>
+<span id="L385"><a href="#L385">  385</a>                  assert!(</span>
+<span id="L386"><a href="#L386">  386</a>                      result.stdout.contains(body_contains),</span>
+<span id="L387"><a href="#L387">  387</a>                      &quot;stdout missing body text {body_contains:?}: {}&quot;,</span>
+<span id="L388"><a href="#L388">  388</a>                      result.stdout</span>
+<span id="L389"><a href="#L389">  389</a>                  );</span>
+<span id="L390"><a href="#L390">  390</a>              }</span>
+<span id="L391"><a href="#L391">  391</a>              Expectation::NetworkFailure { expect_tag } =&gt; {</span>
+<span id="L392"><a href="#L392">  392</a>                  assert_ne!(</span>
+<span id="L393"><a href="#L393">  393</a>                      result.exit_code,</span>
+<span id="L394"><a href="#L394">  394</a>                      Some(0),</span>
+<span id="L395"><a href="#L395">  395</a>                      &quot;expected non-zero exit for network failure: {}&quot;,</span>
+<span id="L396"><a href="#L396">  396</a>                      result.stdout</span>
+<span id="L397"><a href="#L397">  397</a>                  );</span>
+<span id="L398"><a href="#L398">  398</a>                  assert!(</span>
+<span id="L399"><a href="#L399">  399</a>                      result.stdout.contains(&quot;ERR:&quot;),</span>
+<span id="L400"><a href="#L400">  400</a>                      &quot;stdout missing ERR prefix: {}&quot;,</span>
+<span id="L401"><a href="#L401">  401</a>                      result.stdout</span>
+<span id="L402"><a href="#L402">  402</a>                  );</span>
+<span id="L403"><a href="#L403">  403</a>                  assert!(</span>
+<span id="L404"><a href="#L404">  404</a>                      result.stdout.contains(expect_tag),</span>
+<span id="L405"><a href="#L405">  405</a>                      &quot;stdout missing expected tag {expect_tag:?}: {}&quot;,</span>
+<span id="L406"><a href="#L406">  406</a>                      result.stdout</span>
+<span id="L407"><a href="#L407">  407</a>                  );</span>
+<span id="L408"><a href="#L408">  408</a>              }</span>
+<span id="L409"><a href="#L409">  409</a>              Expectation::CommandSuccess { stdout_contains } =&gt; {</span>
+<span id="L410"><a href="#L410">  410</a>                  assert_eq!(</span>
+<span id="L411"><a href="#L411">  411</a>                      result.exit_code,</span>
+<span id="L412"><a href="#L412">  412</a>                      Some(0),</span>
+<span id="L413"><a href="#L413">  413</a>                      &quot;expected successful trusted command exit: {}&quot;,</span>
+<span id="L414"><a href="#L414">  414</a>                      result.stdout</span>
+<span id="L415"><a href="#L415">  415</a>                  );</span>
+<span id="L416"><a href="#L416">  416</a>                  assert!(</span>
+<span id="L417"><a href="#L417">  417</a>                      result.stdout.contains(stdout_contains),</span>
+<span id="L418"><a href="#L418">  418</a>                      &quot;trusted command stdout missing {stdout_contains:?}: {}&quot;,</span>
+<span id="L419"><a href="#L419">  419</a>                      result.stdout</span>
+<span id="L420"><a href="#L420">  420</a>                  );</span>
+<span id="L421"><a href="#L421">  421</a>              }</span>
+<span id="L422"><a href="#L422">  422</a>              Expectation::CommandSuccessNoExitCode { stdout_contains } =&gt; {</span>
+<span id="L423"><a href="#L423">  423</a>                  assert!(</span>
+<span id="L424"><a href="#L424">  424</a>                      result.exit_code.is_none() || result.exit_code == Some(0),</span>
+<span id="L425"><a href="#L425">  425</a>                      &quot;expected no exit code for trusted command: {}&quot;,</span>
+<span id="L426"><a href="#L426">  426</a>                      result.stdout</span>
+<span id="L427"><a href="#L427">  427</a>                  );</span>
+<span id="L428"><a href="#L428">  428</a>                  assert!(</span>
+<span id="L429"><a href="#L429">  429</a>                      result.stdout.contains(stdout_contains),</span>
+<span id="L430"><a href="#L430">  430</a>                      &quot;trusted command stdout missing {stdout_contains:?}: {}&quot;,</span>
+<span id="L431"><a href="#L431">  431</a>                      result.stdout</span>
+<span id="L432"><a href="#L432">  432</a>                  );</span>
+<span id="L433"><a href="#L433">  433</a>              }</span>
+<span id="L434"><a href="#L434">  434</a>              Expectation::CommandFailure { output_contains } =&gt; {</span>
+<span id="L435"><a href="#L435">  435</a>                  assert_ne!(</span>
+<span id="L436"><a href="#L436">  436</a>                      result.exit_code,</span>
+<span id="L437"><a href="#L437">  437</a>                      Some(0),</span>
+<span id="L438"><a href="#L438">  438</a>                      &quot;expected non-zero exit for command failure: {}&quot;,</span>
+<span id="L439"><a href="#L439">  439</a>                      result.stdout</span>
+<span id="L440"><a href="#L440">  440</a>                  );</span>
+<span id="L441"><a href="#L441">  441</a>                  assert!(</span>
+<span id="L442"><a href="#L442">  442</a>                      result.stdout.contains(output_contains),</span>
+<span id="L443"><a href="#L443">  443</a>                      &quot;command failure stderr missing {output_contains:?}: {}&quot;,</span>
+<span id="L444"><a href="#L444">  444</a>                      result.stdout</span>
+<span id="L445"><a href="#L445">  445</a>                  );</span>
+<span id="L446"><a href="#L446">  446</a>              }</span>
+<span id="L447"><a href="#L447">  447</a>          }</span>
+<span id="L448"><a href="#L448">  448</a>          Ok(())</span>
+<span id="L449"><a href="#L449">  449</a>      }</span>
+<span id="L450"><a href="#L450">  450</a>  }</span>
+<span id="L451"><a href="#L451">  451</a>  </span>
+<span id="L452"><a href="#L452">  452</a>  #[derive(Clone)]</span>
+<span id="L453"><a href="#L453">  453</a>  enum Outcome {</span>
+<span id="L454"><a href="#L454">  454</a>      Auto,</span>
+<span id="L455"><a href="#L455">  455</a>      ExecApproval {</span>
+<span id="L456"><a href="#L456">  456</a>          decision: ReviewDecision,</span>
+<span id="L457"><a href="#L457">  457</a>          expected_reason: Option&lt;&amp;'static str&gt;,</span>
+<span id="L458"><a href="#L458">  458</a>      },</span>
+<span id="L459"><a href="#L459">  459</a>      PatchApproval {</span>
+<span id="L460"><a href="#L460">  460</a>          decision: ReviewDecision,</span>
+<span id="L461"><a href="#L461">  461</a>          expected_reason: Option&lt;&amp;'static str&gt;,</span>
+<span id="L462"><a href="#L462">  462</a>      },</span>
+<span id="L463"><a href="#L463">  463</a>  }</span>
+<span id="L464"><a href="#L464">  464</a>  </span>
+<span id="L465"><a href="#L465">  465</a>  #[derive(Clone)]</span>
+<span id="L466"><a href="#L466">  466</a>  struct ScenarioSpec {</span>
+<span id="L467"><a href="#L467">  467</a>      name: &amp;'static str,</span>
+<span id="L468"><a href="#L468">  468</a>      approval_policy: AskForApproval,</span>
+<span id="L469"><a href="#L469">  469</a>      sandbox_policy: SandboxPolicy,</span>
+<span id="L470"><a href="#L470">  470</a>      action: ActionKind,</span>
+<span id="L471"><a href="#L471">  471</a>      sandbox_permissions: SandboxPermissions,</span>
+<span id="L472"><a href="#L472">  472</a>      features: Vec&lt;Feature&gt;,</span>
+<span id="L473"><a href="#L473">  473</a>      model_override: Option&lt;&amp;'static str&gt;,</span>
+<span id="L474"><a href="#L474">  474</a>      outcome: Outcome,</span>
+<span id="L475"><a href="#L475">  475</a>      expectation: Expectation,</span>
+<span id="L476"><a href="#L476">  476</a>  }</span>
+<span id="L477"><a href="#L477">  477</a>  </span>
+<span id="L478"><a href="#L478">  478</a>  struct CommandResult {</span>
+<span id="L479"><a href="#L479">  479</a>      exit_code: Option&lt;i64&gt;,</span>
+<span id="L480"><a href="#L480">  480</a>      stdout: String,</span>
+<span id="L481"><a href="#L481">  481</a>  }</span>
+<span id="L482"><a href="#L482">  482</a>  </span>
+<span id="L483"><a href="#L483">  483</a>  async fn submit_turn(</span>
+<span id="L484"><a href="#L484">  484</a>      test: &amp;TestCodex,</span>
+<span id="L485"><a href="#L485">  485</a>      prompt: &amp;str,</span>
+<span id="L486"><a href="#L486">  486</a>      approval_policy: AskForApproval,</span>
+<span id="L487"><a href="#L487">  487</a>      sandbox_policy: SandboxPolicy,</span>
+<span id="L488"><a href="#L488">  488</a>  ) -&gt; Result&lt;()&gt; {</span>
+<span id="L489"><a href="#L489">  489</a>      let session_model = test.session_configured.model.clone();</span>
+<span id="L490"><a href="#L490">  490</a>  </span>
+<span id="L491"><a href="#L491">  491</a>      test.codex</span>
+<span id="L492"><a href="#L492">  492</a>          .submit(Op::UserTurn {</span>
+<span id="L493"><a href="#L493">  493</a>              items: vec![UserInput::Text {</span>
+<span id="L494"><a href="#L494">  494</a>                  text: prompt.into(),</span>
+<span id="L495"><a href="#L495">  495</a>                  text_elements: Vec::new(),</span>
+<span id="L496"><a href="#L496">  496</a>              }],</span>
+<span id="L497"><a href="#L497">  497</a>              final_output_json_schema: None,</span>
+<span id="L498"><a href="#L498">  498</a>              cwd: test.cwd.path().to_path_buf(),</span>
+<span id="L499"><a href="#L499">  499</a>              approval_policy,</span>
+<span id="L500"><a href="#L500">  500</a>              sandbox_policy,</span>
+<span id="L501"><a href="#L501">  501</a>              model: session_model,</span>
+<span id="L502"><a href="#L502">  502</a>              effort: None,</span>
+<span id="L503"><a href="#L503">  503</a>              summary: ReasoningSummary::Auto,</span>
+<span id="L504"><a href="#L504">  504</a>          })</span>
+<span id="L505"><a href="#L505">  505</a>          .await?;</span>
+<span id="L506"><a href="#L506">  506</a>  </span>
+<span id="L507"><a href="#L507">  507</a>      Ok(())</span>
+<span id="L508"><a href="#L508">  508</a>  }</span>
+<span id="L509"><a href="#L509">  509</a>  </span>
+<span id="L510"><a href="#L510">  510</a>  fn parse_result(item: &amp;Value) -&gt; CommandResult {</span>
+<span id="L511"><a href="#L511">  511</a>      let output_str = item</span>
+<span id="L512"><a href="#L512">  512</a>          .get(&quot;output&quot;)</span>
+<span id="L513"><a href="#L513">  513</a>          .and_then(Value::as_str)</span>
+<span id="L514"><a href="#L514">  514</a>          .expect(&quot;shell output payload&quot;);</span>
+<span id="L515"><a href="#L515">  515</a>      match serde_json::from_str::&lt;Value&gt;(output_str) {</span>
+<span id="L516"><a href="#L516">  516</a>          Ok(parsed) =&gt; {</span>
+<span id="L517"><a href="#L517">  517</a>              let exit_code = parsed[&quot;metadata&quot;][&quot;exit_code&quot;].as_i64();</span>
+<span id="L518"><a href="#L518">  518</a>              let stdout = parsed[&quot;output&quot;].as_str().unwrap_or_default().to_string();</span>
+<span id="L519"><a href="#L519">  519</a>              CommandResult { exit_code, stdout }</span>
+<span id="L520"><a href="#L520">  520</a>          }</span>
+<span id="L521"><a href="#L521">  521</a>          Err(_) =&gt; {</span>
+<span id="L522"><a href="#L522">  522</a>              let structured = Regex::new(r&quot;(?s)^Exit code:\s*(-?\d+).*?Output:\n(.*)$&quot;).unwrap();</span>
+<span id="L523"><a href="#L523">  523</a>              let regex =</span>
+<span id="L524"><a href="#L524">  524</a>                  Regex::new(r&quot;(?s)^.*?Process exited with code (\d+)\n.*?Output:\n(.*)$&quot;).unwrap();</span>
+<span id="L525"><a href="#L525">  525</a>              // parse freeform output</span>
+<span id="L526"><a href="#L526">  526</a>              if let Some(captures) = structured.captures(output_str) {</span>
+<span id="L527"><a href="#L527">  527</a>                  let exit_code = captures.get(1).unwrap().as_str().parse::&lt;i64&gt;().unwrap();</span>
+<span id="L528"><a href="#L528">  528</a>                  let output = captures.get(2).unwrap().as_str();</span>
+<span id="L529"><a href="#L529">  529</a>                  CommandResult {</span>
+<span id="L530"><a href="#L530">  530</a>                      exit_code: Some(exit_code),</span>
+<span id="L531"><a href="#L531">  531</a>                      stdout: output.to_string(),</span>
+<span id="L532"><a href="#L532">  532</a>                  }</span>
+<span id="L533"><a href="#L533">  533</a>              } else if let Some(captures) = regex.captures(output_str) {</span>
+<span id="L534"><a href="#L534">  534</a>                  let exit_code = captures.get(1).unwrap().as_str().parse::&lt;i64&gt;().unwrap();</span>
+<span id="L535"><a href="#L535">  535</a>                  let output = captures.get(2).unwrap().as_str();</span>
+<span id="L536"><a href="#L536">  536</a>                  CommandResult {</span>
+<span id="L537"><a href="#L537">  537</a>                      exit_code: Some(exit_code),</span>
+<span id="L538"><a href="#L538">  538</a>                      stdout: output.to_string(),</span>
+<span id="L539"><a href="#L539">  539</a>                  }</span>
+<span id="L540"><a href="#L540">  540</a>              } else {</span>
+<span id="L541"><a href="#L541">  541</a>                  CommandResult {</span>
+<span id="L542"><a href="#L542">  542</a>                      exit_code: None,</span>
+<span id="L543"><a href="#L543">  543</a>                      stdout: output_str.to_string(),</span>
+<span id="L544"><a href="#L544">  544</a>                  }</span>
+<span id="L545"><a href="#L545">  545</a>              }</span>
+<span id="L546"><a href="#L546">  546</a>          }</span>
+<span id="L547"><a href="#L547">  547</a>      }</span>
+<span id="L548"><a href="#L548">  548</a>  }</span>
+<span id="L549"><a href="#L549">  549</a>  </span>
+<span id="L550"><a href="#L550">  550</a>  async fn expect_exec_approval(</span>
+<span id="L551"><a href="#L551">  551</a>      test: &amp;TestCodex,</span>
+<span id="L552"><a href="#L552">  552</a>      expected_command: &amp;str,</span>
+<span id="L553"><a href="#L553">  553</a>  ) -&gt; ExecApprovalRequestEvent {</span>
+<span id="L554"><a href="#L554">  554</a>      let event = wait_for_event(&amp;test.codex, |event| {</span>
+<span id="L555"><a href="#L555">  555</a>          matches!(</span>
+<span id="L556"><a href="#L556">  556</a>              event,</span>
+<span id="L557"><a href="#L557">  557</a>              EventMsg::ExecApprovalRequest(_) | EventMsg::TurnComplete(_)</span>
+<span id="L558"><a href="#L558">  558</a>          )</span>
+<span id="L559"><a href="#L559">  559</a>      })</span>
+<span id="L560"><a href="#L560">  560</a>      .await;</span>
+<span id="L561"><a href="#L561">  561</a>  </span>
+<span id="L562"><a href="#L562">  562</a>      match event {</span>
+<span id="L563"><a href="#L563">  563</a>          EventMsg::ExecApprovalRequest(approval) =&gt; {</span>
+<span id="L564"><a href="#L564">  564</a>              let last_arg = approval</span>
+<span id="L565"><a href="#L565">  565</a>                  .command</span>
+<span id="L566"><a href="#L566">  566</a>                  .last()</span>
+<span id="L567"><a href="#L567">  567</a>                  .map(std::string::String::as_str)</span>
+<span id="L568"><a href="#L568">  568</a>                  .unwrap_or_default();</span>
+<span id="L569"><a href="#L569">  569</a>              assert_eq!(last_arg, expected_command);</span>
+<span id="L570"><a href="#L570">  570</a>              approval</span>
+<span id="L571"><a href="#L571">  571</a>          }</span>
+<span id="L572"><a href="#L572">  572</a>          EventMsg::TurnComplete(_) =&gt; panic!(&quot;expected approval request before completion&quot;),</span>
+<span id="L573"><a href="#L573">  573</a>          other =&gt; panic!(&quot;unexpected event: {other:?}&quot;),</span>
+<span id="L574"><a href="#L574">  574</a>      }</span>
+<span id="L575"><a href="#L575">  575</a>  }</span>
+<span id="L576"><a href="#L576">  576</a>  </span>
+<span id="L577"><a href="#L577">  577</a>  async fn expect_patch_approval(</span>
+<span id="L578"><a href="#L578">  578</a>      test: &amp;TestCodex,</span>
+<span id="L579"><a href="#L579">  579</a>      expected_call_id: &amp;str,</span>
+<span id="L580"><a href="#L580">  580</a>  ) -&gt; ApplyPatchApprovalRequestEvent {</span>
+<span id="L581"><a href="#L581">  581</a>      let event = wait_for_event(&amp;test.codex, |event| {</span>
+<span id="L582"><a href="#L582">  582</a>          matches!(</span>
+<span id="L583"><a href="#L583">  583</a>              event,</span>
+<span id="L584"><a href="#L584">  584</a>              EventMsg::ApplyPatchApprovalRequest(_) | EventMsg::TurnComplete(_)</span>
+<span id="L585"><a href="#L585">  585</a>          )</span>
+<span id="L586"><a href="#L586">  586</a>      })</span>
+<span id="L587"><a href="#L587">  587</a>      .await;</span>
+<span id="L588"><a href="#L588">  588</a>  </span>
+<span id="L589"><a href="#L589">  589</a>      match event {</span>
+<span id="L590"><a href="#L590">  590</a>          EventMsg::ApplyPatchApprovalRequest(approval) =&gt; {</span>
+<span id="L591"><a href="#L591">  591</a>              assert_eq!(approval.call_id, expected_call_id);</span>
+<span id="L592"><a href="#L592">  592</a>              approval</span>
+<span id="L593"><a href="#L593">  593</a>          }</span>
+<span id="L594"><a href="#L594">  594</a>          EventMsg::TurnComplete(_) =&gt; panic!(&quot;expected patch approval request before completion&quot;),</span>
+<span id="L595"><a href="#L595">  595</a>          other =&gt; panic!(&quot;unexpected event: {other:?}&quot;),</span>
+<span id="L596"><a href="#L596">  596</a>      }</span>
+<span id="L597"><a href="#L597">  597</a>  }</span>
+<span id="L598"><a href="#L598">  598</a>  </span>
+<span id="L599"><a href="#L599">  599</a>  async fn wait_for_completion_without_approval(test: &amp;TestCodex) {</span>
+<span id="L600"><a href="#L600">  600</a>      let event = wait_for_event(&amp;test.codex, |event| {</span>
+<span id="L601"><a href="#L601">  601</a>          matches!(</span>
+<span id="L602"><a href="#L602">  602</a>              event,</span>
+<span id="L603"><a href="#L603">  603</a>              EventMsg::ExecApprovalRequest(_) | EventMsg::TurnComplete(_)</span>
+<span id="L604"><a href="#L604">  604</a>          )</span>
+<span id="L605"><a href="#L605">  605</a>      })</span>
+<span id="L606"><a href="#L606">  606</a>      .await;</span>
+<span id="L607"><a href="#L607">  607</a>  </span>
+<span id="L608"><a href="#L608">  608</a>      match event {</span>
+<span id="L609"><a href="#L609">  609</a>          EventMsg::TurnComplete(_) =&gt; {}</span>
+<span id="L610"><a href="#L610">  610</a>          EventMsg::ExecApprovalRequest(event) =&gt; {</span>
+<span id="L611"><a href="#L611">  611</a>              panic!(&quot;unexpected approval request: {:?}&quot;, event.command)</span>
+<span id="L612"><a href="#L612">  612</a>          }</span>
+<span id="L613"><a href="#L613">  613</a>          other =&gt; panic!(&quot;unexpected event: {other:?}&quot;),</span>
+<span id="L614"><a href="#L614">  614</a>      }</span>
+<span id="L615"><a href="#L615">  615</a>  }</span>
+<span id="L616"><a href="#L616">  616</a>  </span>
+<span id="L617"><a href="#L617">  617</a>  async fn wait_for_completion(test: &amp;TestCodex) {</span>
+<span id="L618"><a href="#L618">  618</a>      wait_for_event(&amp;test.codex, |event| {</span>
+<span id="L619"><a href="#L619">  619</a>          matches!(event, EventMsg::TurnComplete(_))</span>
+<span id="L620"><a href="#L620">  620</a>      })</span>
+<span id="L621"><a href="#L621">  621</a>      .await;</span>
+<span id="L622"><a href="#L622">  622</a>  }</span>
+<span id="L623"><a href="#L623">  623</a>  </span>
+<span id="L624"><a href="#L624">  624</a>  fn scenarios() -&gt; Vec&lt;ScenarioSpec&gt; {</span>
+<span id="L625"><a href="#L625">  625</a>      use AskForApproval::*;</span>
+<span id="L626"><a href="#L626">  626</a>  </span>
+<span id="L627"><a href="#L627">  627</a>      let workspace_write = |network_access| SandboxPolicy::WorkspaceWrite {</span>
+<span id="L628"><a href="#L628">  628</a>          writable_roots: vec![],</span>
+<span id="L629"><a href="#L629">  629</a>          network_access,</span>
+<span id="L630"><a href="#L630">  630</a>          exclude_tmpdir_env_var: false,</span>
+<span id="L631"><a href="#L631">  631</a>          exclude_slash_tmp: false,</span>
+<span id="L632"><a href="#L632">  632</a>      };</span>
+<span id="L633"><a href="#L633">  633</a>  </span>
+<span id="L634"><a href="#L634">  634</a>      vec![</span>
+<span id="L635"><a href="#L635">  635</a>          ScenarioSpec {</span>
+<span id="L636"><a href="#L636">  636</a>              name: &quot;danger_full_access_on_request_allows_outside_write&quot;,</span>
+<span id="L637"><a href="#L637">  637</a>              approval_policy: OnRequest,</span>
+<span id="L638"><a href="#L638">  638</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L639"><a href="#L639">  639</a>              action: ActionKind::WriteFile {</span>
+<span id="L640"><a href="#L640">  640</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_request.txt&quot;),</span>
+<span id="L641"><a href="#L641">  641</a>                  content: &quot;danger-on-request&quot;,</span>
+<span id="L642"><a href="#L642">  642</a>              },</span>
+<span id="L643"><a href="#L643">  643</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L644"><a href="#L644">  644</a>              features: vec![],</span>
+<span id="L645"><a href="#L645">  645</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L646"><a href="#L646">  646</a>              outcome: Outcome::Auto,</span>
+<span id="L647"><a href="#L647">  647</a>              expectation: Expectation::FileCreated {</span>
+<span id="L648"><a href="#L648">  648</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_request.txt&quot;),</span>
+<span id="L649"><a href="#L649">  649</a>                  content: &quot;danger-on-request&quot;,</span>
+<span id="L650"><a href="#L650">  650</a>              },</span>
+<span id="L651"><a href="#L651">  651</a>          },</span>
+<span id="L652"><a href="#L652">  652</a>          ScenarioSpec {</span>
+<span id="L653"><a href="#L653">  653</a>              name: &quot;danger_full_access_on_request_allows_outside_write_gpt_5_1_no_exit&quot;,</span>
+<span id="L654"><a href="#L654">  654</a>              approval_policy: OnRequest,</span>
+<span id="L655"><a href="#L655">  655</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L656"><a href="#L656">  656</a>              action: ActionKind::WriteFile {</span>
+<span id="L657"><a href="#L657">  657</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_request_5_1.txt&quot;),</span>
+<span id="L658"><a href="#L658">  658</a>                  content: &quot;danger-on-request&quot;,</span>
+<span id="L659"><a href="#L659">  659</a>              },</span>
+<span id="L660"><a href="#L660">  660</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L661"><a href="#L661">  661</a>              features: vec![],</span>
+<span id="L662"><a href="#L662">  662</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L663"><a href="#L663">  663</a>              outcome: Outcome::Auto,</span>
+<span id="L664"><a href="#L664">  664</a>              expectation: Expectation::FileCreated {</span>
+<span id="L665"><a href="#L665">  665</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_request_5_1.txt&quot;),</span>
+<span id="L666"><a href="#L666">  666</a>                  content: &quot;danger-on-request&quot;,</span>
+<span id="L667"><a href="#L667">  667</a>              },</span>
+<span id="L668"><a href="#L668">  668</a>          },</span>
+<span id="L669"><a href="#L669">  669</a>          ScenarioSpec {</span>
+<span id="L670"><a href="#L670">  670</a>              name: &quot;danger_full_access_on_request_allows_network&quot;,</span>
+<span id="L671"><a href="#L671">  671</a>              approval_policy: OnRequest,</span>
+<span id="L672"><a href="#L672">  672</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L673"><a href="#L673">  673</a>              action: ActionKind::FetchUrl {</span>
+<span id="L674"><a href="#L674">  674</a>                  endpoint: &quot;/dfa/network&quot;,</span>
+<span id="L675"><a href="#L675">  675</a>                  response_body: &quot;danger-network-ok&quot;,</span>
+<span id="L676"><a href="#L676">  676</a>              },</span>
+<span id="L677"><a href="#L677">  677</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L678"><a href="#L678">  678</a>              features: vec![],</span>
+<span id="L679"><a href="#L679">  679</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L680"><a href="#L680">  680</a>              outcome: Outcome::Auto,</span>
+<span id="L681"><a href="#L681">  681</a>              expectation: Expectation::NetworkSuccess {</span>
+<span id="L682"><a href="#L682">  682</a>                  body_contains: &quot;danger-network-ok&quot;,</span>
+<span id="L683"><a href="#L683">  683</a>              },</span>
+<span id="L684"><a href="#L684">  684</a>          },</span>
+<span id="L685"><a href="#L685">  685</a>          ScenarioSpec {</span>
+<span id="L686"><a href="#L686">  686</a>              name: &quot;danger_full_access_on_request_allows_network_gpt_5_1_no_exit&quot;,</span>
+<span id="L687"><a href="#L687">  687</a>              approval_policy: OnRequest,</span>
+<span id="L688"><a href="#L688">  688</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L689"><a href="#L689">  689</a>              action: ActionKind::FetchUrl {</span>
+<span id="L690"><a href="#L690">  690</a>                  endpoint: &quot;/dfa/network&quot;,</span>
+<span id="L691"><a href="#L691">  691</a>                  response_body: &quot;danger-network-ok&quot;,</span>
+<span id="L692"><a href="#L692">  692</a>              },</span>
+<span id="L693"><a href="#L693">  693</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L694"><a href="#L694">  694</a>              features: vec![],</span>
+<span id="L695"><a href="#L695">  695</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L696"><a href="#L696">  696</a>              outcome: Outcome::Auto,</span>
+<span id="L697"><a href="#L697">  697</a>              expectation: Expectation::NetworkSuccessNoExitCode {</span>
+<span id="L698"><a href="#L698">  698</a>                  body_contains: &quot;danger-network-ok&quot;,</span>
+<span id="L699"><a href="#L699">  699</a>              },</span>
+<span id="L700"><a href="#L700">  700</a>          },</span>
+<span id="L701"><a href="#L701">  701</a>          ScenarioSpec {</span>
+<span id="L702"><a href="#L702">  702</a>              name: &quot;trusted_command_unless_trusted_runs_without_prompt&quot;,</span>
+<span id="L703"><a href="#L703">  703</a>              approval_policy: UnlessTrusted,</span>
+<span id="L704"><a href="#L704">  704</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L705"><a href="#L705">  705</a>              action: ActionKind::RunCommand {</span>
+<span id="L706"><a href="#L706">  706</a>                  command: &quot;echo trusted-unless&quot;,</span>
+<span id="L707"><a href="#L707">  707</a>              },</span>
+<span id="L708"><a href="#L708">  708</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L709"><a href="#L709">  709</a>              features: vec![],</span>
+<span id="L710"><a href="#L710">  710</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L711"><a href="#L711">  711</a>              outcome: Outcome::Auto,</span>
+<span id="L712"><a href="#L712">  712</a>              expectation: Expectation::CommandSuccess {</span>
+<span id="L713"><a href="#L713">  713</a>                  stdout_contains: &quot;trusted-unless&quot;,</span>
+<span id="L714"><a href="#L714">  714</a>              },</span>
+<span id="L715"><a href="#L715">  715</a>          },</span>
+<span id="L716"><a href="#L716">  716</a>          ScenarioSpec {</span>
+<span id="L717"><a href="#L717">  717</a>              name: &quot;trusted_command_unless_trusted_runs_without_prompt_gpt_5_1_no_exit&quot;,</span>
+<span id="L718"><a href="#L718">  718</a>              approval_policy: UnlessTrusted,</span>
+<span id="L719"><a href="#L719">  719</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L720"><a href="#L720">  720</a>              action: ActionKind::RunCommand {</span>
+<span id="L721"><a href="#L721">  721</a>                  command: &quot;echo trusted-unless&quot;,</span>
+<span id="L722"><a href="#L722">  722</a>              },</span>
+<span id="L723"><a href="#L723">  723</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L724"><a href="#L724">  724</a>              features: vec![],</span>
+<span id="L725"><a href="#L725">  725</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L726"><a href="#L726">  726</a>              outcome: Outcome::Auto,</span>
+<span id="L727"><a href="#L727">  727</a>              expectation: Expectation::CommandSuccessNoExitCode {</span>
+<span id="L728"><a href="#L728">  728</a>                  stdout_contains: &quot;trusted-unless&quot;,</span>
+<span id="L729"><a href="#L729">  729</a>              },</span>
+<span id="L730"><a href="#L730">  730</a>          },</span>
+<span id="L731"><a href="#L731">  731</a>          ScenarioSpec {</span>
+<span id="L732"><a href="#L732">  732</a>              name: &quot;danger_full_access_on_failure_allows_outside_write&quot;,</span>
+<span id="L733"><a href="#L733">  733</a>              approval_policy: OnFailure,</span>
+<span id="L734"><a href="#L734">  734</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L735"><a href="#L735">  735</a>              action: ActionKind::WriteFile {</span>
+<span id="L736"><a href="#L736">  736</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_failure.txt&quot;),</span>
+<span id="L737"><a href="#L737">  737</a>                  content: &quot;danger-on-failure&quot;,</span>
+<span id="L738"><a href="#L738">  738</a>              },</span>
+<span id="L739"><a href="#L739">  739</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L740"><a href="#L740">  740</a>              features: vec![],</span>
+<span id="L741"><a href="#L741">  741</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L742"><a href="#L742">  742</a>              outcome: Outcome::Auto,</span>
+<span id="L743"><a href="#L743">  743</a>              expectation: Expectation::FileCreated {</span>
+<span id="L744"><a href="#L744">  744</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_failure.txt&quot;),</span>
+<span id="L745"><a href="#L745">  745</a>                  content: &quot;danger-on-failure&quot;,</span>
+<span id="L746"><a href="#L746">  746</a>              },</span>
+<span id="L747"><a href="#L747">  747</a>          },</span>
+<span id="L748"><a href="#L748">  748</a>          ScenarioSpec {</span>
+<span id="L749"><a href="#L749">  749</a>              name: &quot;danger_full_access_on_failure_allows_outside_write_gpt_5_1_no_exit&quot;,</span>
+<span id="L750"><a href="#L750">  750</a>              approval_policy: OnFailure,</span>
+<span id="L751"><a href="#L751">  751</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L752"><a href="#L752">  752</a>              action: ActionKind::WriteFile {</span>
+<span id="L753"><a href="#L753">  753</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_failure_5_1.txt&quot;),</span>
+<span id="L754"><a href="#L754">  754</a>                  content: &quot;danger-on-failure&quot;,</span>
+<span id="L755"><a href="#L755">  755</a>              },</span>
+<span id="L756"><a href="#L756">  756</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L757"><a href="#L757">  757</a>              features: vec![],</span>
+<span id="L758"><a href="#L758">  758</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L759"><a href="#L759">  759</a>              outcome: Outcome::Auto,</span>
+<span id="L760"><a href="#L760">  760</a>              expectation: Expectation::FileCreatedNoExitCode {</span>
+<span id="L761"><a href="#L761">  761</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_on_failure_5_1.txt&quot;),</span>
+<span id="L762"><a href="#L762">  762</a>                  content: &quot;danger-on-failure&quot;,</span>
+<span id="L763"><a href="#L763">  763</a>              },</span>
+<span id="L764"><a href="#L764">  764</a>          },</span>
+<span id="L765"><a href="#L765">  765</a>          ScenarioSpec {</span>
+<span id="L766"><a href="#L766">  766</a>              name: &quot;danger_full_access_unless_trusted_requests_approval&quot;,</span>
+<span id="L767"><a href="#L767">  767</a>              approval_policy: UnlessTrusted,</span>
+<span id="L768"><a href="#L768">  768</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L769"><a href="#L769">  769</a>              action: ActionKind::WriteFile {</span>
+<span id="L770"><a href="#L770">  770</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_unless_trusted.txt&quot;),</span>
+<span id="L771"><a href="#L771">  771</a>                  content: &quot;danger-unless-trusted&quot;,</span>
+<span id="L772"><a href="#L772">  772</a>              },</span>
+<span id="L773"><a href="#L773">  773</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L774"><a href="#L774">  774</a>              features: vec![],</span>
+<span id="L775"><a href="#L775">  775</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L776"><a href="#L776">  776</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L777"><a href="#L777">  777</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L778"><a href="#L778">  778</a>                  expected_reason: None,</span>
+<span id="L779"><a href="#L779">  779</a>              },</span>
+<span id="L780"><a href="#L780">  780</a>              expectation: Expectation::FileCreated {</span>
+<span id="L781"><a href="#L781">  781</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_unless_trusted.txt&quot;),</span>
+<span id="L782"><a href="#L782">  782</a>                  content: &quot;danger-unless-trusted&quot;,</span>
+<span id="L783"><a href="#L783">  783</a>              },</span>
+<span id="L784"><a href="#L784">  784</a>          },</span>
+<span id="L785"><a href="#L785">  785</a>          ScenarioSpec {</span>
+<span id="L786"><a href="#L786">  786</a>              name: &quot;danger_full_access_unless_trusted_requests_approval_gpt_5_1_no_exit&quot;,</span>
+<span id="L787"><a href="#L787">  787</a>              approval_policy: UnlessTrusted,</span>
+<span id="L788"><a href="#L788">  788</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L789"><a href="#L789">  789</a>              action: ActionKind::WriteFile {</span>
+<span id="L790"><a href="#L790">  790</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_unless_trusted_5_1.txt&quot;),</span>
+<span id="L791"><a href="#L791">  791</a>                  content: &quot;danger-unless-trusted&quot;,</span>
+<span id="L792"><a href="#L792">  792</a>              },</span>
+<span id="L793"><a href="#L793">  793</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L794"><a href="#L794">  794</a>              features: vec![],</span>
+<span id="L795"><a href="#L795">  795</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L796"><a href="#L796">  796</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L797"><a href="#L797">  797</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L798"><a href="#L798">  798</a>                  expected_reason: None,</span>
+<span id="L799"><a href="#L799">  799</a>              },</span>
+<span id="L800"><a href="#L800">  800</a>              expectation: Expectation::FileCreatedNoExitCode {</span>
+<span id="L801"><a href="#L801">  801</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_unless_trusted_5_1.txt&quot;),</span>
+<span id="L802"><a href="#L802">  802</a>                  content: &quot;danger-unless-trusted&quot;,</span>
+<span id="L803"><a href="#L803">  803</a>              },</span>
+<span id="L804"><a href="#L804">  804</a>          },</span>
+<span id="L805"><a href="#L805">  805</a>          ScenarioSpec {</span>
+<span id="L806"><a href="#L806">  806</a>              name: &quot;danger_full_access_never_allows_outside_write&quot;,</span>
+<span id="L807"><a href="#L807">  807</a>              approval_policy: Never,</span>
+<span id="L808"><a href="#L808">  808</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L809"><a href="#L809">  809</a>              action: ActionKind::WriteFile {</span>
+<span id="L810"><a href="#L810">  810</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_never.txt&quot;),</span>
+<span id="L811"><a href="#L811">  811</a>                  content: &quot;danger-never&quot;,</span>
+<span id="L812"><a href="#L812">  812</a>              },</span>
+<span id="L813"><a href="#L813">  813</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L814"><a href="#L814">  814</a>              features: vec![],</span>
+<span id="L815"><a href="#L815">  815</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L816"><a href="#L816">  816</a>              outcome: Outcome::Auto,</span>
+<span id="L817"><a href="#L817">  817</a>              expectation: Expectation::FileCreated {</span>
+<span id="L818"><a href="#L818">  818</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_never.txt&quot;),</span>
+<span id="L819"><a href="#L819">  819</a>                  content: &quot;danger-never&quot;,</span>
+<span id="L820"><a href="#L820">  820</a>              },</span>
+<span id="L821"><a href="#L821">  821</a>          },</span>
+<span id="L822"><a href="#L822">  822</a>          ScenarioSpec {</span>
+<span id="L823"><a href="#L823">  823</a>              name: &quot;danger_full_access_never_allows_outside_write_gpt_5_1_no_exit&quot;,</span>
+<span id="L824"><a href="#L824">  824</a>              approval_policy: Never,</span>
+<span id="L825"><a href="#L825">  825</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L826"><a href="#L826">  826</a>              action: ActionKind::WriteFile {</span>
+<span id="L827"><a href="#L827">  827</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_never_5_1.txt&quot;),</span>
+<span id="L828"><a href="#L828">  828</a>                  content: &quot;danger-never&quot;,</span>
+<span id="L829"><a href="#L829">  829</a>              },</span>
+<span id="L830"><a href="#L830">  830</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L831"><a href="#L831">  831</a>              features: vec![],</span>
+<span id="L832"><a href="#L832">  832</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L833"><a href="#L833">  833</a>              outcome: Outcome::Auto,</span>
+<span id="L834"><a href="#L834">  834</a>              expectation: Expectation::FileCreatedNoExitCode {</span>
+<span id="L835"><a href="#L835">  835</a>                  target: TargetPath::OutsideWorkspace(&quot;dfa_never_5_1.txt&quot;),</span>
+<span id="L836"><a href="#L836">  836</a>                  content: &quot;danger-never&quot;,</span>
+<span id="L837"><a href="#L837">  837</a>              },</span>
+<span id="L838"><a href="#L838">  838</a>          },</span>
+<span id="L839"><a href="#L839">  839</a>          ScenarioSpec {</span>
+<span id="L840"><a href="#L840">  840</a>              name: &quot;read_only_on_request_requires_approval&quot;,</span>
+<span id="L841"><a href="#L841">  841</a>              approval_policy: OnRequest,</span>
+<span id="L842"><a href="#L842">  842</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L843"><a href="#L843">  843</a>              action: ActionKind::WriteFile {</span>
+<span id="L844"><a href="#L844">  844</a>                  target: TargetPath::Workspace(&quot;ro_on_request.txt&quot;),</span>
+<span id="L845"><a href="#L845">  845</a>                  content: &quot;read-only-approval&quot;,</span>
+<span id="L846"><a href="#L846">  846</a>              },</span>
+<span id="L847"><a href="#L847">  847</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L848"><a href="#L848">  848</a>              features: vec![],</span>
+<span id="L849"><a href="#L849">  849</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L850"><a href="#L850">  850</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L851"><a href="#L851">  851</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L852"><a href="#L852">  852</a>                  expected_reason: None,</span>
+<span id="L853"><a href="#L853">  853</a>              },</span>
+<span id="L854"><a href="#L854">  854</a>              expectation: Expectation::FileCreated {</span>
+<span id="L855"><a href="#L855">  855</a>                  target: TargetPath::Workspace(&quot;ro_on_request.txt&quot;),</span>
+<span id="L856"><a href="#L856">  856</a>                  content: &quot;read-only-approval&quot;,</span>
+<span id="L857"><a href="#L857">  857</a>              },</span>
+<span id="L858"><a href="#L858">  858</a>          },</span>
+<span id="L859"><a href="#L859">  859</a>          ScenarioSpec {</span>
+<span id="L860"><a href="#L860">  860</a>              name: &quot;read_only_on_request_requires_approval_gpt_5_1_no_exit&quot;,</span>
+<span id="L861"><a href="#L861">  861</a>              approval_policy: OnRequest,</span>
+<span id="L862"><a href="#L862">  862</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L863"><a href="#L863">  863</a>              action: ActionKind::WriteFile {</span>
+<span id="L864"><a href="#L864">  864</a>                  target: TargetPath::Workspace(&quot;ro_on_request_5_1.txt&quot;),</span>
+<span id="L865"><a href="#L865">  865</a>                  content: &quot;read-only-approval&quot;,</span>
+<span id="L866"><a href="#L866">  866</a>              },</span>
+<span id="L867"><a href="#L867">  867</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L868"><a href="#L868">  868</a>              features: vec![],</span>
+<span id="L869"><a href="#L869">  869</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L870"><a href="#L870">  870</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L871"><a href="#L871">  871</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L872"><a href="#L872">  872</a>                  expected_reason: None,</span>
+<span id="L873"><a href="#L873">  873</a>              },</span>
+<span id="L874"><a href="#L874">  874</a>              expectation: Expectation::FileCreatedNoExitCode {</span>
+<span id="L875"><a href="#L875">  875</a>                  target: TargetPath::Workspace(&quot;ro_on_request_5_1.txt&quot;),</span>
+<span id="L876"><a href="#L876">  876</a>                  content: &quot;read-only-approval&quot;,</span>
+<span id="L877"><a href="#L877">  877</a>              },</span>
+<span id="L878"><a href="#L878">  878</a>          },</span>
+<span id="L879"><a href="#L879">  879</a>          ScenarioSpec {</span>
+<span id="L880"><a href="#L880">  880</a>              name: &quot;trusted_command_on_request_read_only_runs_without_prompt&quot;,</span>
+<span id="L881"><a href="#L881">  881</a>              approval_policy: OnRequest,</span>
+<span id="L882"><a href="#L882">  882</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L883"><a href="#L883">  883</a>              action: ActionKind::RunCommand {</span>
+<span id="L884"><a href="#L884">  884</a>                  command: &quot;echo trusted-read-only&quot;,</span>
+<span id="L885"><a href="#L885">  885</a>              },</span>
+<span id="L886"><a href="#L886">  886</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L887"><a href="#L887">  887</a>              features: vec![],</span>
+<span id="L888"><a href="#L888">  888</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L889"><a href="#L889">  889</a>              outcome: Outcome::Auto,</span>
+<span id="L890"><a href="#L890">  890</a>              expectation: Expectation::CommandSuccess {</span>
+<span id="L891"><a href="#L891">  891</a>                  stdout_contains: &quot;trusted-read-only&quot;,</span>
+<span id="L892"><a href="#L892">  892</a>              },</span>
+<span id="L893"><a href="#L893">  893</a>          },</span>
+<span id="L894"><a href="#L894">  894</a>          ScenarioSpec {</span>
+<span id="L895"><a href="#L895">  895</a>              name: &quot;trusted_command_on_request_read_only_runs_without_prompt_gpt_5_1_no_exit&quot;,</span>
+<span id="L896"><a href="#L896">  896</a>              approval_policy: OnRequest,</span>
+<span id="L897"><a href="#L897">  897</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L898"><a href="#L898">  898</a>              action: ActionKind::RunCommand {</span>
+<span id="L899"><a href="#L899">  899</a>                  command: &quot;echo trusted-read-only&quot;,</span>
+<span id="L900"><a href="#L900">  900</a>              },</span>
+<span id="L901"><a href="#L901">  901</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L902"><a href="#L902">  902</a>              features: vec![],</span>
+<span id="L903"><a href="#L903">  903</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L904"><a href="#L904">  904</a>              outcome: Outcome::Auto,</span>
+<span id="L905"><a href="#L905">  905</a>              expectation: Expectation::CommandSuccessNoExitCode {</span>
+<span id="L906"><a href="#L906">  906</a>                  stdout_contains: &quot;trusted-read-only&quot;,</span>
+<span id="L907"><a href="#L907">  907</a>              },</span>
+<span id="L908"><a href="#L908">  908</a>          },</span>
+<span id="L909"><a href="#L909">  909</a>          ScenarioSpec {</span>
+<span id="L910"><a href="#L910">  910</a>              name: &quot;read_only_on_request_blocks_network&quot;,</span>
+<span id="L911"><a href="#L911">  911</a>              approval_policy: OnRequest,</span>
+<span id="L912"><a href="#L912">  912</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L913"><a href="#L913">  913</a>              action: ActionKind::FetchUrl {</span>
+<span id="L914"><a href="#L914">  914</a>                  endpoint: &quot;/ro/network-blocked&quot;,</span>
+<span id="L915"><a href="#L915">  915</a>                  response_body: &quot;should-not-see&quot;,</span>
+<span id="L916"><a href="#L916">  916</a>              },</span>
+<span id="L917"><a href="#L917">  917</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L918"><a href="#L918">  918</a>              features: vec![],</span>
+<span id="L919"><a href="#L919">  919</a>              model_override: None,</span>
+<span id="L920"><a href="#L920">  920</a>              outcome: Outcome::Auto,</span>
+<span id="L921"><a href="#L921">  921</a>              expectation: Expectation::NetworkFailure { expect_tag: &quot;ERR:&quot; },</span>
+<span id="L922"><a href="#L922">  922</a>          },</span>
+<span id="L923"><a href="#L923">  923</a>          ScenarioSpec {</span>
+<span id="L924"><a href="#L924">  924</a>              name: &quot;read_only_on_request_denied_blocks_execution&quot;,</span>
+<span id="L925"><a href="#L925">  925</a>              approval_policy: OnRequest,</span>
+<span id="L926"><a href="#L926">  926</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L927"><a href="#L927">  927</a>              action: ActionKind::WriteFile {</span>
+<span id="L928"><a href="#L928">  928</a>                  target: TargetPath::Workspace(&quot;ro_on_request_denied.txt&quot;),</span>
+<span id="L929"><a href="#L929">  929</a>                  content: &quot;should-not-write&quot;,</span>
+<span id="L930"><a href="#L930">  930</a>              },</span>
+<span id="L931"><a href="#L931">  931</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L932"><a href="#L932">  932</a>              features: vec![],</span>
+<span id="L933"><a href="#L933">  933</a>              model_override: None,</span>
+<span id="L934"><a href="#L934">  934</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L935"><a href="#L935">  935</a>                  decision: ReviewDecision::Denied,</span>
+<span id="L936"><a href="#L936">  936</a>                  expected_reason: None,</span>
+<span id="L937"><a href="#L937">  937</a>              },</span>
+<span id="L938"><a href="#L938">  938</a>              expectation: Expectation::FileNotCreated {</span>
+<span id="L939"><a href="#L939">  939</a>                  target: TargetPath::Workspace(&quot;ro_on_request_denied.txt&quot;),</span>
+<span id="L940"><a href="#L940">  940</a>                  message_contains: &amp;[&quot;exec command rejected by user&quot;],</span>
+<span id="L941"><a href="#L941">  941</a>              },</span>
+<span id="L942"><a href="#L942">  942</a>          },</span>
+<span id="L943"><a href="#L943">  943</a>          #[cfg(not(target_os = &quot;linux&quot;))] // TODO (pakrym): figure out why linux behaves differently</span>
+<span id="L944"><a href="#L944">  944</a>          ScenarioSpec {</span>
+<span id="L945"><a href="#L945">  945</a>              name: &quot;read_only_on_failure_escalates_after_sandbox_error&quot;,</span>
+<span id="L946"><a href="#L946">  946</a>              approval_policy: OnFailure,</span>
+<span id="L947"><a href="#L947">  947</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L948"><a href="#L948">  948</a>              action: ActionKind::WriteFile {</span>
+<span id="L949"><a href="#L949">  949</a>                  target: TargetPath::Workspace(&quot;ro_on_failure.txt&quot;),</span>
+<span id="L950"><a href="#L950">  950</a>                  content: &quot;read-only-on-failure&quot;,</span>
+<span id="L951"><a href="#L951">  951</a>              },</span>
+<span id="L952"><a href="#L952">  952</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L953"><a href="#L953">  953</a>              features: vec![],</span>
+<span id="L954"><a href="#L954">  954</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L955"><a href="#L955">  955</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L956"><a href="#L956">  956</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L957"><a href="#L957">  957</a>                  expected_reason: Some(&quot;command failed; retry without sandbox?&quot;),</span>
+<span id="L958"><a href="#L958">  958</a>              },</span>
+<span id="L959"><a href="#L959">  959</a>              expectation: Expectation::FileCreated {</span>
+<span id="L960"><a href="#L960">  960</a>                  target: TargetPath::Workspace(&quot;ro_on_failure.txt&quot;),</span>
+<span id="L961"><a href="#L961">  961</a>                  content: &quot;read-only-on-failure&quot;,</span>
+<span id="L962"><a href="#L962">  962</a>              },</span>
+<span id="L963"><a href="#L963">  963</a>          },</span>
+<span id="L964"><a href="#L964">  964</a>          #[cfg(not(target_os = &quot;linux&quot;))]</span>
+<span id="L965"><a href="#L965">  965</a>          ScenarioSpec {</span>
+<span id="L966"><a href="#L966">  966</a>              name: &quot;read_only_on_failure_escalates_after_sandbox_error_gpt_5_1_no_exit&quot;,</span>
+<span id="L967"><a href="#L967">  967</a>              approval_policy: OnFailure,</span>
+<span id="L968"><a href="#L968">  968</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L969"><a href="#L969">  969</a>              action: ActionKind::WriteFile {</span>
+<span id="L970"><a href="#L970">  970</a>                  target: TargetPath::Workspace(&quot;ro_on_failure_5_1.txt&quot;),</span>
+<span id="L971"><a href="#L971">  971</a>                  content: &quot;read-only-on-failure&quot;,</span>
+<span id="L972"><a href="#L972">  972</a>              },</span>
+<span id="L973"><a href="#L973">  973</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L974"><a href="#L974">  974</a>              features: vec![],</span>
+<span id="L975"><a href="#L975">  975</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L976"><a href="#L976">  976</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L977"><a href="#L977">  977</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L978"><a href="#L978">  978</a>                  expected_reason: Some(&quot;command failed; retry without sandbox?&quot;),</span>
+<span id="L979"><a href="#L979">  979</a>              },</span>
+<span id="L980"><a href="#L980">  980</a>              expectation: Expectation::FileCreatedNoExitCode {</span>
+<span id="L981"><a href="#L981">  981</a>                  target: TargetPath::Workspace(&quot;ro_on_failure_5_1.txt&quot;),</span>
+<span id="L982"><a href="#L982">  982</a>                  content: &quot;read-only-on-failure&quot;,</span>
+<span id="L983"><a href="#L983">  983</a>              },</span>
+<span id="L984"><a href="#L984">  984</a>          },</span>
+<span id="L985"><a href="#L985">  985</a>          ScenarioSpec {</span>
+<span id="L986"><a href="#L986">  986</a>              name: &quot;read_only_on_request_network_escalates_when_approved&quot;,</span>
+<span id="L987"><a href="#L987">  987</a>              approval_policy: OnRequest,</span>
+<span id="L988"><a href="#L988">  988</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L989"><a href="#L989">  989</a>              action: ActionKind::FetchUrl {</span>
+<span id="L990"><a href="#L990">  990</a>                  endpoint: &quot;/ro/network-approved&quot;,</span>
+<span id="L991"><a href="#L991">  991</a>                  response_body: &quot;read-only-network-ok&quot;,</span>
+<span id="L992"><a href="#L992">  992</a>              },</span>
+<span id="L993"><a href="#L993">  993</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L994"><a href="#L994">  994</a>              features: vec![],</span>
+<span id="L995"><a href="#L995">  995</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L996"><a href="#L996">  996</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L997"><a href="#L997">  997</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L998"><a href="#L998">  998</a>                  expected_reason: None,</span>
+<span id="L999"><a href="#L999">  999</a>              },</span>
+<span id="L1000"><a href="#L1000"> 1000</a>              expectation: Expectation::NetworkSuccess {</span>
+<span id="L1001"><a href="#L1001"> 1001</a>                  body_contains: &quot;read-only-network-ok&quot;,</span>
+<span id="L1002"><a href="#L1002"> 1002</a>              },</span>
+<span id="L1003"><a href="#L1003"> 1003</a>          },</span>
+<span id="L1004"><a href="#L1004"> 1004</a>          ScenarioSpec {</span>
+<span id="L1005"><a href="#L1005"> 1005</a>              name: &quot;read_only_on_request_network_escalates_when_approved_gpt_5_1_no_exit&quot;,</span>
+<span id="L1006"><a href="#L1006"> 1006</a>              approval_policy: OnRequest,</span>
+<span id="L1007"><a href="#L1007"> 1007</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L1008"><a href="#L1008"> 1008</a>              action: ActionKind::FetchUrl {</span>
+<span id="L1009"><a href="#L1009"> 1009</a>                  endpoint: &quot;/ro/network-approved&quot;,</span>
+<span id="L1010"><a href="#L1010"> 1010</a>                  response_body: &quot;read-only-network-ok&quot;,</span>
+<span id="L1011"><a href="#L1011"> 1011</a>              },</span>
+<span id="L1012"><a href="#L1012"> 1012</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L1013"><a href="#L1013"> 1013</a>              features: vec![],</span>
+<span id="L1014"><a href="#L1014"> 1014</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L1015"><a href="#L1015"> 1015</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1016"><a href="#L1016"> 1016</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1017"><a href="#L1017"> 1017</a>                  expected_reason: None,</span>
+<span id="L1018"><a href="#L1018"> 1018</a>              },</span>
+<span id="L1019"><a href="#L1019"> 1019</a>              expectation: Expectation::NetworkSuccessNoExitCode {</span>
+<span id="L1020"><a href="#L1020"> 1020</a>                  body_contains: &quot;read-only-network-ok&quot;,</span>
+<span id="L1021"><a href="#L1021"> 1021</a>              },</span>
+<span id="L1022"><a href="#L1022"> 1022</a>          },</span>
+<span id="L1023"><a href="#L1023"> 1023</a>          ScenarioSpec {</span>
+<span id="L1024"><a href="#L1024"> 1024</a>              name: &quot;apply_patch_shell_command_requires_patch_approval&quot;,</span>
+<span id="L1025"><a href="#L1025"> 1025</a>              approval_policy: UnlessTrusted,</span>
+<span id="L1026"><a href="#L1026"> 1026</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1027"><a href="#L1027"> 1027</a>              action: ActionKind::ApplyPatchShell {</span>
+<span id="L1028"><a href="#L1028"> 1028</a>                  target: TargetPath::Workspace(&quot;apply_patch_shell.txt&quot;),</span>
+<span id="L1029"><a href="#L1029"> 1029</a>                  content: &quot;shell-apply-patch&quot;,</span>
+<span id="L1030"><a href="#L1030"> 1030</a>              },</span>
+<span id="L1031"><a href="#L1031"> 1031</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1032"><a href="#L1032"> 1032</a>              features: vec![],</span>
+<span id="L1033"><a href="#L1033"> 1033</a>              model_override: None,</span>
+<span id="L1034"><a href="#L1034"> 1034</a>              outcome: Outcome::PatchApproval {</span>
+<span id="L1035"><a href="#L1035"> 1035</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1036"><a href="#L1036"> 1036</a>                  expected_reason: None,</span>
+<span id="L1037"><a href="#L1037"> 1037</a>              },</span>
+<span id="L1038"><a href="#L1038"> 1038</a>              expectation: Expectation::PatchApplied {</span>
+<span id="L1039"><a href="#L1039"> 1039</a>                  target: TargetPath::Workspace(&quot;apply_patch_shell.txt&quot;),</span>
+<span id="L1040"><a href="#L1040"> 1040</a>                  content: &quot;shell-apply-patch&quot;,</span>
+<span id="L1041"><a href="#L1041"> 1041</a>              },</span>
+<span id="L1042"><a href="#L1042"> 1042</a>          },</span>
+<span id="L1043"><a href="#L1043"> 1043</a>          ScenarioSpec {</span>
+<span id="L1044"><a href="#L1044"> 1044</a>              name: &quot;apply_patch_function_auto_inside_workspace&quot;,</span>
+<span id="L1045"><a href="#L1045"> 1045</a>              approval_policy: OnRequest,</span>
+<span id="L1046"><a href="#L1046"> 1046</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L1047"><a href="#L1047"> 1047</a>              action: ActionKind::ApplyPatchFunction {</span>
+<span id="L1048"><a href="#L1048"> 1048</a>                  target: TargetPath::Workspace(&quot;apply_patch_function.txt&quot;),</span>
+<span id="L1049"><a href="#L1049"> 1049</a>                  content: &quot;function-apply-patch&quot;,</span>
+<span id="L1050"><a href="#L1050"> 1050</a>              },</span>
+<span id="L1051"><a href="#L1051"> 1051</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1052"><a href="#L1052"> 1052</a>              features: vec![],</span>
+<span id="L1053"><a href="#L1053"> 1053</a>              model_override: Some(&quot;gpt-5.1-codex&quot;),</span>
+<span id="L1054"><a href="#L1054"> 1054</a>              outcome: Outcome::Auto,</span>
+<span id="L1055"><a href="#L1055"> 1055</a>              expectation: Expectation::PatchApplied {</span>
+<span id="L1056"><a href="#L1056"> 1056</a>                  target: TargetPath::Workspace(&quot;apply_patch_function.txt&quot;),</span>
+<span id="L1057"><a href="#L1057"> 1057</a>                  content: &quot;function-apply-patch&quot;,</span>
+<span id="L1058"><a href="#L1058"> 1058</a>              },</span>
+<span id="L1059"><a href="#L1059"> 1059</a>          },</span>
+<span id="L1060"><a href="#L1060"> 1060</a>          ScenarioSpec {</span>
+<span id="L1061"><a href="#L1061"> 1061</a>              name: &quot;apply_patch_function_danger_allows_outside_workspace&quot;,</span>
+<span id="L1062"><a href="#L1062"> 1062</a>              approval_policy: OnRequest,</span>
+<span id="L1063"><a href="#L1063"> 1063</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L1064"><a href="#L1064"> 1064</a>              action: ActionKind::ApplyPatchFunction {</span>
+<span id="L1065"><a href="#L1065"> 1065</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_danger.txt&quot;),</span>
+<span id="L1066"><a href="#L1066"> 1066</a>                  content: &quot;function-patch-danger&quot;,</span>
+<span id="L1067"><a href="#L1067"> 1067</a>              },</span>
+<span id="L1068"><a href="#L1068"> 1068</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1069"><a href="#L1069"> 1069</a>              features: vec![Feature::ApplyPatchFreeform],</span>
+<span id="L1070"><a href="#L1070"> 1070</a>              model_override: Some(&quot;gpt-5.1-codex&quot;),</span>
+<span id="L1071"><a href="#L1071"> 1071</a>              outcome: Outcome::Auto,</span>
+<span id="L1072"><a href="#L1072"> 1072</a>              expectation: Expectation::PatchApplied {</span>
+<span id="L1073"><a href="#L1073"> 1073</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_danger.txt&quot;),</span>
+<span id="L1074"><a href="#L1074"> 1074</a>                  content: &quot;function-patch-danger&quot;,</span>
+<span id="L1075"><a href="#L1075"> 1075</a>              },</span>
+<span id="L1076"><a href="#L1076"> 1076</a>          },</span>
+<span id="L1077"><a href="#L1077"> 1077</a>          ScenarioSpec {</span>
+<span id="L1078"><a href="#L1078"> 1078</a>              name: &quot;apply_patch_function_outside_requires_patch_approval&quot;,</span>
+<span id="L1079"><a href="#L1079"> 1079</a>              approval_policy: OnRequest,</span>
+<span id="L1080"><a href="#L1080"> 1080</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1081"><a href="#L1081"> 1081</a>              action: ActionKind::ApplyPatchFunction {</span>
+<span id="L1082"><a href="#L1082"> 1082</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_outside.txt&quot;),</span>
+<span id="L1083"><a href="#L1083"> 1083</a>                  content: &quot;function-patch-outside&quot;,</span>
+<span id="L1084"><a href="#L1084"> 1084</a>              },</span>
+<span id="L1085"><a href="#L1085"> 1085</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1086"><a href="#L1086"> 1086</a>              features: vec![],</span>
+<span id="L1087"><a href="#L1087"> 1087</a>              model_override: Some(&quot;gpt-5.1-codex&quot;),</span>
+<span id="L1088"><a href="#L1088"> 1088</a>              outcome: Outcome::PatchApproval {</span>
+<span id="L1089"><a href="#L1089"> 1089</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1090"><a href="#L1090"> 1090</a>                  expected_reason: None,</span>
+<span id="L1091"><a href="#L1091"> 1091</a>              },</span>
+<span id="L1092"><a href="#L1092"> 1092</a>              expectation: Expectation::PatchApplied {</span>
+<span id="L1093"><a href="#L1093"> 1093</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_outside.txt&quot;),</span>
+<span id="L1094"><a href="#L1094"> 1094</a>                  content: &quot;function-patch-outside&quot;,</span>
+<span id="L1095"><a href="#L1095"> 1095</a>              },</span>
+<span id="L1096"><a href="#L1096"> 1096</a>          },</span>
+<span id="L1097"><a href="#L1097"> 1097</a>          ScenarioSpec {</span>
+<span id="L1098"><a href="#L1098"> 1098</a>              name: &quot;apply_patch_function_outside_denied_blocks_patch&quot;,</span>
+<span id="L1099"><a href="#L1099"> 1099</a>              approval_policy: OnRequest,</span>
+<span id="L1100"><a href="#L1100"> 1100</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1101"><a href="#L1101"> 1101</a>              action: ActionKind::ApplyPatchFunction {</span>
+<span id="L1102"><a href="#L1102"> 1102</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_outside_denied.txt&quot;),</span>
+<span id="L1103"><a href="#L1103"> 1103</a>                  content: &quot;function-patch-outside-denied&quot;,</span>
+<span id="L1104"><a href="#L1104"> 1104</a>              },</span>
+<span id="L1105"><a href="#L1105"> 1105</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1106"><a href="#L1106"> 1106</a>              features: vec![],</span>
+<span id="L1107"><a href="#L1107"> 1107</a>              model_override: Some(&quot;gpt-5.1-codex&quot;),</span>
+<span id="L1108"><a href="#L1108"> 1108</a>              outcome: Outcome::PatchApproval {</span>
+<span id="L1109"><a href="#L1109"> 1109</a>                  decision: ReviewDecision::Denied,</span>
+<span id="L1110"><a href="#L1110"> 1110</a>                  expected_reason: None,</span>
+<span id="L1111"><a href="#L1111"> 1111</a>              },</span>
+<span id="L1112"><a href="#L1112"> 1112</a>              expectation: Expectation::FileNotCreated {</span>
+<span id="L1113"><a href="#L1113"> 1113</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_outside_denied.txt&quot;),</span>
+<span id="L1114"><a href="#L1114"> 1114</a>                  message_contains: &amp;[&quot;patch rejected by user&quot;],</span>
+<span id="L1115"><a href="#L1115"> 1115</a>              },</span>
+<span id="L1116"><a href="#L1116"> 1116</a>          },</span>
+<span id="L1117"><a href="#L1117"> 1117</a>          ScenarioSpec {</span>
+<span id="L1118"><a href="#L1118"> 1118</a>              name: &quot;apply_patch_shell_command_outside_requires_patch_approval&quot;,</span>
+<span id="L1119"><a href="#L1119"> 1119</a>              approval_policy: OnRequest,</span>
+<span id="L1120"><a href="#L1120"> 1120</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1121"><a href="#L1121"> 1121</a>              action: ActionKind::ApplyPatchShell {</span>
+<span id="L1122"><a href="#L1122"> 1122</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_shell_outside.txt&quot;),</span>
+<span id="L1123"><a href="#L1123"> 1123</a>                  content: &quot;shell-patch-outside&quot;,</span>
+<span id="L1124"><a href="#L1124"> 1124</a>              },</span>
+<span id="L1125"><a href="#L1125"> 1125</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1126"><a href="#L1126"> 1126</a>              features: vec![],</span>
+<span id="L1127"><a href="#L1127"> 1127</a>              model_override: None,</span>
+<span id="L1128"><a href="#L1128"> 1128</a>              outcome: Outcome::PatchApproval {</span>
+<span id="L1129"><a href="#L1129"> 1129</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1130"><a href="#L1130"> 1130</a>                  expected_reason: None,</span>
+<span id="L1131"><a href="#L1131"> 1131</a>              },</span>
+<span id="L1132"><a href="#L1132"> 1132</a>              expectation: Expectation::PatchApplied {</span>
+<span id="L1133"><a href="#L1133"> 1133</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_shell_outside.txt&quot;),</span>
+<span id="L1134"><a href="#L1134"> 1134</a>                  content: &quot;shell-patch-outside&quot;,</span>
+<span id="L1135"><a href="#L1135"> 1135</a>              },</span>
+<span id="L1136"><a href="#L1136"> 1136</a>          },</span>
+<span id="L1137"><a href="#L1137"> 1137</a>          ScenarioSpec {</span>
+<span id="L1138"><a href="#L1138"> 1138</a>              name: &quot;apply_patch_function_unless_trusted_requires_patch_approval&quot;,</span>
+<span id="L1139"><a href="#L1139"> 1139</a>              approval_policy: UnlessTrusted,</span>
+<span id="L1140"><a href="#L1140"> 1140</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1141"><a href="#L1141"> 1141</a>              action: ActionKind::ApplyPatchFunction {</span>
+<span id="L1142"><a href="#L1142"> 1142</a>                  target: TargetPath::Workspace(&quot;apply_patch_function_unless_trusted.txt&quot;),</span>
+<span id="L1143"><a href="#L1143"> 1143</a>                  content: &quot;function-patch-unless-trusted&quot;,</span>
+<span id="L1144"><a href="#L1144"> 1144</a>              },</span>
+<span id="L1145"><a href="#L1145"> 1145</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1146"><a href="#L1146"> 1146</a>              features: vec![],</span>
+<span id="L1147"><a href="#L1147"> 1147</a>              model_override: Some(&quot;gpt-5.1-codex&quot;),</span>
+<span id="L1148"><a href="#L1148"> 1148</a>              outcome: Outcome::PatchApproval {</span>
+<span id="L1149"><a href="#L1149"> 1149</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1150"><a href="#L1150"> 1150</a>                  expected_reason: None,</span>
+<span id="L1151"><a href="#L1151"> 1151</a>              },</span>
+<span id="L1152"><a href="#L1152"> 1152</a>              expectation: Expectation::PatchApplied {</span>
+<span id="L1153"><a href="#L1153"> 1153</a>                  target: TargetPath::Workspace(&quot;apply_patch_function_unless_trusted.txt&quot;),</span>
+<span id="L1154"><a href="#L1154"> 1154</a>                  content: &quot;function-patch-unless-trusted&quot;,</span>
+<span id="L1155"><a href="#L1155"> 1155</a>              },</span>
+<span id="L1156"><a href="#L1156"> 1156</a>          },</span>
+<span id="L1157"><a href="#L1157"> 1157</a>          ScenarioSpec {</span>
+<span id="L1158"><a href="#L1158"> 1158</a>              name: &quot;apply_patch_function_never_rejects_outside_workspace&quot;,</span>
+<span id="L1159"><a href="#L1159"> 1159</a>              approval_policy: Never,</span>
+<span id="L1160"><a href="#L1160"> 1160</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1161"><a href="#L1161"> 1161</a>              action: ActionKind::ApplyPatchFunction {</span>
+<span id="L1162"><a href="#L1162"> 1162</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_never.txt&quot;),</span>
+<span id="L1163"><a href="#L1163"> 1163</a>                  content: &quot;function-patch-never&quot;,</span>
+<span id="L1164"><a href="#L1164"> 1164</a>              },</span>
+<span id="L1165"><a href="#L1165"> 1165</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1166"><a href="#L1166"> 1166</a>              features: vec![],</span>
+<span id="L1167"><a href="#L1167"> 1167</a>              model_override: Some(&quot;gpt-5.1-codex&quot;),</span>
+<span id="L1168"><a href="#L1168"> 1168</a>              outcome: Outcome::Auto,</span>
+<span id="L1169"><a href="#L1169"> 1169</a>              expectation: Expectation::FileNotCreated {</span>
+<span id="L1170"><a href="#L1170"> 1170</a>                  target: TargetPath::OutsideWorkspace(&quot;apply_patch_function_never.txt&quot;),</span>
+<span id="L1171"><a href="#L1171"> 1171</a>                  message_contains: &amp;[</span>
+<span id="L1172"><a href="#L1172"> 1172</a>                      &quot;patch rejected: writing outside of the project; rejected by user approval settings&quot;,</span>
+<span id="L1173"><a href="#L1173"> 1173</a>                  ],</span>
+<span id="L1174"><a href="#L1174"> 1174</a>              },</span>
+<span id="L1175"><a href="#L1175"> 1175</a>          },</span>
+<span id="L1176"><a href="#L1176"> 1176</a>          ScenarioSpec {</span>
+<span id="L1177"><a href="#L1177"> 1177</a>              name: &quot;read_only_unless_trusted_requires_approval&quot;,</span>
+<span id="L1178"><a href="#L1178"> 1178</a>              approval_policy: UnlessTrusted,</span>
+<span id="L1179"><a href="#L1179"> 1179</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L1180"><a href="#L1180"> 1180</a>              action: ActionKind::WriteFile {</span>
+<span id="L1181"><a href="#L1181"> 1181</a>                  target: TargetPath::Workspace(&quot;ro_unless_trusted.txt&quot;),</span>
+<span id="L1182"><a href="#L1182"> 1182</a>                  content: &quot;read-only-unless-trusted&quot;,</span>
+<span id="L1183"><a href="#L1183"> 1183</a>              },</span>
+<span id="L1184"><a href="#L1184"> 1184</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1185"><a href="#L1185"> 1185</a>              features: vec![],</span>
+<span id="L1186"><a href="#L1186"> 1186</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1187"><a href="#L1187"> 1187</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1188"><a href="#L1188"> 1188</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1189"><a href="#L1189"> 1189</a>                  expected_reason: None,</span>
+<span id="L1190"><a href="#L1190"> 1190</a>              },</span>
+<span id="L1191"><a href="#L1191"> 1191</a>              expectation: Expectation::FileCreated {</span>
+<span id="L1192"><a href="#L1192"> 1192</a>                  target: TargetPath::Workspace(&quot;ro_unless_trusted.txt&quot;),</span>
+<span id="L1193"><a href="#L1193"> 1193</a>                  content: &quot;read-only-unless-trusted&quot;,</span>
+<span id="L1194"><a href="#L1194"> 1194</a>              },</span>
+<span id="L1195"><a href="#L1195"> 1195</a>          },</span>
+<span id="L1196"><a href="#L1196"> 1196</a>          ScenarioSpec {</span>
+<span id="L1197"><a href="#L1197"> 1197</a>              name: &quot;read_only_unless_trusted_requires_approval_gpt_5_1_no_exit&quot;,</span>
+<span id="L1198"><a href="#L1198"> 1198</a>              approval_policy: UnlessTrusted,</span>
+<span id="L1199"><a href="#L1199"> 1199</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L1200"><a href="#L1200"> 1200</a>              action: ActionKind::WriteFile {</span>
+<span id="L1201"><a href="#L1201"> 1201</a>                  target: TargetPath::Workspace(&quot;ro_unless_trusted_5_1.txt&quot;),</span>
+<span id="L1202"><a href="#L1202"> 1202</a>                  content: &quot;read-only-unless-trusted&quot;,</span>
+<span id="L1203"><a href="#L1203"> 1203</a>              },</span>
+<span id="L1204"><a href="#L1204"> 1204</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1205"><a href="#L1205"> 1205</a>              features: vec![],</span>
+<span id="L1206"><a href="#L1206"> 1206</a>              model_override: Some(&quot;gpt-5.1&quot;),</span>
+<span id="L1207"><a href="#L1207"> 1207</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1208"><a href="#L1208"> 1208</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1209"><a href="#L1209"> 1209</a>                  expected_reason: None,</span>
+<span id="L1210"><a href="#L1210"> 1210</a>              },</span>
+<span id="L1211"><a href="#L1211"> 1211</a>              expectation: Expectation::FileCreatedNoExitCode {</span>
+<span id="L1212"><a href="#L1212"> 1212</a>                  target: TargetPath::Workspace(&quot;ro_unless_trusted_5_1.txt&quot;),</span>
+<span id="L1213"><a href="#L1213"> 1213</a>                  content: &quot;read-only-unless-trusted&quot;,</span>
+<span id="L1214"><a href="#L1214"> 1214</a>              },</span>
+<span id="L1215"><a href="#L1215"> 1215</a>          },</span>
+<span id="L1216"><a href="#L1216"> 1216</a>          ScenarioSpec {</span>
+<span id="L1217"><a href="#L1217"> 1217</a>              name: &quot;read_only_never_reports_sandbox_failure&quot;,</span>
+<span id="L1218"><a href="#L1218"> 1218</a>              approval_policy: Never,</span>
+<span id="L1219"><a href="#L1219"> 1219</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L1220"><a href="#L1220"> 1220</a>              action: ActionKind::WriteFile {</span>
+<span id="L1221"><a href="#L1221"> 1221</a>                  target: TargetPath::Workspace(&quot;ro_never.txt&quot;),</span>
+<span id="L1222"><a href="#L1222"> 1222</a>                  content: &quot;read-only-never&quot;,</span>
+<span id="L1223"><a href="#L1223"> 1223</a>              },</span>
+<span id="L1224"><a href="#L1224"> 1224</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1225"><a href="#L1225"> 1225</a>              features: vec![],</span>
+<span id="L1226"><a href="#L1226"> 1226</a>              model_override: None,</span>
+<span id="L1227"><a href="#L1227"> 1227</a>              outcome: Outcome::Auto,</span>
+<span id="L1228"><a href="#L1228"> 1228</a>              expectation: Expectation::FileNotCreated {</span>
+<span id="L1229"><a href="#L1229"> 1229</a>                  target: TargetPath::Workspace(&quot;ro_never.txt&quot;),</span>
+<span id="L1230"><a href="#L1230"> 1230</a>                  message_contains: if cfg!(target_os = &quot;linux&quot;) {</span>
+<span id="L1231"><a href="#L1231"> 1231</a>                      &amp;[&quot;Permission denied&quot;]</span>
+<span id="L1232"><a href="#L1232"> 1232</a>                  } else {</span>
+<span id="L1233"><a href="#L1233"> 1233</a>                      &amp;[</span>
+<span id="L1234"><a href="#L1234"> 1234</a>                          &quot;Permission denied|Operation not permitted|operation not permitted|\</span>
+<span id="L1235"><a href="#L1235"> 1235</a>                           Read-only file system&quot;,</span>
+<span id="L1236"><a href="#L1236"> 1236</a>                      ]</span>
+<span id="L1237"><a href="#L1237"> 1237</a>                  },</span>
+<span id="L1238"><a href="#L1238"> 1238</a>              },</span>
+<span id="L1239"><a href="#L1239"> 1239</a>          },</span>
+<span id="L1240"><a href="#L1240"> 1240</a>          ScenarioSpec {</span>
+<span id="L1241"><a href="#L1241"> 1241</a>              name: &quot;trusted_command_never_runs_without_prompt&quot;,</span>
+<span id="L1242"><a href="#L1242"> 1242</a>              approval_policy: Never,</span>
+<span id="L1243"><a href="#L1243"> 1243</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L1244"><a href="#L1244"> 1244</a>              action: ActionKind::RunCommand {</span>
+<span id="L1245"><a href="#L1245"> 1245</a>                  command: &quot;echo trusted-never&quot;,</span>
+<span id="L1246"><a href="#L1246"> 1246</a>              },</span>
+<span id="L1247"><a href="#L1247"> 1247</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1248"><a href="#L1248"> 1248</a>              features: vec![],</span>
+<span id="L1249"><a href="#L1249"> 1249</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1250"><a href="#L1250"> 1250</a>              outcome: Outcome::Auto,</span>
+<span id="L1251"><a href="#L1251"> 1251</a>              expectation: Expectation::CommandSuccess {</span>
+<span id="L1252"><a href="#L1252"> 1252</a>                  stdout_contains: &quot;trusted-never&quot;,</span>
+<span id="L1253"><a href="#L1253"> 1253</a>              },</span>
+<span id="L1254"><a href="#L1254"> 1254</a>          },</span>
+<span id="L1255"><a href="#L1255"> 1255</a>          ScenarioSpec {</span>
+<span id="L1256"><a href="#L1256"> 1256</a>              name: &quot;workspace_write_on_request_allows_workspace_write&quot;,</span>
+<span id="L1257"><a href="#L1257"> 1257</a>              approval_policy: OnRequest,</span>
+<span id="L1258"><a href="#L1258"> 1258</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1259"><a href="#L1259"> 1259</a>              action: ActionKind::WriteFile {</span>
+<span id="L1260"><a href="#L1260"> 1260</a>                  target: TargetPath::Workspace(&quot;ww_on_request.txt&quot;),</span>
+<span id="L1261"><a href="#L1261"> 1261</a>                  content: &quot;workspace-on-request&quot;,</span>
+<span id="L1262"><a href="#L1262"> 1262</a>              },</span>
+<span id="L1263"><a href="#L1263"> 1263</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1264"><a href="#L1264"> 1264</a>              features: vec![],</span>
+<span id="L1265"><a href="#L1265"> 1265</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1266"><a href="#L1266"> 1266</a>              outcome: Outcome::Auto,</span>
+<span id="L1267"><a href="#L1267"> 1267</a>              expectation: Expectation::FileCreated {</span>
+<span id="L1268"><a href="#L1268"> 1268</a>                  target: TargetPath::Workspace(&quot;ww_on_request.txt&quot;),</span>
+<span id="L1269"><a href="#L1269"> 1269</a>                  content: &quot;workspace-on-request&quot;,</span>
+<span id="L1270"><a href="#L1270"> 1270</a>              },</span>
+<span id="L1271"><a href="#L1271"> 1271</a>          },</span>
+<span id="L1272"><a href="#L1272"> 1272</a>          ScenarioSpec {</span>
+<span id="L1273"><a href="#L1273"> 1273</a>              name: &quot;workspace_write_network_disabled_blocks_network&quot;,</span>
+<span id="L1274"><a href="#L1274"> 1274</a>              approval_policy: OnRequest,</span>
+<span id="L1275"><a href="#L1275"> 1275</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1276"><a href="#L1276"> 1276</a>              action: ActionKind::FetchUrl {</span>
+<span id="L1277"><a href="#L1277"> 1277</a>                  endpoint: &quot;/ww/network-blocked&quot;,</span>
+<span id="L1278"><a href="#L1278"> 1278</a>                  response_body: &quot;workspace-network-blocked&quot;,</span>
+<span id="L1279"><a href="#L1279"> 1279</a>              },</span>
+<span id="L1280"><a href="#L1280"> 1280</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1281"><a href="#L1281"> 1281</a>              features: vec![],</span>
+<span id="L1282"><a href="#L1282"> 1282</a>              model_override: None,</span>
+<span id="L1283"><a href="#L1283"> 1283</a>              outcome: Outcome::Auto,</span>
+<span id="L1284"><a href="#L1284"> 1284</a>              expectation: Expectation::NetworkFailure { expect_tag: &quot;ERR:&quot; },</span>
+<span id="L1285"><a href="#L1285"> 1285</a>          },</span>
+<span id="L1286"><a href="#L1286"> 1286</a>          ScenarioSpec {</span>
+<span id="L1287"><a href="#L1287"> 1287</a>              name: &quot;workspace_write_on_request_requires_approval_outside_workspace&quot;,</span>
+<span id="L1288"><a href="#L1288"> 1288</a>              approval_policy: OnRequest,</span>
+<span id="L1289"><a href="#L1289"> 1289</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1290"><a href="#L1290"> 1290</a>              action: ActionKind::WriteFile {</span>
+<span id="L1291"><a href="#L1291"> 1291</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_on_request_outside.txt&quot;),</span>
+<span id="L1292"><a href="#L1292"> 1292</a>                  content: &quot;workspace-on-request-outside&quot;,</span>
+<span id="L1293"><a href="#L1293"> 1293</a>              },</span>
+<span id="L1294"><a href="#L1294"> 1294</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L1295"><a href="#L1295"> 1295</a>              features: vec![],</span>
+<span id="L1296"><a href="#L1296"> 1296</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1297"><a href="#L1297"> 1297</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1298"><a href="#L1298"> 1298</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1299"><a href="#L1299"> 1299</a>                  expected_reason: None,</span>
+<span id="L1300"><a href="#L1300"> 1300</a>              },</span>
+<span id="L1301"><a href="#L1301"> 1301</a>              expectation: Expectation::FileCreated {</span>
+<span id="L1302"><a href="#L1302"> 1302</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_on_request_outside.txt&quot;),</span>
+<span id="L1303"><a href="#L1303"> 1303</a>                  content: &quot;workspace-on-request-outside&quot;,</span>
+<span id="L1304"><a href="#L1304"> 1304</a>              },</span>
+<span id="L1305"><a href="#L1305"> 1305</a>          },</span>
+<span id="L1306"><a href="#L1306"> 1306</a>          ScenarioSpec {</span>
+<span id="L1307"><a href="#L1307"> 1307</a>              name: &quot;workspace_write_network_enabled_allows_network&quot;,</span>
+<span id="L1308"><a href="#L1308"> 1308</a>              approval_policy: OnRequest,</span>
+<span id="L1309"><a href="#L1309"> 1309</a>              sandbox_policy: workspace_write(true),</span>
+<span id="L1310"><a href="#L1310"> 1310</a>              action: ActionKind::FetchUrl {</span>
+<span id="L1311"><a href="#L1311"> 1311</a>                  endpoint: &quot;/ww/network-ok&quot;,</span>
+<span id="L1312"><a href="#L1312"> 1312</a>                  response_body: &quot;workspace-network-ok&quot;,</span>
+<span id="L1313"><a href="#L1313"> 1313</a>              },</span>
+<span id="L1314"><a href="#L1314"> 1314</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1315"><a href="#L1315"> 1315</a>              features: vec![],</span>
+<span id="L1316"><a href="#L1316"> 1316</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1317"><a href="#L1317"> 1317</a>              outcome: Outcome::Auto,</span>
+<span id="L1318"><a href="#L1318"> 1318</a>              expectation: Expectation::NetworkSuccess {</span>
+<span id="L1319"><a href="#L1319"> 1319</a>                  body_contains: &quot;workspace-network-ok&quot;,</span>
+<span id="L1320"><a href="#L1320"> 1320</a>              },</span>
+<span id="L1321"><a href="#L1321"> 1321</a>          },</span>
+<span id="L1322"><a href="#L1322"> 1322</a>          #[cfg(not(target_os = &quot;linux&quot;))] // TODO (pakrym): figure out why linux behaves differently</span>
+<span id="L1323"><a href="#L1323"> 1323</a>          ScenarioSpec {</span>
+<span id="L1324"><a href="#L1324"> 1324</a>              name: &quot;workspace_write_on_failure_escalates_outside_workspace&quot;,</span>
+<span id="L1325"><a href="#L1325"> 1325</a>              approval_policy: OnFailure,</span>
+<span id="L1326"><a href="#L1326"> 1326</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1327"><a href="#L1327"> 1327</a>              action: ActionKind::WriteFile {</span>
+<span id="L1328"><a href="#L1328"> 1328</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_on_failure.txt&quot;),</span>
+<span id="L1329"><a href="#L1329"> 1329</a>                  content: &quot;workspace-on-failure&quot;,</span>
+<span id="L1330"><a href="#L1330"> 1330</a>              },</span>
+<span id="L1331"><a href="#L1331"> 1331</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1332"><a href="#L1332"> 1332</a>              features: vec![],</span>
+<span id="L1333"><a href="#L1333"> 1333</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1334"><a href="#L1334"> 1334</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1335"><a href="#L1335"> 1335</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1336"><a href="#L1336"> 1336</a>                  expected_reason: Some(&quot;command failed; retry without sandbox?&quot;),</span>
+<span id="L1337"><a href="#L1337"> 1337</a>              },</span>
+<span id="L1338"><a href="#L1338"> 1338</a>              expectation: Expectation::FileCreated {</span>
+<span id="L1339"><a href="#L1339"> 1339</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_on_failure.txt&quot;),</span>
+<span id="L1340"><a href="#L1340"> 1340</a>                  content: &quot;workspace-on-failure&quot;,</span>
+<span id="L1341"><a href="#L1341"> 1341</a>              },</span>
+<span id="L1342"><a href="#L1342"> 1342</a>          },</span>
+<span id="L1343"><a href="#L1343"> 1343</a>          ScenarioSpec {</span>
+<span id="L1344"><a href="#L1344"> 1344</a>              name: &quot;workspace_write_unless_trusted_requires_approval_outside_workspace&quot;,</span>
+<span id="L1345"><a href="#L1345"> 1345</a>              approval_policy: UnlessTrusted,</span>
+<span id="L1346"><a href="#L1346"> 1346</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1347"><a href="#L1347"> 1347</a>              action: ActionKind::WriteFile {</span>
+<span id="L1348"><a href="#L1348"> 1348</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_unless_trusted.txt&quot;),</span>
+<span id="L1349"><a href="#L1349"> 1349</a>                  content: &quot;workspace-unless-trusted&quot;,</span>
+<span id="L1350"><a href="#L1350"> 1350</a>              },</span>
+<span id="L1351"><a href="#L1351"> 1351</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1352"><a href="#L1352"> 1352</a>              features: vec![],</span>
+<span id="L1353"><a href="#L1353"> 1353</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1354"><a href="#L1354"> 1354</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1355"><a href="#L1355"> 1355</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1356"><a href="#L1356"> 1356</a>                  expected_reason: None,</span>
+<span id="L1357"><a href="#L1357"> 1357</a>              },</span>
+<span id="L1358"><a href="#L1358"> 1358</a>              expectation: Expectation::FileCreated {</span>
+<span id="L1359"><a href="#L1359"> 1359</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_unless_trusted.txt&quot;),</span>
+<span id="L1360"><a href="#L1360"> 1360</a>                  content: &quot;workspace-unless-trusted&quot;,</span>
+<span id="L1361"><a href="#L1361"> 1361</a>              },</span>
+<span id="L1362"><a href="#L1362"> 1362</a>          },</span>
+<span id="L1363"><a href="#L1363"> 1363</a>          ScenarioSpec {</span>
+<span id="L1364"><a href="#L1364"> 1364</a>              name: &quot;workspace_write_never_blocks_outside_workspace&quot;,</span>
+<span id="L1365"><a href="#L1365"> 1365</a>              approval_policy: Never,</span>
+<span id="L1366"><a href="#L1366"> 1366</a>              sandbox_policy: workspace_write(false),</span>
+<span id="L1367"><a href="#L1367"> 1367</a>              action: ActionKind::WriteFile {</span>
+<span id="L1368"><a href="#L1368"> 1368</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_never.txt&quot;),</span>
+<span id="L1369"><a href="#L1369"> 1369</a>                  content: &quot;workspace-never&quot;,</span>
+<span id="L1370"><a href="#L1370"> 1370</a>              },</span>
+<span id="L1371"><a href="#L1371"> 1371</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1372"><a href="#L1372"> 1372</a>              features: vec![],</span>
+<span id="L1373"><a href="#L1373"> 1373</a>              model_override: None,</span>
+<span id="L1374"><a href="#L1374"> 1374</a>              outcome: Outcome::Auto,</span>
+<span id="L1375"><a href="#L1375"> 1375</a>              expectation: Expectation::FileNotCreated {</span>
+<span id="L1376"><a href="#L1376"> 1376</a>                  target: TargetPath::OutsideWorkspace(&quot;ww_never.txt&quot;),</span>
+<span id="L1377"><a href="#L1377"> 1377</a>                  message_contains: if cfg!(target_os = &quot;linux&quot;) {</span>
+<span id="L1378"><a href="#L1378"> 1378</a>                      &amp;[&quot;Permission denied&quot;]</span>
+<span id="L1379"><a href="#L1379"> 1379</a>                  } else {</span>
+<span id="L1380"><a href="#L1380"> 1380</a>                      &amp;[</span>
+<span id="L1381"><a href="#L1381"> 1381</a>                          &quot;Permission denied|Operation not permitted|operation not permitted|\</span>
+<span id="L1382"><a href="#L1382"> 1382</a>                           Read-only file system&quot;,</span>
+<span id="L1383"><a href="#L1383"> 1383</a>                      ]</span>
+<span id="L1384"><a href="#L1384"> 1384</a>                  },</span>
+<span id="L1385"><a href="#L1385"> 1385</a>              },</span>
+<span id="L1386"><a href="#L1386"> 1386</a>          },</span>
+<span id="L1387"><a href="#L1387"> 1387</a>          ScenarioSpec {</span>
+<span id="L1388"><a href="#L1388"> 1388</a>              name: &quot;unified exec on request no approval for safe command&quot;,</span>
+<span id="L1389"><a href="#L1389"> 1389</a>              approval_policy: OnRequest,</span>
+<span id="L1390"><a href="#L1390"> 1390</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L1391"><a href="#L1391"> 1391</a>              action: ActionKind::RunUnifiedExecCommand {</span>
+<span id="L1392"><a href="#L1392"> 1392</a>                  command: &quot;echo \&quot;hello unified exec\&quot;&quot;,</span>
+<span id="L1393"><a href="#L1393"> 1393</a>                  justification: None,</span>
+<span id="L1394"><a href="#L1394"> 1394</a>              },</span>
+<span id="L1395"><a href="#L1395"> 1395</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1396"><a href="#L1396"> 1396</a>              features: vec![Feature::UnifiedExec],</span>
+<span id="L1397"><a href="#L1397"> 1397</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1398"><a href="#L1398"> 1398</a>              outcome: Outcome::Auto,</span>
+<span id="L1399"><a href="#L1399"> 1399</a>              expectation: Expectation::CommandSuccess {</span>
+<span id="L1400"><a href="#L1400"> 1400</a>                  stdout_contains: &quot;hello unified exec&quot;,</span>
+<span id="L1401"><a href="#L1401"> 1401</a>              },</span>
+<span id="L1402"><a href="#L1402"> 1402</a>          },</span>
+<span id="L1403"><a href="#L1403"> 1403</a>          #[cfg(not(all(target_os = &quot;linux&quot;, target_arch = &quot;aarch64&quot;)))]</span>
+<span id="L1404"><a href="#L1404"> 1404</a>          // Linux sandbox arg0 test workaround doesn't work on ARM</span>
+<span id="L1405"><a href="#L1405"> 1405</a>          ScenarioSpec {</span>
+<span id="L1406"><a href="#L1406"> 1406</a>              name: &quot;unified exec on request escalated requires approval&quot;,</span>
+<span id="L1407"><a href="#L1407"> 1407</a>              approval_policy: OnRequest,</span>
+<span id="L1408"><a href="#L1408"> 1408</a>              sandbox_policy: SandboxPolicy::ReadOnly,</span>
+<span id="L1409"><a href="#L1409"> 1409</a>              action: ActionKind::RunUnifiedExecCommand {</span>
+<span id="L1410"><a href="#L1410"> 1410</a>                  command: &quot;python3 -c 'print('\&quot;'\&quot;'escalated unified exec'\&quot;'\&quot;')'&quot;,</span>
+<span id="L1411"><a href="#L1411"> 1411</a>                  justification: Some(DEFAULT_UNIFIED_EXEC_JUSTIFICATION),</span>
+<span id="L1412"><a href="#L1412"> 1412</a>              },</span>
+<span id="L1413"><a href="#L1413"> 1413</a>              sandbox_permissions: SandboxPermissions::RequireEscalated,</span>
+<span id="L1414"><a href="#L1414"> 1414</a>              features: vec![Feature::UnifiedExec],</span>
+<span id="L1415"><a href="#L1415"> 1415</a>              model_override: Some(&quot;gpt-5&quot;),</span>
+<span id="L1416"><a href="#L1416"> 1416</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1417"><a href="#L1417"> 1417</a>                  decision: ReviewDecision::Approved,</span>
+<span id="L1418"><a href="#L1418"> 1418</a>                  expected_reason: Some(DEFAULT_UNIFIED_EXEC_JUSTIFICATION),</span>
+<span id="L1419"><a href="#L1419"> 1419</a>              },</span>
+<span id="L1420"><a href="#L1420"> 1420</a>              expectation: Expectation::CommandSuccess {</span>
+<span id="L1421"><a href="#L1421"> 1421</a>                  stdout_contains: &quot;escalated unified exec&quot;,</span>
+<span id="L1422"><a href="#L1422"> 1422</a>              },</span>
+<span id="L1423"><a href="#L1423"> 1423</a>          },</span>
+<span id="L1424"><a href="#L1424"> 1424</a>          ScenarioSpec {</span>
+<span id="L1425"><a href="#L1425"> 1425</a>              name: &quot;unified exec on request requires approval unless trusted&quot;,</span>
+<span id="L1426"><a href="#L1426"> 1426</a>              approval_policy: AskForApproval::UnlessTrusted,</span>
+<span id="L1427"><a href="#L1427"> 1427</a>              sandbox_policy: SandboxPolicy::DangerFullAccess,</span>
+<span id="L1428"><a href="#L1428"> 1428</a>              action: ActionKind::RunUnifiedExecCommand {</span>
+<span id="L1429"><a href="#L1429"> 1429</a>                  command: &quot;git reset --hard&quot;,</span>
+<span id="L1430"><a href="#L1430"> 1430</a>                  justification: None,</span>
+<span id="L1431"><a href="#L1431"> 1431</a>              },</span>
+<span id="L1432"><a href="#L1432"> 1432</a>              sandbox_permissions: SandboxPermissions::UseDefault,</span>
+<span id="L1433"><a href="#L1433"> 1433</a>              features: vec![Feature::UnifiedExec],</span>
+<span id="L1434"><a href="#L1434"> 1434</a>              model_override: None,</span>
+<span id="L1435"><a href="#L1435"> 1435</a>              outcome: Outcome::ExecApproval {</span>
+<span id="L1436"><a href="#L1436"> 1436</a>                  decision: ReviewDecision::Denied,</span>
+<span id="L1437"><a href="#L1437"> 1437</a>                  expected_reason: None,</span>
+<span id="L1438"><a href="#L1438"> 1438</a>              },</span>
+<span id="L1439"><a href="#L1439"> 1439</a>              expectation: Expectation::CommandFailure {</span>
+<span id="L1440"><a href="#L1440"> 1440</a>                  output_contains: &quot;rejected by user&quot;,</span>
+<span id="L1441"><a href="#L1441"> 1441</a>              },</span>
+<span id="L1442"><a href="#L1442"> 1442</a>          },</span>
+<span id="L1443"><a href="#L1443"> 1443</a>      ]</span>
+<span id="L1444"><a href="#L1444"> 1444</a>  }</span>
+<span id="L1445"><a href="#L1445"> 1445</a>  </span>
+<span id="L1446"><a href="#L1446"> 1446</a>  #[tokio::test(flavor = &quot;multi_thread&quot;, worker_threads = 2)]</span>
+<span id="L1447"><a href="#L1447"> 1447</a>  async fn approval_matrix_covers_all_modes() -&gt; Result&lt;()&gt; {</span>
+<span id="L1448"><a href="#L1448"> 1448</a>      skip_if_no_network!(Ok(()));</span>
+<span id="L1449"><a href="#L1449"> 1449</a>  </span>
+<span id="L1450"><a href="#L1450"> 1450</a>      for scenario in scenarios() {</span>
+<span id="L1451"><a href="#L1451"> 1451</a>          run_scenario(&amp;scenario).await?;</span>
+<span id="L1452"><a href="#L1452"> 1452</a>      }</span>
+<span id="L1453"><a href="#L1453"> 1453</a>  </span>
+<span id="L1454"><a href="#L1454"> 1454</a>      Ok(())</span>
+<span id="L1455"><a href="#L1455"> 1455</a>  }</span>
+<span id="L1456"><a href="#L1456"> 1456</a>  </span>
+<span id="L1457"><a href="#L1457"> 1457</a>  async fn run_scenario(scenario: &amp;ScenarioSpec) -&gt; Result&lt;()&gt; {</span>
+<span id="L1458"><a href="#L1458"> 1458</a>      eprintln!(&quot;running approval scenario: {}&quot;, scenario.name);</span>
+<span id="L1459"><a href="#L1459"> 1459</a>      let server = start_mock_server().await;</span>
+<span id="L1460"><a href="#L1460"> 1460</a>      let approval_policy = scenario.approval_policy;</span>
+<span id="L1461"><a href="#L1461"> 1461</a>      let sandbox_policy = scenario.sandbox_policy.clone();</span>
+<span id="L1462"><a href="#L1462"> 1462</a>      let features = scenario.features.clone();</span>
+<span id="L1463"><a href="#L1463"> 1463</a>      let model_override = scenario.model_override;</span>
+<span id="L1464"><a href="#L1464"> 1464</a>      let model = model_override.unwrap_or(&quot;gpt-5.1&quot;);</span>
+<span id="L1465"><a href="#L1465"> 1465</a>  </span>
+<span id="L1466"><a href="#L1466"> 1466</a>      let mut builder = test_codex().with_model(model).with_config(move |config| {</span>
+<span id="L1467"><a href="#L1467"> 1467</a>          config.approval_policy = Constrained::allow_any(approval_policy);</span>
+<span id="L1468"><a href="#L1468"> 1468</a>          config.sandbox_policy = Constrained::allow_any(sandbox_policy.clone());</span>
+<span id="L1469"><a href="#L1469"> 1469</a>          for feature in features {</span>
+<span id="L1470"><a href="#L1470"> 1470</a>              config.features.enable(feature);</span>
+<span id="L1471"><a href="#L1471"> 1471</a>          }</span>
+<span id="L1472"><a href="#L1472"> 1472</a>      });</span>
+<span id="L1473"><a href="#L1473"> 1473</a>      let test = builder.build(&amp;server).await?;</span>
+<span id="L1474"><a href="#L1474"> 1474</a>  </span>
+<span id="L1475"><a href="#L1475"> 1475</a>      let call_id = scenario.name;</span>
+<span id="L1476"><a href="#L1476"> 1476</a>      let (event, expected_command) = scenario</span>
+<span id="L1477"><a href="#L1477"> 1477</a>          .action</span>
+<span id="L1478"><a href="#L1478"> 1478</a>          .prepare(&amp;test, &amp;server, call_id, scenario.sandbox_permissions)</span>
+<span id="L1479"><a href="#L1479"> 1479</a>          .await?;</span>
+<span id="L1480"><a href="#L1480"> 1480</a>  </span>
+<span id="L1481"><a href="#L1481"> 1481</a>      let _ = mount_sse_once(</span>
+<span id="L1482"><a href="#L1482"> 1482</a>          &amp;server,</span>
+<span id="L1483"><a href="#L1483"> 1483</a>          sse(vec![</span>
+<span id="L1484"><a href="#L1484"> 1484</a>              ev_response_created(&quot;resp-1&quot;),</span>
+<span id="L1485"><a href="#L1485"> 1485</a>              event,</span>
+<span id="L1486"><a href="#L1486"> 1486</a>              ev_completed(&quot;resp-1&quot;),</span>
+<span id="L1487"><a href="#L1487"> 1487</a>          ]),</span>
+<span id="L1488"><a href="#L1488"> 1488</a>      )</span>
+<span id="L1489"><a href="#L1489"> 1489</a>      .await;</span>
+<span id="L1490"><a href="#L1490"> 1490</a>      let results_mock = mount_sse_once(</span>
+<span id="L1491"><a href="#L1491"> 1491</a>          &amp;server,</span>
+<span id="L1492"><a href="#L1492"> 1492</a>          sse(vec![</span>
+<span id="L1493"><a href="#L1493"> 1493</a>              ev_assistant_message(&quot;msg-1&quot;, &quot;done&quot;),</span>
+<span id="L1494"><a href="#L1494"> 1494</a>              ev_completed(&quot;resp-2&quot;),</span>
+<span id="L1495"><a href="#L1495"> 1495</a>          ]),</span>
+<span id="L1496"><a href="#L1496"> 1496</a>      )</span>
+<span id="L1497"><a href="#L1497"> 1497</a>      .await;</span>
+<span id="L1498"><a href="#L1498"> 1498</a>  </span>
+<span id="L1499"><a href="#L1499"> 1499</a>      submit_turn(</span>
+<span id="L1500"><a href="#L1500"> 1500</a>          &amp;test,</span>
+<span id="L1501"><a href="#L1501"> 1501</a>          scenario.name,</span>
+<span id="L1502"><a href="#L1502"> 1502</a>          scenario.approval_policy,</span>
+<span id="L1503"><a href="#L1503"> 1503</a>          scenario.sandbox_policy.clone(),</span>
+<span id="L1504"><a href="#L1504"> 1504</a>      )</span>
+<span id="L1505"><a href="#L1505"> 1505</a>      .await?;</span>
+<span id="L1506"><a href="#L1506"> 1506</a>  </span>
+<span id="L1507"><a href="#L1507"> 1507</a>      match &amp;scenario.outcome {</span>
+<span id="L1508"><a href="#L1508"> 1508</a>          Outcome::Auto =&gt; {</span>
+<span id="L1509"><a href="#L1509"> 1509</a>              wait_for_completion_without_approval(&amp;test).await;</span>
+<span id="L1510"><a href="#L1510"> 1510</a>          }</span>
+<span id="L1511"><a href="#L1511"> 1511</a>          Outcome::ExecApproval {</span>
+<span id="L1512"><a href="#L1512"> 1512</a>              decision,</span>
+<span id="L1513"><a href="#L1513"> 1513</a>              expected_reason,</span>
+<span id="L1514"><a href="#L1514"> 1514</a>          } =&gt; {</span>
+<span id="L1515"><a href="#L1515"> 1515</a>              let command = expected_command</span>
+<span id="L1516"><a href="#L1516"> 1516</a>                  .as_deref()</span>
+<span id="L1517"><a href="#L1517"> 1517</a>                  .expect(&quot;exec approval requires shell command&quot;);</span>
+<span id="L1518"><a href="#L1518"> 1518</a>              let approval = expect_exec_approval(&amp;test, command).await;</span>
+<span id="L1519"><a href="#L1519"> 1519</a>              if let Some(expected_reason) = expected_reason {</span>
+<span id="L1520"><a href="#L1520"> 1520</a>                  assert_eq!(</span>
+<span id="L1521"><a href="#L1521"> 1521</a>                      approval.reason.as_deref(),</span>
+<span id="L1522"><a href="#L1522"> 1522</a>                      Some(*expected_reason),</span>
+<span id="L1523"><a href="#L1523"> 1523</a>                      &quot;unexpected approval reason for {}&quot;,</span>
+<span id="L1524"><a href="#L1524"> 1524</a>                      scenario.name</span>
+<span id="L1525"><a href="#L1525"> 1525</a>                  );</span>
+<span id="L1526"><a href="#L1526"> 1526</a>              }</span>
+<span id="L1527"><a href="#L1527"> 1527</a>              test.codex</span>
+<span id="L1528"><a href="#L1528"> 1528</a>                  .submit(Op::ExecApproval {</span>
+<span id="L1529"><a href="#L1529"> 1529</a>                      id: &quot;0&quot;.into(),</span>
+<span id="L1530"><a href="#L1530"> 1530</a>                      decision: decision.clone(),</span>
+<span id="L1531"><a href="#L1531"> 1531</a>                  })</span>
+<span id="L1532"><a href="#L1532"> 1532</a>                  .await?;</span>
+<span id="L1533"><a href="#L1533"> 1533</a>              wait_for_completion(&amp;test).await;</span>
+<span id="L1534"><a href="#L1534"> 1534</a>          }</span>
+<span id="L1535"><a href="#L1535"> 1535</a>          Outcome::PatchApproval {</span>
+<span id="L1536"><a href="#L1536"> 1536</a>              decision,</span>
+<span id="L1537"><a href="#L1537"> 1537</a>              expected_reason,</span>
+<span id="L1538"><a href="#L1538"> 1538</a>          } =&gt; {</span>
+<span id="L1539"><a href="#L1539"> 1539</a>              let approval = expect_patch_approval(&amp;test, call_id).await;</span>
+<span id="L1540"><a href="#L1540"> 1540</a>              if let Some(expected_reason) = expected_reason {</span>
+<span id="L1541"><a href="#L1541"> 1541</a>                  assert_eq!(</span>
+<span id="L1542"><a href="#L1542"> 1542</a>                      approval.reason.as_deref(),</span>
+<span id="L1543"><a href="#L1543"> 1543</a>                      Some(*expected_reason),</span>
+<span id="L1544"><a href="#L1544"> 1544</a>                      &quot;unexpected patch approval reason for {}&quot;,</span>
+<span id="L1545"><a href="#L1545"> 1545</a>                      scenario.name</span>
+<span id="L1546"><a href="#L1546"> 1546</a>                  );</span>
+<span id="L1547"><a href="#L1547"> 1547</a>              }</span>
+<span id="L1548"><a href="#L1548"> 1548</a>              test.codex</span>
+<span id="L1549"><a href="#L1549"> 1549</a>                  .submit(Op::PatchApproval {</span>
+<span id="L1550"><a href="#L1550"> 1550</a>                      id: &quot;0&quot;.into(),</span>
+<span id="L1551"><a href="#L1551"> 1551</a>                      decision: decision.clone(),</span>
+<span id="L1552"><a href="#L1552"> 1552</a>                  })</span>
+<span id="L1553"><a href="#L1553"> 1553</a>                  .await?;</span>
+<span id="L1554"><a href="#L1554"> 1554</a>              wait_for_completion(&amp;test).await;</span>
+<span id="L1555"><a href="#L1555"> 1555</a>          }</span>
+<span id="L1556"><a href="#L1556"> 1556</a>      }</span>
+<span id="L1557"><a href="#L1557"> 1557</a>  </span>
+<span id="L1558"><a href="#L1558"> 1558</a>      let output_item = results_mock.single_request().function_call_output(call_id);</span>
+<span id="L1559"><a href="#L1559"> 1559</a>      let result = parse_result(&amp;output_item);</span>
+<span id="L1560"><a href="#L1560"> 1560</a>      scenario.expectation.verify(&amp;test, &amp;result)?;</span>
+<span id="L1561"><a href="#L1561"> 1561</a>  </span>
+<span id="L1562"><a href="#L1562"> 1562</a>      Ok(())</span>
+<span id="L1563"><a href="#L1563"> 1563</a>  }</span>
+<span id="L1564"><a href="#L1564"> 1564</a>  </span>
+<span id="L1565"><a href="#L1565"> 1565</a>  #[tokio::test(flavor = &quot;current_thread&quot;)]</span>
+<span id="L1566"><a href="#L1566"> 1566</a>  #[cfg(unix)]</span>
+<span id="L1567"><a href="#L1567"> 1567</a>  async fn approving_apply_patch_for_session_skips_future_prompts_for_same_file() -&gt; Result&lt;()&gt; {</span>
+<span id="L1568"><a href="#L1568"> 1568</a>      skip_if_no_network!(Ok(()));</span>
+<span id="L1569"><a href="#L1569"> 1569</a>  </span>
+<span id="L1570"><a href="#L1570"> 1570</a>      let server = start_mock_server().await;</span>
+<span id="L1571"><a href="#L1571"> 1571</a>      let approval_policy = AskForApproval::OnRequest;</span>
+<span id="L1572"><a href="#L1572"> 1572</a>      let sandbox_policy = SandboxPolicy::WorkspaceWrite {</span>
+<span id="L1573"><a href="#L1573"> 1573</a>          writable_roots: vec![],</span>
+<span id="L1574"><a href="#L1574"> 1574</a>          network_access: false,</span>
+<span id="L1575"><a href="#L1575"> 1575</a>          exclude_tmpdir_env_var: false,</span>
+<span id="L1576"><a href="#L1576"> 1576</a>          exclude_slash_tmp: false,</span>
+<span id="L1577"><a href="#L1577"> 1577</a>      };</span>
+<span id="L1578"><a href="#L1578"> 1578</a>      let sandbox_policy_for_config = sandbox_policy.clone();</span>
+<span id="L1579"><a href="#L1579"> 1579</a>  </span>
+<span id="L1580"><a href="#L1580"> 1580</a>      let mut builder = test_codex()</span>
+<span id="L1581"><a href="#L1581"> 1581</a>          .with_model(&quot;gpt-5.1-codex&quot;)</span>
+<span id="L1582"><a href="#L1582"> 1582</a>          .with_config(move |config| {</span>
+<span id="L1583"><a href="#L1583"> 1583</a>              config.approval_policy = Constrained::allow_any(approval_policy);</span>
+<span id="L1584"><a href="#L1584"> 1584</a>              config.sandbox_policy = Constrained::allow_any(sandbox_policy_for_config);</span>
+<span id="L1585"><a href="#L1585"> 1585</a>          });</span>
+<span id="L1586"><a href="#L1586"> 1586</a>      let test = builder.build(&amp;server).await?;</span>
+<span id="L1587"><a href="#L1587"> 1587</a>  </span>
+<span id="L1588"><a href="#L1588"> 1588</a>      let target = TargetPath::OutsideWorkspace(&quot;apply_patch_allow_session.txt&quot;);</span>
+<span id="L1589"><a href="#L1589"> 1589</a>      let (path, patch_path) = target.resolve_for_patch(&amp;test);</span>
+<span id="L1590"><a href="#L1590"> 1590</a>      let _ = fs::remove_file(&amp;path);</span>
+<span id="L1591"><a href="#L1591"> 1591</a>  </span>
+<span id="L1592"><a href="#L1592"> 1592</a>      let patch_add = build_add_file_patch(&amp;patch_path, &quot;before&quot;);</span>
+<span id="L1593"><a href="#L1593"> 1593</a>      let patch_update = format!(</span>
+<span id="L1594"><a href="#L1594"> 1594</a>          &quot;*** Begin Patch\n*** Update File: {patch_path}\n@@\n-before\n+after\n*** End Patch\n&quot;</span>
+<span id="L1595"><a href="#L1595"> 1595</a>      );</span>
+<span id="L1596"><a href="#L1596"> 1596</a>  </span>
+<span id="L1597"><a href="#L1597"> 1597</a>      let call_id_1 = &quot;apply_patch_allow_session_1&quot;;</span>
+<span id="L1598"><a href="#L1598"> 1598</a>      let call_id_2 = &quot;apply_patch_allow_session_2&quot;;</span>
+<span id="L1599"><a href="#L1599"> 1599</a>  </span>
+<span id="L1600"><a href="#L1600"> 1600</a>      let _ = mount_sse_once(</span>
+<span id="L1601"><a href="#L1601"> 1601</a>          &amp;server,</span>
+<span id="L1602"><a href="#L1602"> 1602</a>          sse(vec![</span>
+<span id="L1603"><a href="#L1603"> 1603</a>              ev_response_created(&quot;resp-1&quot;),</span>
+<span id="L1604"><a href="#L1604"> 1604</a>              ev_apply_patch_function_call(call_id_1, &amp;patch_add),</span>
+<span id="L1605"><a href="#L1605"> 1605</a>              ev_completed(&quot;resp-1&quot;),</span>
+<span id="L1606"><a href="#L1606"> 1606</a>          ]),</span>
+<span id="L1607"><a href="#L1607"> 1607</a>      )</span>
+<span id="L1608"><a href="#L1608"> 1608</a>      .await;</span>
+<span id="L1609"><a href="#L1609"> 1609</a>      let _ = mount_sse_once(</span>
+<span id="L1610"><a href="#L1610"> 1610</a>          &amp;server,</span>
+<span id="L1611"><a href="#L1611"> 1611</a>          sse(vec![</span>
+<span id="L1612"><a href="#L1612"> 1612</a>              ev_assistant_message(&quot;msg-1&quot;, &quot;done&quot;),</span>
+<span id="L1613"><a href="#L1613"> 1613</a>              ev_completed(&quot;resp-2&quot;),</span>
+<span id="L1614"><a href="#L1614"> 1614</a>          ]),</span>
+<span id="L1615"><a href="#L1615"> 1615</a>      )</span>
+<span id="L1616"><a href="#L1616"> 1616</a>      .await;</span>
+<span id="L1617"><a href="#L1617"> 1617</a>  </span>
+<span id="L1618"><a href="#L1618"> 1618</a>      submit_turn(</span>
+<span id="L1619"><a href="#L1619"> 1619</a>          &amp;test,</span>
+<span id="L1620"><a href="#L1620"> 1620</a>          &quot;apply_patch allow session&quot;,</span>
+<span id="L1621"><a href="#L1621"> 1621</a>          approval_policy,</span>
+<span id="L1622"><a href="#L1622"> 1622</a>          sandbox_policy.clone(),</span>
+<span id="L1623"><a href="#L1623"> 1623</a>      )</span>
+<span id="L1624"><a href="#L1624"> 1624</a>      .await?;</span>
+<span id="L1625"><a href="#L1625"> 1625</a>      let _ = expect_patch_approval(&amp;test, call_id_1).await;</span>
+<span id="L1626"><a href="#L1626"> 1626</a>      test.codex</span>
+<span id="L1627"><a href="#L1627"> 1627</a>          .submit(Op::PatchApproval {</span>
+<span id="L1628"><a href="#L1628"> 1628</a>              id: &quot;0&quot;.into(),</span>
+<span id="L1629"><a href="#L1629"> 1629</a>              decision: ReviewDecision::ApprovedForSession,</span>
+<span id="L1630"><a href="#L1630"> 1630</a>          })</span>
+<span id="L1631"><a href="#L1631"> 1631</a>          .await?;</span>
+<span id="L1632"><a href="#L1632"> 1632</a>      wait_for_completion(&amp;test).await;</span>
+<span id="L1633"><a href="#L1633"> 1633</a>      assert!(fs::read_to_string(&amp;path)?.contains(&quot;before&quot;));</span>
+<span id="L1634"><a href="#L1634"> 1634</a>  </span>
+<span id="L1635"><a href="#L1635"> 1635</a>      let _ = mount_sse_once(</span>
+<span id="L1636"><a href="#L1636"> 1636</a>          &amp;server,</span>
+<span id="L1637"><a href="#L1637"> 1637</a>          sse(vec![</span>
+<span id="L1638"><a href="#L1638"> 1638</a>              ev_response_created(&quot;resp-3&quot;),</span>
+<span id="L1639"><a href="#L1639"> 1639</a>              ev_apply_patch_function_call(call_id_2, &amp;patch_update),</span>
+<span id="L1640"><a href="#L1640"> 1640</a>              ev_completed(&quot;resp-3&quot;),</span>
+<span id="L1641"><a href="#L1641"> 1641</a>          ]),</span>
+<span id="L1642"><a href="#L1642"> 1642</a>      )</span>
+<span id="L1643"><a href="#L1643"> 1643</a>      .await;</span>
+<span id="L1644"><a href="#L1644"> 1644</a>      let _ = mount_sse_once(</span>
+<span id="L1645"><a href="#L1645"> 1645</a>          &amp;server,</span>
+<span id="L1646"><a href="#L1646"> 1646</a>          sse(vec![</span>
+<span id="L1647"><a href="#L1647"> 1647</a>              ev_assistant_message(&quot;msg-2&quot;, &quot;done&quot;),</span>
+<span id="L1648"><a href="#L1648"> 1648</a>              ev_completed(&quot;resp-4&quot;),</span>
+<span id="L1649"><a href="#L1649"> 1649</a>          ]),</span>
+<span id="L1650"><a href="#L1650"> 1650</a>      )</span>
+<span id="L1651"><a href="#L1651"> 1651</a>      .await;</span>
+<span id="L1652"><a href="#L1652"> 1652</a>  </span>
+<span id="L1653"><a href="#L1653"> 1653</a>      submit_turn(</span>
+<span id="L1654"><a href="#L1654"> 1654</a>          &amp;test,</span>
+<span id="L1655"><a href="#L1655"> 1655</a>          &quot;apply_patch allow session followup&quot;,</span>
+<span id="L1656"><a href="#L1656"> 1656</a>          approval_policy,</span>
+<span id="L1657"><a href="#L1657"> 1657</a>          sandbox_policy.clone(),</span>
+<span id="L1658"><a href="#L1658"> 1658</a>      )</span>
+<span id="L1659"><a href="#L1659"> 1659</a>      .await?;</span>
+<span id="L1660"><a href="#L1660"> 1660</a>  </span>
+<span id="L1661"><a href="#L1661"> 1661</a>      let event = wait_for_event(&amp;test.codex, |event| {</span>
+<span id="L1662"><a href="#L1662"> 1662</a>          matches!(</span>
+<span id="L1663"><a href="#L1663"> 1663</a>              event,</span>
+<span id="L1664"><a href="#L1664"> 1664</a>              EventMsg::ApplyPatchApprovalRequest(_) | EventMsg::TurnComplete(_)</span>
+<span id="L1665"><a href="#L1665"> 1665</a>          )</span>
+<span id="L1666"><a href="#L1666"> 1666</a>      })</span>
+<span id="L1667"><a href="#L1667"> 1667</a>      .await;</span>
+<span id="L1668"><a href="#L1668"> 1668</a>      match event {</span>
+<span id="L1669"><a href="#L1669"> 1669</a>          EventMsg::TurnComplete(_) =&gt; {}</span>
+<span id="L1670"><a href="#L1670"> 1670</a>          EventMsg::ApplyPatchApprovalRequest(event) =&gt; {</span>
+<span id="L1671"><a href="#L1671"> 1671</a>              panic!(&quot;unexpected patch approval request: {:?}&quot;, event.call_id)</span>
+<span id="L1672"><a href="#L1672"> 1672</a>          }</span>
+<span id="L1673"><a href="#L1673"> 1673</a>          other =&gt; panic!(&quot;unexpected event: {other:?}&quot;),</span>
+<span id="L1674"><a href="#L1674"> 1674</a>      }</span>
+<span id="L1675"><a href="#L1675"> 1675</a>  </span>
+<span id="L1676"><a href="#L1676"> 1676</a>      assert!(fs::read_to_string(&amp;path)?.contains(&quot;after&quot;));</span>
+<span id="L1677"><a href="#L1677"> 1677</a>      let _ = fs::remove_file(path);</span>
+<span id="L1678"><a href="#L1678"> 1678</a>  </span>
+<span id="L1679"><a href="#L1679"> 1679</a>      Ok(())</span>
+<span id="L1680"><a href="#L1680"> 1680</a>  }</span>
+<span id="L1681"><a href="#L1681"> 1681</a>  </span>
+<span id="L1682"><a href="#L1682"> 1682</a>  #[tokio::test(flavor = &quot;current_thread&quot;)]</span>
+<span id="L1683"><a href="#L1683"> 1683</a>  #[cfg(unix)]</span>
+<span id="L1684"><a href="#L1684"> 1684</a>  async fn approving_execpolicy_amendment_persists_policy_and_skips_future_prompts() -&gt; Result&lt;()&gt; {</span>
+<span id="L1685"><a href="#L1685"> 1685</a>      let server = start_mock_server().await;</span>
+<span id="L1686"><a href="#L1686"> 1686</a>      let approval_policy = AskForApproval::UnlessTrusted;</span>
+<span id="L1687"><a href="#L1687"> 1687</a>      let sandbox_policy = SandboxPolicy::ReadOnly;</span>
+<span id="L1688"><a href="#L1688"> 1688</a>      let sandbox_policy_for_config = sandbox_policy.clone();</span>
+<span id="L1689"><a href="#L1689"> 1689</a>      let mut builder = test_codex().with_config(move |config| {</span>
+<span id="L1690"><a href="#L1690"> 1690</a>          config.approval_policy = Constrained::allow_any(approval_policy);</span>
+<span id="L1691"><a href="#L1691"> 1691</a>          config.sandbox_policy = Constrained::allow_any(sandbox_policy_for_config);</span>
+<span id="L1692"><a href="#L1692"> 1692</a>      });</span>
+<span id="L1693"><a href="#L1693"> 1693</a>      let test = builder.build(&amp;server).await?;</span>
+<span id="L1694"><a href="#L1694"> 1694</a>      let allow_prefix_path = test.cwd.path().join(&quot;allow-prefix.txt&quot;);</span>
+<span id="L1695"><a href="#L1695"> 1695</a>      let _ = fs::remove_file(&amp;allow_prefix_path);</span>
+<span id="L1696"><a href="#L1696"> 1696</a>  </span>
+<span id="L1697"><a href="#L1697"> 1697</a>      let call_id_first = &quot;allow-prefix-first&quot;;</span>
+<span id="L1698"><a href="#L1698"> 1698</a>      let (first_event, expected_command) = ActionKind::RunCommand {</span>
+<span id="L1699"><a href="#L1699"> 1699</a>          command: &quot;touch allow-prefix.txt&quot;,</span>
+<span id="L1700"><a href="#L1700"> 1700</a>      }</span>
+<span id="L1701"><a href="#L1701"> 1701</a>      .prepare(</span>
+<span id="L1702"><a href="#L1702"> 1702</a>          &amp;test,</span>
+<span id="L1703"><a href="#L1703"> 1703</a>          &amp;server,</span>
+<span id="L1704"><a href="#L1704"> 1704</a>          call_id_first,</span>
+<span id="L1705"><a href="#L1705"> 1705</a>          SandboxPermissions::UseDefault,</span>
+<span id="L1706"><a href="#L1706"> 1706</a>      )</span>
+<span id="L1707"><a href="#L1707"> 1707</a>      .await?;</span>
+<span id="L1708"><a href="#L1708"> 1708</a>      let expected_command =</span>
+<span id="L1709"><a href="#L1709"> 1709</a>          expected_command.expect(&quot;execpolicy amendment scenario should produce a shell command&quot;);</span>
+<span id="L1710"><a href="#L1710"> 1710</a>      let expected_execpolicy_amendment =</span>
+<span id="L1711"><a href="#L1711"> 1711</a>          ExecPolicyAmendment::new(vec![&quot;touch&quot;.to_string(), &quot;allow-prefix.txt&quot;.to_string()]);</span>
+<span id="L1712"><a href="#L1712"> 1712</a>  </span>
+<span id="L1713"><a href="#L1713"> 1713</a>      let _ = mount_sse_once(</span>
+<span id="L1714"><a href="#L1714"> 1714</a>          &amp;server,</span>
+<span id="L1715"><a href="#L1715"> 1715</a>          sse(vec![</span>
+<span id="L1716"><a href="#L1716"> 1716</a>              ev_response_created(&quot;resp-allow-prefix-1&quot;),</span>
+<span id="L1717"><a href="#L1717"> 1717</a>              first_event,</span>
+<span id="L1718"><a href="#L1718"> 1718</a>              ev_completed(&quot;resp-allow-prefix-1&quot;),</span>
+<span id="L1719"><a href="#L1719"> 1719</a>          ]),</span>
+<span id="L1720"><a href="#L1720"> 1720</a>      )</span>
+<span id="L1721"><a href="#L1721"> 1721</a>      .await;</span>
+<span id="L1722"><a href="#L1722"> 1722</a>      let first_results = mount_sse_once(</span>
+<span id="L1723"><a href="#L1723"> 1723</a>          &amp;server,</span>
+<span id="L1724"><a href="#L1724"> 1724</a>          sse(vec![</span>
+<span id="L1725"><a href="#L1725"> 1725</a>              ev_assistant_message(&quot;msg-allow-prefix-1&quot;, &quot;done&quot;),</span>
+<span id="L1726"><a href="#L1726"> 1726</a>              ev_completed(&quot;resp-allow-prefix-2&quot;),</span>
+<span id="L1727"><a href="#L1727"> 1727</a>          ]),</span>
+<span id="L1728"><a href="#L1728"> 1728</a>      )</span>
+<span id="L1729"><a href="#L1729"> 1729</a>      .await;</span>
+<span id="L1730"><a href="#L1730"> 1730</a>  </span>
+<span id="L1731"><a href="#L1731"> 1731</a>      submit_turn(</span>
+<span id="L1732"><a href="#L1732"> 1732</a>          &amp;test,</span>
+<span id="L1733"><a href="#L1733"> 1733</a>          &quot;allow-prefix-first&quot;,</span>
+<span id="L1734"><a href="#L1734"> 1734</a>          approval_policy,</span>
+<span id="L1735"><a href="#L1735"> 1735</a>          sandbox_policy.clone(),</span>
+<span id="L1736"><a href="#L1736"> 1736</a>      )</span>
+<span id="L1737"><a href="#L1737"> 1737</a>      .await?;</span>
+<span id="L1738"><a href="#L1738"> 1738</a>  </span>
+<span id="L1739"><a href="#L1739"> 1739</a>      let approval = expect_exec_approval(&amp;test, expected_command.as_str()).await;</span>
+<span id="L1740"><a href="#L1740"> 1740</a>      assert_eq!(</span>
+<span id="L1741"><a href="#L1741"> 1741</a>          approval.proposed_execpolicy_amendment,</span>
+<span id="L1742"><a href="#L1742"> 1742</a>          Some(expected_execpolicy_amendment.clone())</span>
+<span id="L1743"><a href="#L1743"> 1743</a>      );</span>
+<span id="L1744"><a href="#L1744"> 1744</a>  </span>
+<span id="L1745"><a href="#L1745"> 1745</a>      test.codex</span>
+<span id="L1746"><a href="#L1746"> 1746</a>          .submit(Op::ExecApproval {</span>
+<span id="L1747"><a href="#L1747"> 1747</a>              id: &quot;0&quot;.into(),</span>
+<span id="L1748"><a href="#L1748"> 1748</a>              decision: ReviewDecision::ApprovedExecpolicyAmendment {</span>
+<span id="L1749"><a href="#L1749"> 1749</a>                  proposed_execpolicy_amendment: expected_execpolicy_amendment.clone(),</span>
+<span id="L1750"><a href="#L1750"> 1750</a>              },</span>
+<span id="L1751"><a href="#L1751"> 1751</a>          })</span>
+<span id="L1752"><a href="#L1752"> 1752</a>          .await?;</span>
+<span id="L1753"><a href="#L1753"> 1753</a>      wait_for_completion(&amp;test).await;</span>
+<span id="L1754"><a href="#L1754"> 1754</a>  </span>
+<span id="L1755"><a href="#L1755"> 1755</a>      let policy_path = test.home.path().join(&quot;rules&quot;).join(&quot;default.rules&quot;);</span>
+<span id="L1756"><a href="#L1756"> 1756</a>      let policy_contents = fs::read_to_string(&amp;policy_path)?;</span>
+<span id="L1757"><a href="#L1757"> 1757</a>      assert!(</span>
+<span id="L1758"><a href="#L1758"> 1758</a>          policy_contents</span>
+<span id="L1759"><a href="#L1759"> 1759</a>              .contains(r#&quot;prefix_rule(pattern=[&quot;touch&quot;, &quot;allow-prefix.txt&quot;], decision=&quot;allow&quot;)&quot;#),</span>
+<span id="L1760"><a href="#L1760"> 1760</a>          &quot;unexpected policy contents: {policy_contents}&quot;</span>
+<span id="L1761"><a href="#L1761"> 1761</a>      );</span>
+<span id="L1762"><a href="#L1762"> 1762</a>  </span>
+<span id="L1763"><a href="#L1763"> 1763</a>      let first_output = parse_result(</span>
+<span id="L1764"><a href="#L1764"> 1764</a>          &amp;first_results</span>
+<span id="L1765"><a href="#L1765"> 1765</a>              .single_request()</span>
+<span id="L1766"><a href="#L1766"> 1766</a>              .function_call_output(call_id_first),</span>
+<span id="L1767"><a href="#L1767"> 1767</a>      );</span>
+<span id="L1768"><a href="#L1768"> 1768</a>      assert_eq!(first_output.exit_code.unwrap_or(0), 0);</span>
+<span id="L1769"><a href="#L1769"> 1769</a>      assert!(</span>
+<span id="L1770"><a href="#L1770"> 1770</a>          first_output.stdout.is_empty(),</span>
+<span id="L1771"><a href="#L1771"> 1771</a>          &quot;unexpected stdout: {}&quot;,</span>
+<span id="L1772"><a href="#L1772"> 1772</a>          first_output.stdout</span>
+<span id="L1773"><a href="#L1773"> 1773</a>      );</span>
+<span id="L1774"><a href="#L1774"> 1774</a>      assert_eq!(</span>
+<span id="L1775"><a href="#L1775"> 1775</a>          fs::read_to_string(&amp;allow_prefix_path)?,</span>
+<span id="L1776"><a href="#L1776"> 1776</a>          &quot;&quot;,</span>
+<span id="L1777"><a href="#L1777"> 1777</a>          &quot;unexpected file contents after first run&quot;</span>
+<span id="L1778"><a href="#L1778"> 1778</a>      );</span>
+<span id="L1779"><a href="#L1779"> 1779</a>  </span>
+<span id="L1780"><a href="#L1780"> 1780</a>      let call_id_second = &quot;allow-prefix-second&quot;;</span>
+<span id="L1781"><a href="#L1781"> 1781</a>      let (second_event, second_command) = ActionKind::RunCommand {</span>
+<span id="L1782"><a href="#L1782"> 1782</a>          command: &quot;touch allow-prefix.txt&quot;,</span>
+<span id="L1783"><a href="#L1783"> 1783</a>      }</span>
+<span id="L1784"><a href="#L1784"> 1784</a>      .prepare(</span>
+<span id="L1785"><a href="#L1785"> 1785</a>          &amp;test,</span>
+<span id="L1786"><a href="#L1786"> 1786</a>          &amp;server,</span>
+<span id="L1787"><a href="#L1787"> 1787</a>          call_id_second,</span>
+<span id="L1788"><a href="#L1788"> 1788</a>          SandboxPermissions::UseDefault,</span>
+<span id="L1789"><a href="#L1789"> 1789</a>      )</span>
+<span id="L1790"><a href="#L1790"> 1790</a>      .await?;</span>
+<span id="L1791"><a href="#L1791"> 1791</a>      assert_eq!(second_command.as_deref(), Some(expected_command.as_str()));</span>
+<span id="L1792"><a href="#L1792"> 1792</a>  </span>
+<span id="L1793"><a href="#L1793"> 1793</a>      let _ = mount_sse_once(</span>
+<span id="L1794"><a href="#L1794"> 1794</a>          &amp;server,</span>
+<span id="L1795"><a href="#L1795"> 1795</a>          sse(vec![</span>
+<span id="L1796"><a href="#L1796"> 1796</a>              ev_response_created(&quot;resp-allow-prefix-3&quot;),</span>
+<span id="L1797"><a href="#L1797"> 1797</a>              second_event,</span>
+<span id="L1798"><a href="#L1798"> 1798</a>              ev_completed(&quot;resp-allow-prefix-3&quot;),</span>
+<span id="L1799"><a href="#L1799"> 1799</a>          ]),</span>
+<span id="L1800"><a href="#L1800"> 1800</a>      )</span>
+<span id="L1801"><a href="#L1801"> 1801</a>      .await;</span>
+<span id="L1802"><a href="#L1802"> 1802</a>      let second_results = mount_sse_once(</span>
+<span id="L1803"><a href="#L1803"> 1803</a>          &amp;server,</span>
+<span id="L1804"><a href="#L1804"> 1804</a>          sse(vec![</span>
+<span id="L1805"><a href="#L1805"> 1805</a>              ev_assistant_message(&quot;msg-allow-prefix-2&quot;, &quot;done&quot;),</span>
+<span id="L1806"><a href="#L1806"> 1806</a>              ev_completed(&quot;resp-allow-prefix-4&quot;),</span>
+<span id="L1807"><a href="#L1807"> 1807</a>          ]),</span>
+<span id="L1808"><a href="#L1808"> 1808</a>      )</span>
+<span id="L1809"><a href="#L1809"> 1809</a>      .await;</span>
+<span id="L1810"><a href="#L1810"> 1810</a>  </span>
+<span id="L1811"><a href="#L1811"> 1811</a>      submit_turn(</span>
+<span id="L1812"><a href="#L1812"> 1812</a>          &amp;test,</span>
+<span id="L1813"><a href="#L1813"> 1813</a>          &quot;allow-prefix-second&quot;,</span>
+<span id="L1814"><a href="#L1814"> 1814</a>          approval_policy,</span>
+<span id="L1815"><a href="#L1815"> 1815</a>          sandbox_policy.clone(),</span>
+<span id="L1816"><a href="#L1816"> 1816</a>      )</span>
+<span id="L1817"><a href="#L1817"> 1817</a>      .await?;</span>
+<span id="L1818"><a href="#L1818"> 1818</a>  </span>
+<span id="L1819"><a href="#L1819"> 1819</a>      wait_for_completion_without_approval(&amp;test).await;</span>
+<span id="L1820"><a href="#L1820"> 1820</a>  </span>
+<span id="L1821"><a href="#L1821"> 1821</a>      let second_output = parse_result(</span>
+<span id="L1822"><a href="#L1822"> 1822</a>          &amp;second_results</span>
+<span id="L1823"><a href="#L1823"> 1823</a>              .single_request()</span>
+<span id="L1824"><a href="#L1824"> 1824</a>              .function_call_output(call_id_second),</span>
+<span id="L1825"><a href="#L1825"> 1825</a>      );</span>
+<span id="L1826"><a href="#L1826"> 1826</a>      assert_eq!(second_output.exit_code.unwrap_or(0), 0);</span>
+<span id="L1827"><a href="#L1827"> 1827</a>      assert!(</span>
+<span id="L1828"><a href="#L1828"> 1828</a>          second_output.stdout.is_empty(),</span>
+<span id="L1829"><a href="#L1829"> 1829</a>          &quot;unexpected stdout: {}&quot;,</span>
+<span id="L1830"><a href="#L1830"> 1830</a>          second_output.stdout</span>
+<span id="L1831"><a href="#L1831"> 1831</a>      );</span>
+<span id="L1832"><a href="#L1832"> 1832</a>      assert_eq!(</span>
+<span id="L1833"><a href="#L1833"> 1833</a>          fs::read_to_string(&amp;allow_prefix_path)?,</span>
+<span id="L1834"><a href="#L1834"> 1834</a>          &quot;&quot;,</span>
+<span id="L1835"><a href="#L1835"> 1835</a>          &quot;unexpected file contents after second run&quot;</span>
+<span id="L1836"><a href="#L1836"> 1836</a>      );</span>
+<span id="L1837"><a href="#L1837"> 1837</a>  </span>
+<span id="L1838"><a href="#L1838"> 1838</a>      Ok(())</span>
+<span id="L1839"><a href="#L1839"> 1839</a>  }</span>
+<span id="L1840"><a href="#L1840"> 1840</a>  </span></code></pre></body></html>

@@ -1,0 +1,4370 @@
+{
+  "commit": "99f47d6e9a3546c14c43af99c7a58fa6bd130548",
+  "files": {
+    "core": {
+      "path": "codex-rs/core/src/lib.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/lib.rs",
+      "sha256": "80667d10e3abb4295a60117dc20cff5139a86b8224751948f59ac498eee7bbef",
+      "lines": 145,
+      "symbols": []
+    },
+    "loop": {
+      "path": "codex-rs/core/src/codex.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/codex.rs",
+      "sha256": "72528b85f4e1944025bf5894bc5ac30a9085da9dac970096283449e832ed9ee1",
+      "lines": 4422,
+      "symbols": [
+        {
+          "name": "Codex",
+          "line": 178
+        },
+        {
+          "name": "CodexSpawnOk",
+          "line": 189
+        },
+        {
+          "name": "maybe_push_chat_wire_api_deprecation",
+          "line": 200
+        },
+        {
+          "name": "spawn",
+          "line": 226
+        },
+        {
+          "name": "submit",
+          "line": 331
+        },
+        {
+          "name": "submit_with_id",
+          "line": 343
+        },
+        {
+          "name": "next_event",
+          "line": 351
+        },
+        {
+          "name": "agent_status",
+          "line": 360
+        },
+        {
+          "name": "Session",
+          "line": 368
+        },
+        {
+          "name": "TurnContext",
+          "line": 384
+        },
+        {
+          "name": "resolve_path",
+          "line": 407
+        },
+        {
+          "name": "compact_prompt",
+          "line": 413
+        },
+        {
+          "name": "SessionConfiguration",
+          "line": 421
+        },
+        {
+          "name": "apply",
+          "line": 464
+        },
+        {
+          "name": "SessionSettingsUpdate",
+          "line": 489
+        },
+        {
+          "name": "build_per_turn_config",
+          "line": 501
+        },
+        {
+          "name": "make_turn_context",
+          "line": 512
+        },
+        {
+          "name": "new",
+          "line": 567
+        },
+        {
+          "name": "get_tx_event",
+          "line": 782
+        },
+        {
+          "name": "flush_rollout",
+          "line": 787
+        },
+        {
+          "name": "next_internal_sub_id",
+          "line": 799
+        },
+        {
+          "name": "get_total_token_usage",
+          "line": 806
+        },
+        {
+          "name": "record_initial_history",
+          "line": 811
+        },
+        {
+          "name": "last_token_info_from_rollout",
+          "line": 883
+        },
+        {
+          "name": "update_settings",
+          "line": 890
+        },
+        {
+          "name": "new_turn_with_sub_id",
+          "line": 908
+        },
+        {
+          "name": "new_turn_from_configuration",
+          "line": 947
+        },
+        {
+          "name": "new_default_turn",
+          "line": 995
+        },
+        {
+          "name": "get_config",
+          "line": 1000
+        },
+        {
+          "name": "new_default_turn_with_sub_id",
+          "line": 1008
+        },
+        {
+          "name": "build_environment_update_item",
+          "line": 1017
+        },
+        {
+          "name": "build_permissions_update_item",
+          "line": 1037
+        },
+        {
+          "name": "send_event",
+          "line": 1060
+        },
+        {
+          "name": "send_event_raw",
+          "line": 1078
+        },
+        {
+          "name": "send_event_raw_flushed",
+          "line": 1096
+        },
+        {
+          "name": "emit_turn_item_started",
+          "line": 1109
+        },
+        {
+          "name": "emit_turn_item_completed",
+          "line": 1121
+        },
+        {
+          "name": "persist_execpolicy_amendment",
+          "line": 1139
+        },
+        {
+          "name": "request_command_approval",
+          "line": 1172
+        },
+        {
+          "name": "request_patch_approval",
+          "line": 1213
+        },
+        {
+          "name": "notify_approval",
+          "line": 1250
+        },
+        {
+          "name": "resolve_elicitation",
+          "line": 1271
+        },
+        {
+          "name": "record_conversation_items",
+          "line": 1287
+        },
+        {
+          "name": "reconstruct_history_from_rollout",
+          "line": 1297
+        },
+        {
+          "name": "record_into_history",
+          "line": 1334
+        },
+        {
+          "name": "record_model_warning",
+          "line": 1343
+        },
+        {
+          "name": "replace_history",
+          "line": 1355
+        },
+        {
+          "name": "persist_rollout_response_items",
+          "line": 1360
+        },
+        {
+          "name": "enabled",
+          "line": 1369
+        },
+        {
+          "name": "features",
+          "line": 1373
+        },
+        {
+          "name": "send_raw_response_items",
+          "line": 1377
+        },
+        {
+          "name": "build_initial_context",
+          "line": 1387
+        },
+        {
+          "name": "persist_rollout_items",
+          "line": 1417
+        },
+        {
+          "name": "clone_history",
+          "line": 1429
+        },
+        {
+          "name": "update_token_usage_info",
+          "line": 1434
+        },
+        {
+          "name": "recompute_token_usage",
+          "line": 1451
+        },
+        {
+          "name": "update_rate_limits",
+          "line": 1484
+        },
+        {
+          "name": "send_token_count_event",
+          "line": 1496
+        },
+        {
+          "name": "set_total_tokens_full",
+          "line": 1505
+        },
+        {
+          "name": "record_response_item_and_emit_turn_item",
+          "line": 1513
+        },
+        {
+          "name": "record_user_prompt_and_emit_turn_item",
+          "line": 1529
+        },
+        {
+          "name": "notify_background_event",
+          "line": 1545
+        },
+        {
+          "name": "notify_stream_error",
+          "line": 1556
+        },
+        {
+          "name": "maybe_start_ghost_snapshot",
+          "line": 1574
+        },
+        {
+          "name": "inject_input",
+          "line": 1603
+        },
+        {
+          "name": "inject_response_items",
+          "line": 1616
+        },
+        {
+          "name": "get_pending_input",
+          "line": 1633
+        },
+        {
+          "name": "has_pending_input",
+          "line": 1644
+        },
+        {
+          "name": "list_resources",
+          "line": 1655
+        },
+        {
+          "name": "list_resource_templates",
+          "line": 1668
+        },
+        {
+          "name": "read_resource",
+          "line": 1681
+        },
+        {
+          "name": "call_tool",
+          "line": 1694
+        },
+        {
+          "name": "parse_mcp_tool_name",
+          "line": 1708
+        },
+        {
+          "name": "interrupt_task",
+          "line": 1717
+        },
+        {
+          "name": "notifier",
+          "line": 1727
+        },
+        {
+          "name": "user_shell",
+          "line": 1731
+        },
+        {
+          "name": "refresh_mcp_servers_if_requested",
+          "line": 1735
+        },
+        {
+          "name": "mcp_startup_cancellation_token",
+          "line": 1788
+        },
+        {
+          "name": "reset_mcp_startup_cancellation_token",
+          "line": 1796
+        },
+        {
+          "name": "show_raw_agent_reasoning",
+          "line": 1804
+        },
+        {
+          "name": "cancel_mcp_startup",
+          "line": 1808
+        },
+        {
+          "name": "submission_loop",
+          "line": 1817
+        },
+        {
+          "name": "is",
+          "line": 1913
+        },
+        {
+          "name": "interrupt",
+          "line": 1961
+        },
+        {
+          "name": "override_turn_context",
+          "line": 1965
+        },
+        {
+          "name": "user_input_or_turn",
+          "line": 1982
+        },
+        {
+          "name": "run_user_shell_command",
+          "line": 2058
+        },
+        {
+          "name": "resolve_elicitation",
+          "line": 2074
+        },
+        {
+          "name": "exec_approval",
+          "line": 2105
+        },
+        {
+          "name": "patch_approval",
+          "line": 2130
+        },
+        {
+          "name": "add_to_history",
+          "line": 2139
+        },
+        {
+          "name": "get_history_entry_request",
+          "line": 2149
+        },
+        {
+          "name": "refresh_mcp_servers",
+          "line": 2186
+        },
+        {
+          "name": "list_mcp_tools",
+          "line": 2191
+        },
+        {
+          "name": "list_custom_prompts",
+          "line": 2209
+        },
+        {
+          "name": "list_skills",
+          "line": 2226
+        },
+        {
+          "name": "undo",
+          "line": 2259
+        },
+        {
+          "name": "compact",
+          "line": 2265
+        },
+        {
+          "name": "thread_rollback",
+          "line": 2279
+        },
+        {
+          "name": "shutdown",
+          "line": 2322
+        },
+        {
+          "name": "review",
+          "line": 2369
+        },
+        {
+          "name": "spawn_review_thread",
+          "line": 2403
+        },
+        {
+          "name": "skills_to_info",
+          "line": 2497
+        },
+        {
+          "name": "errors_to_info",
+          "line": 2521
+        },
+        {
+          "name": "run_turn",
+          "line": 2545
+        },
+        {
+          "name": "run_auto_compact",
+          "line": 2699
+        },
+        {
+          "name": "run_model_turn",
+          "line": 2715
+        },
+        {
+          "name": "TurnRunResult",
+          "line": 2816
+        },
+        {
+          "name": "drain_in_flight",
+          "line": 2821
+        },
+        {
+          "name": "try_run_turn",
+          "line": 2848
+        },
+        {
+          "name": "get_last_assistant_message_from_turn",
+          "line": 3074
+        },
+        {
+          "name": "reconstruct_history_matches_live_compactions",
+          "line": 3150
+        },
+        {
+          "name": "record_initial_history_reconstructs_resumed_transcript",
+          "line": 3160
+        },
+        {
+          "name": "record_initial_history_seeds_token_info_from_rollout",
+          "line": 3178
+        },
+        {
+          "name": "record_initial_history_reconstructs_forked_transcript",
+          "line": 3255
+        },
+        {
+          "name": "thread_rollback_drops_last_turn_from_history",
+          "line": 3269
+        },
+        {
+          "name": "thread_rollback_clears_history_when_num_turns_exceeds_existing_turns",
+          "line": 3326
+        },
+        {
+          "name": "thread_rollback_fails_when_turn_in_progress",
+          "line": 3352
+        },
+        {
+          "name": "thread_rollback_fails_when_num_turns_is_zero",
+          "line": 3373
+        },
+        {
+          "name": "set_rate_limits_retains_previous_credits",
+          "line": 3394
+        },
+        {
+          "name": "set_rate_limits_updates_plan_type_when_present",
+          "line": 3460
+        },
+        {
+          "name": "prefers_structured_content_when_present",
+          "line": 3526
+        },
+        {
+          "name": "includes_timed_out_message",
+          "line": 3552
+        },
+        {
+          "name": "falls_back_to_content_when_structured_is_null",
+          "line": 3572
+        },
+        {
+          "name": "success_flag_reflects_is_error_true",
+          "line": 3591
+        },
+        {
+          "name": "success_flag_true_with_no_error_and_content_used",
+          "line": 3609
+        },
+        {
+          "name": "wait_for_thread_rolled_back",
+          "line": 3626
+        },
+        {
+          "name": "wait_for_thread_rollback_failed",
+          "line": 3644
+        },
+        {
+          "name": "text_block",
+          "line": 3664
+        },
+        {
+          "name": "build_test_config",
+          "line": 3672
+        },
+        {
+          "name": "otel_manager",
+          "line": 3680
+        },
+        {
+          "name": "make_session_and_context",
+          "line": 3699
+        },
+        {
+          "name": "make_session_and_context_with_rx",
+          "line": 3790
+        },
+        {
+          "name": "refresh_mcp_servers_is_deferred_until_next_turn",
+          "line": 3884
+        },
+        {
+          "name": "record_model_warning_appends_user_message",
+          "line": 3926
+        },
+        {
+          "name": "NeverEndingTask",
+          "line": 3954
+        },
+        {
+          "name": "kind",
+          "line": 3961
+        },
+        {
+          "name": "run",
+          "line": 3965
+        },
+        {
+          "name": "abort_regular_task_emits_turn_aborted_only",
+          "line": 3984
+        },
+        {
+          "name": "abort_gracefuly_emits_turn_aborted_only",
+          "line": 4014
+        },
+        {
+          "name": "abort_review_task_emits_exited_then_aborted_and_records_history",
+          "line": 4041
+        },
+        {
+          "name": "fatal_tool_error_stops_turn_and_reports_error",
+          "line": 4091
+        },
+        {
+          "name": "sample_rollout",
+          "line": 4142
+        },
+        {
+          "name": "rejects_escalated_permissions_when_policy_not_on_request",
+          "line": 4247
+        },
+        {
+          "name": "ResponseExecMetadata",
+          "line": 4364
+        },
+        {
+          "name": "ResponseExecOutput",
+          "line": 4369
+        },
+        {
+          "name": "unified_exec_rejects_escalated_permissions_when_policy_not_on_request",
+          "line": 4381
+        }
+      ]
+    },
+    "thread": {
+      "path": "codex-rs/core/src/thread_manager.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/thread_manager.rs",
+      "sha256": "f20a42b815b415d2c71b80a707b49d552c114692be070bbdece16f2314485c5e",
+      "lines": 492,
+      "symbols": [
+        {
+          "name": "NewThread",
+          "line": 41
+        },
+        {
+          "name": "ThreadManager",
+          "line": 49
+        },
+        {
+          "name": "ThreadManagerState",
+          "line": 58
+        },
+        {
+          "name": "new",
+          "line": 72
+        },
+        {
+          "name": "with_models_provider",
+          "line": 100
+        },
+        {
+          "name": "with_models_provider_and_home",
+          "line": 111
+        },
+        {
+          "name": "session_source",
+          "line": 137
+        },
+        {
+          "name": "skills_manager",
+          "line": 141
+        },
+        {
+          "name": "get_models_manager",
+          "line": 145
+        },
+        {
+          "name": "list_models",
+          "line": 149
+        },
+        {
+          "name": "list_thread_ids",
+          "line": 160
+        },
+        {
+          "name": "refresh_mcp_servers",
+          "line": 164
+        },
+        {
+          "name": "subscribe_thread_created",
+          "line": 185
+        },
+        {
+          "name": "get_thread",
+          "line": 189
+        },
+        {
+          "name": "start_thread",
+          "line": 193
+        },
+        {
+          "name": "resume_thread_from_rollout",
+          "line": 204
+        },
+        {
+          "name": "resume_thread_with_history",
+          "line": 215
+        },
+        {
+          "name": "remove_thread",
+          "line": 229
+        },
+        {
+          "name": "fork_thread",
+          "line": 237
+        },
+        {
+          "name": "agent_control",
+          "line": 255
+        },
+        {
+          "name": "captured_ops",
+          "line": 261
+        },
+        {
+          "name": "get_thread",
+          "line": 272
+        },
+        {
+          "name": "send_op",
+          "line": 281
+        },
+        {
+          "name": "remove_thread",
+          "line": 293
+        },
+        {
+          "name": "spawn_new_thread",
+          "line": 298
+        },
+        {
+          "name": "spawn_thread",
+          "line": 313
+        },
+        {
+          "name": "finalize_thread_spawn",
+          "line": 335
+        },
+        {
+          "name": "notify_thread_created",
+          "line": 364
+        },
+        {
+          "name": "truncate_before_nth_user_message",
+          "line": 371
+        },
+        {
+          "name": "user_msg",
+          "line": 392
+        },
+        {
+          "name": "assistant_msg",
+          "line": 401
+        },
+        {
+          "name": "drops_from_last_user_only",
+          "line": 412
+        },
+        {
+          "name": "ignores_session_prefix_messages_when_truncating",
+          "line": 463
+        }
+      ]
+    },
+    "client": {
+      "path": "codex-rs/core/src/client.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/client.rs",
+      "sha256": "0ce364f093d537dc3b212475e620de0d6885e5638a99c661758d67669c389604",
+      "lines": 785,
+      "symbols": [
+        {
+          "name": "ModelClientState",
+          "line": 71
+        },
+        {
+          "name": "ModelClient",
+          "line": 84
+        },
+        {
+          "name": "ModelClientSession",
+          "line": 88
+        },
+        {
+          "name": "new",
+          "line": 96
+        },
+        {
+          "name": "new_session",
+          "line": 122
+        },
+        {
+          "name": "get_model_context_window",
+          "line": 132
+        },
+        {
+          "name": "config",
+          "line": 140
+        },
+        {
+          "name": "provider",
+          "line": 144
+        },
+        {
+          "name": "get_provider",
+          "line": 148
+        },
+        {
+          "name": "get_otel_manager",
+          "line": 152
+        },
+        {
+          "name": "get_session_source",
+          "line": 156
+        },
+        {
+          "name": "get_model",
+          "line": 161
+        },
+        {
+          "name": "get_model_info",
+          "line": 165
+        },
+        {
+          "name": "get_reasoning_effort",
+          "line": 170
+        },
+        {
+          "name": "get_reasoning_summary",
+          "line": 175
+        },
+        {
+          "name": "get_auth_manager",
+          "line": 179
+        },
+        {
+          "name": "compact_conversation_history",
+          "line": 187
+        },
+        {
+          "name": "stream",
+          "line": 243
+        },
+        {
+          "name": "build_responses_request",
+          "line": 265
+        },
+        {
+          "name": "build_responses_options",
+          "line": 272
+        },
+        {
+          "name": "get_incremental_items",
+          "line": 330
+        },
+        {
+          "name": "prepare_websocket_request",
+          "line": 345
+        },
+        {
+          "name": "websocket_connection",
+          "line": 384
+        },
+        {
+          "name": "responses_request_compression",
+          "line": 410
+        },
+        {
+          "name": "stream_chat_completions",
+          "line": 429
+        },
+        {
+          "name": "stream_responses_api",
+          "line": 488
+        },
+        {
+          "name": "stream_responses_websocket",
+          "line": 542
+        },
+        {
+          "name": "build_streaming_telemetry",
+          "line": 592
+        },
+        {
+          "name": "build_request_telemetry",
+          "line": 602
+        },
+        {
+          "name": "build_api_prompt",
+          "line": 610
+        },
+        {
+          "name": "beta_feature_headers",
+          "line": 620
+        },
+        {
+          "name": "build_responses_headers",
+          "line": 641
+        },
+        {
+          "name": "map_response_stream",
+          "line": 656
+        },
+        {
+          "name": "handle_unauthorized",
+          "line": 720
+        },
+        {
+          "name": "map_unauthorized_status",
+          "line": 737
+        },
+        {
+          "name": "ApiTelemetry",
+          "line": 746
+        },
+        {
+          "name": "new",
+          "line": 751
+        },
+        {
+          "name": "on_request",
+          "line": 757
+        },
+        {
+          "name": "on_sse_poll",
+          "line": 775
+        }
+      ]
+    },
+    "prompt": {
+      "path": "codex-rs/core/src/client_common.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/client_common.rs",
+      "sha256": "3d4d1bb62958c7939c1792d1bc0f034843af165353015a944e42b0d19d1be26d",
+      "lines": 417,
+      "symbols": [
+        {
+          "name": "Prompt",
+          "line": 26
+        },
+        {
+          "name": "get_full_instructions",
+          "line": 45
+        },
+        {
+          "name": "get_formatted_input",
+          "line": 53
+        },
+        {
+          "name": "reserialize_shell_outputs",
+          "line": 72
+        },
+        {
+          "name": "is_shell_tool_name",
+          "line": 115
+        },
+        {
+          "name": "ExecOutputJson",
+          "line": 120
+        },
+        {
+          "name": "ExecOutputMetadataJson",
+          "line": 126
+        },
+        {
+          "name": "parse_structured_shell_output",
+          "line": 131
+        },
+        {
+          "name": "build_structured_output",
+          "line": 136
+        },
+        {
+          "name": "strip_total_output_header",
+          "line": 156
+        },
+        {
+          "name": "ToolSpec",
+          "line": 173
+        },
+        {
+          "name": "name",
+          "line": 192
+        },
+        {
+          "name": "FreeformTool",
+          "line": 203
+        },
+        {
+          "name": "FreeformToolFormat",
+          "line": 210
+        },
+        {
+          "name": "ResponsesApiTool",
+          "line": 217
+        },
+        {
+          "name": "ResponseStream",
+          "line": 228
+        },
+        {
+          "name": "poll_next",
+          "line": 235
+        },
+        {
+          "name": "InstructionsTestCase",
+          "line": 253
+        },
+        {
+          "name": "get_full_instructions_no_user_content",
+          "line": 258
+        },
+        {
+          "name": "serializes_text_verbosity_when_set",
+          "line": 319
+        },
+        {
+          "name": "serializes_text_schema_with_strict_format",
+          "line": 350
+        },
+        {
+          "name": "omits_text_when_not_set",
+          "line": 396
+        }
+      ]
+    },
+    "instructions": {
+      "path": "codex-rs/core/src/project_doc.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/project_doc.rs",
+      "sha256": "5eb44ad19f555e92e4198af48be66c525a02bf99ba22421563eaefd45498bc3e",
+      "lines": 556,
+      "symbols": [
+        {
+          "name": "get_user_instructions",
+          "line": 39
+        },
+        {
+          "name": "read_project_docs",
+          "line": 92
+        },
+        {
+          "name": "discover_project_doc_paths",
+          "line": 150
+        },
+        {
+          "name": "candidate_filenames",
+          "line": 218
+        },
+        {
+          "name": "make_config",
+          "line": 249
+        },
+        {
+          "name": "make_config_with_fallback",
+          "line": 264
+        },
+        {
+          "name": "no_doc_file_returns_none",
+          "line": 280
+        },
+        {
+          "name": "doc_smaller_than_limit_is_returned",
+          "line": 293
+        },
+        {
+          "name": "doc_larger_than_limit_is_truncated",
+          "line": 309
+        },
+        {
+          "name": "finds_doc_in_repo_root",
+          "line": 327
+        },
+        {
+          "name": "zero_byte_limit_disables_docs",
+          "line": 356
+        },
+        {
+          "name": "merges_existing_instructions_with_project_doc",
+          "line": 370
+        },
+        {
+          "name": "keeps_existing_instructions_when_doc_missing",
+          "line": 388
+        },
+        {
+          "name": "concatenates_root_and_cwd_docs",
+          "line": 402
+        },
+        {
+          "name": "agents_local_md_preferred",
+          "line": 431
+        },
+        {
+          "name": "uses_configured_fallback_when_agents_missing",
+          "line": 454
+        },
+        {
+          "name": "agents_md_preferred_over_fallbacks",
+          "line": 469
+        },
+        {
+          "name": "skills_are_appended_to_project_doc",
+          "line": 494
+        },
+        {
+          "name": "skills_render_without_project_doc",
+          "line": 527
+        },
+        {
+          "name": "create_skill",
+          "line": 550
+        }
+      ]
+    },
+    "history": {
+      "path": "codex-rs/core/src/context_manager/history.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/context_manager/history.rs",
+      "sha256": "779cc4a324d13ff352848a331b4e9f7abcc3930624fe484b5485dcc66a217bc8",
+      "lines": 372,
+      "symbols": [
+        {
+          "name": "ContextManager",
+          "line": 21
+        },
+        {
+          "name": "new",
+          "line": 28
+        },
+        {
+          "name": "token_info",
+          "line": 35
+        },
+        {
+          "name": "set_token_info",
+          "line": 39
+        },
+        {
+          "name": "set_token_usage_full",
+          "line": 43
+        },
+        {
+          "name": "record_items",
+          "line": 53
+        },
+        {
+          "name": "for_prompt",
+          "line": 72
+        },
+        {
+          "name": "raw_items",
+          "line": 80
+        },
+        {
+          "name": "estimate_token_count",
+          "line": 86
+        },
+        {
+          "name": "remove_first_item",
+          "line": 111
+        },
+        {
+          "name": "replace",
+          "line": 123
+        },
+        {
+          "name": "replace_last_turn_images",
+          "line": 129
+        },
+        {
+          "name": "drop_last_n_user_turns",
+          "line": 168
+        },
+        {
+          "name": "update_token_info",
+          "line": 190
+        },
+        {
+          "name": "get_non_last_reasoning_items_tokens",
+          "line": 202
+        },
+        {
+          "name": "get_total_token_usage",
+          "line": 234
+        },
+        {
+          "name": "normalize_history",
+          "line": 245
+        },
+        {
+          "name": "process_item",
+          "line": 253
+        },
+        {
+          "name": "is_api_message",
+          "line": 296
+        },
+        {
+          "name": "estimate_reasoning_length",
+          "line": 312
+        },
+        {
+          "name": "is_session_prefix",
+          "line": 320
+        },
+        {
+          "name": "is_user_turn_boundary",
+          "line": 326
+        },
+        {
+          "name": "user_message_positions",
+          "line": 360
+        }
+      ]
+    },
+    "compact": {
+      "path": "codex-rs/core/src/compact.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/compact.rs",
+      "sha256": "676702ecbcab6d61d70b96fd1546c93956de3a189807cebc847b5d85be6d1f3b",
+      "lines": 489,
+      "symbols": [
+        {
+          "name": "should_use_remote_compact_task",
+          "line": 35
+        },
+        {
+          "name": "run_inline_auto_compact_task",
+          "line": 42
+        },
+        {
+          "name": "run_compact_task",
+          "line": 56
+        },
+        {
+          "name": "run_compact_task_inner",
+          "line": 68
+        },
+        {
+          "name": "content_items_to_text",
+          "line": 196
+        },
+        {
+          "name": "collect_user_messages",
+          "line": 215
+        },
+        {
+          "name": "is_summary_message",
+          "line": 231
+        },
+        {
+          "name": "build_compacted_history",
+          "line": 235
+        },
+        {
+          "name": "build_compacted_history_with_limit",
+          "line": 248
+        },
+        {
+          "name": "drain_to_completed",
+          "line": 299
+        },
+        {
+          "name": "content_items_to_text_joins_non_empty_segments",
+          "line": 340
+        },
+        {
+          "name": "content_items_to_text_ignores_image_only_content",
+          "line": 359
+        },
+        {
+          "name": "collect_user_messages_extracts_user_text_only",
+          "line": 370
+        },
+        {
+          "name": "collect_user_messages_filters_session_prefix_entries",
+          "line": 395
+        },
+        {
+          "name": "build_token_limited_compacted_history_truncates_overlong_user_messages",
+          "line": 427
+        },
+        {
+          "name": "build_token_limited_compacted_history_appends_summary_message",
+          "line": 469
+        }
+      ]
+    },
+    "remote": {
+      "path": "codex-rs/core/src/compact_remote.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/compact_remote.rs",
+      "sha256": "fe9308dbf50b05561b640459cd7b2bdf60082cf8fb5a5d2eada7f41692dbdbf1",
+      "lines": 83,
+      "symbols": [
+        {
+          "name": "run_inline_remote_auto_compact_task",
+          "line": 14
+        },
+        {
+          "name": "run_remote_compact_task",
+          "line": 21
+        },
+        {
+          "name": "run_remote_compact_task_inner",
+          "line": 30
+        },
+        {
+          "name": "run_remote_compact_task_inner_impl",
+          "line": 39
+        }
+      ]
+    },
+    "registry": {
+      "path": "codex-rs/core/src/tools/registry.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/tools/registry.rs",
+      "sha256": "23fb60719686346223c6d307ff58ba9f72b5a0d1d87d506790b1fe0556fbaffd",
+      "lines": 233,
+      "symbols": [
+        {
+          "name": "ToolKind",
+          "line": 16
+        },
+        {
+          "name": "ToolHandler",
+          "line": 22
+        },
+        {
+          "name": "kind",
+          "line": 23
+        },
+        {
+          "name": "matches_kind",
+          "line": 25
+        },
+        {
+          "name": "is_mutating",
+          "line": 37
+        },
+        {
+          "name": "handle",
+          "line": 43
+        },
+        {
+          "name": "ToolRegistry",
+          "line": 46
+        },
+        {
+          "name": "new",
+          "line": 51
+        },
+        {
+          "name": "handler",
+          "line": 55
+        },
+        {
+          "name": "register",
+          "line": 60
+        },
+        {
+          "name": "dispatch",
+          "line": 67
+        },
+        {
+          "name": "ConfiguredToolSpec",
+          "line": 153
+        },
+        {
+          "name": "new",
+          "line": 159
+        },
+        {
+          "name": "ToolRegistryBuilder",
+          "line": 167
+        },
+        {
+          "name": "new",
+          "line": 173
+        },
+        {
+          "name": "push_spec",
+          "line": 180
+        },
+        {
+          "name": "push_spec_with_parallel_support",
+          "line": 184
+        },
+        {
+          "name": "register_handler",
+          "line": 193
+        },
+        {
+          "name": "register_many",
+          "line": 205
+        },
+        {
+          "name": "build",
+          "line": 222
+        },
+        {
+          "name": "unsupported_tool_call_message",
+          "line": 228
+        }
+      ]
+    },
+    "router": {
+      "path": "codex-rs/core/src/tools/router.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/tools/router.rs",
+      "sha256": "3fdeda889fa356d1f2aed570e84f4eaea2dcb6862a6f66d976a8f47e8efa3642",
+      "lines": 187,
+      "symbols": [
+        {
+          "name": "ToolCall",
+          "line": 22
+        },
+        {
+          "name": "ToolRouter",
+          "line": 28
+        },
+        {
+          "name": "from_config",
+          "line": 34
+        },
+        {
+          "name": "specs",
+          "line": 44
+        },
+        {
+          "name": "tool_supports_parallel",
+          "line": 51
+        },
+        {
+          "name": "build_tool_call",
+          "line": 59
+        },
+        {
+          "name": "dispatch_tool_call",
+          "line": 130
+        },
+        {
+          "name": "failure_response",
+          "line": 165
+        }
+      ]
+    },
+    "parallel": {
+      "path": "codex-rs/core/src/tools/parallel.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/tools/parallel.rs",
+      "sha256": "9e03704bd49cfafab540314db32cee51923ad1e6a35cb65b57e8e6867351845d",
+      "lines": 137,
+      "symbols": [
+        {
+          "name": "ToolCallRuntime",
+          "line": 24
+        },
+        {
+          "name": "new",
+          "line": 33
+        },
+        {
+          "name": "handle_tool_call",
+          "line": 49
+        },
+        {
+          "name": "aborted_response",
+          "line": 109
+        },
+        {
+          "name": "abort_message",
+          "line": 129
+        }
+      ]
+    },
+    "spec": {
+      "path": "codex-rs/core/src/tools/spec.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/tools/spec.rs",
+      "sha256": "16cd26153394e6f0a3fe418100aafe43809233e57e0a1b7de35d577666bc7eab",
+      "lines": 2415,
+      "symbols": [
+        {
+          "name": "ToolsConfig",
+          "line": 25
+        },
+        {
+          "name": "ToolsConfigParams",
+          "line": 33
+        },
+        {
+          "name": "new",
+          "line": 40
+        },
+        {
+          "name": "JsonSchema",
+          "line": 87
+        },
+        {
+          "name": "AdditionalProperties",
+          "line": 123
+        },
+        {
+          "name": "from",
+          "line": 129
+        },
+        {
+          "name": "from",
+          "line": 135
+        },
+        {
+          "name": "create_exec_command_tool",
+          "line": 140
+        },
+        {
+          "name": "create_write_stdin_tool",
+          "line": 231
+        },
+        {
+          "name": "create_shell_tool",
+          "line": 278
+        },
+        {
+          "name": "create_shell_command_tool",
+          "line": 342
+        },
+        {
+          "name": "create_view_image_tool",
+          "line": 415
+        },
+        {
+          "name": "create_spawn_agent_tool",
+          "line": 437
+        },
+        {
+          "name": "create_send_input_tool",
+          "line": 467
+        },
+        {
+          "name": "create_wait_tool",
+          "line": 503
+        },
+        {
+          "name": "create_close_agent_tool",
+          "line": 532
+        },
+        {
+          "name": "create_test_sync_tool",
+          "line": 553
+        },
+        {
+          "name": "create_grep_files_tool",
+          "line": 620
+        },
+        {
+          "name": "create_read_file_tool",
+          "line": 671
+        },
+        {
+          "name": "create_list_dir_tool",
+          "line": 774
+        },
+        {
+          "name": "create_list_mcp_resources_tool",
+          "line": 820
+        },
+        {
+          "name": "create_list_mcp_resource_templates_tool",
+          "line": 854
+        },
+        {
+          "name": "create_read_mcp_resource_tool",
+          "line": 888
+        },
+        {
+          "name": "ApplyPatchToolArgs",
+          "line": 925
+        },
+        {
+          "name": "create_tools_json_for_responses_api",
+          "line": 932
+        },
+        {
+          "name": "create_tools_json_for_chat_completions_api",
+          "line": 947
+        },
+        {
+          "name": "mcp_tool_to_openai_tool",
+          "line": 981
+        },
+        {
+          "name": "sanitize_json_schema",
+          "line": 1023
+        },
+        {
+          "name": "build_specs",
+          "line": 1128
+        },
+        {
+          "name": "tool_name",
+          "line": 1306
+        },
+        {
+          "name": "assert_contains_tool_names",
+          "line": 1316
+        },
+        {
+          "name": "shell_tool_name",
+          "line": 1337
+        },
+        {
+          "name": "find_tool",
+          "line": 1347
+        },
+        {
+          "name": "strip_descriptions_schema",
+          "line": 1357
+        },
+        {
+          "name": "strip_descriptions_tool",
+          "line": 1383
+        },
+        {
+          "name": "test_full_toolset_specs_for_gpt5_codex_unified_exec_web_search",
+          "line": 1393
+        },
+        {
+          "name": "test_build_specs_collab_tools_enabled",
+          "line": 1455
+        },
+        {
+          "name": "assert_model_tools",
+          "line": 1472
+        },
+        {
+          "name": "web_search_mode_cached_sets_external_web_access_false",
+          "line": 1491
+        },
+        {
+          "name": "web_search_mode_live_sets_external_web_access_true",
+          "line": 1513
+        },
+        {
+          "name": "test_build_specs_gpt5_codex_default",
+          "line": 1535
+        },
+        {
+          "name": "test_build_specs_gpt51_codex_default",
+          "line": 1554
+        },
+        {
+          "name": "test_build_specs_gpt5_codex_unified_exec_web_search",
+          "line": 1573
+        },
+        {
+          "name": "test_build_specs_gpt51_codex_unified_exec_web_search",
+          "line": 1593
+        },
+        {
+          "name": "test_codex_mini_defaults",
+          "line": 1613
+        },
+        {
+          "name": "test_codex_5_1_mini_defaults",
+          "line": 1631
+        },
+        {
+          "name": "test_gpt_5_defaults",
+          "line": 1650
+        },
+        {
+          "name": "test_gpt_5_1_defaults",
+          "line": 1668
+        },
+        {
+          "name": "test_exp_5_1_defaults",
+          "line": 1687
+        },
+        {
+          "name": "test_codex_mini_unified_exec_web_search",
+          "line": 1707
+        },
+        {
+          "name": "test_build_specs_default_shell_present",
+          "line": 1726
+        },
+        {
+          "name": "test_parallel_support_flags",
+          "line": 1748
+        },
+        {
+          "name": "test_test_model_info_includes_sync_tool",
+          "line": 1768
+        },
+        {
+          "name": "test_build_specs_mcp_tools_converted",
+          "line": 1798
+        },
+        {
+          "name": "test_build_specs_mcp_tools_sorted_by_name",
+          "line": 1893
+        },
+        {
+          "name": "test_mcp_tool_property_missing_type_defaults_to_string",
+          "line": 1970
+        },
+        {
+          "name": "test_mcp_tool_integer_normalized_to_number",
+          "line": 2027
+        },
+        {
+          "name": "test_mcp_tool_array_without_items_gets_default_string_items",
+          "line": 2080
+        },
+        {
+          "name": "test_mcp_tool_anyof_defaults_to_string",
+          "line": 2137
+        },
+        {
+          "name": "test_shell_tool",
+          "line": 2190
+        },
+        {
+          "name": "test_shell_command_tool",
+          "line": 2220
+        },
+        {
+          "name": "test_get_openai_tools_mcp_tools_with_additional_properties_schema",
+          "line": 2249
+        },
+        {
+          "name": "chat_tools_include_top_level_name",
+          "line": 2363
+        }
+      ]
+    },
+    "exec": {
+      "path": "codex-rs/core/src/exec.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/exec.rs",
+      "sha256": "296a40db198cfd8c562e359247a679becc112881087345bd0e01d06b44421308",
+      "lines": 939,
+      "symbols": [
+        {
+          "name": "ExecParams",
+          "line": 55
+        },
+        {
+          "name": "ExecExpiration",
+          "line": 67
+        },
+        {
+          "name": "from",
+          "line": 74
+        },
+        {
+          "name": "from",
+          "line": 82
+        },
+        {
+          "name": "wait",
+          "line": 88
+        },
+        {
+          "name": "timeout_ms",
+          "line": 101
+        },
+        {
+          "name": "SandboxType",
+          "line": 111
+        },
+        {
+          "name": "StdoutStream",
+          "line": 125
+        },
+        {
+          "name": "process_exec_tool_call",
+          "line": 131
+        },
+        {
+          "name": "execute_exec_env",
+          "line": 188
+        },
+        {
+          "name": "exec_windows_sandbox",
+          "line": 221
+        },
+        {
+          "name": "finalize_exec_result",
+          "line": 319
+        },
+        {
+          "name": "from",
+          "line": 383
+        },
+        {
+          "name": "is_likely_sandbox_denied",
+          "line": 402
+        },
+        {
+          "name": "StreamOutput",
+          "line": 460
+        },
+        {
+          "name": "RawExecToolCallOutput",
+          "line": 466
+        },
+        {
+          "name": "new",
+          "line": 475
+        },
+        {
+          "name": "from_utf8_lossy",
+          "line": 484
+        },
+        {
+          "name": "append_all",
+          "line": 493
+        },
+        {
+          "name": "ExecToolCallOutput",
+          "line": 498
+        },
+        {
+          "name": "default",
+          "line": 508
+        },
+        {
+          "name": "exec",
+          "line": 521
+        },
+        {
+          "name": "consume_truncated_output",
+          "line": 567
+        },
+        {
+          "name": "await_with_timeout",
+          "line": 632
+        },
+        {
+          "name": "read_capped",
+          "line": 686
+        },
+        {
+          "name": "synthetic_exit_status",
+          "line": 741
+        },
+        {
+          "name": "synthetic_exit_status",
+          "line": 747
+        },
+        {
+          "name": "make_exec_output",
+          "line": 759
+        },
+        {
+          "name": "sandbox_detection_requires_keywords",
+          "line": 776
+        },
+        {
+          "name": "sandbox_detection_identifies_keyword_in_stderr",
+          "line": 785
+        },
+        {
+          "name": "sandbox_detection_respects_quick_reject_exit_codes",
+          "line": 791
+        },
+        {
+          "name": "sandbox_detection_ignores_non_sandbox_mode",
+          "line": 800
+        },
+        {
+          "name": "sandbox_detection_uses_aggregated_output",
+          "line": 806
+        },
+        {
+          "name": "sandbox_detection_flags_sigsys_exit_code",
+          "line": 821
+        },
+        {
+          "name": "kill_child_process_group_kills_grandchildren_on_timeout",
+          "line": 829
+        },
+        {
+          "name": "process_exec_tool_call_respects_cancellation_token",
+          "line": 884
+        },
+        {
+          "name": "long_running_command",
+          "line": 921
+        },
+        {
+          "name": "long_running_command",
+          "line": 930
+        }
+      ]
+    },
+    "unified": {
+      "path": "codex-rs/core/src/unified_exec/mod.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/unified_exec/mod.rs",
+      "sha256": "4efe2cb0046ca9a24cbd7ee78376c52fa88abcc8e31e75387c8ba8a247bac3b9",
+      "lines": 477,
+      "symbols": [
+        {
+          "name": "UnifiedExecContext",
+          "line": 59
+        },
+        {
+          "name": "new",
+          "line": 66
+        },
+        {
+          "name": "ExecCommandRequest",
+          "line": 76
+        },
+        {
+          "name": "WriteStdinRequest",
+          "line": 88
+        },
+        {
+          "name": "UnifiedExecResponse",
+          "line": 96
+        },
+        {
+          "name": "ProcessStore",
+          "line": 110
+        },
+        {
+          "name": "remove",
+          "line": 116
+        },
+        {
+          "name": "UnifiedExecProcessManager",
+          "line": 122
+        },
+        {
+          "name": "default",
+          "line": 127
+        },
+        {
+          "name": "ProcessEntry",
+          "line": 134
+        },
+        {
+          "name": "clamp_yield_time",
+          "line": 142
+        },
+        {
+          "name": "resolve_max_tokens",
+          "line": 146
+        },
+        {
+          "name": "generate_chunk_id",
+          "line": 150
+        },
+        {
+          "name": "test_session_and_turn",
+          "line": 173
+        },
+        {
+          "name": "exec_command",
+          "line": 180
+        },
+        {
+          "name": "write_stdin",
+          "line": 213
+        },
+        {
+          "name": "push_chunk_preserves_prefix_and_suffix",
+          "line": 232
+        },
+        {
+          "name": "head_tail_buffer_default_preserves_prefix_and_suffix",
+          "line": 254
+        },
+        {
+          "name": "unified_exec_persists_across_requests",
+          "line": 265
+        },
+        {
+          "name": "multi_unified_exec_sessions",
+          "line": 301
+        },
+        {
+          "name": "unified_exec_timeouts",
+          "line": 353
+        },
+        {
+          "name": "requests_with_large_timeout_are_capped",
+          "line": 399
+        },
+        {
+          "name": "completed_commands_do_not_persist_sessions",
+          "line": 412
+        },
+        {
+          "name": "reusing_completed_process_returns_unknown_process",
+          "line": 437
+        }
+      ]
+    },
+    "policy": {
+      "path": "codex-rs/core/src/exec_policy.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/exec_policy.rs",
+      "sha256": "4df06f580c96f11250bd0457cf3bfe1ebad0f3c16563b189e2ab7af54e86b50f",
+      "lines": 1240,
+      "symbols": [
+        {
+          "name": "is_policy_match",
+          "line": 40
+        },
+        {
+          "name": "ExecPolicyError",
+          "line": 48
+        },
+        {
+          "name": "ExecPolicyUpdateError",
+          "line": 69
+        },
+        {
+          "name": "ExecPolicyManager",
+          "line": 86
+        },
+        {
+          "name": "new",
+          "line": 91
+        },
+        {
+          "name": "load",
+          "line": 97
+        },
+        {
+          "name": "current",
+          "line": 109
+        },
+        {
+          "name": "create_exec_approval_requirement_for_command",
+          "line": 113
+        },
+        {
+          "name": "append_amendment_and_update",
+          "line": 170
+        },
+        {
+          "name": "default",
+          "line": 197
+        },
+        {
+          "name": "check_execpolicy_for_warnings",
+          "line": 202
+        },
+        {
+          "name": "load_exec_policy_for_features_with_warning",
+          "line": 210
+        },
+        {
+          "name": "load_exec_policy",
+          "line": 225
+        },
+        {
+          "name": "render_decision_for_unmatched_command",
+          "line": 264
+        },
+        {
+          "name": "default_policy_path",
+          "line": 327
+        },
+        {
+          "name": "try_derive_execpolicy_amendment_for_prompt_rules",
+          "line": 341
+        },
+        {
+          "name": "try_derive_execpolicy_amendment_for_allow_rules",
+          "line": 365
+        },
+        {
+          "name": "derive_prompt_reason",
+          "line": 384
+        },
+        {
+          "name": "render_shlex_command",
+          "line": 412
+        },
+        {
+          "name": "derive_forbidden_reason",
+          "line": 419
+        },
+        {
+          "name": "collect_policy_files",
+          "line": 448
+        },
+        {
+          "name": "config_stack_for_dot_codex_folder",
+          "line": 520
+        },
+        {
+          "name": "returns_empty_policy_when_feature_disabled",
+          "line": 536
+        },
+        {
+          "name": "collect_policy_files_returns_empty_when_dir_missing",
+          "line": 562
+        },
+        {
+          "name": "loads_policies_from_policy_subdirectory",
+          "line": 574
+        },
+        {
+          "name": "ignores_policies_outside_policy_dir",
+          "line": 603
+        },
+        {
+          "name": "loads_policies_from_multiple_config_layers",
+          "line": 629
+        },
+        {
+          "name": "evaluates_bash_lc_inner_commands",
+          "line": 698
+        },
+        {
+          "name": "justification_is_included_in_forbidden_exec_approval_requirement",
+          "line": 734
+        },
+        {
+          "name": "exec_approval_requirement_prefers_execpolicy_match",
+          "line": 772
+        },
+        {
+          "name": "exec_approval_requirement_respects_approval_policy",
+          "line": 802
+        },
+        {
+          "name": "exec_approval_requirement_falls_back_to_heuristics",
+          "line": 831
+        },
+        {
+          "name": "heuristics_apply_when_other_commands_match_policy",
+          "line": 855
+        },
+        {
+          "name": "append_execpolicy_amendment_updates_policy_and_file",
+          "line": 888
+        },
+        {
+          "name": "append_execpolicy_amendment_rejects_empty_prefix",
+          "line": 921
+        },
+        {
+          "name": "proposed_execpolicy_amendment_is_present_for_single_command_without_policy_match",
+          "line": 939
+        },
+        {
+          "name": "proposed_execpolicy_amendment_is_disabled_when_execpolicy_feature_disabled",
+          "line": 963
+        },
+        {
+          "name": "proposed_execpolicy_amendment_is_omitted_when_policy_prompts",
+          "line": 990
+        },
+        {
+          "name": "proposed_execpolicy_amendment_is_present_for_multi_command_scripts",
+          "line": 1020
+        },
+        {
+          "name": "proposed_execpolicy_amendment_uses_first_no_match_in_multi_command_scripts",
+          "line": 1050
+        },
+        {
+          "name": "proposed_execpolicy_amendment_is_present_when_heuristics_allow",
+          "line": 1084
+        },
+        {
+          "name": "proposed_execpolicy_amendment_is_suppressed_when_policy_matches_allow",
+          "line": 1108
+        },
+        {
+          "name": "vec_str",
+          "line": 1137
+        },
+        {
+          "name": "verify_approval_requirement_for_unsafe_powershell_command",
+          "line": 1144
+        }
+      ]
+    },
+    "sandbox": {
+      "path": "codex-rs/core/src/sandboxing/mod.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/sandboxing/mod.rs",
+      "sha256": "ea390884ffedb069ed9f6d690f2e6ac983b316ad392e5b075d7a1eb5fb48730e",
+      "lines": 180,
+      "symbols": [
+        {
+          "name": "CommandSpec",
+          "line": 30
+        },
+        {
+          "name": "ExecEnv",
+          "line": 41
+        },
+        {
+          "name": "SandboxPreference",
+          "line": 52
+        },
+        {
+          "name": "SandboxTransformError",
+          "line": 59
+        },
+        {
+          "name": "SandboxManager",
+          "line": 68
+        },
+        {
+          "name": "new",
+          "line": 71
+        },
+        {
+          "name": "select_initial",
+          "line": 75
+        },
+        {
+          "name": "transform",
+          "line": 96
+        },
+        {
+          "name": "denied",
+          "line": 169
+        },
+        {
+          "name": "execute_env",
+          "line": 174
+        }
+      ]
+    },
+    "windows": {
+      "path": "codex-rs/core/src/windows_sandbox.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/windows_sandbox.rs",
+      "sha256": "0776f314cc80d58e9227ae0facba936939af545d8f1a15863e19ed3e2d0557df",
+      "lines": 49,
+      "symbols": [
+        {
+          "name": "sandbox_setup_is_complete",
+          "line": 12
+        },
+        {
+          "name": "sandbox_setup_is_complete",
+          "line": 17
+        },
+        {
+          "name": "run_elevated_setup",
+          "line": 22
+        },
+        {
+          "name": "run_elevated_setup",
+          "line": 41
+        }
+      ]
+    },
+    "patch": {
+      "path": "codex-rs/core/src/apply_patch.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/apply_patch.rs",
+      "sha256": "6883d8e2bd78dab269a21c9e791d4bca5ac91772eb5440670f04b3cf91ebefdb",
+      "lines": 126,
+      "symbols": [
+        {
+          "name": "InternalApplyPatchInvocation",
+          "line": 14
+        },
+        {
+          "name": "ApplyPatchExec",
+          "line": 30
+        },
+        {
+          "name": "apply_patch",
+          "line": 36
+        },
+        {
+          "name": "convert_apply_patch_to_protocol",
+          "line": 76
+        },
+        {
+          "name": "convert_apply_patch_maps_add_variant",
+          "line": 111
+        }
+      ]
+    },
+    "patchlib": {
+      "path": "codex-rs/apply-patch/src/lib.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/apply-patch/src/lib.rs",
+      "sha256": "b35046f0cfe1327a893f4d7ab2c43d5c3905a83de2be7e1448d5dabb6870abd7",
+      "lines": 1065,
+      "symbols": [
+        {
+          "name": "ApplyPatchError",
+          "line": 29
+        },
+        {
+          "name": "from",
+          "line": 45
+        },
+        {
+          "name": "from",
+          "line": 54
+        },
+        {
+          "name": "IoError",
+          "line": 64
+        },
+        {
+          "name": "eq",
+          "line": 71
+        },
+        {
+          "name": "ApplyPatchArgs",
+          "line": 79
+        },
+        {
+          "name": "ApplyPatchFileChange",
+          "line": 86
+        },
+        {
+          "name": "MaybeApplyPatchVerified",
+          "line": 102
+        },
+        {
+          "name": "ApplyPatchAction",
+          "line": 119
+        },
+        {
+          "name": "is_empty",
+          "line": 132
+        },
+        {
+          "name": "changes",
+          "line": 137
+        },
+        {
+          "name": "new_add_for_test",
+          "line": 143
+        },
+        {
+          "name": "apply_patch",
+          "line": 174
+        },
+        {
+          "name": "apply_hunks",
+          "line": 207
+        },
+        {
+          "name": "AffectedPaths",
+          "line": 262
+        },
+        {
+          "name": "apply_hunks_to_files",
+          "line": 270
+        },
+        {
+          "name": "AppliedPatch",
+          "line": 332
+        },
+        {
+          "name": "derive_new_contents_from_chunks",
+          "line": 339
+        },
+        {
+          "name": "compute_replacements",
+          "line": 377
+        },
+        {
+          "name": "apply_replacements",
+          "line": 469
+        },
+        {
+          "name": "ApplyPatchFileUpdate",
+          "line": 497
+        },
+        {
+          "name": "unified_diff_from_chunks",
+          "line": 502
+        },
+        {
+          "name": "unified_diff_from_chunks_with_context",
+          "line": 509
+        },
+        {
+          "name": "print_summary",
+          "line": 528
+        },
+        {
+          "name": "wrap_patch",
+          "line": 554
+        },
+        {
+          "name": "test_add_file_hunk_creates_file_with_contents",
+          "line": 559
+        },
+        {
+          "name": "test_delete_file_hunk_removes_file",
+          "line": 585
+        },
+        {
+          "name": "test_update_file_hunk_modifies_content",
+          "line": 605
+        },
+        {
+          "name": "test_update_file_hunk_can_move_file",
+          "line": 634
+        },
+        {
+          "name": "test_multiple_update_chunks_apply_to_single_file",
+          "line": 668
+        },
+        {
+          "name": "test_update_file_hunk_interleaved_changes",
+          "line": 708
+        },
+        {
+          "name": "test_pure_addition_chunk_followed_by_removal",
+          "line": 756
+        },
+        {
+          "name": "test_update_line_with_unicode_dash",
+          "line": 789
+        },
+        {
+          "name": "test_unified_diff",
+          "line": 828
+        },
+        {
+          "name": "test_unified_diff_first_line_replacement",
+          "line": 868
+        },
+        {
+          "name": "test_unified_diff_last_line_replacement",
+          "line": 904
+        },
+        {
+          "name": "test_unified_diff_insert_at_eof",
+          "line": 941
+        },
+        {
+          "name": "test_unified_diff_interleaved_changes",
+          "line": 975
+        },
+        {
+          "name": "test_apply_patch_fails_on_write_error",
+          "line": 1047
+        }
+      ]
+    },
+    "rollout": {
+      "path": "codex-rs/core/src/rollout/recorder.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/rollout/recorder.rs",
+      "sha256": "5a326f847fed3c21996a6f12e2964717f4858ba748694044fa04c9bf4fee8565",
+      "lines": 496,
+      "symbols": [
+        {
+          "name": "RolloutRecorder",
+          "line": 50
+        },
+        {
+          "name": "RolloutRecorderParams",
+          "line": 56
+        },
+        {
+          "name": "RolloutCmd",
+          "line": 67
+        },
+        {
+          "name": "new",
+          "line": 79
+        },
+        {
+          "name": "resume",
+          "line": 91
+        },
+        {
+          "name": "list_threads",
+          "line": 98
+        },
+        {
+          "name": "find_latest_thread_path",
+          "line": 118
+        },
+        {
+          "name": "new",
+          "line": 149
+        },
+        {
+          "name": "record_items",
+          "line": 215
+        },
+        {
+          "name": "flush",
+          "line": 235
+        },
+        {
+          "name": "get_rollout_history",
+          "line": 245
+        },
+        {
+          "name": "shutdown",
+          "line": 316
+        },
+        {
+          "name": "LogFileInfo",
+          "line": 332
+        },
+        {
+          "name": "create_log_file",
+          "line": 346
+        },
+        {
+          "name": "touch_rollout_file",
+          "line": 381
+        },
+        {
+          "name": "rollout_writer",
+          "line": 388
+        },
+        {
+          "name": "JsonlWriter",
+          "line": 437
+        },
+        {
+          "name": "write_rollout_item",
+          "line": 442
+        },
+        {
+          "name": "write_line",
+          "line": 456
+        },
+        {
+          "name": "select_resume_path",
+          "line": 465
+        },
+        {
+          "name": "session_cwd_matches",
+          "line": 478
+        },
+        {
+          "name": "extract_session_cwd",
+          "line": 491
+        }
+      ]
+    },
+    "mcp": {
+      "path": "codex-rs/core/src/mcp_connection_manager.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/mcp_connection_manager.rs",
+      "sha256": "9ddd870a1f3c684c9d44aca6aa6eace77ba08c1a99b589e63b54cd9aeba37483",
+      "lines": 1248,
+      "symbols": [
+        {
+          "name": "sanitize_responses_api_tool_name",
+          "line": 85
+        },
+        {
+          "name": "sha1_hex",
+          "line": 102
+        },
+        {
+          "name": "qualify_tools",
+          "line": 109
+        },
+        {
+          "name": "ToolInfo",
+          "line": 152
+        },
+        {
+          "name": "ElicitationRequestManager",
+          "line": 161
+        },
+        {
+          "name": "resolve",
+          "line": 166
+        },
+        {
+          "name": "make_sender",
+          "line": 181
+        },
+        {
+          "name": "ManagedClient",
+          "line": 212
+        },
+        {
+          "name": "notify_sandbox_state_change",
+          "line": 222
+        },
+        {
+          "name": "AsyncManagedClient",
+          "line": 239
+        },
+        {
+          "name": "new",
+          "line": 244
+        },
+        {
+          "name": "client",
+          "line": 281
+        },
+        {
+          "name": "notify_sandbox_state_change",
+          "line": 285
+        },
+        {
+          "name": "SandboxState",
+          "line": 299
+        },
+        {
+          "name": "McpConnectionManager",
+          "line": 307
+        },
+        {
+          "name": "initialize",
+          "line": 313
+        },
+        {
+          "name": "client_by_name",
+          "line": 417
+        },
+        {
+          "name": "resolve_elicitation",
+          "line": 426
+        },
+        {
+          "name": "list_all_tools",
+          "line": 440
+        },
+        {
+          "name": "list_all_resources",
+          "line": 455
+        },
+        {
+          "name": "list_all_resource_templates",
+          "line": 520
+        },
+        {
+          "name": "call_tool",
+          "line": 590
+        },
+        {
+          "name": "list_resources",
+          "line": 611
+        },
+        {
+          "name": "list_resource_templates",
+          "line": 627
+        },
+        {
+          "name": "read_resource",
+          "line": 643
+        },
+        {
+          "name": "parse_tool_name",
+          "line": 659
+        },
+        {
+          "name": "notify_sandbox_state_change",
+          "line": 666
+        },
+        {
+          "name": "emit_update",
+          "line": 695
+        },
+        {
+          "name": "ToolFilter",
+          "line": 711
+        },
+        {
+          "name": "from_config",
+          "line": 717
+        },
+        {
+          "name": "allows",
+          "line": 731
+        },
+        {
+          "name": "filter_tools",
+          "line": 742
+        },
+        {
+          "name": "resolve_bearer_token",
+          "line": 749
+        },
+        {
+          "name": "StartupOutcomeError",
+          "line": 777
+        },
+        {
+          "name": "from",
+          "line": 787
+        },
+        {
+          "name": "start_server_task",
+          "line": 794
+        },
+        {
+          "name": "make_rmcp_client",
+          "line": 853
+        },
+        {
+          "name": "list_tools_for_client",
+          "line": 897
+        },
+        {
+          "name": "validate_mcp_server_name",
+          "line": 914
+        },
+        {
+          "name": "mcp_init_error_display",
+          "line": 925
+        },
+        {
+          "name": "is_mcp_client_auth_required_error",
+          "line": 964
+        },
+        {
+          "name": "is_mcp_client_startup_timeout_error",
+          "line": 971
+        },
+        {
+          "name": "create_test_tool",
+          "line": 991
+        },
+        {
+          "name": "test_qualify_tools_short_non_duplicated_names",
+          "line": 1011
+        },
+        {
+          "name": "test_qualify_tools_duplicated_names_skipped",
+          "line": 1025
+        },
+        {
+          "name": "test_qualify_tools_long_names_same_server",
+          "line": 1039
+        },
+        {
+          "name": "test_qualify_tools_sanitizes_invalid_characters",
+          "line": 1074
+        },
+        {
+          "name": "tool_filter_allows_by_default",
+          "line": 1096
+        },
+        {
+          "name": "tool_filter_applies_enabled_list",
+          "line": 1103
+        },
+        {
+          "name": "tool_filter_applies_disabled_list",
+          "line": 1114
+        },
+        {
+          "name": "tool_filter_applies_enabled_then_disabled",
+          "line": 1125
+        },
+        {
+          "name": "filter_tools_applies_per_server_filters",
+          "line": 1137
+        },
+        {
+          "name": "mcp_init_error_display_prompts_for_github_pat",
+          "line": 1163
+        },
+        {
+          "name": "mcp_init_error_display_prompts_for_login_when_auth_required",
+          "line": 1194
+        },
+        {
+          "name": "mcp_init_error_display_reports_generic_errors",
+          "line": 1208
+        },
+        {
+          "name": "mcp_init_error_display_includes_startup_timeout_hint",
+          "line": 1237
+        }
+      ]
+    },
+    "skills": {
+      "path": "codex-rs/core/src/skills/loader.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/skills/loader.rs",
+      "sha256": "fe281dcf4091674014602ad149d2dc5d843d6bb02cf1b3c76881160cbfcbecd2",
+      "lines": 1744,
+      "symbols": [
+        {
+          "name": "SkillFrontmatter",
+          "line": 23
+        },
+        {
+          "name": "SkillFrontmatterMetadata",
+          "line": 31
+        },
+        {
+          "name": "SkillToml",
+          "line": 37
+        },
+        {
+          "name": "Interface",
+          "line": 43
+        },
+        {
+          "name": "SkillParseError",
+          "line": 64
+        },
+        {
+          "name": "fmt",
+          "line": 73
+        },
+        {
+          "name": "load_skills",
+          "line": 90
+        },
+        {
+          "name": "SkillRoot",
+          "line": 94
+        },
+        {
+          "name": "load_skills_from_roots",
+          "line": 99
+        },
+        {
+          "name": "scope_rank",
+          "line": 113
+        },
+        {
+          "name": "skill_roots_from_layer_stack_inner",
+          "line": 133
+        },
+        {
+          "name": "skill_roots",
+          "line": 180
+        },
+        {
+          "name": "skill_roots_from_layer_stack",
+          "line": 184
+        },
+        {
+          "name": "discover_skills_under_root",
+          "line": 190
+        },
+        {
+          "name": "enqueue_dir",
+          "line": 199
+        },
+        {
+          "name": "parse_skill_file",
+          "line": 329
+        },
+        {
+          "name": "load_skill_interface",
+          "line": 369
+        },
+        {
+          "name": "resolve_asset_path",
+          "line": 428
+        },
+        {
+          "name": "sanitize_single_line",
+          "line": 467
+        },
+        {
+          "name": "validate_len",
+          "line": 471
+        },
+        {
+          "name": "resolve_str",
+          "line": 488
+        },
+        {
+          "name": "resolve_color_str",
+          "line": 502
+        },
+        {
+          "name": "extract_frontmatter",
+          "line": 518
+        },
+        {
+          "name": "make_config",
+          "line": 559
+        },
+        {
+          "name": "make_config_for_cwd",
+          "line": 563
+        },
+        {
+          "name": "mark_as_git_repo",
+          "line": 577
+        },
+        {
+          "name": "normalized",
+          "line": 583
+        },
+        {
+          "name": "skill_roots_from_layer_stack_maps_user_to_user_and_system_cache_and_system_to_admin",
+          "line": 588
+        },
+        {
+          "name": "write_skill",
+          "line": 637
+        },
+        {
+          "name": "write_system_skill",
+          "line": 641
+        },
+        {
+          "name": "write_skill_at",
+          "line": 655
+        },
+        {
+          "name": "write_skill_interface_at",
+          "line": 667
+        },
+        {
+          "name": "loads_skill_interface_metadata_happy_path",
+          "line": 674
+        },
+        {
+          "name": "accepts_icon_paths_under_assets_dir",
+          "line": 722
+        },
+        {
+          "name": "ignores_invalid_brand_color",
+          "line": 767
+        },
+        {
+          "name": "ignores_default_prompt_over_max_length",
+          "line": 802
+        },
+        {
+          "name": "drops_interface_when_icons_are_invalid",
+          "line": 850
+        },
+        {
+          "name": "symlink_dir",
+          "line": 886
+        },
+        {
+          "name": "symlink_file",
+          "line": 891
+        },
+        {
+          "name": "loads_skills_via_symlinked_subdir_for_user_scope",
+          "line": 897
+        },
+        {
+          "name": "ignores_symlinked_skill_file_for_user_scope",
+          "line": 929
+        },
+        {
+          "name": "does_not_loop_on_symlink_cycle_for_user_scope",
+          "line": 953
+        },
+        {
+          "name": "loads_skills_via_symlinked_subdir_for_admin_scope",
+          "line": 987
+        },
+        {
+          "name": "loads_skills_via_symlinked_subdir_for_repo_scope",
+          "line": 1021
+        },
+        {
+          "name": "system_scope_ignores_symlinked_subdir",
+          "line": 1059
+        },
+        {
+          "name": "respects_max_scan_depth_for_user_scope",
+          "line": 1081
+        },
+        {
+          "name": "loads_valid_skill",
+          "line": 1119
+        },
+        {
+          "name": "loads_short_description_from_metadata",
+          "line": 1144
+        },
+        {
+          "name": "enforces_short_description_length_limits",
+          "line": 1173
+        },
+        {
+          "name": "skips_hidden_and_invalid",
+          "line": 1197
+        },
+        {
+          "name": "enforces_length_limits",
+          "line": 1225
+        },
+        {
+          "name": "loads_skills_from_repo_root",
+          "line": 1251
+        },
+        {
+          "name": "loads_skills_from_all_codex_dirs_under_project_root",
+          "line": 1283
+        },
+        {
+          "name": "loads_skills_from_codex_dir_when_not_git_repo",
+          "line": 1343
+        },
+        {
+          "name": "deduplicates_by_name_preferring_repo_over_user",
+          "line": 1379
+        },
+        {
+          "name": "loads_system_skills_when_present",
+          "line": 1417
+        },
+        {
+          "name": "repo_skills_search_does_not_escape_repo_root",
+          "line": 1445
+        },
+        {
+          "name": "loads_skills_when_cwd_is_file_in_repo",
+          "line": 1475
+        },
+        {
+          "name": "non_git_repo_skills_search_does_not_walk_parents",
+          "line": 1514
+        },
+        {
+          "name": "loads_skills_from_system_cache_when_present",
+          "line": 1542
+        },
+        {
+          "name": "skill_roots_include_admin_with_lowest_priority_on_unix",
+          "line": 1570
+        },
+        {
+          "name": "deduplicates_by_name_preferring_system_over_admin",
+          "line": 1586
+        },
+        {
+          "name": "deduplicates_by_name_preferring_user_over_system",
+          "line": 1625
+        },
+        {
+          "name": "deduplicates_by_name_preferring_repo_over_system",
+          "line": 1655
+        },
+        {
+          "name": "deduplicates_by_name_preferring_nearest_project_codex_dir",
+          "line": 1694
+        }
+      ]
+    },
+    "agent": {
+      "path": "codex-rs/core/src/agent/control.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/agent/control.rs",
+      "sha256": "ff9b5d11950454a06590a0cc449a8ed9b51572f9d4f7220a373ccc54bcd283b4",
+      "lines": 377,
+      "symbols": [
+        {
+          "name": "AgentControl",
+          "line": 16
+        },
+        {
+          "name": "new",
+          "line": 25
+        },
+        {
+          "name": "spawn_agent",
+          "line": 30
+        },
+        {
+          "name": "send_prompt",
+          "line": 49
+        },
+        {
+          "name": "interrupt_agent",
+          "line": 75
+        },
+        {
+          "name": "shutdown_agent",
+          "line": 81
+        },
+        {
+          "name": "get_status",
+          "line": 90
+        },
+        {
+          "name": "subscribe_status",
+          "line": 102
+        },
+        {
+          "name": "upgrade",
+          "line": 111
+        },
+        {
+          "name": "test_config",
+          "line": 137
+        },
+        {
+          "name": "AgentControlHarness",
+          "line": 147
+        },
+        {
+          "name": "new",
+          "line": 155
+        },
+        {
+          "name": "start_thread",
+          "line": 171
+        },
+        {
+          "name": "send_prompt_errors_when_manager_dropped",
+          "line": 182
+        },
+        {
+          "name": "get_status_returns_not_found_without_manager",
+          "line": 195
+        },
+        {
+          "name": "on_event_updates_status_from_task_started",
+          "line": 202
+        },
+        {
+          "name": "on_event_updates_status_from_task_complete",
+          "line": 210
+        },
+        {
+          "name": "on_event_updates_status_from_error",
+          "line": 219
+        },
+        {
+          "name": "on_event_updates_status_from_turn_aborted",
+          "line": 230
+        },
+        {
+          "name": "on_event_updates_status_from_shutdown_complete",
+          "line": 240
+        },
+        {
+          "name": "spawn_agent_errors_when_manager_dropped",
+          "line": 246
+        },
+        {
+          "name": "send_prompt_errors_when_thread_missing",
+          "line": 260
+        },
+        {
+          "name": "get_status_returns_not_found_for_missing_thread",
+          "line": 272
+        },
+        {
+          "name": "get_status_returns_pending_init_for_new_thread",
+          "line": 279
+        },
+        {
+          "name": "subscribe_status_errors_for_missing_thread",
+          "line": 287
+        },
+        {
+          "name": "subscribe_status_updates_on_shutdown",
+          "line": 299
+        },
+        {
+          "name": "send_prompt_submits_user_message",
+          "line": 319
+        },
+        {
+          "name": "spawn_agent_creates_thread_and_sends_prompt",
+          "line": 348
+        }
+      ]
+    },
+    "protocol": {
+      "path": "codex-rs/protocol/src/protocol.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/protocol/src/protocol.rs",
+      "sha256": "7173e0e6b3a311d85267058f8a38c6155f84424e58ef8a7714c3dc78f7f5693a",
+      "lines": 2479,
+      "symbols": [
+        {
+          "name": "Submission",
+          "line": 57
+        },
+        {
+          "name": "McpServerRefreshConfig",
+          "line": 66
+        },
+        {
+          "name": "Op",
+          "line": 76
+        },
+        {
+          "name": "AskForApproval",
+          "line": 268
+        },
+        {
+          "name": "NetworkAccess",
+          "line": 297
+        },
+        {
+          "name": "is_enabled",
+          "line": 304
+        },
+        {
+          "name": "SandboxPolicy",
+          "line": 313
+        },
+        {
+          "name": "WritableRoot",
+          "line": 364
+        },
+        {
+          "name": "is_path_writable",
+          "line": 372
+        },
+        {
+          "name": "from_str",
+          "line": 392
+        },
+        {
+          "name": "new_read_only_policy",
+          "line": 399
+        },
+        {
+          "name": "new_workspace_write_policy",
+          "line": 406
+        },
+        {
+          "name": "has_full_disk_read_access",
+          "line": 416
+        },
+        {
+          "name": "has_full_disk_write_access",
+          "line": 420
+        },
+        {
+          "name": "has_full_network_access",
+          "line": 429
+        },
+        {
+          "name": "get_writable_roots_with_cwd",
+          "line": 441
+        },
+        {
+          "name": "is_git_pointer_file",
+          "line": 549
+        },
+        {
+          "name": "resolve_gitdir_from_file",
+          "line": 553
+        },
+        {
+          "name": "Event",
+          "line": 616
+        },
+        {
+          "name": "EventMsg",
+          "line": 629
+        },
+        {
+          "name": "from",
+          "line": 796
+        },
+        {
+          "name": "from",
+          "line": 802
+        },
+        {
+          "name": "from",
+          "line": 808
+        },
+        {
+          "name": "from",
+          "line": 814
+        },
+        {
+          "name": "from",
+          "line": 820
+        },
+        {
+          "name": "from",
+          "line": 826
+        },
+        {
+          "name": "from",
+          "line": 832
+        },
+        {
+          "name": "from",
+          "line": 838
+        },
+        {
+          "name": "AgentStatus",
+          "line": 847
+        },
+        {
+          "name": "CodexErrorInfo",
+          "line": 867
+        },
+        {
+          "name": "RawResponseItemEvent",
+          "line": 894
+        },
+        {
+          "name": "ItemStartedEvent",
+          "line": 899
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 906
+        },
+        {
+          "name": "ItemCompletedEvent",
+          "line": 917
+        },
+        {
+          "name": "HasLegacyEvent",
+          "line": 923
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 924
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 928
+        },
+        {
+          "name": "AgentMessageContentDeltaEvent",
+          "line": 934
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 942
+        },
+        {
+          "name": "ReasoningContentDeltaEvent",
+          "line": 950
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 961
+        },
+        {
+          "name": "ReasoningRawContentDeltaEvent",
+          "line": 969
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 980
+        },
+        {
+          "name": "as_legacy_events",
+          "line": 990
+        },
+        {
+          "name": "ExitedReviewModeEvent",
+          "line": 1008
+        },
+        {
+          "name": "ErrorEvent",
+          "line": 1015
+        },
+        {
+          "name": "WarningEvent",
+          "line": 1022
+        },
+        {
+          "name": "ContextCompactedEvent",
+          "line": 1027
+        },
+        {
+          "name": "TurnCompleteEvent",
+          "line": 1030
+        },
+        {
+          "name": "TurnStartedEvent",
+          "line": 1035
+        },
+        {
+          "name": "TokenUsage",
+          "line": 1041
+        },
+        {
+          "name": "TokenUsageInfo",
+          "line": 1055
+        },
+        {
+          "name": "new_or_append",
+          "line": 1064
+        },
+        {
+          "name": "append_last_usage",
+          "line": 1087
+        },
+        {
+          "name": "fill_to_context_window",
+          "line": 1092
+        },
+        {
+          "name": "full_context_window",
+          "line": 1107
+        },
+        {
+          "name": "TokenCountEvent",
+          "line": 1119
+        },
+        {
+          "name": "RateLimitSnapshot",
+          "line": 1125
+        },
+        {
+          "name": "RateLimitWindow",
+          "line": 1133
+        },
+        {
+          "name": "CreditsSnapshot",
+          "line": 1145
+        },
+        {
+          "name": "is_zero",
+          "line": 1155
+        },
+        {
+          "name": "cached_input",
+          "line": 1159
+        },
+        {
+          "name": "non_cached_input",
+          "line": 1163
+        },
+        {
+          "name": "blended_total",
+          "line": 1168
+        },
+        {
+          "name": "tokens_in_context_window",
+          "line": 1172
+        },
+        {
+          "name": "percent_of_context_window_remaining",
+          "line": 1186
+        },
+        {
+          "name": "add_assign",
+          "line": 1200
+        },
+        {
+          "name": "FinalOutput",
+          "line": 1210
+        },
+        {
+          "name": "from",
+          "line": 1215
+        },
+        {
+          "name": "fmt",
+          "line": 1221
+        },
+        {
+          "name": "AgentMessageEvent",
+          "line": 1251
+        },
+        {
+          "name": "UserMessageEvent",
+          "line": 1256
+        },
+        {
+          "name": "AgentMessageDeltaEvent",
+          "line": 1274
+        },
+        {
+          "name": "AgentReasoningEvent",
+          "line": 1279
+        },
+        {
+          "name": "AgentReasoningRawContentEvent",
+          "line": 1284
+        },
+        {
+          "name": "AgentReasoningRawContentDeltaEvent",
+          "line": 1289
+        },
+        {
+          "name": "AgentReasoningSectionBreakEvent",
+          "line": 1294
+        },
+        {
+          "name": "AgentReasoningDeltaEvent",
+          "line": 1303
+        },
+        {
+          "name": "McpInvocation",
+          "line": 1308
+        },
+        {
+          "name": "McpToolCallBeginEvent",
+          "line": 1318
+        },
+        {
+          "name": "McpToolCallEndEvent",
+          "line": 1325
+        },
+        {
+          "name": "is_success",
+          "line": 1336
+        },
+        {
+          "name": "WebSearchBeginEvent",
+          "line": 1345
+        },
+        {
+          "name": "WebSearchEndEvent",
+          "line": 1350
+        },
+        {
+          "name": "ConversationPathResponseEvent",
+          "line": 1359
+        },
+        {
+          "name": "ResumedHistory",
+          "line": 1365
+        },
+        {
+          "name": "InitialHistory",
+          "line": 1372
+        },
+        {
+          "name": "get_rollout_items",
+          "line": 1379
+        },
+        {
+          "name": "get_event_msgs",
+          "line": 1387
+        },
+        {
+          "name": "SessionSource",
+          "line": 1416
+        },
+        {
+          "name": "SubAgentSource",
+          "line": 1430
+        },
+        {
+          "name": "fmt",
+          "line": 1437
+        },
+        {
+          "name": "fmt",
+          "line": 1450
+        },
+        {
+          "name": "SessionMeta",
+          "line": 1460
+        },
+        {
+          "name": "default",
+          "line": 1473
+        },
+        {
+          "name": "SessionMetaLine",
+          "line": 1488
+        },
+        {
+          "name": "RolloutItem",
+          "line": 1497
+        },
+        {
+          "name": "CompactedItem",
+          "line": 1506
+        },
+        {
+          "name": "from",
+          "line": 1513
+        },
+        {
+          "name": "TurnContextItem",
+          "line": 1525
+        },
+        {
+          "name": "TruncationPolicy",
+          "line": 1547
+        },
+        {
+          "name": "RolloutLine",
+          "line": 1553
+        },
+        {
+          "name": "GitInfo",
+          "line": 1560
+        },
+        {
+          "name": "ReviewDelivery",
+          "line": 1574
+        },
+        {
+          "name": "ReviewTarget",
+          "line": 1582
+        },
+        {
+          "name": "ReviewRequest",
+          "line": 1608
+        },
+        {
+          "name": "ReviewOutputEvent",
+          "line": 1617
+        },
+        {
+          "name": "default",
+          "line": 1625
+        },
+        {
+          "name": "ReviewFinding",
+          "line": 1637
+        },
+        {
+          "name": "ReviewCodeLocation",
+          "line": 1647
+        },
+        {
+          "name": "ReviewLineRange",
+          "line": 1654
+        },
+        {
+          "name": "ExecCommandSource",
+          "line": 1661
+        },
+        {
+          "name": "default",
+          "line": 1669
+        },
+        {
+          "name": "ExecCommandBeginEvent",
+          "line": 1675
+        },
+        {
+          "name": "ExecCommandEndEvent",
+          "line": 1699
+        },
+        {
+          "name": "ViewImageToolCallEvent",
+          "line": 1738
+        },
+        {
+          "name": "ExecOutputStream",
+          "line": 1747
+        },
+        {
+          "name": "ExecCommandOutputDeltaEvent",
+          "line": 1754
+        },
+        {
+          "name": "TerminalInteractionEvent",
+          "line": 1768
+        },
+        {
+          "name": "BackgroundEventEvent",
+          "line": 1778
+        },
+        {
+          "name": "DeprecationNoticeEvent",
+          "line": 1783
+        },
+        {
+          "name": "UndoStartedEvent",
+          "line": 1792
+        },
+        {
+          "name": "UndoCompletedEvent",
+          "line": 1798
+        },
+        {
+          "name": "ThreadRolledBackEvent",
+          "line": 1805
+        },
+        {
+          "name": "StreamErrorEvent",
+          "line": 1811
+        },
+        {
+          "name": "StreamInfoEvent",
+          "line": 1823
+        },
+        {
+          "name": "PatchApplyBeginEvent",
+          "line": 1828
+        },
+        {
+          "name": "PatchApplyEndEvent",
+          "line": 1842
+        },
+        {
+          "name": "TurnDiffEvent",
+          "line": 1861
+        },
+        {
+          "name": "GetHistoryEntryResponseEvent",
+          "line": 1866
+        },
+        {
+          "name": "McpListToolsResponseEvent",
+          "line": 1875
+        },
+        {
+          "name": "McpStartupUpdateEvent",
+          "line": 1887
+        },
+        {
+          "name": "McpStartupStatus",
+          "line": 1897
+        },
+        {
+          "name": "McpStartupCompleteEvent",
+          "line": 1905
+        },
+        {
+          "name": "McpStartupFailure",
+          "line": 1912
+        },
+        {
+          "name": "McpAuthStatus",
+          "line": 1920
+        },
+        {
+          "name": "fmt",
+          "line": 1928
+        },
+        {
+          "name": "ListCustomPromptsResponseEvent",
+          "line": 1941
+        },
+        {
+          "name": "ListSkillsResponseEvent",
+          "line": 1947
+        },
+        {
+          "name": "SkillScope",
+          "line": 1954
+        },
+        {
+          "name": "SkillMetadata",
+          "line": 1962
+        },
+        {
+          "name": "SkillInterface",
+          "line": 1977
+        },
+        {
+          "name": "SkillErrorInfo",
+          "line": 1993
+        },
+        {
+          "name": "SkillsListEntry",
+          "line": 1999
+        },
+        {
+          "name": "SessionConfiguredEvent",
+          "line": 2006
+        },
+        {
+          "name": "ReviewDecision",
+          "line": 2046
+        },
+        {
+          "name": "to_opaque_string",
+          "line": 2074
+        },
+        {
+          "name": "FileChange",
+          "line": 2088
+        },
+        {
+          "name": "Chunk",
+          "line": 2102
+        },
+        {
+          "name": "TurnAbortedEvent",
+          "line": 2110
+        },
+        {
+          "name": "TurnAbortReason",
+          "line": 2116
+        },
+        {
+          "name": "CollabAgentSpawnBeginEvent",
+          "line": 2123
+        },
+        {
+          "name": "CollabAgentSpawnEndEvent",
+          "line": 2134
+        },
+        {
+          "name": "CollabAgentInteractionBeginEvent",
+          "line": 2149
+        },
+        {
+          "name": "CollabAgentInteractionEndEvent",
+          "line": 2162
+        },
+        {
+          "name": "CollabWaitingBeginEvent",
+          "line": 2177
+        },
+        {
+          "name": "CollabWaitingEndEvent",
+          "line": 2187
+        },
+        {
+          "name": "CollabCloseBeginEvent",
+          "line": 2199
+        },
+        {
+          "name": "CollabCloseEndEvent",
+          "line": 2209
+        },
+        {
+          "name": "external_sandbox_reports_full_access_flags",
+          "line": 2232
+        },
+        {
+          "name": "item_started_event_from_web_search_emits_begin_event",
+          "line": 2247
+        },
+        {
+          "name": "item_started_event_from_non_web_search_emits_no_legacy_events",
+          "line": 2266
+        },
+        {
+          "name": "user_input_serialization_omits_final_output_json_schema_when_none",
+          "line": 2277
+        },
+        {
+          "name": "user_input_deserializes_without_final_output_json_schema_field",
+          "line": 2290
+        },
+        {
+          "name": "user_input_serialization_includes_final_output_json_schema_when_some",
+          "line": 2305
+        },
+        {
+          "name": "user_input_text_serializes_empty_text_elements",
+          "line": 2333
+        },
+        {
+          "name": "user_message_event_serializes_empty_metadata_vectors",
+          "line": 2353
+        },
+        {
+          "name": "serialize_event",
+          "line": 2377
+        },
+        {
+          "name": "vec_u8_as_base64_serialization_and_deserialization",
+          "line": 2420
+        },
+        {
+          "name": "serialize_mcp_startup_update_event",
+          "line": 2438
+        },
+        {
+          "name": "serialize_mcp_startup_complete_event",
+          "line": 2458
+        }
+      ]
+    },
+    "server": {
+      "path": "codex-rs/app-server/src/codex_message_processor.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/app-server/src/codex_message_processor.rs",
+      "sha256": "cd7ec7f6bc62f974f12cfeac0bc11c1cdbf95e5f654874dc222a1fb1afca520d",
+      "lines": 4244,
+      "symbols": [
+        {
+          "name": "TurnSummary",
+          "line": 196
+        },
+        {
+          "name": "ActiveLogin",
+          "line": 208
+        },
+        {
+          "name": "CancelLoginError",
+          "line": 214
+        },
+        {
+          "name": "drop",
+          "line": 219
+        },
+        {
+          "name": "CodexMessageProcessor",
+          "line": 225
+        },
+        {
+          "name": "ApiVersion",
+          "line": 245
+        },
+        {
+          "name": "load_thread",
+          "line": 251
+        },
+        {
+          "name": "new",
+          "line": 274
+        },
+        {
+          "name": "load_latest_config",
+          "line": 301
+        },
+        {
+          "name": "review_request_from_target",
+          "line": 311
+        },
+        {
+          "name": "invalid_request",
+          "line": 314
+        },
+        {
+          "name": "process_request",
+          "line": 370
+        },
+        {
+          "name": "login_v2",
+          "line": 552
+        },
+        {
+          "name": "login_api_key_common",
+          "line": 564
+        },
+        {
+          "name": "login_api_key_v1",
+          "line": 604
+        },
+        {
+          "name": "login_api_key_v2",
+          "line": 624
+        },
+        {
+          "name": "login_chatgpt_common",
+          "line": 655
+        },
+        {
+          "name": "login_chatgpt_v1",
+          "line": 680
+        },
+        {
+          "name": "login_chatgpt_v2",
+          "line": 770
+        },
+        {
+          "name": "cancel_login_chatgpt_common",
+          "line": 863
+        },
+        {
+          "name": "cancel_login_chatgpt",
+          "line": 878
+        },
+        {
+          "name": "cancel_login_v2",
+          "line": 896
+        },
+        {
+          "name": "logout_common",
+          "line": 918
+        },
+        {
+          "name": "logout_v1",
+          "line": 939
+        },
+        {
+          "name": "logout_v2",
+          "line": 959
+        },
+        {
+          "name": "refresh_token_if_requested",
+          "line": 979
+        },
+        {
+          "name": "get_auth_status",
+          "line": 985
+        },
+        {
+          "name": "get_account",
+          "line": 1034
+        },
+        {
+          "name": "get_user_agent",
+          "line": 1084
+        },
+        {
+          "name": "get_account_rate_limits",
+          "line": 1090
+        },
+        {
+          "name": "fetch_account_rate_limits",
+          "line": 1104
+        },
+        {
+          "name": "get_user_saved_config",
+          "line": 1138
+        },
+        {
+          "name": "get_user_info",
+          "line": 1159
+        },
+        {
+          "name": "set_default_model",
+          "line": 1170
+        },
+        {
+          "name": "exec_one_off_command",
+          "line": 1197
+        },
+        {
+          "name": "process_new_conversation",
+          "line": 1277
+        },
+        {
+          "name": "thread_start",
+          "line": 1366
+        },
+        {
+          "name": "build_thread_config_overrides",
+          "line": 1479
+        },
+        {
+          "name": "thread_archive",
+          "line": 1503
+        },
+        {
+          "name": "thread_rollback",
+          "line": 1552
+        },
+        {
+          "name": "thread_list",
+          "line": 1597
+        },
+        {
+          "name": "thread_loaded_list",
+          "line": 1624
+        },
+        {
+          "name": "thread_created_receiver",
+          "line": 1679
+        },
+        {
+          "name": "try_attach_thread_listener",
+          "line": 1684
+        },
+        {
+          "name": "thread_resume",
+          "line": 1704
+        },
+        {
+          "name": "thread_fork",
+          "line": 1909
+        },
+        {
+          "name": "get_thread_summary",
+          "line": 2101
+        },
+        {
+          "name": "handle_list_conversations",
+          "line": 2159
+        },
+        {
+          "name": "list_threads_common",
+          "line": 2187
+        },
+        {
+          "name": "list_models",
+          "line": 2278
+        },
+        {
+          "name": "mcp_server_refresh",
+          "line": 2342
+        },
+        {
+          "name": "mcp_server_oauth_login",
+          "line": 2393
+        },
+        {
+          "name": "list_mcp_server_status",
+          "line": 2488
+        },
+        {
+          "name": "list_mcp_server_status_task",
+          "line": 2507
+        },
+        {
+          "name": "handle_resume_conversation",
+          "line": 2590
+        },
+        {
+          "name": "handle_fork_conversation",
+          "line": 2776
+        },
+        {
+          "name": "send_invalid_request_error",
+          "line": 2936
+        },
+        {
+          "name": "send_internal_error",
+          "line": 2945
+        },
+        {
+          "name": "archive_conversation",
+          "line": 2954
+        },
+        {
+          "name": "archive_thread_common",
+          "line": 2977
+        },
+        {
+          "name": "send_user_message",
+          "line": 3110
+        },
+        {
+          "name": "send_user_turn",
+          "line": 3154
+        },
+        {
+          "name": "skills_list",
+          "line": 3210
+        },
+        {
+          "name": "interrupt_conversation",
+          "line": 3235
+        },
+        {
+          "name": "turn_start",
+          "line": 3263
+        },
+        {
+          "name": "build_review_turn",
+          "line": 3340
+        },
+        {
+          "name": "emit_review_started",
+          "line": 3362
+        },
+        {
+          "name": "start_inline_review",
+          "line": 3386
+        },
+        {
+          "name": "start_detached_review",
+          "line": 3416
+        },
+        {
+          "name": "review_start",
+          "line": 3504
+        },
+        {
+          "name": "turn_interrupt",
+          "line": 3558
+        },
+        {
+          "name": "add_conversation_listener",
+          "line": 3581
+        },
+        {
+          "name": "remove_thread_listener",
+          "line": 3604
+        },
+        {
+          "name": "attach_conversation_listener",
+          "line": 3634
+        },
+        {
+          "name": "git_diff_to_origin",
+          "line": 3736
+        },
+        {
+          "name": "fuzzy_file_search",
+          "line": 3757
+        },
+        {
+          "name": "upload_feedback",
+          "line": 3797
+        },
+        {
+          "name": "resolve_rollout_path",
+          "line": 3885
+        },
+        {
+          "name": "skills_to_info",
+          "line": 3893
+        },
+        {
+          "name": "errors_to_info",
+          "line": 3918
+        },
+        {
+          "name": "derive_config_from_params",
+          "line": 3940
+        },
+        {
+          "name": "read_summary_from_rollout",
+          "line": 3960
+        },
+        {
+          "name": "read_event_msgs_from_rollout",
+          "line": 4019
+        },
+        {
+          "name": "extract_conversation_summary",
+          "line": 4037
+        },
+        {
+          "name": "map_git_info",
+          "line": 4082
+        },
+        {
+          "name": "parse_datetime",
+          "line": 4090
+        },
+        {
+          "name": "summary_to_thread",
+          "line": 4098
+        },
+        {
+          "name": "extract_conversation_summary_prefers_plain_user_messages",
+          "line": 4142
+        },
+        {
+          "name": "read_summary_from_rollout_returns_empty_preview_when_no_user_message",
+          "line": 4198
+        }
+      ]
+    },
+    "message": {
+      "path": "codex-rs/app-server/src/message_processor.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/app-server/src/message_processor.rs",
+      "sha256": "289cf8ecd64d5e8a2d1c9d14dbc10b990884bbaea9f8367d52f9256103e934b2",
+      "lines": 278,
+      "symbols": [
+        {
+          "name": "MessageProcessor",
+          "line": 36
+        },
+        {
+          "name": "new",
+          "line": 47
+        },
+        {
+          "name": "process_request",
+          "line": 87
+        },
+        {
+          "name": "process_notification",
+          "line": 212
+        },
+        {
+          "name": "thread_created_receiver",
+          "line": 218
+        },
+        {
+          "name": "try_attach_thread_listener",
+          "line": 222
+        },
+        {
+          "name": "process_response",
+          "line": 232
+        },
+        {
+          "name": "process_error",
+          "line": 239
+        },
+        {
+          "name": "handle_config_read",
+          "line": 243
+        },
+        {
+          "name": "handle_config_value_write",
+          "line": 250
+        },
+        {
+          "name": "handle_config_batch_write",
+          "line": 261
+        },
+        {
+          "name": "handle_config_requirements_read",
+          "line": 272
+        }
+      ]
+    },
+    "appdocs": {
+      "path": "codex-rs/app-server/README.md",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/app-server/README.md",
+      "sha256": "9dd65a81f2359873daf66126c1e2dd275832fc15833c72b990c1bb48e225b869",
+      "lines": 597,
+      "symbols": []
+    },
+    "tests": {
+      "path": "codex-rs/core/tests/suite/approvals.rs",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/tests/suite/approvals.rs",
+      "sha256": "902da78266480d2ee909ba2b12a9580d2fbeae6d74e1d39a599dcc1781e1b967",
+      "lines": 1839,
+      "symbols": [
+        {
+          "name": "TargetPath",
+          "line": 43
+        },
+        {
+          "name": "resolve_for_patch",
+          "line": 49
+        },
+        {
+          "name": "ActionKind",
+          "line": 66
+        },
+        {
+          "name": "prepare",
+          "line": 96
+        },
+        {
+          "name": "build_add_file_patch",
+          "line": 168
+        },
+        {
+          "name": "shell_apply_patch_command",
+          "line": 172
+        },
+        {
+          "name": "shell_event",
+          "line": 182
+        },
+        {
+          "name": "exec_command_event",
+          "line": 199
+        },
+        {
+          "name": "Expectation",
+          "line": 222
+        },
+        {
+          "name": "verify",
+          "line": 260
+        },
+        {
+          "name": "Outcome",
+          "line": 453
+        },
+        {
+          "name": "ScenarioSpec",
+          "line": 466
+        },
+        {
+          "name": "CommandResult",
+          "line": 478
+        },
+        {
+          "name": "submit_turn",
+          "line": 483
+        },
+        {
+          "name": "parse_result",
+          "line": 510
+        },
+        {
+          "name": "expect_exec_approval",
+          "line": 550
+        },
+        {
+          "name": "expect_patch_approval",
+          "line": 577
+        },
+        {
+          "name": "wait_for_completion_without_approval",
+          "line": 599
+        },
+        {
+          "name": "wait_for_completion",
+          "line": 617
+        },
+        {
+          "name": "scenarios",
+          "line": 624
+        },
+        {
+          "name": "approval_matrix_covers_all_modes",
+          "line": 1447
+        },
+        {
+          "name": "run_scenario",
+          "line": 1457
+        },
+        {
+          "name": "approving_apply_patch_for_session_skips_future_prompts_for_same_file",
+          "line": 1567
+        },
+        {
+          "name": "approving_execpolicy_amendment_persists_policy_and_skips_future_prompts",
+          "line": 1684
+        }
+      ]
+    },
+    "license": {
+      "path": "LICENSE",
+      "url": "https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/LICENSE",
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
+      "lines": 201,
+      "symbols": []
+    }
+  }
+}

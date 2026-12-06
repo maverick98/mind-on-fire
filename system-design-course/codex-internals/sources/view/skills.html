@@ -1,0 +1,1745 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/src/skills/loader.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/skills/loader.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/src/skills/loader.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 fe281dcf4091674014602ad149d2dc5d843d6bb02cf1b3c76881160cbfcbecd2</p><pre><code><span id="L1"><a href="#L1">    1</a>  use crate::config::Config;</span>
+<span id="L2"><a href="#L2">    2</a>  use crate::config_loader::ConfigLayerStack;</span>
+<span id="L3"><a href="#L3">    3</a>  use crate::skills::model::SkillError;</span>
+<span id="L4"><a href="#L4">    4</a>  use crate::skills::model::SkillInterface;</span>
+<span id="L5"><a href="#L5">    5</a>  use crate::skills::model::SkillLoadOutcome;</span>
+<span id="L6"><a href="#L6">    6</a>  use crate::skills::model::SkillMetadata;</span>
+<span id="L7"><a href="#L7">    7</a>  use crate::skills::system::system_cache_root_dir;</span>
+<span id="L8"><a href="#L8">    8</a>  use codex_app_server_protocol::ConfigLayerSource;</span>
+<span id="L9"><a href="#L9">    9</a>  use codex_protocol::protocol::SkillScope;</span>
+<span id="L10"><a href="#L10">   10</a>  use dunce::canonicalize as canonicalize_path;</span>
+<span id="L11"><a href="#L11">   11</a>  use serde::Deserialize;</span>
+<span id="L12"><a href="#L12">   12</a>  use std::collections::HashSet;</span>
+<span id="L13"><a href="#L13">   13</a>  use std::collections::VecDeque;</span>
+<span id="L14"><a href="#L14">   14</a>  use std::error::Error;</span>
+<span id="L15"><a href="#L15">   15</a>  use std::fmt;</span>
+<span id="L16"><a href="#L16">   16</a>  use std::fs;</span>
+<span id="L17"><a href="#L17">   17</a>  use std::path::Component;</span>
+<span id="L18"><a href="#L18">   18</a>  use std::path::Path;</span>
+<span id="L19"><a href="#L19">   19</a>  use std::path::PathBuf;</span>
+<span id="L20"><a href="#L20">   20</a>  use tracing::error;</span>
+<span id="L21"><a href="#L21">   21</a>  </span>
+<span id="L22"><a href="#L22">   22</a>  #[derive(Debug, Deserialize)]</span>
+<span id="L23"><a href="#L23">   23</a>  struct SkillFrontmatter {</span>
+<span id="L24"><a href="#L24">   24</a>      name: String,</span>
+<span id="L25"><a href="#L25">   25</a>      description: String,</span>
+<span id="L26"><a href="#L26">   26</a>      #[serde(default)]</span>
+<span id="L27"><a href="#L27">   27</a>      metadata: SkillFrontmatterMetadata,</span>
+<span id="L28"><a href="#L28">   28</a>  }</span>
+<span id="L29"><a href="#L29">   29</a>  </span>
+<span id="L30"><a href="#L30">   30</a>  #[derive(Debug, Default, Deserialize)]</span>
+<span id="L31"><a href="#L31">   31</a>  struct SkillFrontmatterMetadata {</span>
+<span id="L32"><a href="#L32">   32</a>      #[serde(default, rename = &quot;short-description&quot;)]</span>
+<span id="L33"><a href="#L33">   33</a>      short_description: Option&lt;String&gt;,</span>
+<span id="L34"><a href="#L34">   34</a>  }</span>
+<span id="L35"><a href="#L35">   35</a>  </span>
+<span id="L36"><a href="#L36">   36</a>  #[derive(Debug, Default, Deserialize)]</span>
+<span id="L37"><a href="#L37">   37</a>  struct SkillToml {</span>
+<span id="L38"><a href="#L38">   38</a>      #[serde(default)]</span>
+<span id="L39"><a href="#L39">   39</a>      interface: Option&lt;Interface&gt;,</span>
+<span id="L40"><a href="#L40">   40</a>  }</span>
+<span id="L41"><a href="#L41">   41</a>  </span>
+<span id="L42"><a href="#L42">   42</a>  #[derive(Debug, Default, Deserialize)]</span>
+<span id="L43"><a href="#L43">   43</a>  struct Interface {</span>
+<span id="L44"><a href="#L44">   44</a>      display_name: Option&lt;String&gt;,</span>
+<span id="L45"><a href="#L45">   45</a>      short_description: Option&lt;String&gt;,</span>
+<span id="L46"><a href="#L46">   46</a>      icon_small: Option&lt;PathBuf&gt;,</span>
+<span id="L47"><a href="#L47">   47</a>      icon_large: Option&lt;PathBuf&gt;,</span>
+<span id="L48"><a href="#L48">   48</a>      brand_color: Option&lt;String&gt;,</span>
+<span id="L49"><a href="#L49">   49</a>      default_prompt: Option&lt;String&gt;,</span>
+<span id="L50"><a href="#L50">   50</a>  }</span>
+<span id="L51"><a href="#L51">   51</a>  </span>
+<span id="L52"><a href="#L52">   52</a>  const SKILLS_FILENAME: &amp;str = &quot;SKILL.md&quot;;</span>
+<span id="L53"><a href="#L53">   53</a>  const SKILLS_TOML_FILENAME: &amp;str = &quot;SKILL.toml&quot;;</span>
+<span id="L54"><a href="#L54">   54</a>  const SKILLS_DIR_NAME: &amp;str = &quot;skills&quot;;</span>
+<span id="L55"><a href="#L55">   55</a>  const MAX_NAME_LEN: usize = 64;</span>
+<span id="L56"><a href="#L56">   56</a>  const MAX_DESCRIPTION_LEN: usize = 1024;</span>
+<span id="L57"><a href="#L57">   57</a>  const MAX_SHORT_DESCRIPTION_LEN: usize = MAX_DESCRIPTION_LEN;</span>
+<span id="L58"><a href="#L58">   58</a>  const MAX_DEFAULT_PROMPT_LEN: usize = MAX_DESCRIPTION_LEN;</span>
+<span id="L59"><a href="#L59">   59</a>  // Traversal depth from the skills root.</span>
+<span id="L60"><a href="#L60">   60</a>  const MAX_SCAN_DEPTH: usize = 6;</span>
+<span id="L61"><a href="#L61">   61</a>  const MAX_SKILLS_DIRS_PER_ROOT: usize = 2000;</span>
+<span id="L62"><a href="#L62">   62</a>  </span>
+<span id="L63"><a href="#L63">   63</a>  #[derive(Debug)]</span>
+<span id="L64"><a href="#L64">   64</a>  enum SkillParseError {</span>
+<span id="L65"><a href="#L65">   65</a>      Read(std::io::Error),</span>
+<span id="L66"><a href="#L66">   66</a>      MissingFrontmatter,</span>
+<span id="L67"><a href="#L67">   67</a>      InvalidYaml(serde_yaml::Error),</span>
+<span id="L68"><a href="#L68">   68</a>      MissingField(&amp;'static str),</span>
+<span id="L69"><a href="#L69">   69</a>      InvalidField { field: &amp;'static str, reason: String },</span>
+<span id="L70"><a href="#L70">   70</a>  }</span>
+<span id="L71"><a href="#L71">   71</a>  </span>
+<span id="L72"><a href="#L72">   72</a>  impl fmt::Display for SkillParseError {</span>
+<span id="L73"><a href="#L73">   73</a>      fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;'_&gt;) -&gt; fmt::Result {</span>
+<span id="L74"><a href="#L74">   74</a>          match self {</span>
+<span id="L75"><a href="#L75">   75</a>              SkillParseError::Read(e) =&gt; write!(f, &quot;failed to read file: {e}&quot;),</span>
+<span id="L76"><a href="#L76">   76</a>              SkillParseError::MissingFrontmatter =&gt; {</span>
+<span id="L77"><a href="#L77">   77</a>                  write!(f, &quot;missing YAML frontmatter delimited by ---&quot;)</span>
+<span id="L78"><a href="#L78">   78</a>              }</span>
+<span id="L79"><a href="#L79">   79</a>              SkillParseError::InvalidYaml(e) =&gt; write!(f, &quot;invalid YAML: {e}&quot;),</span>
+<span id="L80"><a href="#L80">   80</a>              SkillParseError::MissingField(field) =&gt; write!(f, &quot;missing field `{field}`&quot;),</span>
+<span id="L81"><a href="#L81">   81</a>              SkillParseError::InvalidField { field, reason } =&gt; {</span>
+<span id="L82"><a href="#L82">   82</a>                  write!(f, &quot;invalid {field}: {reason}&quot;)</span>
+<span id="L83"><a href="#L83">   83</a>              }</span>
+<span id="L84"><a href="#L84">   84</a>          }</span>
+<span id="L85"><a href="#L85">   85</a>      }</span>
+<span id="L86"><a href="#L86">   86</a>  }</span>
+<span id="L87"><a href="#L87">   87</a>  </span>
+<span id="L88"><a href="#L88">   88</a>  impl Error for SkillParseError {}</span>
+<span id="L89"><a href="#L89">   89</a>  </span>
+<span id="L90"><a href="#L90">   90</a>  pub fn load_skills(config: &amp;Config) -&gt; SkillLoadOutcome {</span>
+<span id="L91"><a href="#L91">   91</a>      load_skills_from_roots(skill_roots(config))</span>
+<span id="L92"><a href="#L92">   92</a>  }</span>
+<span id="L93"><a href="#L93">   93</a>  </span>
+<span id="L94"><a href="#L94">   94</a>  pub(crate) struct SkillRoot {</span>
+<span id="L95"><a href="#L95">   95</a>      pub(crate) path: PathBuf,</span>
+<span id="L96"><a href="#L96">   96</a>      pub(crate) scope: SkillScope,</span>
+<span id="L97"><a href="#L97">   97</a>  }</span>
+<span id="L98"><a href="#L98">   98</a>  </span>
+<span id="L99"><a href="#L99">   99</a>  pub(crate) fn load_skills_from_roots&lt;I&gt;(roots: I) -&gt; SkillLoadOutcome</span>
+<span id="L100"><a href="#L100">  100</a>  where</span>
+<span id="L101"><a href="#L101">  101</a>      I: IntoIterator&lt;Item = SkillRoot&gt;,</span>
+<span id="L102"><a href="#L102">  102</a>  {</span>
+<span id="L103"><a href="#L103">  103</a>      let mut outcome = SkillLoadOutcome::default();</span>
+<span id="L104"><a href="#L104">  104</a>      for root in roots {</span>
+<span id="L105"><a href="#L105">  105</a>          discover_skills_under_root(&amp;root.path, root.scope, &amp;mut outcome);</span>
+<span id="L106"><a href="#L106">  106</a>      }</span>
+<span id="L107"><a href="#L107">  107</a>  </span>
+<span id="L108"><a href="#L108">  108</a>      let mut seen: HashSet&lt;String&gt; = HashSet::new();</span>
+<span id="L109"><a href="#L109">  109</a>      outcome</span>
+<span id="L110"><a href="#L110">  110</a>          .skills</span>
+<span id="L111"><a href="#L111">  111</a>          .retain(|skill| seen.insert(skill.name.clone()));</span>
+<span id="L112"><a href="#L112">  112</a>  </span>
+<span id="L113"><a href="#L113">  113</a>      fn scope_rank(scope: SkillScope) -&gt; u8 {</span>
+<span id="L114"><a href="#L114">  114</a>          // Higher-priority scopes first (matches dedupe priority order).</span>
+<span id="L115"><a href="#L115">  115</a>          match scope {</span>
+<span id="L116"><a href="#L116">  116</a>              SkillScope::Repo =&gt; 0,</span>
+<span id="L117"><a href="#L117">  117</a>              SkillScope::User =&gt; 1,</span>
+<span id="L118"><a href="#L118">  118</a>              SkillScope::System =&gt; 2,</span>
+<span id="L119"><a href="#L119">  119</a>              SkillScope::Admin =&gt; 3,</span>
+<span id="L120"><a href="#L120">  120</a>          }</span>
+<span id="L121"><a href="#L121">  121</a>      }</span>
+<span id="L122"><a href="#L122">  122</a>  </span>
+<span id="L123"><a href="#L123">  123</a>      outcome.skills.sort_by(|a, b| {</span>
+<span id="L124"><a href="#L124">  124</a>          scope_rank(a.scope)</span>
+<span id="L125"><a href="#L125">  125</a>              .cmp(&amp;scope_rank(b.scope))</span>
+<span id="L126"><a href="#L126">  126</a>              .then_with(|| a.name.cmp(&amp;b.name))</span>
+<span id="L127"><a href="#L127">  127</a>              .then_with(|| a.path.cmp(&amp;b.path))</span>
+<span id="L128"><a href="#L128">  128</a>      });</span>
+<span id="L129"><a href="#L129">  129</a>  </span>
+<span id="L130"><a href="#L130">  130</a>      outcome</span>
+<span id="L131"><a href="#L131">  131</a>  }</span>
+<span id="L132"><a href="#L132">  132</a>  </span>
+<span id="L133"><a href="#L133">  133</a>  fn skill_roots_from_layer_stack_inner(config_layer_stack: &amp;ConfigLayerStack) -&gt; Vec&lt;SkillRoot&gt; {</span>
+<span id="L134"><a href="#L134">  134</a>      let mut roots = Vec::new();</span>
+<span id="L135"><a href="#L135">  135</a>  </span>
+<span id="L136"><a href="#L136">  136</a>      for layer in config_layer_stack.layers_high_to_low() {</span>
+<span id="L137"><a href="#L137">  137</a>          let Some(config_folder) = layer.config_folder() else {</span>
+<span id="L138"><a href="#L138">  138</a>              continue;</span>
+<span id="L139"><a href="#L139">  139</a>          };</span>
+<span id="L140"><a href="#L140">  140</a>  </span>
+<span id="L141"><a href="#L141">  141</a>          match &amp;layer.name {</span>
+<span id="L142"><a href="#L142">  142</a>              ConfigLayerSource::Project { .. } =&gt; {</span>
+<span id="L143"><a href="#L143">  143</a>                  roots.push(SkillRoot {</span>
+<span id="L144"><a href="#L144">  144</a>                      path: config_folder.as_path().join(SKILLS_DIR_NAME),</span>
+<span id="L145"><a href="#L145">  145</a>                      scope: SkillScope::Repo,</span>
+<span id="L146"><a href="#L146">  146</a>                  });</span>
+<span id="L147"><a href="#L147">  147</a>              }</span>
+<span id="L148"><a href="#L148">  148</a>              ConfigLayerSource::User { .. } =&gt; {</span>
+<span id="L149"><a href="#L149">  149</a>                  // `$CODEX_HOME/skills` (user-installed skills).</span>
+<span id="L150"><a href="#L150">  150</a>                  roots.push(SkillRoot {</span>
+<span id="L151"><a href="#L151">  151</a>                      path: config_folder.as_path().join(SKILLS_DIR_NAME),</span>
+<span id="L152"><a href="#L152">  152</a>                      scope: SkillScope::User,</span>
+<span id="L153"><a href="#L153">  153</a>                  });</span>
+<span id="L154"><a href="#L154">  154</a>  </span>
+<span id="L155"><a href="#L155">  155</a>                  // Embedded system skills are cached under `$CODEX_HOME/skills/.system` and are a</span>
+<span id="L156"><a href="#L156">  156</a>                  // special case (not a config layer).</span>
+<span id="L157"><a href="#L157">  157</a>                  roots.push(SkillRoot {</span>
+<span id="L158"><a href="#L158">  158</a>                      path: system_cache_root_dir(config_folder.as_path()),</span>
+<span id="L159"><a href="#L159">  159</a>                      scope: SkillScope::System,</span>
+<span id="L160"><a href="#L160">  160</a>                  });</span>
+<span id="L161"><a href="#L161">  161</a>              }</span>
+<span id="L162"><a href="#L162">  162</a>              ConfigLayerSource::System { .. } =&gt; {</span>
+<span id="L163"><a href="#L163">  163</a>                  // The system config layer lives under `/etc/codex/` on Unix, so treat</span>
+<span id="L164"><a href="#L164">  164</a>                  // `/etc/codex/skills` as admin-scoped skills.</span>
+<span id="L165"><a href="#L165">  165</a>                  roots.push(SkillRoot {</span>
+<span id="L166"><a href="#L166">  166</a>                      path: config_folder.as_path().join(SKILLS_DIR_NAME),</span>
+<span id="L167"><a href="#L167">  167</a>                      scope: SkillScope::Admin,</span>
+<span id="L168"><a href="#L168">  168</a>                  });</span>
+<span id="L169"><a href="#L169">  169</a>              }</span>
+<span id="L170"><a href="#L170">  170</a>              ConfigLayerSource::Mdm { .. }</span>
+<span id="L171"><a href="#L171">  171</a>              | ConfigLayerSource::SessionFlags</span>
+<span id="L172"><a href="#L172">  172</a>              | ConfigLayerSource::LegacyManagedConfigTomlFromFile { .. }</span>
+<span id="L173"><a href="#L173">  173</a>              | ConfigLayerSource::LegacyManagedConfigTomlFromMdm =&gt; {}</span>
+<span id="L174"><a href="#L174">  174</a>          }</span>
+<span id="L175"><a href="#L175">  175</a>      }</span>
+<span id="L176"><a href="#L176">  176</a>  </span>
+<span id="L177"><a href="#L177">  177</a>      roots</span>
+<span id="L178"><a href="#L178">  178</a>  }</span>
+<span id="L179"><a href="#L179">  179</a>  </span>
+<span id="L180"><a href="#L180">  180</a>  fn skill_roots(config: &amp;Config) -&gt; Vec&lt;SkillRoot&gt; {</span>
+<span id="L181"><a href="#L181">  181</a>      skill_roots_from_layer_stack_inner(&amp;config.config_layer_stack)</span>
+<span id="L182"><a href="#L182">  182</a>  }</span>
+<span id="L183"><a href="#L183">  183</a>  </span>
+<span id="L184"><a href="#L184">  184</a>  pub(crate) fn skill_roots_from_layer_stack(</span>
+<span id="L185"><a href="#L185">  185</a>      config_layer_stack: &amp;ConfigLayerStack,</span>
+<span id="L186"><a href="#L186">  186</a>  ) -&gt; Vec&lt;SkillRoot&gt; {</span>
+<span id="L187"><a href="#L187">  187</a>      skill_roots_from_layer_stack_inner(config_layer_stack)</span>
+<span id="L188"><a href="#L188">  188</a>  }</span>
+<span id="L189"><a href="#L189">  189</a>  </span>
+<span id="L190"><a href="#L190">  190</a>  fn discover_skills_under_root(root: &amp;Path, scope: SkillScope, outcome: &amp;mut SkillLoadOutcome) {</span>
+<span id="L191"><a href="#L191">  191</a>      let Ok(root) = canonicalize_path(root) else {</span>
+<span id="L192"><a href="#L192">  192</a>          return;</span>
+<span id="L193"><a href="#L193">  193</a>      };</span>
+<span id="L194"><a href="#L194">  194</a>  </span>
+<span id="L195"><a href="#L195">  195</a>      if !root.is_dir() {</span>
+<span id="L196"><a href="#L196">  196</a>          return;</span>
+<span id="L197"><a href="#L197">  197</a>      }</span>
+<span id="L198"><a href="#L198">  198</a>  </span>
+<span id="L199"><a href="#L199">  199</a>      fn enqueue_dir(</span>
+<span id="L200"><a href="#L200">  200</a>          queue: &amp;mut VecDeque&lt;(PathBuf, usize)&gt;,</span>
+<span id="L201"><a href="#L201">  201</a>          visited_dirs: &amp;mut HashSet&lt;PathBuf&gt;,</span>
+<span id="L202"><a href="#L202">  202</a>          truncated_by_dir_limit: &amp;mut bool,</span>
+<span id="L203"><a href="#L203">  203</a>          path: PathBuf,</span>
+<span id="L204"><a href="#L204">  204</a>          depth: usize,</span>
+<span id="L205"><a href="#L205">  205</a>      ) {</span>
+<span id="L206"><a href="#L206">  206</a>          if depth &gt; MAX_SCAN_DEPTH {</span>
+<span id="L207"><a href="#L207">  207</a>              return;</span>
+<span id="L208"><a href="#L208">  208</a>          }</span>
+<span id="L209"><a href="#L209">  209</a>          if visited_dirs.len() &gt;= MAX_SKILLS_DIRS_PER_ROOT {</span>
+<span id="L210"><a href="#L210">  210</a>              *truncated_by_dir_limit = true;</span>
+<span id="L211"><a href="#L211">  211</a>              return;</span>
+<span id="L212"><a href="#L212">  212</a>          }</span>
+<span id="L213"><a href="#L213">  213</a>          if visited_dirs.insert(path.clone()) {</span>
+<span id="L214"><a href="#L214">  214</a>              queue.push_back((path, depth));</span>
+<span id="L215"><a href="#L215">  215</a>          }</span>
+<span id="L216"><a href="#L216">  216</a>      }</span>
+<span id="L217"><a href="#L217">  217</a>  </span>
+<span id="L218"><a href="#L218">  218</a>      // Follow symlinked directories for user, admin, and repo skills. System skills are written by Codex itself.</span>
+<span id="L219"><a href="#L219">  219</a>      let follow_symlinks = matches!(</span>
+<span id="L220"><a href="#L220">  220</a>          scope,</span>
+<span id="L221"><a href="#L221">  221</a>          SkillScope::Repo | SkillScope::User | SkillScope::Admin</span>
+<span id="L222"><a href="#L222">  222</a>      );</span>
+<span id="L223"><a href="#L223">  223</a>  </span>
+<span id="L224"><a href="#L224">  224</a>      let mut visited_dirs: HashSet&lt;PathBuf&gt; = HashSet::new();</span>
+<span id="L225"><a href="#L225">  225</a>      visited_dirs.insert(root.clone());</span>
+<span id="L226"><a href="#L226">  226</a>  </span>
+<span id="L227"><a href="#L227">  227</a>      let mut queue: VecDeque&lt;(PathBuf, usize)&gt; = VecDeque::from([(root.clone(), 0)]);</span>
+<span id="L228"><a href="#L228">  228</a>      let mut truncated_by_dir_limit = false;</span>
+<span id="L229"><a href="#L229">  229</a>  </span>
+<span id="L230"><a href="#L230">  230</a>      while let Some((dir, depth)) = queue.pop_front() {</span>
+<span id="L231"><a href="#L231">  231</a>          let entries = match fs::read_dir(&amp;dir) {</span>
+<span id="L232"><a href="#L232">  232</a>              Ok(entries) =&gt; entries,</span>
+<span id="L233"><a href="#L233">  233</a>              Err(e) =&gt; {</span>
+<span id="L234"><a href="#L234">  234</a>                  error!(&quot;failed to read skills dir {}: {e:#}&quot;, dir.display());</span>
+<span id="L235"><a href="#L235">  235</a>                  continue;</span>
+<span id="L236"><a href="#L236">  236</a>              }</span>
+<span id="L237"><a href="#L237">  237</a>          };</span>
+<span id="L238"><a href="#L238">  238</a>  </span>
+<span id="L239"><a href="#L239">  239</a>          for entry in entries.flatten() {</span>
+<span id="L240"><a href="#L240">  240</a>              let path = entry.path();</span>
+<span id="L241"><a href="#L241">  241</a>              let file_name = match path.file_name().and_then(|f| f.to_str()) {</span>
+<span id="L242"><a href="#L242">  242</a>                  Some(name) =&gt; name,</span>
+<span id="L243"><a href="#L243">  243</a>                  None =&gt; continue,</span>
+<span id="L244"><a href="#L244">  244</a>              };</span>
+<span id="L245"><a href="#L245">  245</a>  </span>
+<span id="L246"><a href="#L246">  246</a>              if file_name.starts_with('.') {</span>
+<span id="L247"><a href="#L247">  247</a>                  continue;</span>
+<span id="L248"><a href="#L248">  248</a>              }</span>
+<span id="L249"><a href="#L249">  249</a>  </span>
+<span id="L250"><a href="#L250">  250</a>              let Ok(file_type) = entry.file_type() else {</span>
+<span id="L251"><a href="#L251">  251</a>                  continue;</span>
+<span id="L252"><a href="#L252">  252</a>              };</span>
+<span id="L253"><a href="#L253">  253</a>  </span>
+<span id="L254"><a href="#L254">  254</a>              if file_type.is_symlink() {</span>
+<span id="L255"><a href="#L255">  255</a>                  if !follow_symlinks {</span>
+<span id="L256"><a href="#L256">  256</a>                      continue;</span>
+<span id="L257"><a href="#L257">  257</a>                  }</span>
+<span id="L258"><a href="#L258">  258</a>  </span>
+<span id="L259"><a href="#L259">  259</a>                  // Follow the symlink to determine what it points to.</span>
+<span id="L260"><a href="#L260">  260</a>                  let metadata = match fs::metadata(&amp;path) {</span>
+<span id="L261"><a href="#L261">  261</a>                      Ok(metadata) =&gt; metadata,</span>
+<span id="L262"><a href="#L262">  262</a>                      Err(e) =&gt; {</span>
+<span id="L263"><a href="#L263">  263</a>                          error!(</span>
+<span id="L264"><a href="#L264">  264</a>                              &quot;failed to stat skills entry {} (symlink): {e:#}&quot;,</span>
+<span id="L265"><a href="#L265">  265</a>                              path.display()</span>
+<span id="L266"><a href="#L266">  266</a>                          );</span>
+<span id="L267"><a href="#L267">  267</a>                          continue;</span>
+<span id="L268"><a href="#L268">  268</a>                      }</span>
+<span id="L269"><a href="#L269">  269</a>                  };</span>
+<span id="L270"><a href="#L270">  270</a>  </span>
+<span id="L271"><a href="#L271">  271</a>                  if metadata.is_dir() {</span>
+<span id="L272"><a href="#L272">  272</a>                      let Ok(resolved_dir) = canonicalize_path(&amp;path) else {</span>
+<span id="L273"><a href="#L273">  273</a>                          continue;</span>
+<span id="L274"><a href="#L274">  274</a>                      };</span>
+<span id="L275"><a href="#L275">  275</a>                      enqueue_dir(</span>
+<span id="L276"><a href="#L276">  276</a>                          &amp;mut queue,</span>
+<span id="L277"><a href="#L277">  277</a>                          &amp;mut visited_dirs,</span>
+<span id="L278"><a href="#L278">  278</a>                          &amp;mut truncated_by_dir_limit,</span>
+<span id="L279"><a href="#L279">  279</a>                          resolved_dir,</span>
+<span id="L280"><a href="#L280">  280</a>                          depth + 1,</span>
+<span id="L281"><a href="#L281">  281</a>                      );</span>
+<span id="L282"><a href="#L282">  282</a>                      continue;</span>
+<span id="L283"><a href="#L283">  283</a>                  }</span>
+<span id="L284"><a href="#L284">  284</a>  </span>
+<span id="L285"><a href="#L285">  285</a>                  continue;</span>
+<span id="L286"><a href="#L286">  286</a>              }</span>
+<span id="L287"><a href="#L287">  287</a>  </span>
+<span id="L288"><a href="#L288">  288</a>              if file_type.is_dir() {</span>
+<span id="L289"><a href="#L289">  289</a>                  let Ok(resolved_dir) = canonicalize_path(&amp;path) else {</span>
+<span id="L290"><a href="#L290">  290</a>                      continue;</span>
+<span id="L291"><a href="#L291">  291</a>                  };</span>
+<span id="L292"><a href="#L292">  292</a>                  enqueue_dir(</span>
+<span id="L293"><a href="#L293">  293</a>                      &amp;mut queue,</span>
+<span id="L294"><a href="#L294">  294</a>                      &amp;mut visited_dirs,</span>
+<span id="L295"><a href="#L295">  295</a>                      &amp;mut truncated_by_dir_limit,</span>
+<span id="L296"><a href="#L296">  296</a>                      resolved_dir,</span>
+<span id="L297"><a href="#L297">  297</a>                      depth + 1,</span>
+<span id="L298"><a href="#L298">  298</a>                  );</span>
+<span id="L299"><a href="#L299">  299</a>                  continue;</span>
+<span id="L300"><a href="#L300">  300</a>              }</span>
+<span id="L301"><a href="#L301">  301</a>  </span>
+<span id="L302"><a href="#L302">  302</a>              if file_type.is_file() &amp;&amp; file_name == SKILLS_FILENAME {</span>
+<span id="L303"><a href="#L303">  303</a>                  match parse_skill_file(&amp;path, scope) {</span>
+<span id="L304"><a href="#L304">  304</a>                      Ok(skill) =&gt; {</span>
+<span id="L305"><a href="#L305">  305</a>                          outcome.skills.push(skill);</span>
+<span id="L306"><a href="#L306">  306</a>                      }</span>
+<span id="L307"><a href="#L307">  307</a>                      Err(err) =&gt; {</span>
+<span id="L308"><a href="#L308">  308</a>                          if scope != SkillScope::System {</span>
+<span id="L309"><a href="#L309">  309</a>                              outcome.errors.push(SkillError {</span>
+<span id="L310"><a href="#L310">  310</a>                                  path,</span>
+<span id="L311"><a href="#L311">  311</a>                                  message: err.to_string(),</span>
+<span id="L312"><a href="#L312">  312</a>                              });</span>
+<span id="L313"><a href="#L313">  313</a>                          }</span>
+<span id="L314"><a href="#L314">  314</a>                      }</span>
+<span id="L315"><a href="#L315">  315</a>                  }</span>
+<span id="L316"><a href="#L316">  316</a>              }</span>
+<span id="L317"><a href="#L317">  317</a>          }</span>
+<span id="L318"><a href="#L318">  318</a>      }</span>
+<span id="L319"><a href="#L319">  319</a>  </span>
+<span id="L320"><a href="#L320">  320</a>      if truncated_by_dir_limit {</span>
+<span id="L321"><a href="#L321">  321</a>          tracing::warn!(</span>
+<span id="L322"><a href="#L322">  322</a>              &quot;skills scan truncated after {} directories (root: {})&quot;,</span>
+<span id="L323"><a href="#L323">  323</a>              MAX_SKILLS_DIRS_PER_ROOT,</span>
+<span id="L324"><a href="#L324">  324</a>              root.display()</span>
+<span id="L325"><a href="#L325">  325</a>          );</span>
+<span id="L326"><a href="#L326">  326</a>      }</span>
+<span id="L327"><a href="#L327">  327</a>  }</span>
+<span id="L328"><a href="#L328">  328</a>  </span>
+<span id="L329"><a href="#L329">  329</a>  fn parse_skill_file(path: &amp;Path, scope: SkillScope) -&gt; Result&lt;SkillMetadata, SkillParseError&gt; {</span>
+<span id="L330"><a href="#L330">  330</a>      let contents = fs::read_to_string(path).map_err(SkillParseError::Read)?;</span>
+<span id="L331"><a href="#L331">  331</a>  </span>
+<span id="L332"><a href="#L332">  332</a>      let frontmatter = extract_frontmatter(&amp;contents).ok_or(SkillParseError::MissingFrontmatter)?;</span>
+<span id="L333"><a href="#L333">  333</a>  </span>
+<span id="L334"><a href="#L334">  334</a>      let parsed: SkillFrontmatter =</span>
+<span id="L335"><a href="#L335">  335</a>          serde_yaml::from_str(&amp;frontmatter).map_err(SkillParseError::InvalidYaml)?;</span>
+<span id="L336"><a href="#L336">  336</a>  </span>
+<span id="L337"><a href="#L337">  337</a>      let name = sanitize_single_line(&amp;parsed.name);</span>
+<span id="L338"><a href="#L338">  338</a>      let description = sanitize_single_line(&amp;parsed.description);</span>
+<span id="L339"><a href="#L339">  339</a>      let short_description = parsed</span>
+<span id="L340"><a href="#L340">  340</a>          .metadata</span>
+<span id="L341"><a href="#L341">  341</a>          .short_description</span>
+<span id="L342"><a href="#L342">  342</a>          .as_deref()</span>
+<span id="L343"><a href="#L343">  343</a>          .map(sanitize_single_line)</span>
+<span id="L344"><a href="#L344">  344</a>          .filter(|value| !value.is_empty());</span>
+<span id="L345"><a href="#L345">  345</a>      let interface = load_skill_interface(path);</span>
+<span id="L346"><a href="#L346">  346</a>  </span>
+<span id="L347"><a href="#L347">  347</a>      validate_len(&amp;name, MAX_NAME_LEN, &quot;name&quot;)?;</span>
+<span id="L348"><a href="#L348">  348</a>      validate_len(&amp;description, MAX_DESCRIPTION_LEN, &quot;description&quot;)?;</span>
+<span id="L349"><a href="#L349">  349</a>      if let Some(short_description) = short_description.as_deref() {</span>
+<span id="L350"><a href="#L350">  350</a>          validate_len(</span>
+<span id="L351"><a href="#L351">  351</a>              short_description,</span>
+<span id="L352"><a href="#L352">  352</a>              MAX_SHORT_DESCRIPTION_LEN,</span>
+<span id="L353"><a href="#L353">  353</a>              &quot;metadata.short-description&quot;,</span>
+<span id="L354"><a href="#L354">  354</a>          )?;</span>
+<span id="L355"><a href="#L355">  355</a>      }</span>
+<span id="L356"><a href="#L356">  356</a>  </span>
+<span id="L357"><a href="#L357">  357</a>      let resolved_path = canonicalize_path(path).unwrap_or_else(|_| path.to_path_buf());</span>
+<span id="L358"><a href="#L358">  358</a>  </span>
+<span id="L359"><a href="#L359">  359</a>      Ok(SkillMetadata {</span>
+<span id="L360"><a href="#L360">  360</a>          name,</span>
+<span id="L361"><a href="#L361">  361</a>          description,</span>
+<span id="L362"><a href="#L362">  362</a>          short_description,</span>
+<span id="L363"><a href="#L363">  363</a>          interface,</span>
+<span id="L364"><a href="#L364">  364</a>          path: resolved_path,</span>
+<span id="L365"><a href="#L365">  365</a>          scope,</span>
+<span id="L366"><a href="#L366">  366</a>      })</span>
+<span id="L367"><a href="#L367">  367</a>  }</span>
+<span id="L368"><a href="#L368">  368</a>  </span>
+<span id="L369"><a href="#L369">  369</a>  fn load_skill_interface(skill_path: &amp;Path) -&gt; Option&lt;SkillInterface&gt; {</span>
+<span id="L370"><a href="#L370">  370</a>      // Fail open: optional SKILL.toml metadata should not block loading SKILL.md.</span>
+<span id="L371"><a href="#L371">  371</a>      let skill_dir = skill_path.parent()?;</span>
+<span id="L372"><a href="#L372">  372</a>      let interface_path = skill_dir.join(SKILLS_TOML_FILENAME);</span>
+<span id="L373"><a href="#L373">  373</a>      if !interface_path.exists() {</span>
+<span id="L374"><a href="#L374">  374</a>          return None;</span>
+<span id="L375"><a href="#L375">  375</a>      }</span>
+<span id="L376"><a href="#L376">  376</a>  </span>
+<span id="L377"><a href="#L377">  377</a>      let contents = match fs::read_to_string(&amp;interface_path) {</span>
+<span id="L378"><a href="#L378">  378</a>          Ok(contents) =&gt; contents,</span>
+<span id="L379"><a href="#L379">  379</a>          Err(error) =&gt; {</span>
+<span id="L380"><a href="#L380">  380</a>              tracing::warn!(</span>
+<span id="L381"><a href="#L381">  381</a>                  &quot;ignoring {path}: failed to read SKILL.toml: {error}&quot;,</span>
+<span id="L382"><a href="#L382">  382</a>                  path = interface_path.display()</span>
+<span id="L383"><a href="#L383">  383</a>              );</span>
+<span id="L384"><a href="#L384">  384</a>              return None;</span>
+<span id="L385"><a href="#L385">  385</a>          }</span>
+<span id="L386"><a href="#L386">  386</a>      };</span>
+<span id="L387"><a href="#L387">  387</a>      let parsed: SkillToml = match toml::from_str(&amp;contents) {</span>
+<span id="L388"><a href="#L388">  388</a>          Ok(parsed) =&gt; parsed,</span>
+<span id="L389"><a href="#L389">  389</a>          Err(error) =&gt; {</span>
+<span id="L390"><a href="#L390">  390</a>              tracing::warn!(</span>
+<span id="L391"><a href="#L391">  391</a>                  &quot;ignoring {path}: invalid TOML: {error}&quot;,</span>
+<span id="L392"><a href="#L392">  392</a>                  path = interface_path.display()</span>
+<span id="L393"><a href="#L393">  393</a>              );</span>
+<span id="L394"><a href="#L394">  394</a>              return None;</span>
+<span id="L395"><a href="#L395">  395</a>          }</span>
+<span id="L396"><a href="#L396">  396</a>      };</span>
+<span id="L397"><a href="#L397">  397</a>      let interface = parsed.interface?;</span>
+<span id="L398"><a href="#L398">  398</a>  </span>
+<span id="L399"><a href="#L399">  399</a>      let interface = SkillInterface {</span>
+<span id="L400"><a href="#L400">  400</a>          display_name: resolve_str(</span>
+<span id="L401"><a href="#L401">  401</a>              interface.display_name,</span>
+<span id="L402"><a href="#L402">  402</a>              MAX_NAME_LEN,</span>
+<span id="L403"><a href="#L403">  403</a>              &quot;interface.display_name&quot;,</span>
+<span id="L404"><a href="#L404">  404</a>          ),</span>
+<span id="L405"><a href="#L405">  405</a>          short_description: resolve_str(</span>
+<span id="L406"><a href="#L406">  406</a>              interface.short_description,</span>
+<span id="L407"><a href="#L407">  407</a>              MAX_SHORT_DESCRIPTION_LEN,</span>
+<span id="L408"><a href="#L408">  408</a>              &quot;interface.short_description&quot;,</span>
+<span id="L409"><a href="#L409">  409</a>          ),</span>
+<span id="L410"><a href="#L410">  410</a>          icon_small: resolve_asset_path(skill_dir, &quot;interface.icon_small&quot;, interface.icon_small),</span>
+<span id="L411"><a href="#L411">  411</a>          icon_large: resolve_asset_path(skill_dir, &quot;interface.icon_large&quot;, interface.icon_large),</span>
+<span id="L412"><a href="#L412">  412</a>          brand_color: resolve_color_str(interface.brand_color, &quot;interface.brand_color&quot;),</span>
+<span id="L413"><a href="#L413">  413</a>          default_prompt: resolve_str(</span>
+<span id="L414"><a href="#L414">  414</a>              interface.default_prompt,</span>
+<span id="L415"><a href="#L415">  415</a>              MAX_DEFAULT_PROMPT_LEN,</span>
+<span id="L416"><a href="#L416">  416</a>              &quot;interface.default_prompt&quot;,</span>
+<span id="L417"><a href="#L417">  417</a>          ),</span>
+<span id="L418"><a href="#L418">  418</a>      };</span>
+<span id="L419"><a href="#L419">  419</a>      let has_fields = interface.display_name.is_some()</span>
+<span id="L420"><a href="#L420">  420</a>          || interface.short_description.is_some()</span>
+<span id="L421"><a href="#L421">  421</a>          || interface.icon_small.is_some()</span>
+<span id="L422"><a href="#L422">  422</a>          || interface.icon_large.is_some()</span>
+<span id="L423"><a href="#L423">  423</a>          || interface.brand_color.is_some()</span>
+<span id="L424"><a href="#L424">  424</a>          || interface.default_prompt.is_some();</span>
+<span id="L425"><a href="#L425">  425</a>      if has_fields { Some(interface) } else { None }</span>
+<span id="L426"><a href="#L426">  426</a>  }</span>
+<span id="L427"><a href="#L427">  427</a>  </span>
+<span id="L428"><a href="#L428">  428</a>  fn resolve_asset_path(</span>
+<span id="L429"><a href="#L429">  429</a>      skill_dir: &amp;Path,</span>
+<span id="L430"><a href="#L430">  430</a>      field: &amp;'static str,</span>
+<span id="L431"><a href="#L431">  431</a>      path: Option&lt;PathBuf&gt;,</span>
+<span id="L432"><a href="#L432">  432</a>  ) -&gt; Option&lt;PathBuf&gt; {</span>
+<span id="L433"><a href="#L433">  433</a>      // Icons must be relative paths under the skill's assets/ directory; otherwise return None.</span>
+<span id="L434"><a href="#L434">  434</a>      let path = path?;</span>
+<span id="L435"><a href="#L435">  435</a>      if path.as_os_str().is_empty() {</span>
+<span id="L436"><a href="#L436">  436</a>          return None;</span>
+<span id="L437"><a href="#L437">  437</a>      }</span>
+<span id="L438"><a href="#L438">  438</a>  </span>
+<span id="L439"><a href="#L439">  439</a>      let assets_dir = skill_dir.join(&quot;assets&quot;);</span>
+<span id="L440"><a href="#L440">  440</a>      if path.is_absolute() {</span>
+<span id="L441"><a href="#L441">  441</a>          tracing::warn!(</span>
+<span id="L442"><a href="#L442">  442</a>              &quot;ignoring {field}: icon must be a relative assets path (not {})&quot;,</span>
+<span id="L443"><a href="#L443">  443</a>              assets_dir.display()</span>
+<span id="L444"><a href="#L444">  444</a>          );</span>
+<span id="L445"><a href="#L445">  445</a>          return None;</span>
+<span id="L446"><a href="#L446">  446</a>      }</span>
+<span id="L447"><a href="#L447">  447</a>  </span>
+<span id="L448"><a href="#L448">  448</a>      let mut components = path.components().peekable();</span>
+<span id="L449"><a href="#L449">  449</a>      while matches!(components.peek(), Some(Component::CurDir)) {</span>
+<span id="L450"><a href="#L450">  450</a>          components.next();</span>
+<span id="L451"><a href="#L451">  451</a>      }</span>
+<span id="L452"><a href="#L452">  452</a>      match components.next() {</span>
+<span id="L453"><a href="#L453">  453</a>          Some(Component::Normal(component)) if component == &quot;assets&quot; =&gt; {}</span>
+<span id="L454"><a href="#L454">  454</a>          _ =&gt; {</span>
+<span id="L455"><a href="#L455">  455</a>              tracing::warn!(&quot;ignoring {field}: icon path must be under assets/&quot;);</span>
+<span id="L456"><a href="#L456">  456</a>              return None;</span>
+<span id="L457"><a href="#L457">  457</a>          }</span>
+<span id="L458"><a href="#L458">  458</a>      }</span>
+<span id="L459"><a href="#L459">  459</a>      if components.any(|component| matches!(component, Component::ParentDir)) {</span>
+<span id="L460"><a href="#L460">  460</a>          tracing::warn!(&quot;ignoring {field}: icon path must not contain '..'&quot;);</span>
+<span id="L461"><a href="#L461">  461</a>          return None;</span>
+<span id="L462"><a href="#L462">  462</a>      }</span>
+<span id="L463"><a href="#L463">  463</a>  </span>
+<span id="L464"><a href="#L464">  464</a>      Some(skill_dir.join(path))</span>
+<span id="L465"><a href="#L465">  465</a>  }</span>
+<span id="L466"><a href="#L466">  466</a>  </span>
+<span id="L467"><a href="#L467">  467</a>  fn sanitize_single_line(raw: &amp;str) -&gt; String {</span>
+<span id="L468"><a href="#L468">  468</a>      raw.split_whitespace().collect::&lt;Vec&lt;_&gt;&gt;().join(&quot; &quot;)</span>
+<span id="L469"><a href="#L469">  469</a>  }</span>
+<span id="L470"><a href="#L470">  470</a>  </span>
+<span id="L471"><a href="#L471">  471</a>  fn validate_len(</span>
+<span id="L472"><a href="#L472">  472</a>      value: &amp;str,</span>
+<span id="L473"><a href="#L473">  473</a>      max_len: usize,</span>
+<span id="L474"><a href="#L474">  474</a>      field_name: &amp;'static str,</span>
+<span id="L475"><a href="#L475">  475</a>  ) -&gt; Result&lt;(), SkillParseError&gt; {</span>
+<span id="L476"><a href="#L476">  476</a>      if value.is_empty() {</span>
+<span id="L477"><a href="#L477">  477</a>          return Err(SkillParseError::MissingField(field_name));</span>
+<span id="L478"><a href="#L478">  478</a>      }</span>
+<span id="L479"><a href="#L479">  479</a>      if value.chars().count() &gt; max_len {</span>
+<span id="L480"><a href="#L480">  480</a>          return Err(SkillParseError::InvalidField {</span>
+<span id="L481"><a href="#L481">  481</a>              field: field_name,</span>
+<span id="L482"><a href="#L482">  482</a>              reason: format!(&quot;exceeds maximum length of {max_len} characters&quot;),</span>
+<span id="L483"><a href="#L483">  483</a>          });</span>
+<span id="L484"><a href="#L484">  484</a>      }</span>
+<span id="L485"><a href="#L485">  485</a>      Ok(())</span>
+<span id="L486"><a href="#L486">  486</a>  }</span>
+<span id="L487"><a href="#L487">  487</a>  </span>
+<span id="L488"><a href="#L488">  488</a>  fn resolve_str(value: Option&lt;String&gt;, max_len: usize, field: &amp;'static str) -&gt; Option&lt;String&gt; {</span>
+<span id="L489"><a href="#L489">  489</a>      let value = value?;</span>
+<span id="L490"><a href="#L490">  490</a>      let value = sanitize_single_line(&amp;value);</span>
+<span id="L491"><a href="#L491">  491</a>      if value.is_empty() {</span>
+<span id="L492"><a href="#L492">  492</a>          tracing::warn!(&quot;ignoring {field}: value is empty&quot;);</span>
+<span id="L493"><a href="#L493">  493</a>          return None;</span>
+<span id="L494"><a href="#L494">  494</a>      }</span>
+<span id="L495"><a href="#L495">  495</a>      if value.chars().count() &gt; max_len {</span>
+<span id="L496"><a href="#L496">  496</a>          tracing::warn!(&quot;ignoring {field}: exceeds maximum length of {max_len} characters&quot;);</span>
+<span id="L497"><a href="#L497">  497</a>          return None;</span>
+<span id="L498"><a href="#L498">  498</a>      }</span>
+<span id="L499"><a href="#L499">  499</a>      Some(value)</span>
+<span id="L500"><a href="#L500">  500</a>  }</span>
+<span id="L501"><a href="#L501">  501</a>  </span>
+<span id="L502"><a href="#L502">  502</a>  fn resolve_color_str(value: Option&lt;String&gt;, field: &amp;'static str) -&gt; Option&lt;String&gt; {</span>
+<span id="L503"><a href="#L503">  503</a>      let value = value?;</span>
+<span id="L504"><a href="#L504">  504</a>      let value = value.trim();</span>
+<span id="L505"><a href="#L505">  505</a>      if value.is_empty() {</span>
+<span id="L506"><a href="#L506">  506</a>          tracing::warn!(&quot;ignoring {field}: value is empty&quot;);</span>
+<span id="L507"><a href="#L507">  507</a>          return None;</span>
+<span id="L508"><a href="#L508">  508</a>      }</span>
+<span id="L509"><a href="#L509">  509</a>      let mut chars = value.chars();</span>
+<span id="L510"><a href="#L510">  510</a>      if value.len() == 7 &amp;&amp; chars.next() == Some('#') &amp;&amp; chars.all(|c| c.is_ascii_hexdigit()) {</span>
+<span id="L511"><a href="#L511">  511</a>          Some(value.to_string())</span>
+<span id="L512"><a href="#L512">  512</a>      } else {</span>
+<span id="L513"><a href="#L513">  513</a>          tracing::warn!(&quot;ignoring {field}: expected #RRGGBB, got {value}&quot;);</span>
+<span id="L514"><a href="#L514">  514</a>          None</span>
+<span id="L515"><a href="#L515">  515</a>      }</span>
+<span id="L516"><a href="#L516">  516</a>  }</span>
+<span id="L517"><a href="#L517">  517</a>  </span>
+<span id="L518"><a href="#L518">  518</a>  fn extract_frontmatter(contents: &amp;str) -&gt; Option&lt;String&gt; {</span>
+<span id="L519"><a href="#L519">  519</a>      let mut lines = contents.lines();</span>
+<span id="L520"><a href="#L520">  520</a>      if !matches!(lines.next(), Some(line) if line.trim() == &quot;---&quot;) {</span>
+<span id="L521"><a href="#L521">  521</a>          return None;</span>
+<span id="L522"><a href="#L522">  522</a>      }</span>
+<span id="L523"><a href="#L523">  523</a>  </span>
+<span id="L524"><a href="#L524">  524</a>      let mut frontmatter_lines: Vec&lt;&amp;str&gt; = Vec::new();</span>
+<span id="L525"><a href="#L525">  525</a>      let mut found_closing = false;</span>
+<span id="L526"><a href="#L526">  526</a>      for line in lines.by_ref() {</span>
+<span id="L527"><a href="#L527">  527</a>          if line.trim() == &quot;---&quot; {</span>
+<span id="L528"><a href="#L528">  528</a>              found_closing = true;</span>
+<span id="L529"><a href="#L529">  529</a>              break;</span>
+<span id="L530"><a href="#L530">  530</a>          }</span>
+<span id="L531"><a href="#L531">  531</a>          frontmatter_lines.push(line);</span>
+<span id="L532"><a href="#L532">  532</a>      }</span>
+<span id="L533"><a href="#L533">  533</a>  </span>
+<span id="L534"><a href="#L534">  534</a>      if frontmatter_lines.is_empty() || !found_closing {</span>
+<span id="L535"><a href="#L535">  535</a>          return None;</span>
+<span id="L536"><a href="#L536">  536</a>      }</span>
+<span id="L537"><a href="#L537">  537</a>  </span>
+<span id="L538"><a href="#L538">  538</a>      Some(frontmatter_lines.join(&quot;\n&quot;))</span>
+<span id="L539"><a href="#L539">  539</a>  }</span>
+<span id="L540"><a href="#L540">  540</a>  </span>
+<span id="L541"><a href="#L541">  541</a>  #[cfg(test)]</span>
+<span id="L542"><a href="#L542">  542</a>  mod tests {</span>
+<span id="L543"><a href="#L543">  543</a>      use super::*;</span>
+<span id="L544"><a href="#L544">  544</a>      use crate::config::ConfigBuilder;</span>
+<span id="L545"><a href="#L545">  545</a>      use crate::config::ConfigOverrides;</span>
+<span id="L546"><a href="#L546">  546</a>      use crate::config_loader::ConfigLayerEntry;</span>
+<span id="L547"><a href="#L547">  547</a>      use crate::config_loader::ConfigLayerStack;</span>
+<span id="L548"><a href="#L548">  548</a>      use crate::config_loader::ConfigRequirements;</span>
+<span id="L549"><a href="#L549">  549</a>      use crate::config_loader::ConfigRequirementsToml;</span>
+<span id="L550"><a href="#L550">  550</a>      use codex_protocol::protocol::SkillScope;</span>
+<span id="L551"><a href="#L551">  551</a>      use codex_utils_absolute_path::AbsolutePathBuf;</span>
+<span id="L552"><a href="#L552">  552</a>      use pretty_assertions::assert_eq;</span>
+<span id="L553"><a href="#L553">  553</a>      use std::path::Path;</span>
+<span id="L554"><a href="#L554">  554</a>      use tempfile::TempDir;</span>
+<span id="L555"><a href="#L555">  555</a>      use toml::Value as TomlValue;</span>
+<span id="L556"><a href="#L556">  556</a>  </span>
+<span id="L557"><a href="#L557">  557</a>      const REPO_ROOT_CONFIG_DIR_NAME: &amp;str = &quot;.codex&quot;;</span>
+<span id="L558"><a href="#L558">  558</a>  </span>
+<span id="L559"><a href="#L559">  559</a>      async fn make_config(codex_home: &amp;TempDir) -&gt; Config {</span>
+<span id="L560"><a href="#L560">  560</a>          make_config_for_cwd(codex_home, codex_home.path().to_path_buf()).await</span>
+<span id="L561"><a href="#L561">  561</a>      }</span>
+<span id="L562"><a href="#L562">  562</a>  </span>
+<span id="L563"><a href="#L563">  563</a>      async fn make_config_for_cwd(codex_home: &amp;TempDir, cwd: PathBuf) -&gt; Config {</span>
+<span id="L564"><a href="#L564">  564</a>          let harness_overrides = ConfigOverrides {</span>
+<span id="L565"><a href="#L565">  565</a>              cwd: Some(cwd),</span>
+<span id="L566"><a href="#L566">  566</a>              ..Default::default()</span>
+<span id="L567"><a href="#L567">  567</a>          };</span>
+<span id="L568"><a href="#L568">  568</a>  </span>
+<span id="L569"><a href="#L569">  569</a>          ConfigBuilder::default()</span>
+<span id="L570"><a href="#L570">  570</a>              .codex_home(codex_home.path().to_path_buf())</span>
+<span id="L571"><a href="#L571">  571</a>              .harness_overrides(harness_overrides)</span>
+<span id="L572"><a href="#L572">  572</a>              .build()</span>
+<span id="L573"><a href="#L573">  573</a>              .await</span>
+<span id="L574"><a href="#L574">  574</a>              .expect(&quot;defaults for test should always succeed&quot;)</span>
+<span id="L575"><a href="#L575">  575</a>      }</span>
+<span id="L576"><a href="#L576">  576</a>  </span>
+<span id="L577"><a href="#L577">  577</a>      fn mark_as_git_repo(dir: &amp;Path) {</span>
+<span id="L578"><a href="#L578">  578</a>          // Config/project-root discovery only checks for the presence of `.git` (file or dir),</span>
+<span id="L579"><a href="#L579">  579</a>          // so we can avoid shelling out to `git init` in tests.</span>
+<span id="L580"><a href="#L580">  580</a>          fs::write(dir.join(&quot;.git&quot;), &quot;gitdir: fake\n&quot;).unwrap();</span>
+<span id="L581"><a href="#L581">  581</a>      }</span>
+<span id="L582"><a href="#L582">  582</a>  </span>
+<span id="L583"><a href="#L583">  583</a>      fn normalized(path: &amp;Path) -&gt; PathBuf {</span>
+<span id="L584"><a href="#L584">  584</a>          canonicalize_path(path).unwrap_or_else(|_| path.to_path_buf())</span>
+<span id="L585"><a href="#L585">  585</a>      }</span>
+<span id="L586"><a href="#L586">  586</a>  </span>
+<span id="L587"><a href="#L587">  587</a>      #[test]</span>
+<span id="L588"><a href="#L588">  588</a>      fn skill_roots_from_layer_stack_maps_user_to_user_and_system_cache_and_system_to_admin()</span>
+<span id="L589"><a href="#L589">  589</a>      -&gt; anyhow::Result&lt;()&gt; {</span>
+<span id="L590"><a href="#L590">  590</a>          let tmp = tempfile::tempdir()?;</span>
+<span id="L591"><a href="#L591">  591</a>  </span>
+<span id="L592"><a href="#L592">  592</a>          let system_folder = tmp.path().join(&quot;etc/codex&quot;);</span>
+<span id="L593"><a href="#L593">  593</a>          let user_folder = tmp.path().join(&quot;home/codex&quot;);</span>
+<span id="L594"><a href="#L594">  594</a>          fs::create_dir_all(&amp;system_folder)?;</span>
+<span id="L595"><a href="#L595">  595</a>          fs::create_dir_all(&amp;user_folder)?;</span>
+<span id="L596"><a href="#L596">  596</a>  </span>
+<span id="L597"><a href="#L597">  597</a>          // The file path doesn't need to exist; it's only used to derive the config folder.</span>
+<span id="L598"><a href="#L598">  598</a>          let system_file = AbsolutePathBuf::from_absolute_path(system_folder.join(&quot;config.toml&quot;))?;</span>
+<span id="L599"><a href="#L599">  599</a>          let user_file = AbsolutePathBuf::from_absolute_path(user_folder.join(&quot;config.toml&quot;))?;</span>
+<span id="L600"><a href="#L600">  600</a>  </span>
+<span id="L601"><a href="#L601">  601</a>          let layers = vec![</span>
+<span id="L602"><a href="#L602">  602</a>              ConfigLayerEntry::new(</span>
+<span id="L603"><a href="#L603">  603</a>                  ConfigLayerSource::System { file: system_file },</span>
+<span id="L604"><a href="#L604">  604</a>                  TomlValue::Table(toml::map::Map::new()),</span>
+<span id="L605"><a href="#L605">  605</a>              ),</span>
+<span id="L606"><a href="#L606">  606</a>              ConfigLayerEntry::new(</span>
+<span id="L607"><a href="#L607">  607</a>                  ConfigLayerSource::User { file: user_file },</span>
+<span id="L608"><a href="#L608">  608</a>                  TomlValue::Table(toml::map::Map::new()),</span>
+<span id="L609"><a href="#L609">  609</a>              ),</span>
+<span id="L610"><a href="#L610">  610</a>          ];</span>
+<span id="L611"><a href="#L611">  611</a>          let stack = ConfigLayerStack::new(</span>
+<span id="L612"><a href="#L612">  612</a>              layers,</span>
+<span id="L613"><a href="#L613">  613</a>              ConfigRequirements::default(),</span>
+<span id="L614"><a href="#L614">  614</a>              ConfigRequirementsToml::default(),</span>
+<span id="L615"><a href="#L615">  615</a>          )?;</span>
+<span id="L616"><a href="#L616">  616</a>  </span>
+<span id="L617"><a href="#L617">  617</a>          let got = skill_roots_from_layer_stack(&amp;stack)</span>
+<span id="L618"><a href="#L618">  618</a>              .into_iter()</span>
+<span id="L619"><a href="#L619">  619</a>              .map(|root| (root.scope, root.path))</span>
+<span id="L620"><a href="#L620">  620</a>              .collect::&lt;Vec&lt;_&gt;&gt;();</span>
+<span id="L621"><a href="#L621">  621</a>  </span>
+<span id="L622"><a href="#L622">  622</a>          assert_eq!(</span>
+<span id="L623"><a href="#L623">  623</a>              got,</span>
+<span id="L624"><a href="#L624">  624</a>              vec![</span>
+<span id="L625"><a href="#L625">  625</a>                  (SkillScope::User, user_folder.join(&quot;skills&quot;)),</span>
+<span id="L626"><a href="#L626">  626</a>                  (</span>
+<span id="L627"><a href="#L627">  627</a>                      SkillScope::System,</span>
+<span id="L628"><a href="#L628">  628</a>                      user_folder.join(&quot;skills&quot;).join(&quot;.system&quot;)</span>
+<span id="L629"><a href="#L629">  629</a>                  ),</span>
+<span id="L630"><a href="#L630">  630</a>                  (SkillScope::Admin, system_folder.join(&quot;skills&quot;)),</span>
+<span id="L631"><a href="#L631">  631</a>              ]</span>
+<span id="L632"><a href="#L632">  632</a>          );</span>
+<span id="L633"><a href="#L633">  633</a>  </span>
+<span id="L634"><a href="#L634">  634</a>          Ok(())</span>
+<span id="L635"><a href="#L635">  635</a>      }</span>
+<span id="L636"><a href="#L636">  636</a>  </span>
+<span id="L637"><a href="#L637">  637</a>      fn write_skill(codex_home: &amp;TempDir, dir: &amp;str, name: &amp;str, description: &amp;str) -&gt; PathBuf {</span>
+<span id="L638"><a href="#L638">  638</a>          write_skill_at(&amp;codex_home.path().join(&quot;skills&quot;), dir, name, description)</span>
+<span id="L639"><a href="#L639">  639</a>      }</span>
+<span id="L640"><a href="#L640">  640</a>  </span>
+<span id="L641"><a href="#L641">  641</a>      fn write_system_skill(</span>
+<span id="L642"><a href="#L642">  642</a>          codex_home: &amp;TempDir,</span>
+<span id="L643"><a href="#L643">  643</a>          dir: &amp;str,</span>
+<span id="L644"><a href="#L644">  644</a>          name: &amp;str,</span>
+<span id="L645"><a href="#L645">  645</a>          description: &amp;str,</span>
+<span id="L646"><a href="#L646">  646</a>      ) -&gt; PathBuf {</span>
+<span id="L647"><a href="#L647">  647</a>          write_skill_at(</span>
+<span id="L648"><a href="#L648">  648</a>              &amp;codex_home.path().join(&quot;skills/.system&quot;),</span>
+<span id="L649"><a href="#L649">  649</a>              dir,</span>
+<span id="L650"><a href="#L650">  650</a>              name,</span>
+<span id="L651"><a href="#L651">  651</a>              description,</span>
+<span id="L652"><a href="#L652">  652</a>          )</span>
+<span id="L653"><a href="#L653">  653</a>      }</span>
+<span id="L654"><a href="#L654">  654</a>  </span>
+<span id="L655"><a href="#L655">  655</a>      fn write_skill_at(root: &amp;Path, dir: &amp;str, name: &amp;str, description: &amp;str) -&gt; PathBuf {</span>
+<span id="L656"><a href="#L656">  656</a>          let skill_dir = root.join(dir);</span>
+<span id="L657"><a href="#L657">  657</a>          fs::create_dir_all(&amp;skill_dir).unwrap();</span>
+<span id="L658"><a href="#L658">  658</a>          let indented_description = description.replace('\n', &quot;\n  &quot;);</span>
+<span id="L659"><a href="#L659">  659</a>          let content = format!(</span>
+<span id="L660"><a href="#L660">  660</a>              &quot;---\nname: {name}\ndescription: |-\n  {indented_description}\n---\n\n# Body\n&quot;</span>
+<span id="L661"><a href="#L661">  661</a>          );</span>
+<span id="L662"><a href="#L662">  662</a>          let path = skill_dir.join(SKILLS_FILENAME);</span>
+<span id="L663"><a href="#L663">  663</a>          fs::write(&amp;path, content).unwrap();</span>
+<span id="L664"><a href="#L664">  664</a>          path</span>
+<span id="L665"><a href="#L665">  665</a>      }</span>
+<span id="L666"><a href="#L666">  666</a>  </span>
+<span id="L667"><a href="#L667">  667</a>      fn write_skill_interface_at(skill_dir: &amp;Path, contents: &amp;str) -&gt; PathBuf {</span>
+<span id="L668"><a href="#L668">  668</a>          let path = skill_dir.join(SKILLS_TOML_FILENAME);</span>
+<span id="L669"><a href="#L669">  669</a>          fs::write(&amp;path, contents).unwrap();</span>
+<span id="L670"><a href="#L670">  670</a>          path</span>
+<span id="L671"><a href="#L671">  671</a>      }</span>
+<span id="L672"><a href="#L672">  672</a>  </span>
+<span id="L673"><a href="#L673">  673</a>      #[tokio::test]</span>
+<span id="L674"><a href="#L674">  674</a>      async fn loads_skill_interface_metadata_happy_path() {</span>
+<span id="L675"><a href="#L675">  675</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L676"><a href="#L676">  676</a>          let skill_path = write_skill(&amp;codex_home, &quot;demo&quot;, &quot;ui-skill&quot;, &quot;from toml&quot;);</span>
+<span id="L677"><a href="#L677">  677</a>          let skill_dir = skill_path.parent().expect(&quot;skill dir&quot;);</span>
+<span id="L678"><a href="#L678">  678</a>          let normalized_skill_dir = normalized(skill_dir);</span>
+<span id="L679"><a href="#L679">  679</a>  </span>
+<span id="L680"><a href="#L680">  680</a>          write_skill_interface_at(</span>
+<span id="L681"><a href="#L681">  681</a>              skill_dir,</span>
+<span id="L682"><a href="#L682">  682</a>              r##&quot;</span>
+<span id="L683"><a href="#L683">  683</a>  [interface]</span>
+<span id="L684"><a href="#L684">  684</a>  display_name = &quot;UI Skill&quot;</span>
+<span id="L685"><a href="#L685">  685</a>  short_description = &quot;  short    desc   &quot;</span>
+<span id="L686"><a href="#L686">  686</a>  icon_small = &quot;./assets/small-400px.png&quot;</span>
+<span id="L687"><a href="#L687">  687</a>  icon_large = &quot;./assets/large-logo.svg&quot;</span>
+<span id="L688"><a href="#L688">  688</a>  brand_color = &quot;#3B82F6&quot;</span>
+<span id="L689"><a href="#L689">  689</a>  default_prompt = &quot;  default   prompt   &quot;</span>
+<span id="L690"><a href="#L690">  690</a>  &quot;##,</span>
+<span id="L691"><a href="#L691">  691</a>          );</span>
+<span id="L692"><a href="#L692">  692</a>  </span>
+<span id="L693"><a href="#L693">  693</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L694"><a href="#L694">  694</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L695"><a href="#L695">  695</a>  </span>
+<span id="L696"><a href="#L696">  696</a>          assert!(</span>
+<span id="L697"><a href="#L697">  697</a>              outcome.errors.is_empty(),</span>
+<span id="L698"><a href="#L698">  698</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L699"><a href="#L699">  699</a>              outcome.errors</span>
+<span id="L700"><a href="#L700">  700</a>          );</span>
+<span id="L701"><a href="#L701">  701</a>          assert_eq!(</span>
+<span id="L702"><a href="#L702">  702</a>              outcome.skills,</span>
+<span id="L703"><a href="#L703">  703</a>              vec![SkillMetadata {</span>
+<span id="L704"><a href="#L704">  704</a>                  name: &quot;ui-skill&quot;.to_string(),</span>
+<span id="L705"><a href="#L705">  705</a>                  description: &quot;from toml&quot;.to_string(),</span>
+<span id="L706"><a href="#L706">  706</a>                  short_description: None,</span>
+<span id="L707"><a href="#L707">  707</a>                  interface: Some(SkillInterface {</span>
+<span id="L708"><a href="#L708">  708</a>                      display_name: Some(&quot;UI Skill&quot;.to_string()),</span>
+<span id="L709"><a href="#L709">  709</a>                      short_description: Some(&quot;short desc&quot;.to_string()),</span>
+<span id="L710"><a href="#L710">  710</a>                      icon_small: Some(normalized_skill_dir.join(&quot;./assets/small-400px.png&quot;)),</span>
+<span id="L711"><a href="#L711">  711</a>                      icon_large: Some(normalized_skill_dir.join(&quot;./assets/large-logo.svg&quot;)),</span>
+<span id="L712"><a href="#L712">  712</a>                      brand_color: Some(&quot;#3B82F6&quot;.to_string()),</span>
+<span id="L713"><a href="#L713">  713</a>                      default_prompt: Some(&quot;default prompt&quot;.to_string()),</span>
+<span id="L714"><a href="#L714">  714</a>                  }),</span>
+<span id="L715"><a href="#L715">  715</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L716"><a href="#L716">  716</a>                  scope: SkillScope::User,</span>
+<span id="L717"><a href="#L717">  717</a>              }]</span>
+<span id="L718"><a href="#L718">  718</a>          );</span>
+<span id="L719"><a href="#L719">  719</a>      }</span>
+<span id="L720"><a href="#L720">  720</a>  </span>
+<span id="L721"><a href="#L721">  721</a>      #[tokio::test]</span>
+<span id="L722"><a href="#L722">  722</a>      async fn accepts_icon_paths_under_assets_dir() {</span>
+<span id="L723"><a href="#L723">  723</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L724"><a href="#L724">  724</a>          let skill_path = write_skill(&amp;codex_home, &quot;demo&quot;, &quot;ui-skill&quot;, &quot;from toml&quot;);</span>
+<span id="L725"><a href="#L725">  725</a>          let skill_dir = skill_path.parent().expect(&quot;skill dir&quot;);</span>
+<span id="L726"><a href="#L726">  726</a>          let normalized_skill_dir = normalized(skill_dir);</span>
+<span id="L727"><a href="#L727">  727</a>  </span>
+<span id="L728"><a href="#L728">  728</a>          write_skill_interface_at(</span>
+<span id="L729"><a href="#L729">  729</a>              skill_dir,</span>
+<span id="L730"><a href="#L730">  730</a>              r#&quot;</span>
+<span id="L731"><a href="#L731">  731</a>  [interface]</span>
+<span id="L732"><a href="#L732">  732</a>  display_name = &quot;UI Skill&quot;</span>
+<span id="L733"><a href="#L733">  733</a>  icon_small = &quot;assets/icon.png&quot;</span>
+<span id="L734"><a href="#L734">  734</a>  icon_large = &quot;./assets/logo.svg&quot;</span>
+<span id="L735"><a href="#L735">  735</a>  &quot;#,</span>
+<span id="L736"><a href="#L736">  736</a>          );</span>
+<span id="L737"><a href="#L737">  737</a>  </span>
+<span id="L738"><a href="#L738">  738</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L739"><a href="#L739">  739</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L740"><a href="#L740">  740</a>  </span>
+<span id="L741"><a href="#L741">  741</a>          assert!(</span>
+<span id="L742"><a href="#L742">  742</a>              outcome.errors.is_empty(),</span>
+<span id="L743"><a href="#L743">  743</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L744"><a href="#L744">  744</a>              outcome.errors</span>
+<span id="L745"><a href="#L745">  745</a>          );</span>
+<span id="L746"><a href="#L746">  746</a>          assert_eq!(</span>
+<span id="L747"><a href="#L747">  747</a>              outcome.skills,</span>
+<span id="L748"><a href="#L748">  748</a>              vec![SkillMetadata {</span>
+<span id="L749"><a href="#L749">  749</a>                  name: &quot;ui-skill&quot;.to_string(),</span>
+<span id="L750"><a href="#L750">  750</a>                  description: &quot;from toml&quot;.to_string(),</span>
+<span id="L751"><a href="#L751">  751</a>                  short_description: None,</span>
+<span id="L752"><a href="#L752">  752</a>                  interface: Some(SkillInterface {</span>
+<span id="L753"><a href="#L753">  753</a>                      display_name: Some(&quot;UI Skill&quot;.to_string()),</span>
+<span id="L754"><a href="#L754">  754</a>                      short_description: None,</span>
+<span id="L755"><a href="#L755">  755</a>                      icon_small: Some(normalized_skill_dir.join(&quot;assets/icon.png&quot;)),</span>
+<span id="L756"><a href="#L756">  756</a>                      icon_large: Some(normalized_skill_dir.join(&quot;./assets/logo.svg&quot;)),</span>
+<span id="L757"><a href="#L757">  757</a>                      brand_color: None,</span>
+<span id="L758"><a href="#L758">  758</a>                      default_prompt: None,</span>
+<span id="L759"><a href="#L759">  759</a>                  }),</span>
+<span id="L760"><a href="#L760">  760</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L761"><a href="#L761">  761</a>                  scope: SkillScope::User,</span>
+<span id="L762"><a href="#L762">  762</a>              }]</span>
+<span id="L763"><a href="#L763">  763</a>          );</span>
+<span id="L764"><a href="#L764">  764</a>      }</span>
+<span id="L765"><a href="#L765">  765</a>  </span>
+<span id="L766"><a href="#L766">  766</a>      #[tokio::test]</span>
+<span id="L767"><a href="#L767">  767</a>      async fn ignores_invalid_brand_color() {</span>
+<span id="L768"><a href="#L768">  768</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L769"><a href="#L769">  769</a>          let skill_path = write_skill(&amp;codex_home, &quot;demo&quot;, &quot;ui-skill&quot;, &quot;from toml&quot;);</span>
+<span id="L770"><a href="#L770">  770</a>          let skill_dir = skill_path.parent().expect(&quot;skill dir&quot;);</span>
+<span id="L771"><a href="#L771">  771</a>  </span>
+<span id="L772"><a href="#L772">  772</a>          write_skill_interface_at(</span>
+<span id="L773"><a href="#L773">  773</a>              skill_dir,</span>
+<span id="L774"><a href="#L774">  774</a>              r#&quot;</span>
+<span id="L775"><a href="#L775">  775</a>  [interface]</span>
+<span id="L776"><a href="#L776">  776</a>  brand_color = &quot;blue&quot;</span>
+<span id="L777"><a href="#L777">  777</a>  &quot;#,</span>
+<span id="L778"><a href="#L778">  778</a>          );</span>
+<span id="L779"><a href="#L779">  779</a>  </span>
+<span id="L780"><a href="#L780">  780</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L781"><a href="#L781">  781</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L782"><a href="#L782">  782</a>  </span>
+<span id="L783"><a href="#L783">  783</a>          assert!(</span>
+<span id="L784"><a href="#L784">  784</a>              outcome.errors.is_empty(),</span>
+<span id="L785"><a href="#L785">  785</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L786"><a href="#L786">  786</a>              outcome.errors</span>
+<span id="L787"><a href="#L787">  787</a>          );</span>
+<span id="L788"><a href="#L788">  788</a>          assert_eq!(</span>
+<span id="L789"><a href="#L789">  789</a>              outcome.skills,</span>
+<span id="L790"><a href="#L790">  790</a>              vec![SkillMetadata {</span>
+<span id="L791"><a href="#L791">  791</a>                  name: &quot;ui-skill&quot;.to_string(),</span>
+<span id="L792"><a href="#L792">  792</a>                  description: &quot;from toml&quot;.to_string(),</span>
+<span id="L793"><a href="#L793">  793</a>                  short_description: None,</span>
+<span id="L794"><a href="#L794">  794</a>                  interface: None,</span>
+<span id="L795"><a href="#L795">  795</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L796"><a href="#L796">  796</a>                  scope: SkillScope::User,</span>
+<span id="L797"><a href="#L797">  797</a>              }]</span>
+<span id="L798"><a href="#L798">  798</a>          );</span>
+<span id="L799"><a href="#L799">  799</a>      }</span>
+<span id="L800"><a href="#L800">  800</a>  </span>
+<span id="L801"><a href="#L801">  801</a>      #[tokio::test]</span>
+<span id="L802"><a href="#L802">  802</a>      async fn ignores_default_prompt_over_max_length() {</span>
+<span id="L803"><a href="#L803">  803</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L804"><a href="#L804">  804</a>          let skill_path = write_skill(&amp;codex_home, &quot;demo&quot;, &quot;ui-skill&quot;, &quot;from toml&quot;);</span>
+<span id="L805"><a href="#L805">  805</a>          let skill_dir = skill_path.parent().expect(&quot;skill dir&quot;);</span>
+<span id="L806"><a href="#L806">  806</a>          let normalized_skill_dir = normalized(skill_dir);</span>
+<span id="L807"><a href="#L807">  807</a>          let too_long = &quot;x&quot;.repeat(MAX_DEFAULT_PROMPT_LEN + 1);</span>
+<span id="L808"><a href="#L808">  808</a>  </span>
+<span id="L809"><a href="#L809">  809</a>          write_skill_interface_at(</span>
+<span id="L810"><a href="#L810">  810</a>              skill_dir,</span>
+<span id="L811"><a href="#L811">  811</a>              &amp;format!(</span>
+<span id="L812"><a href="#L812">  812</a>                  r##&quot;</span>
+<span id="L813"><a href="#L813">  813</a>  [interface]</span>
+<span id="L814"><a href="#L814">  814</a>  display_name = &quot;UI Skill&quot;</span>
+<span id="L815"><a href="#L815">  815</a>  icon_small = &quot;./assets/small-400px.png&quot;</span>
+<span id="L816"><a href="#L816">  816</a>  default_prompt = &quot;{too_long}&quot;</span>
+<span id="L817"><a href="#L817">  817</a>  &quot;##</span>
+<span id="L818"><a href="#L818">  818</a>              ),</span>
+<span id="L819"><a href="#L819">  819</a>          );</span>
+<span id="L820"><a href="#L820">  820</a>  </span>
+<span id="L821"><a href="#L821">  821</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L822"><a href="#L822">  822</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L823"><a href="#L823">  823</a>  </span>
+<span id="L824"><a href="#L824">  824</a>          assert!(</span>
+<span id="L825"><a href="#L825">  825</a>              outcome.errors.is_empty(),</span>
+<span id="L826"><a href="#L826">  826</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L827"><a href="#L827">  827</a>              outcome.errors</span>
+<span id="L828"><a href="#L828">  828</a>          );</span>
+<span id="L829"><a href="#L829">  829</a>          assert_eq!(</span>
+<span id="L830"><a href="#L830">  830</a>              outcome.skills,</span>
+<span id="L831"><a href="#L831">  831</a>              vec![SkillMetadata {</span>
+<span id="L832"><a href="#L832">  832</a>                  name: &quot;ui-skill&quot;.to_string(),</span>
+<span id="L833"><a href="#L833">  833</a>                  description: &quot;from toml&quot;.to_string(),</span>
+<span id="L834"><a href="#L834">  834</a>                  short_description: None,</span>
+<span id="L835"><a href="#L835">  835</a>                  interface: Some(SkillInterface {</span>
+<span id="L836"><a href="#L836">  836</a>                      display_name: Some(&quot;UI Skill&quot;.to_string()),</span>
+<span id="L837"><a href="#L837">  837</a>                      short_description: None,</span>
+<span id="L838"><a href="#L838">  838</a>                      icon_small: Some(normalized_skill_dir.join(&quot;./assets/small-400px.png&quot;)),</span>
+<span id="L839"><a href="#L839">  839</a>                      icon_large: None,</span>
+<span id="L840"><a href="#L840">  840</a>                      brand_color: None,</span>
+<span id="L841"><a href="#L841">  841</a>                      default_prompt: None,</span>
+<span id="L842"><a href="#L842">  842</a>                  }),</span>
+<span id="L843"><a href="#L843">  843</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L844"><a href="#L844">  844</a>                  scope: SkillScope::User,</span>
+<span id="L845"><a href="#L845">  845</a>              }]</span>
+<span id="L846"><a href="#L846">  846</a>          );</span>
+<span id="L847"><a href="#L847">  847</a>      }</span>
+<span id="L848"><a href="#L848">  848</a>  </span>
+<span id="L849"><a href="#L849">  849</a>      #[tokio::test]</span>
+<span id="L850"><a href="#L850">  850</a>      async fn drops_interface_when_icons_are_invalid() {</span>
+<span id="L851"><a href="#L851">  851</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L852"><a href="#L852">  852</a>          let skill_path = write_skill(&amp;codex_home, &quot;demo&quot;, &quot;ui-skill&quot;, &quot;from toml&quot;);</span>
+<span id="L853"><a href="#L853">  853</a>          let skill_dir = skill_path.parent().expect(&quot;skill dir&quot;);</span>
+<span id="L854"><a href="#L854">  854</a>  </span>
+<span id="L855"><a href="#L855">  855</a>          write_skill_interface_at(</span>
+<span id="L856"><a href="#L856">  856</a>              skill_dir,</span>
+<span id="L857"><a href="#L857">  857</a>              r#&quot;</span>
+<span id="L858"><a href="#L858">  858</a>  [interface]</span>
+<span id="L859"><a href="#L859">  859</a>  icon_small = &quot;icon.png&quot;</span>
+<span id="L860"><a href="#L860">  860</a>  icon_large = &quot;./assets/../logo.svg&quot;</span>
+<span id="L861"><a href="#L861">  861</a>  &quot;#,</span>
+<span id="L862"><a href="#L862">  862</a>          );</span>
+<span id="L863"><a href="#L863">  863</a>  </span>
+<span id="L864"><a href="#L864">  864</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L865"><a href="#L865">  865</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L866"><a href="#L866">  866</a>  </span>
+<span id="L867"><a href="#L867">  867</a>          assert!(</span>
+<span id="L868"><a href="#L868">  868</a>              outcome.errors.is_empty(),</span>
+<span id="L869"><a href="#L869">  869</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L870"><a href="#L870">  870</a>              outcome.errors</span>
+<span id="L871"><a href="#L871">  871</a>          );</span>
+<span id="L872"><a href="#L872">  872</a>          assert_eq!(</span>
+<span id="L873"><a href="#L873">  873</a>              outcome.skills,</span>
+<span id="L874"><a href="#L874">  874</a>              vec![SkillMetadata {</span>
+<span id="L875"><a href="#L875">  875</a>                  name: &quot;ui-skill&quot;.to_string(),</span>
+<span id="L876"><a href="#L876">  876</a>                  description: &quot;from toml&quot;.to_string(),</span>
+<span id="L877"><a href="#L877">  877</a>                  short_description: None,</span>
+<span id="L878"><a href="#L878">  878</a>                  interface: None,</span>
+<span id="L879"><a href="#L879">  879</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L880"><a href="#L880">  880</a>                  scope: SkillScope::User,</span>
+<span id="L881"><a href="#L881">  881</a>              }]</span>
+<span id="L882"><a href="#L882">  882</a>          );</span>
+<span id="L883"><a href="#L883">  883</a>      }</span>
+<span id="L884"><a href="#L884">  884</a>  </span>
+<span id="L885"><a href="#L885">  885</a>      #[cfg(unix)]</span>
+<span id="L886"><a href="#L886">  886</a>      fn symlink_dir(target: &amp;Path, link: &amp;Path) {</span>
+<span id="L887"><a href="#L887">  887</a>          std::os::unix::fs::symlink(target, link).unwrap();</span>
+<span id="L888"><a href="#L888">  888</a>      }</span>
+<span id="L889"><a href="#L889">  889</a>  </span>
+<span id="L890"><a href="#L890">  890</a>      #[cfg(unix)]</span>
+<span id="L891"><a href="#L891">  891</a>      fn symlink_file(target: &amp;Path, link: &amp;Path) {</span>
+<span id="L892"><a href="#L892">  892</a>          std::os::unix::fs::symlink(target, link).unwrap();</span>
+<span id="L893"><a href="#L893">  893</a>      }</span>
+<span id="L894"><a href="#L894">  894</a>  </span>
+<span id="L895"><a href="#L895">  895</a>      #[tokio::test]</span>
+<span id="L896"><a href="#L896">  896</a>      #[cfg(unix)]</span>
+<span id="L897"><a href="#L897">  897</a>      async fn loads_skills_via_symlinked_subdir_for_user_scope() {</span>
+<span id="L898"><a href="#L898">  898</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L899"><a href="#L899">  899</a>          let shared = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L900"><a href="#L900">  900</a>  </span>
+<span id="L901"><a href="#L901">  901</a>          let shared_skill_path = write_skill_at(shared.path(), &quot;demo&quot;, &quot;linked-skill&quot;, &quot;from link&quot;);</span>
+<span id="L902"><a href="#L902">  902</a>  </span>
+<span id="L903"><a href="#L903">  903</a>          fs::create_dir_all(codex_home.path().join(&quot;skills&quot;)).unwrap();</span>
+<span id="L904"><a href="#L904">  904</a>          symlink_dir(shared.path(), &amp;codex_home.path().join(&quot;skills/shared&quot;));</span>
+<span id="L905"><a href="#L905">  905</a>  </span>
+<span id="L906"><a href="#L906">  906</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L907"><a href="#L907">  907</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L908"><a href="#L908">  908</a>  </span>
+<span id="L909"><a href="#L909">  909</a>          assert!(</span>
+<span id="L910"><a href="#L910">  910</a>              outcome.errors.is_empty(),</span>
+<span id="L911"><a href="#L911">  911</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L912"><a href="#L912">  912</a>              outcome.errors</span>
+<span id="L913"><a href="#L913">  913</a>          );</span>
+<span id="L914"><a href="#L914">  914</a>          assert_eq!(</span>
+<span id="L915"><a href="#L915">  915</a>              outcome.skills,</span>
+<span id="L916"><a href="#L916">  916</a>              vec![SkillMetadata {</span>
+<span id="L917"><a href="#L917">  917</a>                  name: &quot;linked-skill&quot;.to_string(),</span>
+<span id="L918"><a href="#L918">  918</a>                  description: &quot;from link&quot;.to_string(),</span>
+<span id="L919"><a href="#L919">  919</a>                  short_description: None,</span>
+<span id="L920"><a href="#L920">  920</a>                  interface: None,</span>
+<span id="L921"><a href="#L921">  921</a>                  path: normalized(&amp;shared_skill_path),</span>
+<span id="L922"><a href="#L922">  922</a>                  scope: SkillScope::User,</span>
+<span id="L923"><a href="#L923">  923</a>              }]</span>
+<span id="L924"><a href="#L924">  924</a>          );</span>
+<span id="L925"><a href="#L925">  925</a>      }</span>
+<span id="L926"><a href="#L926">  926</a>  </span>
+<span id="L927"><a href="#L927">  927</a>      #[tokio::test]</span>
+<span id="L928"><a href="#L928">  928</a>      #[cfg(unix)]</span>
+<span id="L929"><a href="#L929">  929</a>      async fn ignores_symlinked_skill_file_for_user_scope() {</span>
+<span id="L930"><a href="#L930">  930</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L931"><a href="#L931">  931</a>          let shared = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L932"><a href="#L932">  932</a>  </span>
+<span id="L933"><a href="#L933">  933</a>          let shared_skill_path =</span>
+<span id="L934"><a href="#L934">  934</a>              write_skill_at(shared.path(), &quot;demo&quot;, &quot;linked-file-skill&quot;, &quot;from link&quot;);</span>
+<span id="L935"><a href="#L935">  935</a>  </span>
+<span id="L936"><a href="#L936">  936</a>          let skill_dir = codex_home.path().join(&quot;skills/demo&quot;);</span>
+<span id="L937"><a href="#L937">  937</a>          fs::create_dir_all(&amp;skill_dir).unwrap();</span>
+<span id="L938"><a href="#L938">  938</a>          symlink_file(&amp;shared_skill_path, &amp;skill_dir.join(SKILLS_FILENAME));</span>
+<span id="L939"><a href="#L939">  939</a>  </span>
+<span id="L940"><a href="#L940">  940</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L941"><a href="#L941">  941</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L942"><a href="#L942">  942</a>  </span>
+<span id="L943"><a href="#L943">  943</a>          assert!(</span>
+<span id="L944"><a href="#L944">  944</a>              outcome.errors.is_empty(),</span>
+<span id="L945"><a href="#L945">  945</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L946"><a href="#L946">  946</a>              outcome.errors</span>
+<span id="L947"><a href="#L947">  947</a>          );</span>
+<span id="L948"><a href="#L948">  948</a>          assert_eq!(outcome.skills, Vec::new());</span>
+<span id="L949"><a href="#L949">  949</a>      }</span>
+<span id="L950"><a href="#L950">  950</a>  </span>
+<span id="L951"><a href="#L951">  951</a>      #[tokio::test]</span>
+<span id="L952"><a href="#L952">  952</a>      #[cfg(unix)]</span>
+<span id="L953"><a href="#L953">  953</a>      async fn does_not_loop_on_symlink_cycle_for_user_scope() {</span>
+<span id="L954"><a href="#L954">  954</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L955"><a href="#L955">  955</a>  </span>
+<span id="L956"><a href="#L956">  956</a>          // Create a cycle:</span>
+<span id="L957"><a href="#L957">  957</a>          //   $CODEX_HOME/skills/cycle/loop -&gt; $CODEX_HOME/skills/cycle</span>
+<span id="L958"><a href="#L958">  958</a>          let cycle_dir = codex_home.path().join(&quot;skills/cycle&quot;);</span>
+<span id="L959"><a href="#L959">  959</a>          fs::create_dir_all(&amp;cycle_dir).unwrap();</span>
+<span id="L960"><a href="#L960">  960</a>          symlink_dir(&amp;cycle_dir, &amp;cycle_dir.join(&quot;loop&quot;));</span>
+<span id="L961"><a href="#L961">  961</a>  </span>
+<span id="L962"><a href="#L962">  962</a>          let skill_path = write_skill_at(&amp;cycle_dir, &quot;demo&quot;, &quot;cycle-skill&quot;, &quot;still loads&quot;);</span>
+<span id="L963"><a href="#L963">  963</a>  </span>
+<span id="L964"><a href="#L964">  964</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L965"><a href="#L965">  965</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L966"><a href="#L966">  966</a>  </span>
+<span id="L967"><a href="#L967">  967</a>          assert!(</span>
+<span id="L968"><a href="#L968">  968</a>              outcome.errors.is_empty(),</span>
+<span id="L969"><a href="#L969">  969</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L970"><a href="#L970">  970</a>              outcome.errors</span>
+<span id="L971"><a href="#L971">  971</a>          );</span>
+<span id="L972"><a href="#L972">  972</a>          assert_eq!(</span>
+<span id="L973"><a href="#L973">  973</a>              outcome.skills,</span>
+<span id="L974"><a href="#L974">  974</a>              vec![SkillMetadata {</span>
+<span id="L975"><a href="#L975">  975</a>                  name: &quot;cycle-skill&quot;.to_string(),</span>
+<span id="L976"><a href="#L976">  976</a>                  description: &quot;still loads&quot;.to_string(),</span>
+<span id="L977"><a href="#L977">  977</a>                  short_description: None,</span>
+<span id="L978"><a href="#L978">  978</a>                  interface: None,</span>
+<span id="L979"><a href="#L979">  979</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L980"><a href="#L980">  980</a>                  scope: SkillScope::User,</span>
+<span id="L981"><a href="#L981">  981</a>              }]</span>
+<span id="L982"><a href="#L982">  982</a>          );</span>
+<span id="L983"><a href="#L983">  983</a>      }</span>
+<span id="L984"><a href="#L984">  984</a>  </span>
+<span id="L985"><a href="#L985">  985</a>      #[test]</span>
+<span id="L986"><a href="#L986">  986</a>      #[cfg(unix)]</span>
+<span id="L987"><a href="#L987">  987</a>      fn loads_skills_via_symlinked_subdir_for_admin_scope() {</span>
+<span id="L988"><a href="#L988">  988</a>          let admin_root = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L989"><a href="#L989">  989</a>          let shared = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L990"><a href="#L990">  990</a>  </span>
+<span id="L991"><a href="#L991">  991</a>          let shared_skill_path =</span>
+<span id="L992"><a href="#L992">  992</a>              write_skill_at(shared.path(), &quot;demo&quot;, &quot;admin-linked-skill&quot;, &quot;from link&quot;);</span>
+<span id="L993"><a href="#L993">  993</a>          fs::create_dir_all(admin_root.path()).unwrap();</span>
+<span id="L994"><a href="#L994">  994</a>          symlink_dir(shared.path(), &amp;admin_root.path().join(&quot;shared&quot;));</span>
+<span id="L995"><a href="#L995">  995</a>  </span>
+<span id="L996"><a href="#L996">  996</a>          let outcome = load_skills_from_roots([SkillRoot {</span>
+<span id="L997"><a href="#L997">  997</a>              path: admin_root.path().to_path_buf(),</span>
+<span id="L998"><a href="#L998">  998</a>              scope: SkillScope::Admin,</span>
+<span id="L999"><a href="#L999">  999</a>          }]);</span>
+<span id="L1000"><a href="#L1000"> 1000</a>  </span>
+<span id="L1001"><a href="#L1001"> 1001</a>          assert!(</span>
+<span id="L1002"><a href="#L1002"> 1002</a>              outcome.errors.is_empty(),</span>
+<span id="L1003"><a href="#L1003"> 1003</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1004"><a href="#L1004"> 1004</a>              outcome.errors</span>
+<span id="L1005"><a href="#L1005"> 1005</a>          );</span>
+<span id="L1006"><a href="#L1006"> 1006</a>          assert_eq!(</span>
+<span id="L1007"><a href="#L1007"> 1007</a>              outcome.skills,</span>
+<span id="L1008"><a href="#L1008"> 1008</a>              vec![SkillMetadata {</span>
+<span id="L1009"><a href="#L1009"> 1009</a>                  name: &quot;admin-linked-skill&quot;.to_string(),</span>
+<span id="L1010"><a href="#L1010"> 1010</a>                  description: &quot;from link&quot;.to_string(),</span>
+<span id="L1011"><a href="#L1011"> 1011</a>                  short_description: None,</span>
+<span id="L1012"><a href="#L1012"> 1012</a>                  interface: None,</span>
+<span id="L1013"><a href="#L1013"> 1013</a>                  path: normalized(&amp;shared_skill_path),</span>
+<span id="L1014"><a href="#L1014"> 1014</a>                  scope: SkillScope::Admin,</span>
+<span id="L1015"><a href="#L1015"> 1015</a>              }]</span>
+<span id="L1016"><a href="#L1016"> 1016</a>          );</span>
+<span id="L1017"><a href="#L1017"> 1017</a>      }</span>
+<span id="L1018"><a href="#L1018"> 1018</a>  </span>
+<span id="L1019"><a href="#L1019"> 1019</a>      #[tokio::test]</span>
+<span id="L1020"><a href="#L1020"> 1020</a>      #[cfg(unix)]</span>
+<span id="L1021"><a href="#L1021"> 1021</a>      async fn loads_skills_via_symlinked_subdir_for_repo_scope() {</span>
+<span id="L1022"><a href="#L1022"> 1022</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1023"><a href="#L1023"> 1023</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1024"><a href="#L1024"> 1024</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1025"><a href="#L1025"> 1025</a>          let shared = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1026"><a href="#L1026"> 1026</a>  </span>
+<span id="L1027"><a href="#L1027"> 1027</a>          let linked_skill_path =</span>
+<span id="L1028"><a href="#L1028"> 1028</a>              write_skill_at(shared.path(), &quot;demo&quot;, &quot;repo-linked-skill&quot;, &quot;from link&quot;);</span>
+<span id="L1029"><a href="#L1029"> 1029</a>          let repo_skills_root = repo_dir</span>
+<span id="L1030"><a href="#L1030"> 1030</a>              .path()</span>
+<span id="L1031"><a href="#L1031"> 1031</a>              .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1032"><a href="#L1032"> 1032</a>              .join(SKILLS_DIR_NAME);</span>
+<span id="L1033"><a href="#L1033"> 1033</a>          fs::create_dir_all(&amp;repo_skills_root).unwrap();</span>
+<span id="L1034"><a href="#L1034"> 1034</a>          symlink_dir(shared.path(), &amp;repo_skills_root.join(&quot;shared&quot;));</span>
+<span id="L1035"><a href="#L1035"> 1035</a>  </span>
+<span id="L1036"><a href="#L1036"> 1036</a>          let cfg = make_config_for_cwd(&amp;codex_home, repo_dir.path().to_path_buf()).await;</span>
+<span id="L1037"><a href="#L1037"> 1037</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1038"><a href="#L1038"> 1038</a>  </span>
+<span id="L1039"><a href="#L1039"> 1039</a>          assert!(</span>
+<span id="L1040"><a href="#L1040"> 1040</a>              outcome.errors.is_empty(),</span>
+<span id="L1041"><a href="#L1041"> 1041</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1042"><a href="#L1042"> 1042</a>              outcome.errors</span>
+<span id="L1043"><a href="#L1043"> 1043</a>          );</span>
+<span id="L1044"><a href="#L1044"> 1044</a>          assert_eq!(</span>
+<span id="L1045"><a href="#L1045"> 1045</a>              outcome.skills,</span>
+<span id="L1046"><a href="#L1046"> 1046</a>              vec![SkillMetadata {</span>
+<span id="L1047"><a href="#L1047"> 1047</a>                  name: &quot;repo-linked-skill&quot;.to_string(),</span>
+<span id="L1048"><a href="#L1048"> 1048</a>                  description: &quot;from link&quot;.to_string(),</span>
+<span id="L1049"><a href="#L1049"> 1049</a>                  short_description: None,</span>
+<span id="L1050"><a href="#L1050"> 1050</a>                  interface: None,</span>
+<span id="L1051"><a href="#L1051"> 1051</a>                  path: normalized(&amp;linked_skill_path),</span>
+<span id="L1052"><a href="#L1052"> 1052</a>                  scope: SkillScope::Repo,</span>
+<span id="L1053"><a href="#L1053"> 1053</a>              }]</span>
+<span id="L1054"><a href="#L1054"> 1054</a>          );</span>
+<span id="L1055"><a href="#L1055"> 1055</a>      }</span>
+<span id="L1056"><a href="#L1056"> 1056</a>  </span>
+<span id="L1057"><a href="#L1057"> 1057</a>      #[tokio::test]</span>
+<span id="L1058"><a href="#L1058"> 1058</a>      #[cfg(unix)]</span>
+<span id="L1059"><a href="#L1059"> 1059</a>      async fn system_scope_ignores_symlinked_subdir() {</span>
+<span id="L1060"><a href="#L1060"> 1060</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1061"><a href="#L1061"> 1061</a>          let shared = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1062"><a href="#L1062"> 1062</a>  </span>
+<span id="L1063"><a href="#L1063"> 1063</a>          write_skill_at(shared.path(), &quot;demo&quot;, &quot;system-linked-skill&quot;, &quot;from link&quot;);</span>
+<span id="L1064"><a href="#L1064"> 1064</a>  </span>
+<span id="L1065"><a href="#L1065"> 1065</a>          let system_root = codex_home.path().join(&quot;skills/.system&quot;);</span>
+<span id="L1066"><a href="#L1066"> 1066</a>          fs::create_dir_all(&amp;system_root).unwrap();</span>
+<span id="L1067"><a href="#L1067"> 1067</a>          symlink_dir(shared.path(), &amp;system_root.join(&quot;shared&quot;));</span>
+<span id="L1068"><a href="#L1068"> 1068</a>  </span>
+<span id="L1069"><a href="#L1069"> 1069</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1070"><a href="#L1070"> 1070</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1071"><a href="#L1071"> 1071</a>  </span>
+<span id="L1072"><a href="#L1072"> 1072</a>          assert!(</span>
+<span id="L1073"><a href="#L1073"> 1073</a>              outcome.errors.is_empty(),</span>
+<span id="L1074"><a href="#L1074"> 1074</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1075"><a href="#L1075"> 1075</a>              outcome.errors</span>
+<span id="L1076"><a href="#L1076"> 1076</a>          );</span>
+<span id="L1077"><a href="#L1077"> 1077</a>          assert_eq!(outcome.skills.len(), 0);</span>
+<span id="L1078"><a href="#L1078"> 1078</a>      }</span>
+<span id="L1079"><a href="#L1079"> 1079</a>  </span>
+<span id="L1080"><a href="#L1080"> 1080</a>      #[tokio::test]</span>
+<span id="L1081"><a href="#L1081"> 1081</a>      async fn respects_max_scan_depth_for_user_scope() {</span>
+<span id="L1082"><a href="#L1082"> 1082</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1083"><a href="#L1083"> 1083</a>  </span>
+<span id="L1084"><a href="#L1084"> 1084</a>          let within_depth_path = write_skill(</span>
+<span id="L1085"><a href="#L1085"> 1085</a>              &amp;codex_home,</span>
+<span id="L1086"><a href="#L1086"> 1086</a>              &quot;d0/d1/d2/d3/d4/d5&quot;,</span>
+<span id="L1087"><a href="#L1087"> 1087</a>              &quot;within-depth-skill&quot;,</span>
+<span id="L1088"><a href="#L1088"> 1088</a>              &quot;loads&quot;,</span>
+<span id="L1089"><a href="#L1089"> 1089</a>          );</span>
+<span id="L1090"><a href="#L1090"> 1090</a>          let _too_deep_path = write_skill(</span>
+<span id="L1091"><a href="#L1091"> 1091</a>              &amp;codex_home,</span>
+<span id="L1092"><a href="#L1092"> 1092</a>              &quot;d0/d1/d2/d3/d4/d5/d6&quot;,</span>
+<span id="L1093"><a href="#L1093"> 1093</a>              &quot;too-deep-skill&quot;,</span>
+<span id="L1094"><a href="#L1094"> 1094</a>              &quot;should not load&quot;,</span>
+<span id="L1095"><a href="#L1095"> 1095</a>          );</span>
+<span id="L1096"><a href="#L1096"> 1096</a>  </span>
+<span id="L1097"><a href="#L1097"> 1097</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1098"><a href="#L1098"> 1098</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1099"><a href="#L1099"> 1099</a>  </span>
+<span id="L1100"><a href="#L1100"> 1100</a>          assert!(</span>
+<span id="L1101"><a href="#L1101"> 1101</a>              outcome.errors.is_empty(),</span>
+<span id="L1102"><a href="#L1102"> 1102</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1103"><a href="#L1103"> 1103</a>              outcome.errors</span>
+<span id="L1104"><a href="#L1104"> 1104</a>          );</span>
+<span id="L1105"><a href="#L1105"> 1105</a>          assert_eq!(</span>
+<span id="L1106"><a href="#L1106"> 1106</a>              outcome.skills,</span>
+<span id="L1107"><a href="#L1107"> 1107</a>              vec![SkillMetadata {</span>
+<span id="L1108"><a href="#L1108"> 1108</a>                  name: &quot;within-depth-skill&quot;.to_string(),</span>
+<span id="L1109"><a href="#L1109"> 1109</a>                  description: &quot;loads&quot;.to_string(),</span>
+<span id="L1110"><a href="#L1110"> 1110</a>                  short_description: None,</span>
+<span id="L1111"><a href="#L1111"> 1111</a>                  interface: None,</span>
+<span id="L1112"><a href="#L1112"> 1112</a>                  path: normalized(&amp;within_depth_path),</span>
+<span id="L1113"><a href="#L1113"> 1113</a>                  scope: SkillScope::User,</span>
+<span id="L1114"><a href="#L1114"> 1114</a>              }]</span>
+<span id="L1115"><a href="#L1115"> 1115</a>          );</span>
+<span id="L1116"><a href="#L1116"> 1116</a>      }</span>
+<span id="L1117"><a href="#L1117"> 1117</a>  </span>
+<span id="L1118"><a href="#L1118"> 1118</a>      #[tokio::test]</span>
+<span id="L1119"><a href="#L1119"> 1119</a>      async fn loads_valid_skill() {</span>
+<span id="L1120"><a href="#L1120"> 1120</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1121"><a href="#L1121"> 1121</a>          let skill_path = write_skill(&amp;codex_home, &quot;demo&quot;, &quot;demo-skill&quot;, &quot;does things\ncarefully&quot;);</span>
+<span id="L1122"><a href="#L1122"> 1122</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1123"><a href="#L1123"> 1123</a>  </span>
+<span id="L1124"><a href="#L1124"> 1124</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1125"><a href="#L1125"> 1125</a>          assert!(</span>
+<span id="L1126"><a href="#L1126"> 1126</a>              outcome.errors.is_empty(),</span>
+<span id="L1127"><a href="#L1127"> 1127</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1128"><a href="#L1128"> 1128</a>              outcome.errors</span>
+<span id="L1129"><a href="#L1129"> 1129</a>          );</span>
+<span id="L1130"><a href="#L1130"> 1130</a>          assert_eq!(</span>
+<span id="L1131"><a href="#L1131"> 1131</a>              outcome.skills,</span>
+<span id="L1132"><a href="#L1132"> 1132</a>              vec![SkillMetadata {</span>
+<span id="L1133"><a href="#L1133"> 1133</a>                  name: &quot;demo-skill&quot;.to_string(),</span>
+<span id="L1134"><a href="#L1134"> 1134</a>                  description: &quot;does things carefully&quot;.to_string(),</span>
+<span id="L1135"><a href="#L1135"> 1135</a>                  short_description: None,</span>
+<span id="L1136"><a href="#L1136"> 1136</a>                  interface: None,</span>
+<span id="L1137"><a href="#L1137"> 1137</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L1138"><a href="#L1138"> 1138</a>                  scope: SkillScope::User,</span>
+<span id="L1139"><a href="#L1139"> 1139</a>              }]</span>
+<span id="L1140"><a href="#L1140"> 1140</a>          );</span>
+<span id="L1141"><a href="#L1141"> 1141</a>      }</span>
+<span id="L1142"><a href="#L1142"> 1142</a>  </span>
+<span id="L1143"><a href="#L1143"> 1143</a>      #[tokio::test]</span>
+<span id="L1144"><a href="#L1144"> 1144</a>      async fn loads_short_description_from_metadata() {</span>
+<span id="L1145"><a href="#L1145"> 1145</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1146"><a href="#L1146"> 1146</a>          let skill_dir = codex_home.path().join(&quot;skills/demo&quot;);</span>
+<span id="L1147"><a href="#L1147"> 1147</a>          fs::create_dir_all(&amp;skill_dir).unwrap();</span>
+<span id="L1148"><a href="#L1148"> 1148</a>          let contents = &quot;---\nname: demo-skill\ndescription: long description\nmetadata:\n  short-description: short summary\n---\n\n# Body\n&quot;;</span>
+<span id="L1149"><a href="#L1149"> 1149</a>          let skill_path = skill_dir.join(SKILLS_FILENAME);</span>
+<span id="L1150"><a href="#L1150"> 1150</a>          fs::write(&amp;skill_path, contents).unwrap();</span>
+<span id="L1151"><a href="#L1151"> 1151</a>  </span>
+<span id="L1152"><a href="#L1152"> 1152</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1153"><a href="#L1153"> 1153</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1154"><a href="#L1154"> 1154</a>          assert!(</span>
+<span id="L1155"><a href="#L1155"> 1155</a>              outcome.errors.is_empty(),</span>
+<span id="L1156"><a href="#L1156"> 1156</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1157"><a href="#L1157"> 1157</a>              outcome.errors</span>
+<span id="L1158"><a href="#L1158"> 1158</a>          );</span>
+<span id="L1159"><a href="#L1159"> 1159</a>          assert_eq!(</span>
+<span id="L1160"><a href="#L1160"> 1160</a>              outcome.skills,</span>
+<span id="L1161"><a href="#L1161"> 1161</a>              vec![SkillMetadata {</span>
+<span id="L1162"><a href="#L1162"> 1162</a>                  name: &quot;demo-skill&quot;.to_string(),</span>
+<span id="L1163"><a href="#L1163"> 1163</a>                  description: &quot;long description&quot;.to_string(),</span>
+<span id="L1164"><a href="#L1164"> 1164</a>                  short_description: Some(&quot;short summary&quot;.to_string()),</span>
+<span id="L1165"><a href="#L1165"> 1165</a>                  interface: None,</span>
+<span id="L1166"><a href="#L1166"> 1166</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L1167"><a href="#L1167"> 1167</a>                  scope: SkillScope::User,</span>
+<span id="L1168"><a href="#L1168"> 1168</a>              }]</span>
+<span id="L1169"><a href="#L1169"> 1169</a>          );</span>
+<span id="L1170"><a href="#L1170"> 1170</a>      }</span>
+<span id="L1171"><a href="#L1171"> 1171</a>  </span>
+<span id="L1172"><a href="#L1172"> 1172</a>      #[tokio::test]</span>
+<span id="L1173"><a href="#L1173"> 1173</a>      async fn enforces_short_description_length_limits() {</span>
+<span id="L1174"><a href="#L1174"> 1174</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1175"><a href="#L1175"> 1175</a>          let skill_dir = codex_home.path().join(&quot;skills/demo&quot;);</span>
+<span id="L1176"><a href="#L1176"> 1176</a>          fs::create_dir_all(&amp;skill_dir).unwrap();</span>
+<span id="L1177"><a href="#L1177"> 1177</a>          let too_long = &quot;x&quot;.repeat(MAX_SHORT_DESCRIPTION_LEN + 1);</span>
+<span id="L1178"><a href="#L1178"> 1178</a>          let contents = format!(</span>
+<span id="L1179"><a href="#L1179"> 1179</a>              &quot;---\nname: demo-skill\ndescription: long description\nmetadata:\n  short-description: {too_long}\n---\n\n# Body\n&quot;</span>
+<span id="L1180"><a href="#L1180"> 1180</a>          );</span>
+<span id="L1181"><a href="#L1181"> 1181</a>          fs::write(skill_dir.join(SKILLS_FILENAME), contents).unwrap();</span>
+<span id="L1182"><a href="#L1182"> 1182</a>  </span>
+<span id="L1183"><a href="#L1183"> 1183</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1184"><a href="#L1184"> 1184</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1185"><a href="#L1185"> 1185</a>          assert_eq!(outcome.skills.len(), 0);</span>
+<span id="L1186"><a href="#L1186"> 1186</a>          assert_eq!(outcome.errors.len(), 1);</span>
+<span id="L1187"><a href="#L1187"> 1187</a>          assert!(</span>
+<span id="L1188"><a href="#L1188"> 1188</a>              outcome.errors[0]</span>
+<span id="L1189"><a href="#L1189"> 1189</a>                  .message</span>
+<span id="L1190"><a href="#L1190"> 1190</a>                  .contains(&quot;invalid metadata.short-description&quot;),</span>
+<span id="L1191"><a href="#L1191"> 1191</a>              &quot;expected length error, got: {:?}&quot;,</span>
+<span id="L1192"><a href="#L1192"> 1192</a>              outcome.errors</span>
+<span id="L1193"><a href="#L1193"> 1193</a>          );</span>
+<span id="L1194"><a href="#L1194"> 1194</a>      }</span>
+<span id="L1195"><a href="#L1195"> 1195</a>  </span>
+<span id="L1196"><a href="#L1196"> 1196</a>      #[tokio::test]</span>
+<span id="L1197"><a href="#L1197"> 1197</a>      async fn skips_hidden_and_invalid() {</span>
+<span id="L1198"><a href="#L1198"> 1198</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1199"><a href="#L1199"> 1199</a>          let hidden_dir = codex_home.path().join(&quot;skills/.hidden&quot;);</span>
+<span id="L1200"><a href="#L1200"> 1200</a>          fs::create_dir_all(&amp;hidden_dir).unwrap();</span>
+<span id="L1201"><a href="#L1201"> 1201</a>          fs::write(</span>
+<span id="L1202"><a href="#L1202"> 1202</a>              hidden_dir.join(SKILLS_FILENAME),</span>
+<span id="L1203"><a href="#L1203"> 1203</a>              &quot;---\nname: hidden\ndescription: hidden\n---\n&quot;,</span>
+<span id="L1204"><a href="#L1204"> 1204</a>          )</span>
+<span id="L1205"><a href="#L1205"> 1205</a>          .unwrap();</span>
+<span id="L1206"><a href="#L1206"> 1206</a>  </span>
+<span id="L1207"><a href="#L1207"> 1207</a>          // Invalid because missing closing frontmatter.</span>
+<span id="L1208"><a href="#L1208"> 1208</a>          let invalid_dir = codex_home.path().join(&quot;skills/invalid&quot;);</span>
+<span id="L1209"><a href="#L1209"> 1209</a>          fs::create_dir_all(&amp;invalid_dir).unwrap();</span>
+<span id="L1210"><a href="#L1210"> 1210</a>          fs::write(invalid_dir.join(SKILLS_FILENAME), &quot;---\nname: bad&quot;).unwrap();</span>
+<span id="L1211"><a href="#L1211"> 1211</a>  </span>
+<span id="L1212"><a href="#L1212"> 1212</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1213"><a href="#L1213"> 1213</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1214"><a href="#L1214"> 1214</a>          assert_eq!(outcome.skills.len(), 0);</span>
+<span id="L1215"><a href="#L1215"> 1215</a>          assert_eq!(outcome.errors.len(), 1);</span>
+<span id="L1216"><a href="#L1216"> 1216</a>          assert!(</span>
+<span id="L1217"><a href="#L1217"> 1217</a>              outcome.errors[0]</span>
+<span id="L1218"><a href="#L1218"> 1218</a>                  .message</span>
+<span id="L1219"><a href="#L1219"> 1219</a>                  .contains(&quot;missing YAML frontmatter&quot;),</span>
+<span id="L1220"><a href="#L1220"> 1220</a>              &quot;expected frontmatter error&quot;</span>
+<span id="L1221"><a href="#L1221"> 1221</a>          );</span>
+<span id="L1222"><a href="#L1222"> 1222</a>      }</span>
+<span id="L1223"><a href="#L1223"> 1223</a>  </span>
+<span id="L1224"><a href="#L1224"> 1224</a>      #[tokio::test]</span>
+<span id="L1225"><a href="#L1225"> 1225</a>      async fn enforces_length_limits() {</span>
+<span id="L1226"><a href="#L1226"> 1226</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1227"><a href="#L1227"> 1227</a>          let max_desc = &quot;\u{1F4A1}&quot;.repeat(MAX_DESCRIPTION_LEN);</span>
+<span id="L1228"><a href="#L1228"> 1228</a>          write_skill(&amp;codex_home, &quot;max-len&quot;, &quot;max-len&quot;, &amp;max_desc);</span>
+<span id="L1229"><a href="#L1229"> 1229</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1230"><a href="#L1230"> 1230</a>  </span>
+<span id="L1231"><a href="#L1231"> 1231</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1232"><a href="#L1232"> 1232</a>          assert!(</span>
+<span id="L1233"><a href="#L1233"> 1233</a>              outcome.errors.is_empty(),</span>
+<span id="L1234"><a href="#L1234"> 1234</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1235"><a href="#L1235"> 1235</a>              outcome.errors</span>
+<span id="L1236"><a href="#L1236"> 1236</a>          );</span>
+<span id="L1237"><a href="#L1237"> 1237</a>          assert_eq!(outcome.skills.len(), 1);</span>
+<span id="L1238"><a href="#L1238"> 1238</a>  </span>
+<span id="L1239"><a href="#L1239"> 1239</a>          let too_long_desc = &quot;\u{1F4A1}&quot;.repeat(MAX_DESCRIPTION_LEN + 1);</span>
+<span id="L1240"><a href="#L1240"> 1240</a>          write_skill(&amp;codex_home, &quot;too-long&quot;, &quot;too-long&quot;, &amp;too_long_desc);</span>
+<span id="L1241"><a href="#L1241"> 1241</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1242"><a href="#L1242"> 1242</a>          assert_eq!(outcome.skills.len(), 1);</span>
+<span id="L1243"><a href="#L1243"> 1243</a>          assert_eq!(outcome.errors.len(), 1);</span>
+<span id="L1244"><a href="#L1244"> 1244</a>          assert!(</span>
+<span id="L1245"><a href="#L1245"> 1245</a>              outcome.errors[0].message.contains(&quot;invalid description&quot;),</span>
+<span id="L1246"><a href="#L1246"> 1246</a>              &quot;expected length error&quot;</span>
+<span id="L1247"><a href="#L1247"> 1247</a>          );</span>
+<span id="L1248"><a href="#L1248"> 1248</a>      }</span>
+<span id="L1249"><a href="#L1249"> 1249</a>  </span>
+<span id="L1250"><a href="#L1250"> 1250</a>      #[tokio::test]</span>
+<span id="L1251"><a href="#L1251"> 1251</a>      async fn loads_skills_from_repo_root() {</span>
+<span id="L1252"><a href="#L1252"> 1252</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1253"><a href="#L1253"> 1253</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1254"><a href="#L1254"> 1254</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1255"><a href="#L1255"> 1255</a>  </span>
+<span id="L1256"><a href="#L1256"> 1256</a>          let skills_root = repo_dir</span>
+<span id="L1257"><a href="#L1257"> 1257</a>              .path()</span>
+<span id="L1258"><a href="#L1258"> 1258</a>              .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1259"><a href="#L1259"> 1259</a>              .join(SKILLS_DIR_NAME);</span>
+<span id="L1260"><a href="#L1260"> 1260</a>          let skill_path = write_skill_at(&amp;skills_root, &quot;repo&quot;, &quot;repo-skill&quot;, &quot;from repo&quot;);</span>
+<span id="L1261"><a href="#L1261"> 1261</a>          let cfg = make_config_for_cwd(&amp;codex_home, repo_dir.path().to_path_buf()).await;</span>
+<span id="L1262"><a href="#L1262"> 1262</a>  </span>
+<span id="L1263"><a href="#L1263"> 1263</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1264"><a href="#L1264"> 1264</a>          assert!(</span>
+<span id="L1265"><a href="#L1265"> 1265</a>              outcome.errors.is_empty(),</span>
+<span id="L1266"><a href="#L1266"> 1266</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1267"><a href="#L1267"> 1267</a>              outcome.errors</span>
+<span id="L1268"><a href="#L1268"> 1268</a>          );</span>
+<span id="L1269"><a href="#L1269"> 1269</a>          assert_eq!(</span>
+<span id="L1270"><a href="#L1270"> 1270</a>              outcome.skills,</span>
+<span id="L1271"><a href="#L1271"> 1271</a>              vec![SkillMetadata {</span>
+<span id="L1272"><a href="#L1272"> 1272</a>                  name: &quot;repo-skill&quot;.to_string(),</span>
+<span id="L1273"><a href="#L1273"> 1273</a>                  description: &quot;from repo&quot;.to_string(),</span>
+<span id="L1274"><a href="#L1274"> 1274</a>                  short_description: None,</span>
+<span id="L1275"><a href="#L1275"> 1275</a>                  interface: None,</span>
+<span id="L1276"><a href="#L1276"> 1276</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L1277"><a href="#L1277"> 1277</a>                  scope: SkillScope::Repo,</span>
+<span id="L1278"><a href="#L1278"> 1278</a>              }]</span>
+<span id="L1279"><a href="#L1279"> 1279</a>          );</span>
+<span id="L1280"><a href="#L1280"> 1280</a>      }</span>
+<span id="L1281"><a href="#L1281"> 1281</a>  </span>
+<span id="L1282"><a href="#L1282"> 1282</a>      #[tokio::test]</span>
+<span id="L1283"><a href="#L1283"> 1283</a>      async fn loads_skills_from_all_codex_dirs_under_project_root() {</span>
+<span id="L1284"><a href="#L1284"> 1284</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1285"><a href="#L1285"> 1285</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1286"><a href="#L1286"> 1286</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1287"><a href="#L1287"> 1287</a>  </span>
+<span id="L1288"><a href="#L1288"> 1288</a>          let nested_dir = repo_dir.path().join(&quot;nested/inner&quot;);</span>
+<span id="L1289"><a href="#L1289"> 1289</a>          fs::create_dir_all(&amp;nested_dir).unwrap();</span>
+<span id="L1290"><a href="#L1290"> 1290</a>  </span>
+<span id="L1291"><a href="#L1291"> 1291</a>          let root_skill_path = write_skill_at(</span>
+<span id="L1292"><a href="#L1292"> 1292</a>              &amp;repo_dir</span>
+<span id="L1293"><a href="#L1293"> 1293</a>                  .path()</span>
+<span id="L1294"><a href="#L1294"> 1294</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1295"><a href="#L1295"> 1295</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1296"><a href="#L1296"> 1296</a>              &quot;root&quot;,</span>
+<span id="L1297"><a href="#L1297"> 1297</a>              &quot;root-skill&quot;,</span>
+<span id="L1298"><a href="#L1298"> 1298</a>              &quot;from root&quot;,</span>
+<span id="L1299"><a href="#L1299"> 1299</a>          );</span>
+<span id="L1300"><a href="#L1300"> 1300</a>          let nested_skill_path = write_skill_at(</span>
+<span id="L1301"><a href="#L1301"> 1301</a>              &amp;repo_dir</span>
+<span id="L1302"><a href="#L1302"> 1302</a>                  .path()</span>
+<span id="L1303"><a href="#L1303"> 1303</a>                  .join(&quot;nested&quot;)</span>
+<span id="L1304"><a href="#L1304"> 1304</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1305"><a href="#L1305"> 1305</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1306"><a href="#L1306"> 1306</a>              &quot;nested&quot;,</span>
+<span id="L1307"><a href="#L1307"> 1307</a>              &quot;nested-skill&quot;,</span>
+<span id="L1308"><a href="#L1308"> 1308</a>              &quot;from nested&quot;,</span>
+<span id="L1309"><a href="#L1309"> 1309</a>          );</span>
+<span id="L1310"><a href="#L1310"> 1310</a>  </span>
+<span id="L1311"><a href="#L1311"> 1311</a>          let cfg = make_config_for_cwd(&amp;codex_home, nested_dir).await;</span>
+<span id="L1312"><a href="#L1312"> 1312</a>  </span>
+<span id="L1313"><a href="#L1313"> 1313</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1314"><a href="#L1314"> 1314</a>          assert!(</span>
+<span id="L1315"><a href="#L1315"> 1315</a>              outcome.errors.is_empty(),</span>
+<span id="L1316"><a href="#L1316"> 1316</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1317"><a href="#L1317"> 1317</a>              outcome.errors</span>
+<span id="L1318"><a href="#L1318"> 1318</a>          );</span>
+<span id="L1319"><a href="#L1319"> 1319</a>          assert_eq!(</span>
+<span id="L1320"><a href="#L1320"> 1320</a>              outcome.skills,</span>
+<span id="L1321"><a href="#L1321"> 1321</a>              vec![</span>
+<span id="L1322"><a href="#L1322"> 1322</a>                  SkillMetadata {</span>
+<span id="L1323"><a href="#L1323"> 1323</a>                      name: &quot;nested-skill&quot;.to_string(),</span>
+<span id="L1324"><a href="#L1324"> 1324</a>                      description: &quot;from nested&quot;.to_string(),</span>
+<span id="L1325"><a href="#L1325"> 1325</a>                      short_description: None,</span>
+<span id="L1326"><a href="#L1326"> 1326</a>                      interface: None,</span>
+<span id="L1327"><a href="#L1327"> 1327</a>                      path: normalized(&amp;nested_skill_path),</span>
+<span id="L1328"><a href="#L1328"> 1328</a>                      scope: SkillScope::Repo,</span>
+<span id="L1329"><a href="#L1329"> 1329</a>                  },</span>
+<span id="L1330"><a href="#L1330"> 1330</a>                  SkillMetadata {</span>
+<span id="L1331"><a href="#L1331"> 1331</a>                      name: &quot;root-skill&quot;.to_string(),</span>
+<span id="L1332"><a href="#L1332"> 1332</a>                      description: &quot;from root&quot;.to_string(),</span>
+<span id="L1333"><a href="#L1333"> 1333</a>                      short_description: None,</span>
+<span id="L1334"><a href="#L1334"> 1334</a>                      interface: None,</span>
+<span id="L1335"><a href="#L1335"> 1335</a>                      path: normalized(&amp;root_skill_path),</span>
+<span id="L1336"><a href="#L1336"> 1336</a>                      scope: SkillScope::Repo,</span>
+<span id="L1337"><a href="#L1337"> 1337</a>                  },</span>
+<span id="L1338"><a href="#L1338"> 1338</a>              ]</span>
+<span id="L1339"><a href="#L1339"> 1339</a>          );</span>
+<span id="L1340"><a href="#L1340"> 1340</a>      }</span>
+<span id="L1341"><a href="#L1341"> 1341</a>  </span>
+<span id="L1342"><a href="#L1342"> 1342</a>      #[tokio::test]</span>
+<span id="L1343"><a href="#L1343"> 1343</a>      async fn loads_skills_from_codex_dir_when_not_git_repo() {</span>
+<span id="L1344"><a href="#L1344"> 1344</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1345"><a href="#L1345"> 1345</a>          let work_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1346"><a href="#L1346"> 1346</a>  </span>
+<span id="L1347"><a href="#L1347"> 1347</a>          let skill_path = write_skill_at(</span>
+<span id="L1348"><a href="#L1348"> 1348</a>              &amp;work_dir</span>
+<span id="L1349"><a href="#L1349"> 1349</a>                  .path()</span>
+<span id="L1350"><a href="#L1350"> 1350</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1351"><a href="#L1351"> 1351</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1352"><a href="#L1352"> 1352</a>              &quot;local&quot;,</span>
+<span id="L1353"><a href="#L1353"> 1353</a>              &quot;local-skill&quot;,</span>
+<span id="L1354"><a href="#L1354"> 1354</a>              &quot;from cwd&quot;,</span>
+<span id="L1355"><a href="#L1355"> 1355</a>          );</span>
+<span id="L1356"><a href="#L1356"> 1356</a>  </span>
+<span id="L1357"><a href="#L1357"> 1357</a>          let cfg = make_config_for_cwd(&amp;codex_home, work_dir.path().to_path_buf()).await;</span>
+<span id="L1358"><a href="#L1358"> 1358</a>  </span>
+<span id="L1359"><a href="#L1359"> 1359</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1360"><a href="#L1360"> 1360</a>          assert!(</span>
+<span id="L1361"><a href="#L1361"> 1361</a>              outcome.errors.is_empty(),</span>
+<span id="L1362"><a href="#L1362"> 1362</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1363"><a href="#L1363"> 1363</a>              outcome.errors</span>
+<span id="L1364"><a href="#L1364"> 1364</a>          );</span>
+<span id="L1365"><a href="#L1365"> 1365</a>          assert_eq!(</span>
+<span id="L1366"><a href="#L1366"> 1366</a>              outcome.skills,</span>
+<span id="L1367"><a href="#L1367"> 1367</a>              vec![SkillMetadata {</span>
+<span id="L1368"><a href="#L1368"> 1368</a>                  name: &quot;local-skill&quot;.to_string(),</span>
+<span id="L1369"><a href="#L1369"> 1369</a>                  description: &quot;from cwd&quot;.to_string(),</span>
+<span id="L1370"><a href="#L1370"> 1370</a>                  short_description: None,</span>
+<span id="L1371"><a href="#L1371"> 1371</a>                  interface: None,</span>
+<span id="L1372"><a href="#L1372"> 1372</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L1373"><a href="#L1373"> 1373</a>                  scope: SkillScope::Repo,</span>
+<span id="L1374"><a href="#L1374"> 1374</a>              }]</span>
+<span id="L1375"><a href="#L1375"> 1375</a>          );</span>
+<span id="L1376"><a href="#L1376"> 1376</a>      }</span>
+<span id="L1377"><a href="#L1377"> 1377</a>  </span>
+<span id="L1378"><a href="#L1378"> 1378</a>      #[tokio::test]</span>
+<span id="L1379"><a href="#L1379"> 1379</a>      async fn deduplicates_by_name_preferring_repo_over_user() {</span>
+<span id="L1380"><a href="#L1380"> 1380</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1381"><a href="#L1381"> 1381</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1382"><a href="#L1382"> 1382</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1383"><a href="#L1383"> 1383</a>  </span>
+<span id="L1384"><a href="#L1384"> 1384</a>          let _user_skill_path = write_skill(&amp;codex_home, &quot;user&quot;, &quot;dupe-skill&quot;, &quot;from user&quot;);</span>
+<span id="L1385"><a href="#L1385"> 1385</a>          let repo_skill_path = write_skill_at(</span>
+<span id="L1386"><a href="#L1386"> 1386</a>              &amp;repo_dir</span>
+<span id="L1387"><a href="#L1387"> 1387</a>                  .path()</span>
+<span id="L1388"><a href="#L1388"> 1388</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1389"><a href="#L1389"> 1389</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1390"><a href="#L1390"> 1390</a>              &quot;repo&quot;,</span>
+<span id="L1391"><a href="#L1391"> 1391</a>              &quot;dupe-skill&quot;,</span>
+<span id="L1392"><a href="#L1392"> 1392</a>              &quot;from repo&quot;,</span>
+<span id="L1393"><a href="#L1393"> 1393</a>          );</span>
+<span id="L1394"><a href="#L1394"> 1394</a>  </span>
+<span id="L1395"><a href="#L1395"> 1395</a>          let cfg = make_config_for_cwd(&amp;codex_home, repo_dir.path().to_path_buf()).await;</span>
+<span id="L1396"><a href="#L1396"> 1396</a>  </span>
+<span id="L1397"><a href="#L1397"> 1397</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1398"><a href="#L1398"> 1398</a>          assert!(</span>
+<span id="L1399"><a href="#L1399"> 1399</a>              outcome.errors.is_empty(),</span>
+<span id="L1400"><a href="#L1400"> 1400</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1401"><a href="#L1401"> 1401</a>              outcome.errors</span>
+<span id="L1402"><a href="#L1402"> 1402</a>          );</span>
+<span id="L1403"><a href="#L1403"> 1403</a>          assert_eq!(</span>
+<span id="L1404"><a href="#L1404"> 1404</a>              outcome.skills,</span>
+<span id="L1405"><a href="#L1405"> 1405</a>              vec![SkillMetadata {</span>
+<span id="L1406"><a href="#L1406"> 1406</a>                  name: &quot;dupe-skill&quot;.to_string(),</span>
+<span id="L1407"><a href="#L1407"> 1407</a>                  description: &quot;from repo&quot;.to_string(),</span>
+<span id="L1408"><a href="#L1408"> 1408</a>                  short_description: None,</span>
+<span id="L1409"><a href="#L1409"> 1409</a>                  interface: None,</span>
+<span id="L1410"><a href="#L1410"> 1410</a>                  path: normalized(&amp;repo_skill_path),</span>
+<span id="L1411"><a href="#L1411"> 1411</a>                  scope: SkillScope::Repo,</span>
+<span id="L1412"><a href="#L1412"> 1412</a>              }]</span>
+<span id="L1413"><a href="#L1413"> 1413</a>          );</span>
+<span id="L1414"><a href="#L1414"> 1414</a>      }</span>
+<span id="L1415"><a href="#L1415"> 1415</a>  </span>
+<span id="L1416"><a href="#L1416"> 1416</a>      #[tokio::test]</span>
+<span id="L1417"><a href="#L1417"> 1417</a>      async fn loads_system_skills_when_present() {</span>
+<span id="L1418"><a href="#L1418"> 1418</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1419"><a href="#L1419"> 1419</a>  </span>
+<span id="L1420"><a href="#L1420"> 1420</a>          let _system_skill_path =</span>
+<span id="L1421"><a href="#L1421"> 1421</a>              write_system_skill(&amp;codex_home, &quot;system&quot;, &quot;dupe-skill&quot;, &quot;from system&quot;);</span>
+<span id="L1422"><a href="#L1422"> 1422</a>          let user_skill_path = write_skill(&amp;codex_home, &quot;user&quot;, &quot;dupe-skill&quot;, &quot;from user&quot;);</span>
+<span id="L1423"><a href="#L1423"> 1423</a>  </span>
+<span id="L1424"><a href="#L1424"> 1424</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1425"><a href="#L1425"> 1425</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1426"><a href="#L1426"> 1426</a>          assert!(</span>
+<span id="L1427"><a href="#L1427"> 1427</a>              outcome.errors.is_empty(),</span>
+<span id="L1428"><a href="#L1428"> 1428</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1429"><a href="#L1429"> 1429</a>              outcome.errors</span>
+<span id="L1430"><a href="#L1430"> 1430</a>          );</span>
+<span id="L1431"><a href="#L1431"> 1431</a>          assert_eq!(</span>
+<span id="L1432"><a href="#L1432"> 1432</a>              outcome.skills,</span>
+<span id="L1433"><a href="#L1433"> 1433</a>              vec![SkillMetadata {</span>
+<span id="L1434"><a href="#L1434"> 1434</a>                  name: &quot;dupe-skill&quot;.to_string(),</span>
+<span id="L1435"><a href="#L1435"> 1435</a>                  description: &quot;from user&quot;.to_string(),</span>
+<span id="L1436"><a href="#L1436"> 1436</a>                  short_description: None,</span>
+<span id="L1437"><a href="#L1437"> 1437</a>                  interface: None,</span>
+<span id="L1438"><a href="#L1438"> 1438</a>                  path: normalized(&amp;user_skill_path),</span>
+<span id="L1439"><a href="#L1439"> 1439</a>                  scope: SkillScope::User,</span>
+<span id="L1440"><a href="#L1440"> 1440</a>              }]</span>
+<span id="L1441"><a href="#L1441"> 1441</a>          );</span>
+<span id="L1442"><a href="#L1442"> 1442</a>      }</span>
+<span id="L1443"><a href="#L1443"> 1443</a>  </span>
+<span id="L1444"><a href="#L1444"> 1444</a>      #[tokio::test]</span>
+<span id="L1445"><a href="#L1445"> 1445</a>      async fn repo_skills_search_does_not_escape_repo_root() {</span>
+<span id="L1446"><a href="#L1446"> 1446</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1447"><a href="#L1447"> 1447</a>          let outer_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1448"><a href="#L1448"> 1448</a>          let repo_dir = outer_dir.path().join(&quot;repo&quot;);</span>
+<span id="L1449"><a href="#L1449"> 1449</a>          fs::create_dir_all(&amp;repo_dir).unwrap();</span>
+<span id="L1450"><a href="#L1450"> 1450</a>  </span>
+<span id="L1451"><a href="#L1451"> 1451</a>          write_skill_at(</span>
+<span id="L1452"><a href="#L1452"> 1452</a>              &amp;outer_dir</span>
+<span id="L1453"><a href="#L1453"> 1453</a>                  .path()</span>
+<span id="L1454"><a href="#L1454"> 1454</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1455"><a href="#L1455"> 1455</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1456"><a href="#L1456"> 1456</a>              &quot;outer&quot;,</span>
+<span id="L1457"><a href="#L1457"> 1457</a>              &quot;outer-skill&quot;,</span>
+<span id="L1458"><a href="#L1458"> 1458</a>              &quot;from outer&quot;,</span>
+<span id="L1459"><a href="#L1459"> 1459</a>          );</span>
+<span id="L1460"><a href="#L1460"> 1460</a>  </span>
+<span id="L1461"><a href="#L1461"> 1461</a>          mark_as_git_repo(&amp;repo_dir);</span>
+<span id="L1462"><a href="#L1462"> 1462</a>  </span>
+<span id="L1463"><a href="#L1463"> 1463</a>          let cfg = make_config_for_cwd(&amp;codex_home, repo_dir).await;</span>
+<span id="L1464"><a href="#L1464"> 1464</a>  </span>
+<span id="L1465"><a href="#L1465"> 1465</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1466"><a href="#L1466"> 1466</a>          assert!(</span>
+<span id="L1467"><a href="#L1467"> 1467</a>              outcome.errors.is_empty(),</span>
+<span id="L1468"><a href="#L1468"> 1468</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1469"><a href="#L1469"> 1469</a>              outcome.errors</span>
+<span id="L1470"><a href="#L1470"> 1470</a>          );</span>
+<span id="L1471"><a href="#L1471"> 1471</a>          assert_eq!(outcome.skills.len(), 0);</span>
+<span id="L1472"><a href="#L1472"> 1472</a>      }</span>
+<span id="L1473"><a href="#L1473"> 1473</a>  </span>
+<span id="L1474"><a href="#L1474"> 1474</a>      #[tokio::test]</span>
+<span id="L1475"><a href="#L1475"> 1475</a>      async fn loads_skills_when_cwd_is_file_in_repo() {</span>
+<span id="L1476"><a href="#L1476"> 1476</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1477"><a href="#L1477"> 1477</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1478"><a href="#L1478"> 1478</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1479"><a href="#L1479"> 1479</a>  </span>
+<span id="L1480"><a href="#L1480"> 1480</a>          let skill_path = write_skill_at(</span>
+<span id="L1481"><a href="#L1481"> 1481</a>              &amp;repo_dir</span>
+<span id="L1482"><a href="#L1482"> 1482</a>                  .path()</span>
+<span id="L1483"><a href="#L1483"> 1483</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1484"><a href="#L1484"> 1484</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1485"><a href="#L1485"> 1485</a>              &quot;repo&quot;,</span>
+<span id="L1486"><a href="#L1486"> 1486</a>              &quot;repo-skill&quot;,</span>
+<span id="L1487"><a href="#L1487"> 1487</a>              &quot;from repo&quot;,</span>
+<span id="L1488"><a href="#L1488"> 1488</a>          );</span>
+<span id="L1489"><a href="#L1489"> 1489</a>          let file_path = repo_dir.path().join(&quot;some-file.txt&quot;);</span>
+<span id="L1490"><a href="#L1490"> 1490</a>          fs::write(&amp;file_path, &quot;contents&quot;).unwrap();</span>
+<span id="L1491"><a href="#L1491"> 1491</a>  </span>
+<span id="L1492"><a href="#L1492"> 1492</a>          let cfg = make_config_for_cwd(&amp;codex_home, file_path).await;</span>
+<span id="L1493"><a href="#L1493"> 1493</a>  </span>
+<span id="L1494"><a href="#L1494"> 1494</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1495"><a href="#L1495"> 1495</a>          assert!(</span>
+<span id="L1496"><a href="#L1496"> 1496</a>              outcome.errors.is_empty(),</span>
+<span id="L1497"><a href="#L1497"> 1497</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1498"><a href="#L1498"> 1498</a>              outcome.errors</span>
+<span id="L1499"><a href="#L1499"> 1499</a>          );</span>
+<span id="L1500"><a href="#L1500"> 1500</a>          assert_eq!(</span>
+<span id="L1501"><a href="#L1501"> 1501</a>              outcome.skills,</span>
+<span id="L1502"><a href="#L1502"> 1502</a>              vec![SkillMetadata {</span>
+<span id="L1503"><a href="#L1503"> 1503</a>                  name: &quot;repo-skill&quot;.to_string(),</span>
+<span id="L1504"><a href="#L1504"> 1504</a>                  description: &quot;from repo&quot;.to_string(),</span>
+<span id="L1505"><a href="#L1505"> 1505</a>                  short_description: None,</span>
+<span id="L1506"><a href="#L1506"> 1506</a>                  interface: None,</span>
+<span id="L1507"><a href="#L1507"> 1507</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L1508"><a href="#L1508"> 1508</a>                  scope: SkillScope::Repo,</span>
+<span id="L1509"><a href="#L1509"> 1509</a>              }]</span>
+<span id="L1510"><a href="#L1510"> 1510</a>          );</span>
+<span id="L1511"><a href="#L1511"> 1511</a>      }</span>
+<span id="L1512"><a href="#L1512"> 1512</a>  </span>
+<span id="L1513"><a href="#L1513"> 1513</a>      #[tokio::test]</span>
+<span id="L1514"><a href="#L1514"> 1514</a>      async fn non_git_repo_skills_search_does_not_walk_parents() {</span>
+<span id="L1515"><a href="#L1515"> 1515</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1516"><a href="#L1516"> 1516</a>          let outer_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1517"><a href="#L1517"> 1517</a>          let nested_dir = outer_dir.path().join(&quot;nested/inner&quot;);</span>
+<span id="L1518"><a href="#L1518"> 1518</a>          fs::create_dir_all(&amp;nested_dir).unwrap();</span>
+<span id="L1519"><a href="#L1519"> 1519</a>  </span>
+<span id="L1520"><a href="#L1520"> 1520</a>          write_skill_at(</span>
+<span id="L1521"><a href="#L1521"> 1521</a>              &amp;outer_dir</span>
+<span id="L1522"><a href="#L1522"> 1522</a>                  .path()</span>
+<span id="L1523"><a href="#L1523"> 1523</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1524"><a href="#L1524"> 1524</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1525"><a href="#L1525"> 1525</a>              &quot;outer&quot;,</span>
+<span id="L1526"><a href="#L1526"> 1526</a>              &quot;outer-skill&quot;,</span>
+<span id="L1527"><a href="#L1527"> 1527</a>              &quot;from outer&quot;,</span>
+<span id="L1528"><a href="#L1528"> 1528</a>          );</span>
+<span id="L1529"><a href="#L1529"> 1529</a>  </span>
+<span id="L1530"><a href="#L1530"> 1530</a>          let cfg = make_config_for_cwd(&amp;codex_home, nested_dir).await;</span>
+<span id="L1531"><a href="#L1531"> 1531</a>  </span>
+<span id="L1532"><a href="#L1532"> 1532</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1533"><a href="#L1533"> 1533</a>          assert!(</span>
+<span id="L1534"><a href="#L1534"> 1534</a>              outcome.errors.is_empty(),</span>
+<span id="L1535"><a href="#L1535"> 1535</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1536"><a href="#L1536"> 1536</a>              outcome.errors</span>
+<span id="L1537"><a href="#L1537"> 1537</a>          );</span>
+<span id="L1538"><a href="#L1538"> 1538</a>          assert_eq!(outcome.skills.len(), 0);</span>
+<span id="L1539"><a href="#L1539"> 1539</a>      }</span>
+<span id="L1540"><a href="#L1540"> 1540</a>  </span>
+<span id="L1541"><a href="#L1541"> 1541</a>      #[tokio::test]</span>
+<span id="L1542"><a href="#L1542"> 1542</a>      async fn loads_skills_from_system_cache_when_present() {</span>
+<span id="L1543"><a href="#L1543"> 1543</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1544"><a href="#L1544"> 1544</a>          let work_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1545"><a href="#L1545"> 1545</a>  </span>
+<span id="L1546"><a href="#L1546"> 1546</a>          let skill_path = write_system_skill(&amp;codex_home, &quot;system&quot;, &quot;system-skill&quot;, &quot;from system&quot;);</span>
+<span id="L1547"><a href="#L1547"> 1547</a>  </span>
+<span id="L1548"><a href="#L1548"> 1548</a>          let cfg = make_config_for_cwd(&amp;codex_home, work_dir.path().to_path_buf()).await;</span>
+<span id="L1549"><a href="#L1549"> 1549</a>  </span>
+<span id="L1550"><a href="#L1550"> 1550</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1551"><a href="#L1551"> 1551</a>          assert!(</span>
+<span id="L1552"><a href="#L1552"> 1552</a>              outcome.errors.is_empty(),</span>
+<span id="L1553"><a href="#L1553"> 1553</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1554"><a href="#L1554"> 1554</a>              outcome.errors</span>
+<span id="L1555"><a href="#L1555"> 1555</a>          );</span>
+<span id="L1556"><a href="#L1556"> 1556</a>          assert_eq!(</span>
+<span id="L1557"><a href="#L1557"> 1557</a>              outcome.skills,</span>
+<span id="L1558"><a href="#L1558"> 1558</a>              vec![SkillMetadata {</span>
+<span id="L1559"><a href="#L1559"> 1559</a>                  name: &quot;system-skill&quot;.to_string(),</span>
+<span id="L1560"><a href="#L1560"> 1560</a>                  description: &quot;from system&quot;.to_string(),</span>
+<span id="L1561"><a href="#L1561"> 1561</a>                  short_description: None,</span>
+<span id="L1562"><a href="#L1562"> 1562</a>                  interface: None,</span>
+<span id="L1563"><a href="#L1563"> 1563</a>                  path: normalized(&amp;skill_path),</span>
+<span id="L1564"><a href="#L1564"> 1564</a>                  scope: SkillScope::System,</span>
+<span id="L1565"><a href="#L1565"> 1565</a>              }]</span>
+<span id="L1566"><a href="#L1566"> 1566</a>          );</span>
+<span id="L1567"><a href="#L1567"> 1567</a>      }</span>
+<span id="L1568"><a href="#L1568"> 1568</a>  </span>
+<span id="L1569"><a href="#L1569"> 1569</a>      #[tokio::test]</span>
+<span id="L1570"><a href="#L1570"> 1570</a>      async fn skill_roots_include_admin_with_lowest_priority_on_unix() {</span>
+<span id="L1571"><a href="#L1571"> 1571</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1572"><a href="#L1572"> 1572</a>          let cfg = make_config(&amp;codex_home).await;</span>
+<span id="L1573"><a href="#L1573"> 1573</a>  </span>
+<span id="L1574"><a href="#L1574"> 1574</a>          let scopes: Vec&lt;SkillScope&gt; = skill_roots(&amp;cfg)</span>
+<span id="L1575"><a href="#L1575"> 1575</a>              .into_iter()</span>
+<span id="L1576"><a href="#L1576"> 1576</a>              .map(|root| root.scope)</span>
+<span id="L1577"><a href="#L1577"> 1577</a>              .collect();</span>
+<span id="L1578"><a href="#L1578"> 1578</a>          let mut expected = vec![SkillScope::User, SkillScope::System];</span>
+<span id="L1579"><a href="#L1579"> 1579</a>          if cfg!(unix) {</span>
+<span id="L1580"><a href="#L1580"> 1580</a>              expected.push(SkillScope::Admin);</span>
+<span id="L1581"><a href="#L1581"> 1581</a>          }</span>
+<span id="L1582"><a href="#L1582"> 1582</a>          assert_eq!(scopes, expected);</span>
+<span id="L1583"><a href="#L1583"> 1583</a>      }</span>
+<span id="L1584"><a href="#L1584"> 1584</a>  </span>
+<span id="L1585"><a href="#L1585"> 1585</a>      #[tokio::test]</span>
+<span id="L1586"><a href="#L1586"> 1586</a>      async fn deduplicates_by_name_preferring_system_over_admin() {</span>
+<span id="L1587"><a href="#L1587"> 1587</a>          let system_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1588"><a href="#L1588"> 1588</a>          let admin_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1589"><a href="#L1589"> 1589</a>  </span>
+<span id="L1590"><a href="#L1590"> 1590</a>          let system_skill_path =</span>
+<span id="L1591"><a href="#L1591"> 1591</a>              write_skill_at(system_dir.path(), &quot;system&quot;, &quot;dupe-skill&quot;, &quot;from system&quot;);</span>
+<span id="L1592"><a href="#L1592"> 1592</a>          let _admin_skill_path =</span>
+<span id="L1593"><a href="#L1593"> 1593</a>              write_skill_at(admin_dir.path(), &quot;admin&quot;, &quot;dupe-skill&quot;, &quot;from admin&quot;);</span>
+<span id="L1594"><a href="#L1594"> 1594</a>  </span>
+<span id="L1595"><a href="#L1595"> 1595</a>          let outcome = load_skills_from_roots([</span>
+<span id="L1596"><a href="#L1596"> 1596</a>              SkillRoot {</span>
+<span id="L1597"><a href="#L1597"> 1597</a>                  path: system_dir.path().to_path_buf(),</span>
+<span id="L1598"><a href="#L1598"> 1598</a>                  scope: SkillScope::System,</span>
+<span id="L1599"><a href="#L1599"> 1599</a>              },</span>
+<span id="L1600"><a href="#L1600"> 1600</a>              SkillRoot {</span>
+<span id="L1601"><a href="#L1601"> 1601</a>                  path: admin_dir.path().to_path_buf(),</span>
+<span id="L1602"><a href="#L1602"> 1602</a>                  scope: SkillScope::Admin,</span>
+<span id="L1603"><a href="#L1603"> 1603</a>              },</span>
+<span id="L1604"><a href="#L1604"> 1604</a>          ]);</span>
+<span id="L1605"><a href="#L1605"> 1605</a>  </span>
+<span id="L1606"><a href="#L1606"> 1606</a>          assert!(</span>
+<span id="L1607"><a href="#L1607"> 1607</a>              outcome.errors.is_empty(),</span>
+<span id="L1608"><a href="#L1608"> 1608</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1609"><a href="#L1609"> 1609</a>              outcome.errors</span>
+<span id="L1610"><a href="#L1610"> 1610</a>          );</span>
+<span id="L1611"><a href="#L1611"> 1611</a>          assert_eq!(</span>
+<span id="L1612"><a href="#L1612"> 1612</a>              outcome.skills,</span>
+<span id="L1613"><a href="#L1613"> 1613</a>              vec![SkillMetadata {</span>
+<span id="L1614"><a href="#L1614"> 1614</a>                  name: &quot;dupe-skill&quot;.to_string(),</span>
+<span id="L1615"><a href="#L1615"> 1615</a>                  description: &quot;from system&quot;.to_string(),</span>
+<span id="L1616"><a href="#L1616"> 1616</a>                  short_description: None,</span>
+<span id="L1617"><a href="#L1617"> 1617</a>                  interface: None,</span>
+<span id="L1618"><a href="#L1618"> 1618</a>                  path: normalized(&amp;system_skill_path),</span>
+<span id="L1619"><a href="#L1619"> 1619</a>                  scope: SkillScope::System,</span>
+<span id="L1620"><a href="#L1620"> 1620</a>              }]</span>
+<span id="L1621"><a href="#L1621"> 1621</a>          );</span>
+<span id="L1622"><a href="#L1622"> 1622</a>      }</span>
+<span id="L1623"><a href="#L1623"> 1623</a>  </span>
+<span id="L1624"><a href="#L1624"> 1624</a>      #[tokio::test]</span>
+<span id="L1625"><a href="#L1625"> 1625</a>      async fn deduplicates_by_name_preferring_user_over_system() {</span>
+<span id="L1626"><a href="#L1626"> 1626</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1627"><a href="#L1627"> 1627</a>          let work_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1628"><a href="#L1628"> 1628</a>  </span>
+<span id="L1629"><a href="#L1629"> 1629</a>          let user_skill_path = write_skill(&amp;codex_home, &quot;user&quot;, &quot;dupe-skill&quot;, &quot;from user&quot;);</span>
+<span id="L1630"><a href="#L1630"> 1630</a>          let _system_skill_path =</span>
+<span id="L1631"><a href="#L1631"> 1631</a>              write_system_skill(&amp;codex_home, &quot;system&quot;, &quot;dupe-skill&quot;, &quot;from system&quot;);</span>
+<span id="L1632"><a href="#L1632"> 1632</a>  </span>
+<span id="L1633"><a href="#L1633"> 1633</a>          let cfg = make_config_for_cwd(&amp;codex_home, work_dir.path().to_path_buf()).await;</span>
+<span id="L1634"><a href="#L1634"> 1634</a>  </span>
+<span id="L1635"><a href="#L1635"> 1635</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1636"><a href="#L1636"> 1636</a>          assert!(</span>
+<span id="L1637"><a href="#L1637"> 1637</a>              outcome.errors.is_empty(),</span>
+<span id="L1638"><a href="#L1638"> 1638</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1639"><a href="#L1639"> 1639</a>              outcome.errors</span>
+<span id="L1640"><a href="#L1640"> 1640</a>          );</span>
+<span id="L1641"><a href="#L1641"> 1641</a>          assert_eq!(</span>
+<span id="L1642"><a href="#L1642"> 1642</a>              outcome.skills,</span>
+<span id="L1643"><a href="#L1643"> 1643</a>              vec![SkillMetadata {</span>
+<span id="L1644"><a href="#L1644"> 1644</a>                  name: &quot;dupe-skill&quot;.to_string(),</span>
+<span id="L1645"><a href="#L1645"> 1645</a>                  description: &quot;from user&quot;.to_string(),</span>
+<span id="L1646"><a href="#L1646"> 1646</a>                  short_description: None,</span>
+<span id="L1647"><a href="#L1647"> 1647</a>                  interface: None,</span>
+<span id="L1648"><a href="#L1648"> 1648</a>                  path: normalized(&amp;user_skill_path),</span>
+<span id="L1649"><a href="#L1649"> 1649</a>                  scope: SkillScope::User,</span>
+<span id="L1650"><a href="#L1650"> 1650</a>              }]</span>
+<span id="L1651"><a href="#L1651"> 1651</a>          );</span>
+<span id="L1652"><a href="#L1652"> 1652</a>      }</span>
+<span id="L1653"><a href="#L1653"> 1653</a>  </span>
+<span id="L1654"><a href="#L1654"> 1654</a>      #[tokio::test]</span>
+<span id="L1655"><a href="#L1655"> 1655</a>      async fn deduplicates_by_name_preferring_repo_over_system() {</span>
+<span id="L1656"><a href="#L1656"> 1656</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1657"><a href="#L1657"> 1657</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1658"><a href="#L1658"> 1658</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1659"><a href="#L1659"> 1659</a>  </span>
+<span id="L1660"><a href="#L1660"> 1660</a>          let repo_skill_path = write_skill_at(</span>
+<span id="L1661"><a href="#L1661"> 1661</a>              &amp;repo_dir</span>
+<span id="L1662"><a href="#L1662"> 1662</a>                  .path()</span>
+<span id="L1663"><a href="#L1663"> 1663</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1664"><a href="#L1664"> 1664</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1665"><a href="#L1665"> 1665</a>              &quot;repo&quot;,</span>
+<span id="L1666"><a href="#L1666"> 1666</a>              &quot;dupe-skill&quot;,</span>
+<span id="L1667"><a href="#L1667"> 1667</a>              &quot;from repo&quot;,</span>
+<span id="L1668"><a href="#L1668"> 1668</a>          );</span>
+<span id="L1669"><a href="#L1669"> 1669</a>          let _system_skill_path =</span>
+<span id="L1670"><a href="#L1670"> 1670</a>              write_system_skill(&amp;codex_home, &quot;system&quot;, &quot;dupe-skill&quot;, &quot;from system&quot;);</span>
+<span id="L1671"><a href="#L1671"> 1671</a>  </span>
+<span id="L1672"><a href="#L1672"> 1672</a>          let cfg = make_config_for_cwd(&amp;codex_home, repo_dir.path().to_path_buf()).await;</span>
+<span id="L1673"><a href="#L1673"> 1673</a>  </span>
+<span id="L1674"><a href="#L1674"> 1674</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1675"><a href="#L1675"> 1675</a>          assert!(</span>
+<span id="L1676"><a href="#L1676"> 1676</a>              outcome.errors.is_empty(),</span>
+<span id="L1677"><a href="#L1677"> 1677</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1678"><a href="#L1678"> 1678</a>              outcome.errors</span>
+<span id="L1679"><a href="#L1679"> 1679</a>          );</span>
+<span id="L1680"><a href="#L1680"> 1680</a>          assert_eq!(</span>
+<span id="L1681"><a href="#L1681"> 1681</a>              outcome.skills,</span>
+<span id="L1682"><a href="#L1682"> 1682</a>              vec![SkillMetadata {</span>
+<span id="L1683"><a href="#L1683"> 1683</a>                  name: &quot;dupe-skill&quot;.to_string(),</span>
+<span id="L1684"><a href="#L1684"> 1684</a>                  description: &quot;from repo&quot;.to_string(),</span>
+<span id="L1685"><a href="#L1685"> 1685</a>                  short_description: None,</span>
+<span id="L1686"><a href="#L1686"> 1686</a>                  interface: None,</span>
+<span id="L1687"><a href="#L1687"> 1687</a>                  path: normalized(&amp;repo_skill_path),</span>
+<span id="L1688"><a href="#L1688"> 1688</a>                  scope: SkillScope::Repo,</span>
+<span id="L1689"><a href="#L1689"> 1689</a>              }]</span>
+<span id="L1690"><a href="#L1690"> 1690</a>          );</span>
+<span id="L1691"><a href="#L1691"> 1691</a>      }</span>
+<span id="L1692"><a href="#L1692"> 1692</a>  </span>
+<span id="L1693"><a href="#L1693"> 1693</a>      #[tokio::test]</span>
+<span id="L1694"><a href="#L1694"> 1694</a>      async fn deduplicates_by_name_preferring_nearest_project_codex_dir() {</span>
+<span id="L1695"><a href="#L1695"> 1695</a>          let codex_home = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1696"><a href="#L1696"> 1696</a>          let repo_dir = tempfile::tempdir().expect(&quot;tempdir&quot;);</span>
+<span id="L1697"><a href="#L1697"> 1697</a>          mark_as_git_repo(repo_dir.path());</span>
+<span id="L1698"><a href="#L1698"> 1698</a>  </span>
+<span id="L1699"><a href="#L1699"> 1699</a>          let nested_dir = repo_dir.path().join(&quot;nested/inner&quot;);</span>
+<span id="L1700"><a href="#L1700"> 1700</a>          fs::create_dir_all(&amp;nested_dir).unwrap();</span>
+<span id="L1701"><a href="#L1701"> 1701</a>  </span>
+<span id="L1702"><a href="#L1702"> 1702</a>          let _root_skill_path = write_skill_at(</span>
+<span id="L1703"><a href="#L1703"> 1703</a>              &amp;repo_dir</span>
+<span id="L1704"><a href="#L1704"> 1704</a>                  .path()</span>
+<span id="L1705"><a href="#L1705"> 1705</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1706"><a href="#L1706"> 1706</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1707"><a href="#L1707"> 1707</a>              &quot;root&quot;,</span>
+<span id="L1708"><a href="#L1708"> 1708</a>              &quot;dupe-skill&quot;,</span>
+<span id="L1709"><a href="#L1709"> 1709</a>              &quot;from root&quot;,</span>
+<span id="L1710"><a href="#L1710"> 1710</a>          );</span>
+<span id="L1711"><a href="#L1711"> 1711</a>          let nested_skill_path = write_skill_at(</span>
+<span id="L1712"><a href="#L1712"> 1712</a>              &amp;repo_dir</span>
+<span id="L1713"><a href="#L1713"> 1713</a>                  .path()</span>
+<span id="L1714"><a href="#L1714"> 1714</a>                  .join(&quot;nested&quot;)</span>
+<span id="L1715"><a href="#L1715"> 1715</a>                  .join(REPO_ROOT_CONFIG_DIR_NAME)</span>
+<span id="L1716"><a href="#L1716"> 1716</a>                  .join(SKILLS_DIR_NAME),</span>
+<span id="L1717"><a href="#L1717"> 1717</a>              &quot;nested&quot;,</span>
+<span id="L1718"><a href="#L1718"> 1718</a>              &quot;dupe-skill&quot;,</span>
+<span id="L1719"><a href="#L1719"> 1719</a>              &quot;from nested&quot;,</span>
+<span id="L1720"><a href="#L1720"> 1720</a>          );</span>
+<span id="L1721"><a href="#L1721"> 1721</a>  </span>
+<span id="L1722"><a href="#L1722"> 1722</a>          let cfg = make_config_for_cwd(&amp;codex_home, nested_dir).await;</span>
+<span id="L1723"><a href="#L1723"> 1723</a>          let outcome = load_skills(&amp;cfg);</span>
+<span id="L1724"><a href="#L1724"> 1724</a>  </span>
+<span id="L1725"><a href="#L1725"> 1725</a>          assert!(</span>
+<span id="L1726"><a href="#L1726"> 1726</a>              outcome.errors.is_empty(),</span>
+<span id="L1727"><a href="#L1727"> 1727</a>              &quot;unexpected errors: {:?}&quot;,</span>
+<span id="L1728"><a href="#L1728"> 1728</a>              outcome.errors</span>
+<span id="L1729"><a href="#L1729"> 1729</a>          );</span>
+<span id="L1730"><a href="#L1730"> 1730</a>          let expected_path =</span>
+<span id="L1731"><a href="#L1731"> 1731</a>              canonicalize_path(&amp;nested_skill_path).unwrap_or_else(|_| nested_skill_path.clone());</span>
+<span id="L1732"><a href="#L1732"> 1732</a>          assert_eq!(</span>
+<span id="L1733"><a href="#L1733"> 1733</a>              vec![SkillMetadata {</span>
+<span id="L1734"><a href="#L1734"> 1734</a>                  name: &quot;dupe-skill&quot;.to_string(),</span>
+<span id="L1735"><a href="#L1735"> 1735</a>                  description: &quot;from nested&quot;.to_string(),</span>
+<span id="L1736"><a href="#L1736"> 1736</a>                  short_description: None,</span>
+<span id="L1737"><a href="#L1737"> 1737</a>                  interface: None,</span>
+<span id="L1738"><a href="#L1738"> 1738</a>                  path: expected_path,</span>
+<span id="L1739"><a href="#L1739"> 1739</a>                  scope: SkillScope::Repo,</span>
+<span id="L1740"><a href="#L1740"> 1740</a>              }],</span>
+<span id="L1741"><a href="#L1741"> 1741</a>              outcome.skills</span>
+<span id="L1742"><a href="#L1742"> 1742</a>          );</span>
+<span id="L1743"><a href="#L1743"> 1743</a>      }</span>
+<span id="L1744"><a href="#L1744"> 1744</a>  }</span>
+<span id="L1745"><a href="#L1745"> 1745</a>  </span></code></pre></body></html>

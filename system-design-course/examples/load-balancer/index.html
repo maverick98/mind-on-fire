@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load balancer lab</title>
+<style>
+  body { font: 1rem/1.55 system-ui, sans-serif; margin: 3rem auto; padding: 0 1rem; max-width: 42rem; }
+  button { font: inherit; margin: .25rem .4rem .25rem 0; }
+  li { font-family: ui-monospace, Consolas, monospace; }
+</style>
+<main>
+  <h1>Load balancer lab</h1>
+  <p>Compare an upstream failure before HTTP headers with one after event 102 has reached the browser.</p>
+  <button type="button" id="ordinary">Send one GET</button>
+  <button type="button" id="early">Fail C before headers</button>
+  <button type="button" id="stream">Fail C during SSE</button>
+  <button type="button" id="reset">Reset targets</button>
+  <ol id="output" aria-live="polite"></ol>
+</main>
+<script>
+  const output = document.querySelector("#output");
+  let stream;
+  function log(text) {
+    const line = document.createElement("li");
+    line.textContent = text;
+    output.append(line);
+  }
+  async function get(path) {
+    const reply = await fetch(path, {cache: "no-store"});
+    log("HTTP " + reply.status + " · " + (await reply.text()).trim());
+  }
+  document.querySelector("#ordinary").onclick = () => get("/who");
+  document.querySelector("#early").onclick = () => get("/who?start=C&mode=before");
+  document.querySelector("#reset").onclick = async () => {
+    stream?.close();
+    await fetch("/lab/reset", {method: "POST"});
+    output.replaceChildren();
+    log("Targets reset.");
+  };
+  document.querySelector("#stream").onclick = async () => {
+    stream?.close();
+    await fetch("/lab/reset", {method: "POST"});
+    stream = new EventSource("/jobs/42/events?start=C&mode=mid");
+    const connection = stream;
+    const eventLabel = event => "Event " + event.lastEventId + " · " + event.data + "%";
+    connection.addEventListener("open", () => log("SSE response opened"));
+    connection.addEventListener("progress", event => log(eventLabel(event)));
+    connection.addEventListener("error", () => log(connection.readyState === EventSource.CONNECTING ?
+      "Interrupted after headers · EventSource reconnecting" : "SSE response closed"));
+    connection.addEventListener("done", event => {
+      log(eventLabel(event));
+      connection.close();
+      log("Complete · EventSource closed");
+    });
+  };
+</script>
+</html>

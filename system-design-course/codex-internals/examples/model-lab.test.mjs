@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {softmax,attention,cachedAttention,crossEntropy,logitGradient,trainBigram,ropePair,dot,dpoLoss,kvBytes,quantize,speculativeAccept,retrieve,deployment} from './model-lab.mjs';
+const close=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+test('stable softmax normalizes large logits',()=>{const p=softmax([1000,1001]);close(p.reduce((a,b)=>a+b),1);assert(p[1]>p[0]);});
+test('causal attention cannot depend on future values',()=>{const Q=[[1,0],[0,1]],K=Q;const a=attention(Q,K,[[3,4],[5,6]]),b=attention(Q,K,[[3,4],[500,600]]);assert.deepEqual(a[0],b[0]);assert.equal(a[0].weights[1],0);});
+test('KV cached incremental attention equals full causal attention',()=>{const X=[[1,0],[0,1],[1,1]],full=attention(X,X,X);let cache={K:[],V:[]};X.forEach((x,i)=>{const r=cachedAttention(x,x,x,cache);cache=r.cache;r.output.forEach((v,j)=>close(v,full[i].output[j]));});});
+test('cross-entropy logit derivative matches finite differences',()=>{const z=[.2,-.4,.7],g=logitGradient(z,1),eps=1e-5;z.forEach((_,i)=>{const a=z.slice(),b=z.slice();a[i]+=eps;b[i]-=eps;assert(Math.abs((crossEntropy(a,1)-crossEntropy(b,1))/(2*eps)-g[i])<1e-6);});});
+test('bigram optimization decreases loss without claiming transformer training',()=>{const r=trainBigram([0,1,2,3,0,1,2,3,0,1,2,3]);assert(r.losses.at(-1)<r.losses[0]*.1);});
+test('common rotary rotation preserves a dot product',()=>close(dot(ropePair([1,2],.7),ropePair([3,4],.7)),11));
+test('preference margin increase lowers DPO loss',()=>assert(dpoLoss(-1,-4,-2,-3)<dpoLoss(-3,-2,-2,-3)));
+test('KV bytes include both keys and values',()=>assert.equal(kvBytes({layers:2,kvHeads:3,headDim:4,tokens:5,bytes:2}),480));
+test('uniform quantization error is bounded by half a step without clipping',()=>{const x=[-.9,-.2,0,.3,1],r=quantize(x,4);x.forEach((v,i)=>assert(Math.abs(v-r.restored[i])<=r.scale/2+1e-12));});
+test('speculative acceptance follows target/draft ratio',()=>{assert(speculativeAccept(.2,.4,.49));assert(!speculativeAccept(.2,.4,.51));});
+test('retrieval ranks synthetic embeddings without updating model weights',()=>assert.equal(retrieve([1,0],[{id:'a',embedding:[0,1]},{id:'b',embedding:[1,0]}],1)[0].id,'b'));
+test('deployment description separates inference from tool placement',()=>{assert(deployment('hosted').inference.includes('provider'));assert(deployment('local').data.includes('remote tools'));assert.throws(()=>deployment('unknown'));});

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choosing messaging, caching, and live delivery · Curioverse</title>
+  <link rel="stylesheet" href="course.css">
+<script defer src="course-tutor.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner">
+  <a class="wordmark" href="index.html#home">Curioverse</a>
+  <nav aria-label="Related course material">
+    <a href="data-consistency.html">Data and Consistency</a>
+    <a href="java-enterprise.html">Java Enterprise</a>
+    <a href="index.html#systems-tracks">Messaging and Caching</a>
+    <a href="index.html#data-tracks">Kafka and Redis</a>
+    <a href="index.html#load-balancing">Load Balancing</a>
+  </nav>
+</div></header>
+<main class="frame" id="main">
+  <article class="textbook-chapter">
+    <header class="lesson-heading">
+      <h1>Choosing messaging, caching, and live delivery</h1>
+      <p>Follow one order through a database, a worker, a cache, and a browser. Use the order’s requirements to decide which pieces belong in the system.</p>
+    </header>
+
+    <nav class="panel" aria-label="In this guide">
+      <h2>In this guide</h2>
+      <p>For the full lessons, open <a href="index.html#rabbitmq">RabbitMQ</a>, <a href="index.html#jms">Jakarta Messaging</a>, <a href="index.html#mdb">Message-Driven Beans</a>, or <a href="index.html#memcached">Memcached</a>.</p>
+      <ol>
+        <li><a href="#baseline">Start with the smallest useful system</a></li>
+        <li><a href="#roles">See which pieces depend on each other</a></li>
+        <li><a href="#work">Choose how background work gets delivered</a></li>
+        <li><a href="#integration">Separate integration flows from broker semantics</a></li>
+        <li><a href="#reads">Choose how to serve repeated reads</a></li>
+        <li><a href="#browser">Recover a browser’s live update stream</a></li>
+        <li><a href="#exercise">Defend the design under failure</a></li>
+      </ol>
+    </nav>
+
+    <section class="panel chapter-section" id="baseline">
+      <h2>1. Start with the smallest useful system</h2>
+      <p>A customer places order 42. The API saves it with status <code>ACCEPTED</code> and returns the order ID. A later <code>GET /orders/42</code> reads the database. One service and one database can do both. At this point there is no requirement for a broker, external cache, or live connection.</p>
+      <p>Now add requirements individually. If invoice generation takes ten seconds and must survive an API restart, you need a durable record of pending work and an independently recoverable worker. At modest volume, a worker can claim jobs from the database. A broker starts to make sense when several worker pools need routing, independent scaling, or buffering across service outages. If multiple teams need to replay the complete history of order transitions, that is a separate retention requirement.</p>
+      <p>If the status endpoint later sees thousands of identical reads, a cache can offload the database if the user can tolerate the resulting freshness policy. If customers need updates immediately, an SSE connection can deliver them. Occasional cancellation can stay an ordinary, idempotent HTTP command. These requirements can appear in any order. Each new component should solve a problem you can describe and measure.</p>
+    </section>
+
+    <section class="panel chapter-section" id="roles">
+      <h2>2. See which pieces depend on each other</h2>
+      <pre aria-label="Example order flow"><code>Order command: Browser → API → Database (order + outbox)
+Invoice work:  Outbox relay → RabbitMQ → Java worker → Database
+               Java worker can use JMS; an MDB can host the listener.
+Status read:   API → Memcached or Redis → Database on miss
+Live status:   Database state or retained log → SSE gateway → Browser</code></pre>
+      <p>In this example, the database is authoritative. The arrows show one possible deployment. Kafka can be added for independent replayable readers. Ordinary HTTP status reads can still work without the cache or live stream if the database can absorb the demand.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Technology roles and dependencies">
+        <table>
+          <thead><tr><th scope="col">Piece</th><th scope="col">Problem it solves</th><th scope="col">What it needs or works with</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Database</th><td>Authoritative order status and transactional invariants.</td><td>The API and workers write here. The cache or browser projection can be rebuilt from an appropriate source.</td></tr>
+            <tr><th scope="row">RabbitMQ queue</th><td>Route work and distribute attempts among workers.</td><td>Publishers, a broker topology, and consumers that settle deliveries and tolerate redelivery.</td></tr>
+            <tr><th scope="row">Kafka topic</th><td>Retain ordered records per partition for independent consumers and replay.</td><td>A partition key, retention policy and consumer positions. An application defines business ordering across partitions.</td></tr>
+            <tr><th scope="row">JMS / Jakarta Messaging</th><td>Give Java code a standard messaging API.</td><td>A compatible messaging provider and client. It can be used in a Java application without an MDB.</td></tr>
+            <tr><th scope="row">MDB</th><td>Let a Jakarta EE container receive messages and invoke Java worker code asynchronously.</td><td>A compatible container and provider integration, plus correct destination, activation and transaction configuration.</td></tr>
+            <tr><th scope="row">Memcached or Redis cache</th><td>Serve repeated reads without hitting the authoritative store each time.</td><td>A key model, acceptable staleness and a safe slow path when data is missing.</td></tr>
+            <tr><th scope="row">SSE or WebSocket</th><td>Deliver updates to a browser that opened a connection.</td><td>An application endpoint and a recoverable state or event source when reconnect must restore progress.</td></tr>
+            <tr><th scope="row">Load balancer</th><td>Route new requests to eligible gateway or API instances.</td><td>Healthy targets, readiness and drain rules. Resuming application history remains the endpoint’s job.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>RabbitMQ, JMS and MDB are three different layers that can fit together.</strong> RabbitMQ is one possible broker. The RabbitMQ JMS client exposes the Java messaging API for that broker. An MDB is one way to run the receiving code inside Jakarta EE, provided the container has compatible integration for that provider. You can use RabbitMQ directly through its Java client or Spring AMQP. You can also use Jakarta Messaging with another compatible provider, or use a listener without an MDB in an appropriate runtime. Verify provider support and container configuration before assuming a deployment will work. <a href="https://www.rabbitmq.com/client-libraries/jms-client">RabbitMQ JMS client</a> · <a href="https://jakarta.ee/specifications/messaging/3.1/">Jakarta Messaging specification</a> · <a href="https://jakarta.ee/learn/docs/jakartaee-tutorial/current/messaging/jms-examples/jms-examples.html">Jakarta EE listener and MDB examples</a></p>
+    </section>
+
+    <section class="panel chapter-section" id="work">
+      <h2>3. Choose how background work gets delivered</h2>
+      <h3>RabbitMQ when handing out work is the core requirement</h3>
+      <p>The API accepts an order. An outbox relay publishes <code>GenerateInvoice</code> to a RabbitMQ exchange. A binding routes it to an invoice queue. Multiple workers can compete on that queue, each taking a share of the jobs. If stock and email both need copies of an event, use separate queues with matching bindings. Two workers receiving from one queue are a scaling mechanism for one workload. Two queues are separate delivery paths.</p>
+      <p>The publisher confirm describes the broker side of publishing. The consumer acknowledgment settles a delivery at the consumer side. Receiving a confirm does not prove a worker ran or that publishing matched the intended queue. If routing failure matters, handle unroutable publishes explicitly, for example with mandatory-return handling. Set a bounded prefetch so a worker cannot accumulate unlimited unacknowledged deliveries. Pair retries with a deadline and use a dead-letter policy for inputs that cannot succeed. Decide whether a failed message can be bypassed without violating the business order. <a href="https://www.rabbitmq.com/docs/exchanges">RabbitMQ exchanges and bindings</a> · <a href="https://www.rabbitmq.com/docs/confirms">Confirms, acknowledgments, and prefetch</a> · <a href="https://www.rabbitmq.com/docs/reliability">Reliability and unroutable messages</a></p>
+      <h3>Kafka when independent reading and retained history drive the design</h3>
+      <p>Publish order transitions keyed by order ID and retain them for a stated period. Billing, analytics, and an audit pipeline can read the same events under different group IDs, each with its own position. Within an ordinary group, partitions divide work. Reading and committing an offset does not consume the underlying record for other groups. Kafka can drive workers too. The tradeoff is that ordering, partition sizing, retention, retries and side-effect recovery must match that work. RabbitMQ Streams also offers retained replay, so compare Kafka with the RabbitMQ feature you actually intend to use. <a href="https://kafka.apache.org/44/design/design/">Apache Kafka design</a> · <a href="https://www.rabbitmq.com/docs/streams">RabbitMQ Streams</a></p>
+      <h3>Where the database transaction ends</h3>
+      <p>Suppose the API writes an order and then publishes a message. If the process dies between those steps, the order exists and the work can disappear. Publishing first introduces the reverse failure: workers can see a message for an order that never committed. Put the order change and an outbox row in the same database transaction. A polling relay or change data capture can publish from committed outbox rows. If publishing succeeds and the relay crashes before recording that fact, a repeat can still occur. Preserve a stable event ID across attempts. <a href="index.html#chapter-05">Course chapter on transactions and the outbox</a> · <a href="https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html">Debezium outbox event router</a></p>
+      <p>A worker should acknowledge after the intended durable effect. For a SQL sink, store the event ID under a uniqueness constraint and make the business update in the same database transaction. If the worker dies after commit and before acknowledgment, it sees the same ID on retry and can safely acknowledge. If it calls a payment provider, use the provider’s idempotency key or reconcile by the original operation reference. An MDB can participate in a container-managed transaction when configured appropriately. An ordinary external HTTP call cannot be rolled back by that transaction. <a href="https://jakarta.ee/learn/docs/jakartaee-tutorial/current/messaging/jms-examples/jms-examples.html">Jakarta EE delivery and transaction example</a></p>
+    </section>
+
+    <section class="panel chapter-section" id="integration">
+      <h2>Integration frameworks and other messaging models</h2>
+      <p>Spring Integration and Apache Camel help assemble endpoint adapters, routers, transformers and aggregators. They are useful when a workflow needs to bridge several protocols, normalize messages, or apply established enterprise integration patterns. A small service with one queue and one handler may need only the broker client and its framework integration. Name who owns routing behavior, durable state and recovery in either case.</p>
+      <p>Suppose a file importer polls object storage, splits batches into records, and writes validated commands to a broker. Use an immutable object version and row identity. Persist progress after a recoverable publication boundary. Invalid rows need a bounded error path and an owner. An aggregator that waits for every row needs a correlation key, a completion rule, expiry and durable state if a restart can lose in-progress groups.</p>
+      <p>Choose a transport or broker by its behavior. RabbitMQ queues model work and routing. Kafka provides a retained partitioned log. Pulsar gives a distinct architecture with broker and storage layers and several subscription models. Core NATS serves live messaging, while JetStream provides persistence and consumer replay under its own configuration. Hosted queues can reduce broker operations and add provider-specific limits. Compare retention, ordering scope, redelivery, flow control, failure-domain placement and recovery cost for the feature used.</p>
+      <details><summary>Review a broker-to-broker bridge under failure</summary><p>If a Camel or Spring Integration route acknowledges the source before destination publication is durable, a crash can lose the transfer. If it acknowledges after destination publication, the same crash window can create duplicates on recovery. Carry a stable transfer ID and enforce idempotency at the destination or use a proven common transaction mechanism where available. Verify the actual adapters’ settlement and confirm behavior.</p></details>
+      <p><a href="https://camel.apache.org/components/latest/eips/enterprise-integration-patterns.html">Apache Camel patterns</a> · <a href="https://docs.spring.io/spring-integration/reference/">Spring Integration</a> · <a href="https://pulsar.apache.org/docs/concepts-overview/">Apache Pulsar architecture</a> · <a href="https://docs.nats.io/concepts/jetstream">NATS JetStream</a></p>
+    </section>
+
+    <section class="panel chapter-section" id="reads">
+      <h2>4. Choose how to serve repeated reads</h2>
+      <p>For <code>GET /products/99</code>, the API can look up a serialized item in Memcached. On miss it fetches the authoritative row and fills the cache with a TTL. Choose Memcached when the workload is essentially simple, discardable key/value lookups. Its fit comes from how your software uses it. Plan for a miss after expiry, eviction, cache-node loss, or key remapping. Request coalescing and bounded origin concurrency keep these cases from turning into a database outage. <a href="https://docs.memcached.org/">Memcached guides and protocols</a></p>
+      <p>Redis also works for cache-aside. Choose it for a concrete capability you need, such as sorted-set ranking, atomic counter operations, or stream entries with replay and group state. Its data types, replication, and persistence options change operational choices. If Redis holds both disposable cache keys and critical workflow data under an all-keys eviction policy, workflow data may be evicted during a cache spike. Isolate workloads or keep correctness-critical state in a store whose recovery contract meets your requirements. <a href="index.html#redis-08">Course lesson on Redis memory and eviction</a> · <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/replication/">Redis replication behavior</a></p>
+      <p><strong>Capacity check.</strong> At 12,000 requests/s and a 95% hit rate, a simple cache-aside path sends 600 reads/s to the database. If the safe database limit is 600/s, you have no spare capacity at that hit rate. At 90% hits, it receives 1,200/s. Total cache failure can generate 12,000/s. Even the right cache technology needs an outage policy. Coalesce fills, cap origin work and serve stale data only where the product permits it. Checkout and authorization may need a fresh authoritative read even while catalog previews degrade. <a href="index.html#lesson-03">Course case on caching and overload</a></p>
+    </section>
+
+    <section class="panel chapter-section" id="browser">
+      <h2>5. Recover a browser’s live update stream</h2>
+      <p>Your order worker updates the authoritative status and increments the order revision. The SSE gateway reads that status, publishes progress to the connected browser and assigns the status revision to the SSE event. The browser talks HTTP to the gateway. It does not consume from RabbitMQ, Kafka, Redis or Memcached directly in this architecture.</p>
+      <ol>
+        <li><strong>Only the latest progress matters.</strong> Store a versioned snapshot in the database. Redis Pub/Sub can wake connected gateways when the revision changes. If a hint is lost, refetch on reconnect and reconcile periodically where needed. A cache can accelerate the read.</li>
+        <li><strong>Every transition matters.</strong> Retain per-order history, through a suitable database log, Redis Stream with a tested durability and retention policy, or a per-order view fed by Kafka. On reconnect, authorize the order and replay strictly after the cursor, then tail without a catch-up gap.</li>
+        <li><strong>Both peers frequently send messages.</strong> Consider WebSocket when the interaction warrants full duplex, such as collaborative editing. Define command identity, acknowledgments, subscription restoration and revision recovery at the application layer.</li>
+      </ol>
+      <p>When C crashes after sending revision 102, the load balancer routes the browser’s next request to D. D can fetch a current snapshot for a progress bar or read retained 103 and later revisions for a complete-history interface. Redis Pub/Sub cannot return a publication it missed while disconnected. Memcached can hold a copy of the latest status, but eviction or node loss can remove it. RabbitMQ queue acknowledgments and Kafka consumer group offsets track backend work under their own scopes. The browser has a separate replay position. If C also owned the invoice job and died, recovery of the job belongs to the worker’s durable work policy. <a href="https://redis.io/docs/latest/develop/pubsub/">Redis Pub/Sub delivery semantics</a> · <a href="https://redis.io/docs/latest/develop/data-types/streams/">Redis Streams history and groups</a> · <a href="sse-websocket.html#replay">Course SSE replay walkthrough</a></p>
+    </section>
+
+    <section class="panel chapter-section" id="exercise">
+      <h2>6. Defend the design under failure</h2>
+      <p>A team stores current orders only in Memcached, puts every order update into both RabbitMQ and Kafka directly from the request, and stores the browser’s cursor on gateway C. An invoice worker crashes after committing its SQL write and before acknowledging the RabbitMQ delivery. C also crashes while sending progress. What would you remove, retain, or change?</p>
+      <details><summary>Review a worked design</summary>
+        <ol>
+          <li>Make the database the authority for order status, invoice completion and stable operation identities. A cache miss remains recoverable.</li>
+          <li>Choose one reliable publication path first. Keep RabbitMQ for routed work if independent worker queues justify it. Add Kafka when independent retained readers or replay justify it. If both are needed, define one committed source and how each integration catches up. Treat delivery to each destination as an independently recoverable step.</li>
+          <li>Commit the invoice effect and processed event ID together. On redelivery, confirm that the effect already exists and acknowledge without issuing another invoice.</li>
+          <li>Move browser recovery off C. D can authorize and fetch a versioned snapshot for latest-state progress, or replay retained history if the product promises every transition.</li>
+          <li>Verify the design by killing the publisher after send, killing a worker between commit and acknowledgment, dropping the cache, and interrupting the SSE gateway mid-event. Observe business state, replay, origin load, and time to useful user updates separately.</li>
+        </ol>
+      </details>
+      <h3>Read deeper in your PDFs</h3>
+      <ul class="readings">
+        <li><a href="../System%20Design%20Vol%202%20-%20Alex%20Xu.pdf#page=97">Distributed message queue · PDF page 97</a><span>Alex Xu and Sahn Lam, System Design Interview, Volume 2</span></li>
+        <li><a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=468">Redelivery and ordering · PDF page 468</a><span>Martin Kleppmann, Designing Data-Intensive Applications</span></li>
+        <li><a href="../Grokking%20the%20System%20Design%20Interview.pdf#page=15">Caching and eviction · PDF page 15</a><span>Junfan Zhu’s notes, Grokking the System Design Interview</span></li>
+      </ul>
+    </section>
+  </article>
+</main>
+</body>
+</html>

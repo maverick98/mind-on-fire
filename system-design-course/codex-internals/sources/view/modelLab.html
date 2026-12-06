@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Original model lab</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"></head><body><main><a href="../../index.html">Course map</a><h1>Original educational model lab</h1><p>This is an original teaching implementation, not GPT source or a private OpenAI model. Line numbers refer to this course version.</p><pre><code><span id="L1">   1  /** Original miniature mechanisms. These are NOT OpenAI model weights or production GPT code. */</span>
+<span id="L2">   2  import {fileURLToPath} from 'node:url';</span>
+<span id="L3">   3  export function dot(a,b){if(a.length!==b.length)throw Error('dimension mismatch');return a.reduce((s,x,i)=&gt;s+x*b[i],0);}</span>
+<span id="L4">   4  export function softmax(logits){const m=Math.max(...logits),e=logits.map(x=&gt;Math.exp(x-m)),z=e.reduce((a,b)=&gt;a+b,0);if(!Number.isFinite(z)||z&lt;=0)throw Error('invalid logits');return e.map(x=&gt;x/z);}</span>
+<span id="L5">   5  export function embed(ids,table){return ids.map(id=&gt;{if(!table[id])throw Error('unknown token');return table[id].slice();});}</span>
+<span id="L6">   6  export function attention(Q,K,V,{causal=true,queryOffset=0}={}){</span>
+<span id="L7">   7   if(!Q.length||!K.length||K.length!==V.length)throw Error('invalid shapes');</span>
+<span id="L8">   8   return Q.map((q,i)=&gt;{</span>
+<span id="L9">   9    const scores=K.map((k,j)=&gt;causal&amp;&amp;j&gt;i+queryOffset?-Infinity:dot(q,k)/Math.sqrt(q.length));</span>
+<span id="L10">  10    const weights=softmax(scores),output=V[0].map((_,d)=&gt;weights.reduce((s,w,j)=&gt;s+w*V[j][d],0));</span>
+<span id="L11">  11    return {weights,output};</span>
+<span id="L12">  12   });</span>
+<span id="L13">  13  }</span>
+<span id="L14">  14  export function cachedAttention(q,k,v,cache){</span>
+<span id="L15">  15   const next={K:[...cache.K,k.slice()],V:[...cache.V,v.slice()]};</span>
+<span id="L16">  16   return {cache:next,...attention([q],next.K,next.V,{queryOffset:next.K.length-1})[0]};</span>
+<span id="L17">  17  }</span>
+<span id="L18">  18  export function layerNorm(x,epsilon=1e-5){const mean=x.reduce((a,b)=&gt;a+b,0)/x.length,variance=x.reduce((s,v)=&gt;s+(v-mean)**2,0)/x.length;return x.map(v=&gt;(v-mean)/Math.sqrt(variance+epsilon));}</span>
+<span id="L19">  19  export function ropePair(x,angle){return[x[0]*Math.cos(angle)-x[1]*Math.sin(angle),x[0]*Math.sin(angle)+x[1]*Math.cos(angle)];}</span>
+<span id="L20">  20  export function crossEntropy(logits,target){const p=softmax(logits);if(!Number.isInteger(target)||target&lt;0||target&gt;=p.length)throw Error('invalid target');return -Math.log(p[target]);}</span>
+<span id="L21">  21  export function logitGradient(logits,target){return softmax(logits).map((p,i)=&gt;p-(i===target?1:0));}</span>
+<span id="L22">  22  export function trainBigram(tokens,{vocab=4,epochs=120,rate=.15}={}){</span>
+<span id="L23">  23   const weights=Array.from({length:vocab},()=&gt;Array(vocab).fill(0)),losses=[];</span>
+<span id="L24">  24   for(let epoch=0;epoch&lt;epochs;epoch++){</span>
+<span id="L25">  25    let loss=0;</span>
+<span id="L26">  26    for(let i=0;i&lt;tokens.length-1;i++){</span>
+<span id="L27">  27     const row=weights[tokens[i]],target=tokens[i+1];loss+=crossEntropy(row,target);</span>
+<span id="L28">  28     const grad=logitGradient(row,target);for(let j=0;j&lt;vocab;j++)row[j]-=rate*grad[j];</span>
+<span id="L29">  29    }</span>
+<span id="L30">  30    losses.push(loss/(tokens.length-1));</span>
+<span id="L31">  31   }</span>
+<span id="L32">  32   return{weights,losses};</span>
+<span id="L33">  33  }</span>
+<span id="L34">  34  export function dpoLoss(policyChosen,policyRejected,refChosen,refRejected,beta=.1){const margin=beta*((policyChosen-policyRejected)-(refChosen-refRejected));return Math.max(0,-margin)+Math.log1p(Math.exp(-Math.abs(margin)));}</span>
+<span id="L35">  35  export function kvBytes({layers,kvHeads,headDim,tokens,batch=1,bytes=2}){return 2*layers*kvHeads*headDim*tokens*batch*bytes;}</span>
+<span id="L36">  36  export function quantize(values,bits=8){if(!Number.isInteger(bits)||bits&lt;2||bits&gt;16)throw Error('invalid bit width');const qmax=2**(bits-1)-1,scale=Math.max(...values.map(Math.abs))/qmax||1;const integers=values.map(x=&gt;Math.max(-qmax,Math.min(qmax,Math.round(x/scale))));return{scale,integers,restored:integers.map(q=&gt;q*scale)};}</span>
+<span id="L37">  37  export function speculativeAccept(p,q,u){if(q&lt;=0)throw Error('draft probability must be positive');return u&lt;Math.min(1,p/q);}</span>
+<span id="L38">  38  export function cosine(a,b){const denom=Math.sqrt(dot(a,a)*dot(b,b));if(!denom)throw Error('zero vector');return dot(a,b)/denom;}</span>
+<span id="L39">  39  export function retrieve(query,documents,k=2){return documents.map(d=&gt;({...d,score:cosine(query,d.embedding)})).sort((a,b)=&gt;b.score-a.score).slice(0,k);}</span>
+<span id="L40">  40  export function deployment(kind){</span>
+<span id="L41">  41   const modes={hosted:{client:'user device',harness:'local host in this teaching configuration',inference:'configured hosted model provider',tools:'local host and/or connected services',data:'selected request input crosses the provider boundary'},local:{client:'user device',harness:'local host',inference:'local model service on its configured CPU/GPU',tools:'local host and/or connected services',data:'model inference can remain local; remote tools can still transmit data'},cloud:{client:'user browser/app',harness:'cloud execution environment',inference:'configured hosted model provider',tools:'cloud sandbox and/or connected services',data:'request and execution data traverse the configured cloud services'}};</span>
+<span id="L42">  42   if(!modes[kind])throw Error('unknown deployment');return modes[kind];</span>
+<span id="L43">  43  }</span>
+<span id="L44">  44  export function evidenceLedger(){return{published:'model interface, documented settings and historical papers',observable:'selected model label and reported usage under the host contract',unknown:'exact proprietary parameter count, data mixture, physical GPU allocation and undisclosed serving topology'};}</span>
+<span id="L45">  45  if(process.argv[1]&amp;&amp;fileURLToPath(import.meta.url)===process.argv[1]){</span>
+<span id="L46">  46   const X=[[1,0],[0,1],[1,1]];</span>
+<span id="L47">  47   const train=trainBigram([0,1,2,3,0,1,2,3,0,1,2,3]);</span>
+<span id="L48">  48   console.log(JSON.stringify({causalAttention:attention(X,X,X),training:{firstLoss:train.losses[0],lastLoss:train.losses.at(-1)},kvBytes:kvBytes({layers:24,kvHeads:8,headDim:128,tokens:4096}),hosted:deployment('hosted'),limits:evidenceLedger()},null,2));</span>
+<span id="L49">  49  }</span>
+<span id="L50">  50  </span></code></pre></main></body></html>

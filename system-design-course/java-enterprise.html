@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Enterprise · Curioverse</title>
+  <link rel="stylesheet" href="course.css">
+<script defer src="course-tutor.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner">
+  <a class="wordmark" href="index.html#home">Curioverse</a>
+  <nav aria-label="Related course material">
+    <a href="data-consistency.html">Data and Consistency</a>
+    <a href="java-enterprise.html" aria-current="page">Java Enterprise</a>
+    <a href="index.html#systems-tracks">Messaging and Caching</a>
+  </nav>
+</div></header>
+<main class="frame" id="main"><article class="textbook-chapter">
+  <header class="lesson-heading">
+    <h1>Java Enterprise from J2EE to Jakarta EE and Spring</h1>
+    <p>Follow the original server-side Java problems, why early EJB lost adoption in many applications, and which abstractions still earn their place.</p>
+  </header>
+  <nav class="panel" aria-label="On this page"><h2>Lessons</h2><ol>
+    <li><a href="#origins">The problem Java EE set out to solve</a></li>
+    <li><a href="#family">The J2EE family and its descendants</a></li>
+    <li><a href="#ejb">Why early EJB became costly</a></li>
+    <li><a href="#spring">Where Spring fits</a></li>
+    <li><a href="#migration">Failure and migration design review</a></li>
+  </ol></nav>
+
+  <section class="panel chapter-section" id="origins">
+    <h2>1. The problem Java EE set out to solve</h2>
+    <p>Imagine implementing an invoice service in the late 1990s. You need request handling, database connection pooling, authentication, a managed transaction boundary, and a way for background work to survive a client disconnect. If every team supplies those independently, deployment and recovery become one-off exercises. J2EE standardized APIs and contracts between applications and the container. Administrators configured shared resources. Applications declared what they needed. Containers supplied lifecycle, transaction, security, and concurrency services.</p>
+    <p>A spec defines a contract. A container implements the component and deployment model. An application server assembles containers and services. A JDBC driver, JMS provider, or resource adapter connects those components to concrete systems. For an MDB, the Jakarta Messaging provider stores and delivers messages, while the Enterprise Beans container invokes your listener under its lifecycle, transaction, and concurrency rules.</p>
+    <p>J2EE became Java EE with Java EE 5. With the platform’s transfer to the Eclipse Foundation, it became Jakarta EE. Jakarta EE 8 retained the Java EE namespace. Jakarta EE 9 changed Jakarta EE specification packages such as <code>javax.jms</code> and <code>javax.persistence</code> to <code>jakarta.jms</code> and <code>jakarta.persistence</code>. Java SE packages such as <code>javax.sql</code> and <code>javax.naming</code> retain their names. Namespace migration involves source, dependencies, deployment metadata, and providers together. Wire compatibility between two processes depends on their broker protocol and provider versions.</p>
+    <p><a href="https://jakarta.ee/about/faq/">Jakarta EE FAQ</a> · <a href="https://jakarta.ee/specifications/platform/9/jakarta-platform-spec-9.html">Jakarta EE 9 platform specification</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="family">
+    <h2>2. The J2EE family and its descendants</h2>
+    <div class="table-wrap" role="region" aria-label="Enterprise Java family" tabindex="0"><table>
+      <thead><tr><th scope="col">API or component</th><th scope="col">Problem it addresses</th><th scope="col">Where it fits today</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Servlet, JSP, and JSF</th><td>Process HTTP requests, render pages, and in JSF manage server-side UI components</td><td>Jakarta Servlet remains a foundation for Spring MVC. JSP is now Jakarta Pages, and JSF is Jakarta Faces. A separate browser frontend is also a design choice.</td></tr>
+        <tr><th scope="row">JDBC, JNDI, and DataSource</th><td>Access SQL and resolve configured resources through a name</td><td>JDBC is Java SE. Pooling depends on the DataSource and runtime. JNDI can supply managed resources, while Boot can wire a DataSource from explicit configuration.</td></tr>
+        <tr><th scope="row">Entity beans, then JPA</th><td>Represent persistent business data</td><td>Legacy entity beans used container-managed or bean-managed persistence. Java Persistence arrived with EJB 3 and evolved into Jakarta Persistence. An entity’s lifecycle belongs to the persistence context. An ORM still needs deliberate queries and transaction boundaries.</td></tr>
+        <tr><th scope="row">Stateless and stateful session beans</th><td>Run managed business methods and optionally maintain conversational state</td><td>Stateless beans are pooled and reusable. Stateful beans associate instances with a client conversation. In either case investigate local versus remote access, transaction attributes, and scaling cost.</td></tr>
+        <tr><th scope="row">JMS and MDB</th><td>Define a Java messaging API and a container-managed asynchronous endpoint</td><td>Jakarta Messaging has provider implementations. An MDB receives through its container and resource configuration. Spring JMS can run message listeners in its own runtime.</td></tr>
+        <tr><th scope="row">JTA, XA, and JCA</th><td>Manage transactions across enlisted participants and connect enterprise resource managers</td><td>Jakarta Transactions and a compatible coordinator can manage XA. Jakarta Connectors supports resource adapters, including inbound delivery. Both require compatible and correctly configured resources plus recovery operations.</td></tr>
+        <tr><th scope="row">JAX-RPC, JAX-WS, JAX-RS</th><td>Expose service boundaries with XML/SOAP or HTTP resource APIs</td><td>JAX-RPC is a legacy SOAP API. JAX-WS became Jakarta XML Web Services. JAX-RS became Jakarta RESTful Web Services and is a separate programming model from Spring MVC.</td></tr>
+        <tr><th scope="row">CDI, Bean Validation, and JavaMail</th><td>Provide dependency injection, declarative validation, and email transport APIs</td><td>CDI arrived in Java EE 6 and is the Jakarta EE injection model. Spring has its own DI container and integrates with Jakarta Validation. JavaMail became Jakarta Mail.</td></tr>
+      </tbody>
+    </table></div>
+    <p><a href="https://jakarta.ee/specifications/">Jakarta EE specifications</a> · <a href="https://jakarta.ee/specifications/enterprise-beans/4.0/jakarta-enterprise-beans-spec-core-4.0">Enterprise Beans component and transaction contracts</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="ejb">
+    <h2>3. Why early EJB became costly</h2>
+    <p><strong>The original bargain.</strong> Early EJB applications accepted a container-specific development loop in exchange for standardized runtime services. Some deployments legitimately needed resource adapters, transaction coordination, or managed threading. Adoption declined for many ordinary business applications because they paid the packaging and component-model costs even when a local POJO and one database transaction met their requirements.</p>
+    <p><strong>Friction in the programming model.</strong> The EJB 2 style commonly asked teams to create separate home and component interfaces, bean classes, deployment descriptors, and resource mappings. Application logic could be easy to test in isolation, but its deployed behavior depended on the container, assembly, and configured provider. Vendor-specific descriptors and service setup added portability work even when the application called standard Java interfaces.</p>
+    <p><strong>Packaging and operational ownership.</strong> An EAR could assemble a web application, EJB modules and shared code into one deployable unit, which helped administrators keep a coordinated release together. It could also couple release schedules and make application-server upgrades fleet-wide work. WAR and EAR still make sense where the operational model calls for them. An executable application narrows the deployable unit and gives its team more direct control of dependency versions, at the cost of owning its runtime updates.</p>
+    <p><strong>Local and remote calls have different failure modes.</strong> EJB offered both local and remote views. With a remote view, arguments and results cross a process boundary. In a large design, fine-grained calls accumulate latency, and a timeout can occur after the remote method commits. A retry may duplicate effects. Coarse operations, explicit deadlines, stable operation IDs, and recovery paths are necessary even with a convenient Java interface. This is a lesson for HTTP or gRPC services too.</p>
+    <p><strong>Persistence needed a better boundary.</strong> Early entity beans intertwined object identity and persistence with the EJB component model. Repeated remote entity access could add network chatter. ORM adopts a different boundary around a persistence context and changes within a unit of work. ORM still leaves cross-process failures, oversized object graphs, query fan-out, and database contention as design problems.</p>
+    <p><strong>What survived.</strong> EJB 3 reduced mandatory scaffolding with annotations and simpler bean classes and introduced the new persistence model. Servlet, Jakarta Persistence, JMS, transactions, and container-managed listeners remain relevant. Spring gained adoption with POJO-oriented DI and testability, plus selectable transaction and integration infrastructure. The wider historical lesson is to pay for middleware services where you need their guarantees and test them where they run.</p>
+    <p><a href="https://docs.oracle.com/middleware/1221/wls/EJBAD/understanding.htm">Oracle’s comparison of EJB versions</a> · <a href="https://jakarta.ee/specifications/enterprise-beans/4.0/jakarta-enterprise-beans-spec-core-4.0.pdf#page=22">Enterprise Beans spec, PDF p. 22 · EJB 3.0 changes</a> · <a href="https://docs.spring.io/spring-framework/docs/3.2.x/spring-framework-reference/html/overview.html">Spring’s historical framework overview</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="spring">
+    <h2>4. Where Spring fits</h2>
+    <p>Spring Framework supplies dependency injection and foundational integrations. Related Spring projects add technology-specific client abstractions. Spring Boot wires common configurations when the dependencies and settings are present. You still own brokers, database topology, listener acknowledgment policy, connection pools, timeouts, replay, and failure recovery.</p>
+    <div class="table-wrap" role="region" aria-label="Spring support" tabindex="0"><table>
+      <thead><tr><th scope="col">Need</th><th scope="col">Spring entry point</th><th scope="col">Runtime requirement</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">RabbitMQ native AMQP</th><td>Spring AMQP and Spring Boot’s AMQP starter. <code>RabbitTemplate</code> and <code>@RabbitListener</code>.</td><td>RabbitMQ broker and connection factory. Configure publisher confirmations, returns, and consumer settlement according to the design.</td></tr>
+        <tr><th scope="row">Jakarta Messaging</th><td>Spring Framework JMS. <code>JmsTemplate</code>, <code>@JmsListener</code>, and listener containers. Boot offers provider-specific setup for common providers.</td><td>A compatible Jakarta Messaging provider and connection factory. Features such as delivery recovery, redelivery delay, XA, and resource adapters depend on deployment.</td></tr>
+        <tr><th scope="row">Message-driven bean</th><td>A Spring <code>@JmsListener</code> is a migration option with listener-container semantics.</td><td>An actual <code>@MessageDriven</code> enterprise bean requires a compatible Enterprise Beans runtime. Preserve transaction enlistment and recovery deliberately during migration.</td></tr>
+        <tr><th scope="row">Redis and Memcached</th><td>Spring Data Redis plus a Redis-backed Spring Cache implementation. For Memcached, use a direct client or wire a custom or third-party cache adapter.</td><td>Redis or Memcached servers. Boot’s supported auto-configured cache provider list includes Redis. A Memcached adapter owns serialization, timeouts, and invalidation behavior.</td></tr>
+        <tr><th scope="row">Kafka</th><td>Spring for Apache Kafka and Boot integration. <code>KafkaTemplate</code> and <code>@KafkaListener</code>.</td><td>Kafka brokers. Choose producer settings, acknowledgment and offset behavior, rebalances, and the exact scope of Kafka transactions.</td></tr>
+        <tr><th scope="row">SQL and document databases</th><td>Spring JDBC, Spring Data JDBC/JPA, or a datastore integration such as Spring Data MongoDB.</td><td>A driver, appropriate database, and matching transaction manager. Transaction scope depends on the database and participating resources.</td></tr>
+        <tr><th scope="row">SSE and WebSocket</th><td>Spring MVC <code>SseEmitter</code> or WebFlux SSE. Spring WebSocket and optional STOMP support.</td><td>HTTP server and compatible proxies. Durable replay, stream lifetime, and client cursors belong to the design.</td></tr>
+      </tbody>
+    </table></div>
+    <p>A common Spring <code>@Transactional</code> setup uses a proxy around calls entering the bean. Calling an annotated method directly from another method in the same instance bypasses that proxy in default proxy mode. A JDBC transaction manager protects its participating JDBC work. If a listener also receives and acknowledges a message, inspect its container’s transaction configuration. To avoid a cross-resource gap, use proven XA integration where justified or commit local idempotency markers and effects together before acknowledgment.</p>
+    <h3>What the application hands to each Spring listener</h3>
+    <p>In the AMQP version, create the queue and binding and use Boot’s AMQP starter. The annotated handler is invoked by the AMQP listener container. Here the message body contains a stable operation ID. The injected service commits an idempotent database effect before returning. Under the container’s automatic acknowledgment mode, successful handler completion permits settlement. Configure error handling and dead-letter routing so a permanent validation error does not loop.</p>
+    <pre><code>import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+
+@Component
+class RabbitInvoiceWorker {
+    private final InvoiceService invoices;
+
+    RabbitInvoiceWorker(InvoiceService invoices) {
+        this.invoices = invoices;
+    }
+
+    @RabbitListener(queues = "invoice.commands")
+    void receive(String operationId) {
+        invoices.generateOnce(operationId);
+    }
+}</code></pre>
+    <p>For the Jakarta Messaging version, supply a Jakarta Messaging <code>ConnectionFactory</code>, a configured listener container factory, and a provider destination. The factory can enable a transacted JMS session. That transaction settles the JMS receive. The invoice effect still needs its database transaction and durable protection against redelivery. These are alternative worker examples for the same command. Each needs an application-provided <code>InvoiceService</code> and its own destination configuration.</p>
+    <pre><code>import org.springframework.jms.annotation.JmsListener;
+import org.springframework.stereotype.Component;
+
+@Component
+class JmsInvoiceWorker {
+    private final InvoiceService invoices;
+
+    JmsInvoiceWorker(InvoiceService invoices) {
+        this.invoices = invoices;
+    }
+
+    @JmsListener(destination = "invoice.commands")
+    void receive(String operationId) {
+        invoices.generateOnce(operationId);
+    }
+}</code></pre>
+    <p><a href="https://docs.spring.io/spring-framework/reference/integration/jms.html">Spring Framework JMS</a> · <a href="https://docs.spring.io/spring-amqp/reference/">Spring AMQP</a> · <a href="https://docs.spring.io/spring-boot/reference/io/caching.html">Spring Boot cache providers</a> · <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html">Spring transaction annotations and proxy behavior</a></p>
+  </section>
+
+  <section class="panel chapter-section" id="migration">
+    <h2>5. Failure and migration design review</h2>
+    <p>Suppose an existing MDB reads an invoice command and writes to a database under container-managed transactions. Start by checking the deployed resource adapter, enlisted participants, broker destination, transaction manager, redelivery policy and recovery logs. Source annotations alone cannot establish whether the message delivery and database really commit together. Also inventory any irreversible external calls, such as sending an email.</p>
+    <p>Run two labs against the same failure window. The MDB marks the first delivery rollback-only under TomEE and sees it again. The JMS lab rolls back and redelivers under embedded Artemis, then provides a separate Spring <code>JmsTemplate</code> mode. To migrate a database-writing listener safely, force a crash after database commit and before acknowledgment. Restart it, inspect redelivery, and prove that the second execution returns the prior outcome and acknowledges without creating a second invoice. Use a recovery process for any external side effect that cannot participate in that transaction.</p>
+    <ul>
+      <li><a href="index.html#mdb-01-lab">Run the Enterprise Beans container lab</a></li>
+      <li><a href="index.html#jms-01-lab">Run the native JMS and Spring JMS lab</a></li>
+      <li><a href="index.html#rabbitmq-01-lab">Run the RabbitMQ publisher confirmation and redelivery lab</a></li>
+    </ul>
+    <details><summary>Review an EJB interface exposed through HTTP</summary><p>A single checkout request makes one remote lookup for each line item. Network calls scale with item count and independently time out. Replace the chatty boundary with a coarse, idempotent checkout operation. Preserve the cross-item inventory rule at the authority. Test a response lost after commit and repeated operation IDs with both matching and different payloads.</p></details>
+    <details><summary>Review a Spring migration that enabled transaction annotations</summary><p>Ask which proxy or container owns each transaction, which resources actually enlist, and what is committed after an exception. Check self-invocation and the order of database commit and broker settlement. Run the crash-window test on the deployed topology with the actual provider.</p></details>
+    <details><summary>Find which part of an old application actually depends on J2EE</summary><p>Trace each runtime service before choosing a replacement. A Servlet controller may need only a Servlet runtime. A pooled JDBC DataSource and one local SQL transaction can move with the service. An MDB consuming through a vendor resource adapter needs a compatible inbound runtime or a redesigned listener. Keep the contract that matters to the system and test it at the new boundary.</p></details>
+  </section>
+</article></main>
+<footer class="frame footer">System Design Lecture Series</footer>
+</body>
+</html>

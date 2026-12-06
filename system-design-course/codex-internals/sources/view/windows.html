@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/src/windows_sandbox.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/windows_sandbox.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/src/windows_sandbox.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 0776f314cc80d58e9227ae0facba936939af545d8f1a15863e19ed3e2d0557df</p><pre><code><span id="L1"><a href="#L1">    1</a>  use crate::protocol::SandboxPolicy;</span>
+<span id="L2"><a href="#L2">    2</a>  use std::collections::HashMap;</span>
+<span id="L3"><a href="#L3">    3</a>  use std::path::Path;</span>
+<span id="L4"><a href="#L4">    4</a>  </span>
+<span id="L5"><a href="#L5">    5</a>  /// Kill switch for the elevated sandbox NUX on Windows.</span>
+<span id="L6"><a href="#L6">    6</a>  ///</span>
+<span id="L7"><a href="#L7">    7</a>  /// When false, revert to the previous sandbox NUX, which only</span>
+<span id="L8"><a href="#L8">    8</a>  /// prompts users to enable the legacy sandbox feature.</span>
+<span id="L9"><a href="#L9">    9</a>  pub const ELEVATED_SANDBOX_NUX_ENABLED: bool = true;</span>
+<span id="L10"><a href="#L10">   10</a>  </span>
+<span id="L11"><a href="#L11">   11</a>  #[cfg(target_os = &quot;windows&quot;)]</span>
+<span id="L12"><a href="#L12">   12</a>  pub fn sandbox_setup_is_complete(codex_home: &amp;Path) -&gt; bool {</span>
+<span id="L13"><a href="#L13">   13</a>      codex_windows_sandbox::sandbox_setup_is_complete(codex_home)</span>
+<span id="L14"><a href="#L14">   14</a>  }</span>
+<span id="L15"><a href="#L15">   15</a>  </span>
+<span id="L16"><a href="#L16">   16</a>  #[cfg(not(target_os = &quot;windows&quot;))]</span>
+<span id="L17"><a href="#L17">   17</a>  pub fn sandbox_setup_is_complete(_codex_home: &amp;Path) -&gt; bool {</span>
+<span id="L18"><a href="#L18">   18</a>      false</span>
+<span id="L19"><a href="#L19">   19</a>  }</span>
+<span id="L20"><a href="#L20">   20</a>  </span>
+<span id="L21"><a href="#L21">   21</a>  #[cfg(target_os = &quot;windows&quot;)]</span>
+<span id="L22"><a href="#L22">   22</a>  pub fn run_elevated_setup(</span>
+<span id="L23"><a href="#L23">   23</a>      policy: &amp;SandboxPolicy,</span>
+<span id="L24"><a href="#L24">   24</a>      policy_cwd: &amp;Path,</span>
+<span id="L25"><a href="#L25">   25</a>      command_cwd: &amp;Path,</span>
+<span id="L26"><a href="#L26">   26</a>      env_map: &amp;HashMap&lt;String, String&gt;,</span>
+<span id="L27"><a href="#L27">   27</a>      codex_home: &amp;Path,</span>
+<span id="L28"><a href="#L28">   28</a>  ) -&gt; anyhow::Result&lt;()&gt; {</span>
+<span id="L29"><a href="#L29">   29</a>      codex_windows_sandbox::run_elevated_setup(</span>
+<span id="L30"><a href="#L30">   30</a>          policy,</span>
+<span id="L31"><a href="#L31">   31</a>          policy_cwd,</span>
+<span id="L32"><a href="#L32">   32</a>          command_cwd,</span>
+<span id="L33"><a href="#L33">   33</a>          env_map,</span>
+<span id="L34"><a href="#L34">   34</a>          codex_home,</span>
+<span id="L35"><a href="#L35">   35</a>          None,</span>
+<span id="L36"><a href="#L36">   36</a>          None,</span>
+<span id="L37"><a href="#L37">   37</a>      )</span>
+<span id="L38"><a href="#L38">   38</a>  }</span>
+<span id="L39"><a href="#L39">   39</a>  </span>
+<span id="L40"><a href="#L40">   40</a>  #[cfg(not(target_os = &quot;windows&quot;))]</span>
+<span id="L41"><a href="#L41">   41</a>  pub fn run_elevated_setup(</span>
+<span id="L42"><a href="#L42">   42</a>      _policy: &amp;SandboxPolicy,</span>
+<span id="L43"><a href="#L43">   43</a>      _policy_cwd: &amp;Path,</span>
+<span id="L44"><a href="#L44">   44</a>      _command_cwd: &amp;Path,</span>
+<span id="L45"><a href="#L45">   45</a>      _env_map: &amp;HashMap&lt;String, String&gt;,</span>
+<span id="L46"><a href="#L46">   46</a>      _codex_home: &amp;Path,</span>
+<span id="L47"><a href="#L47">   47</a>  ) -&gt; anyhow::Result&lt;()&gt; {</span>
+<span id="L48"><a href="#L48">   48</a>      anyhow::bail!(&quot;elevated Windows sandbox setup is only supported on Windows&quot;)</span>
+<span id="L49"><a href="#L49">   49</a>  }</span>
+<span id="L50"><a href="#L50">   50</a>  </span></code></pre></body></html>

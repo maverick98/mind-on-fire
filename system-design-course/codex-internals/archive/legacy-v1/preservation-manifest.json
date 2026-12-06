@@ -1,0 +1,2825 @@
+{
+  "created": "2026-12-05T04:51:25.272547+00:00",
+  "legacy": [
+    {
+      "path": "day-01/exercises.md",
+      "bytes": 923,
+      "sha256": "aecb0c13fb9062d18a6f4c4c5d9d797427376dabc0b1c8da5c692ac994c05cd7"
+    },
+    {
+      "path": "day-01/lab.md",
+      "bytes": 1066,
+      "sha256": "828e4e3f123ecb43ab6cb9998c26b21b1ce36857cd615469b2ca85fb6673c112"
+    },
+    {
+      "path": "day-01/lesson.html",
+      "bytes": 1704,
+      "sha256": "df8334e52e01de5b817a05109692d38f1cef00a1ef0c66f3a4d9472b3382f871"
+    },
+    {
+      "path": "day-01/notes.md",
+      "bytes": 142,
+      "sha256": "f8d7999f4561fc0e0cf7a7a8f338d550de4dcd3f9e60242c6ee5557115125244"
+    },
+    {
+      "path": "day-01/README.md",
+      "bytes": 505,
+      "sha256": "4768124065471d2d90eb665603558cb1315459a4cef4e0ae1134b9fed6e535e6"
+    },
+    {
+      "path": "day-01/source-map.md",
+      "bytes": 1405,
+      "sha256": "dad0ad1a81abbd5e0cfe931655a1ba00eacb5d8b001d5dea74690374881743cb"
+    },
+    {
+      "path": "day-02/exercises.md",
+      "bytes": 780,
+      "sha256": "26774aef1f9ab3f2ab21e7359ed12ced2670cc914daf83b9973830657be62ccc"
+    },
+    {
+      "path": "day-02/lab.md",
+      "bytes": 828,
+      "sha256": "7f99da2a200f01c6b3ff286750aecd91d67c929700e0f51f647e92d79a87d3a4"
+    },
+    {
+      "path": "day-02/lesson.html",
+      "bytes": 1699,
+      "sha256": "81b7c747c7df905750dd3b036cd1f739234aee0721be7df50ccf0204a24d7594"
+    },
+    {
+      "path": "day-02/notes.md",
+      "bytes": 142,
+      "sha256": "21fbc9d9600357976f9bb1a40fc107c60cb17269785f23b1b5326d271c6cefc6"
+    },
+    {
+      "path": "day-02/README.md",
+      "bytes": 500,
+      "sha256": "cd14c9102a3afa9301a90934801f49f43be1c35f388cbe0317b4b24f3d955161"
+    },
+    {
+      "path": "day-02/source-map.md",
+      "bytes": 908,
+      "sha256": "4c49f5b7a2984245bef6c07584066c7e55f216cdeb05384d63cf4ec8a504e353"
+    },
+    {
+      "path": "day-03/exercises.md",
+      "bytes": 911,
+      "sha256": "bf645cb44f53bb0ebf2145e3d97bc2507e97cbf11616e36e82bb78085ef0080e"
+    },
+    {
+      "path": "day-03/lab.md",
+      "bytes": 847,
+      "sha256": "8786b57abbf52dd722cfe582bb81b124204e91208bc9292cfa8320ad923c0905"
+    },
+    {
+      "path": "day-03/lesson.html",
+      "bytes": 1707,
+      "sha256": "8f2a57b4249d45e4b31c6111a28bd675193ac9eaaea940062c6a1ae263d1416e"
+    },
+    {
+      "path": "day-03/notes.md",
+      "bytes": 142,
+      "sha256": "73554ca6c2875e71e19e39d962716ad33af0fb1dd294d0dc6816a0c3af216d87"
+    },
+    {
+      "path": "day-03/README.md",
+      "bytes": 508,
+      "sha256": "53b0a3a48526a413f0ac99e1f17d79342c06164732c3fd18a3f249ad28da8495"
+    },
+    {
+      "path": "day-03/source-map.md",
+      "bytes": 945,
+      "sha256": "ea9dc251a9e03af644c0c2dd2b6a5c468d1bed0bb23bb0417ca887381cf6303c"
+    },
+    {
+      "path": "day-04/exercises.md",
+      "bytes": 775,
+      "sha256": "cc559ef311f3878fb50780371fd0f35641a93e371d7625085a4fe29b26c0acaf"
+    },
+    {
+      "path": "day-04/lab.md",
+      "bytes": 805,
+      "sha256": "e76d4fc036d1d97a9a72e11a7d50998612e865b2d9c21e24740311ba14d74be1"
+    },
+    {
+      "path": "day-04/lesson.html",
+      "bytes": 1699,
+      "sha256": "bd219460e52851d90b28a8de14497f2c6fc8d47bce3b2572e9fc8be46f27f7ea"
+    },
+    {
+      "path": "day-04/notes.md",
+      "bytes": 142,
+      "sha256": "e21449b3d6adee1e7ddcf7e29d83ff3f43abc63ed922c48c394632746a664036"
+    },
+    {
+      "path": "day-04/README.md",
+      "bytes": 500,
+      "sha256": "954e315a5942c267d615ef4965e141716b94c15b1a71f647a035658044a93b90"
+    },
+    {
+      "path": "day-04/source-map.md",
+      "bytes": 896,
+      "sha256": "ef5c7d94823f941af2abf7667e9c29f6254771f2ecdb77a81384f757cdd39473"
+    },
+    {
+      "path": "day-05/exercises.md",
+      "bytes": 815,
+      "sha256": "7f02ae2d8b684129393ca2de197cd97bd4c472c790ed541e0cd4a486e513793e"
+    },
+    {
+      "path": "day-05/lab.md",
+      "bytes": 894,
+      "sha256": "6172a4ef19bb4207834874c9ae4f1a124ff2b20434c11314a45f459ed0a82e36"
+    },
+    {
+      "path": "day-05/lesson.html",
+      "bytes": 1717,
+      "sha256": "63cc5d88d155c274f9e5a599c1d787a77254a390271c1468eb2b1b9c73bfe305"
+    },
+    {
+      "path": "day-05/notes.md",
+      "bytes": 142,
+      "sha256": "26e07f167951a756380bbfc50304be3c4c51de85436a1ed2086280904ddab4ed"
+    },
+    {
+      "path": "day-05/README.md",
+      "bytes": 518,
+      "sha256": "9711e7b3db71469d496085a565c963a99abca1441579e24f506ccbbb9c17269a"
+    },
+    {
+      "path": "day-05/source-map.md",
+      "bytes": 1234,
+      "sha256": "4715d960bba83ed18e02301ecae6750210a87c4d9fe0ee3d80a0c8ef591decc2"
+    },
+    {
+      "path": "day-06/exercises.md",
+      "bytes": 782,
+      "sha256": "86d006e7f841641afd2be87baf6015e0bdbbbf70c61d6a84a735529d5002bcfa"
+    },
+    {
+      "path": "day-06/lab.md",
+      "bytes": 827,
+      "sha256": "5036bed530a8dd9dcb330ca0538bbb658c7c904723683013ed62d1a32cdb78ac"
+    },
+    {
+      "path": "day-06/lesson.html",
+      "bytes": 1712,
+      "sha256": "f90997562f7cfc2c8fd473d16a9d9e55dd8180e867119863c2df2d23fe8c836c"
+    },
+    {
+      "path": "day-06/notes.md",
+      "bytes": 142,
+      "sha256": "02bf59c38b4e15e27c316636779c27e72c6e0dc97a69119f83007529a98d2af3"
+    },
+    {
+      "path": "day-06/README.md",
+      "bytes": 513,
+      "sha256": "76313747697a3b15327dad986ce83b648cdf73453311bc3c7ff78dcbec060736"
+    },
+    {
+      "path": "day-06/source-map.md",
+      "bytes": 1225,
+      "sha256": "4b75ae91e817637bfaf12aee59a0dceb101dbbca81f1a8ed640776bc3fa3463f"
+    },
+    {
+      "path": "day-07/exercises.md",
+      "bytes": 755,
+      "sha256": "dac538acb65f7ef5d53d347ce90e94a3b5c65b6d7d24bee5e351d3b9f68f1348"
+    },
+    {
+      "path": "day-07/lab.md",
+      "bytes": 790,
+      "sha256": "f13de3457fdfed94447c17a446f712cc916be7979c3a9a8ba749448cdcb1ce7b"
+    },
+    {
+      "path": "day-07/lesson.html",
+      "bytes": 1707,
+      "sha256": "cc30e617db4f296606e8c744f51880de40dae0e40e038fdc9821c0dcea8f13a2"
+    },
+    {
+      "path": "day-07/notes.md",
+      "bytes": 142,
+      "sha256": "9cdc6645b9cffcfc9e555cc94dbe796df06b6fcf051539d666c4598b7057d9ff"
+    },
+    {
+      "path": "day-07/README.md",
+      "bytes": 508,
+      "sha256": "170c6c02b6583d7d97b09ea83734b42ae2fce2146bab12649caf49474c11cddc"
+    },
+    {
+      "path": "day-07/source-map.md",
+      "bytes": 881,
+      "sha256": "1943188ae91a9fcebad354d32f5c48bf85d95b7c90756f7954b798ab063089c8"
+    },
+    {
+      "path": "day-08/exercises.md",
+      "bytes": 764,
+      "sha256": "28110ce9d392e2eee2d19b60e5ebf7c9136586785fe868a69f8d3772a5659024"
+    },
+    {
+      "path": "day-08/lab.md",
+      "bytes": 861,
+      "sha256": "32e9491f665ce77049c1e79e8af7bc5569c4176afcb0b7f20df2a849ebebff6b"
+    },
+    {
+      "path": "day-08/lesson.html",
+      "bytes": 1704,
+      "sha256": "ee8c750268fe1bc1dc689e408e19a5ea666143b817e3124f5493768572437fb0"
+    },
+    {
+      "path": "day-08/notes.md",
+      "bytes": 142,
+      "sha256": "f1679cd0ce06def2e47c4a25cce2e32b6b146acab8ce6544ee7bed8ab9cee98b"
+    },
+    {
+      "path": "day-08/README.md",
+      "bytes": 505,
+      "sha256": "1b8db718e8fc17e5aeefb4ab0fdd06753fcbaf6dae298ad8df55eb94e9088d30"
+    },
+    {
+      "path": "day-08/source-map.md",
+      "bytes": 935,
+      "sha256": "dc8043bef96142b2fa2566d8734ada9c8b6a45594e8d531dbee3f427f4a23162"
+    },
+    {
+      "path": "day-09/exercises.md",
+      "bytes": 809,
+      "sha256": "3cdeabbdc330b73adb73df8d706d3703476ec7d9781d1e71748c85485fdf6c02"
+    },
+    {
+      "path": "day-09/lab.md",
+      "bytes": 879,
+      "sha256": "e68685b9ed0c0c1bc2465a15a35443803c087ba606009fda9cc9f6ba3c23e05e"
+    },
+    {
+      "path": "day-09/lesson.html",
+      "bytes": 1711,
+      "sha256": "ec2f8a88a9adee9c84b64ac47473395e0821f691a3c60fd0a50d83ffa27532ee"
+    },
+    {
+      "path": "day-09/notes.md",
+      "bytes": 142,
+      "sha256": "9eed9d2a4cae3044403307f7fa01ad9e3ab4d2a4428c5e1b0c9b8e0ccd9ca7fa"
+    },
+    {
+      "path": "day-09/README.md",
+      "bytes": 512,
+      "sha256": "2279ec561ce19e63c9166e113c7ab36f958796265121e0afcf662826ed9652ac"
+    },
+    {
+      "path": "day-09/source-map.md",
+      "bytes": 857,
+      "sha256": "503960fb120ffbf7daa3aeab56a9049b4b9b4041f0bdbe772c8f2cfe61fdf05a"
+    },
+    {
+      "path": "day-10/exercises.md",
+      "bytes": 763,
+      "sha256": "31b064e2c014ce4a97ae6c5509d6351ac6fcd1c51cc1d8704450b11234d5bc73"
+    },
+    {
+      "path": "day-10/lab.md",
+      "bytes": 823,
+      "sha256": "46821954662c808f1ce3b5f15c6c9978bc80db64031351fabe6a0053e0730f77"
+    },
+    {
+      "path": "day-10/lesson.html",
+      "bytes": 1704,
+      "sha256": "75234194254e58ea566a6220ab71bb81715b6d2ddc8321f5e910ec7d35591211"
+    },
+    {
+      "path": "day-10/notes.md",
+      "bytes": 143,
+      "sha256": "75d4e5c86cc0e2dec2fbe24a4b348647da6c60c74a4dc09561d0b3a070e3baf2"
+    },
+    {
+      "path": "day-10/README.md",
+      "bytes": 504,
+      "sha256": "5ac3c851d8f3d3b95465617d2481db5c727d5a596dc5bf54fe0a34b7a96ee777"
+    },
+    {
+      "path": "day-10/source-map.md",
+      "bytes": 898,
+      "sha256": "50f95feaf4a2948a8b1400006a4ab2c3d19b95e792dfdf48237fff06c6f59b87"
+    },
+    {
+      "path": "day-11/exercises.md",
+      "bytes": 780,
+      "sha256": "7cf8db375a5d457553711fc56e371bde3aeb92e978e7bcaa2a1902661fe7d4a7"
+    },
+    {
+      "path": "day-11/lab.md",
+      "bytes": 780,
+      "sha256": "5a227b3ff31364e409df7ecae64615456db9bf488415487ded570e1f6eb5a72c"
+    },
+    {
+      "path": "day-11/lesson.html",
+      "bytes": 1705,
+      "sha256": "c246d5e6777dc4f44adb3623b43da2d69cca523376b41515c8c74a8927f07a3c"
+    },
+    {
+      "path": "day-11/notes.md",
+      "bytes": 143,
+      "sha256": "8e8649188441add94b39af1b977835a4b5fba042cd298e0d955dc495afeb02fb"
+    },
+    {
+      "path": "day-11/README.md",
+      "bytes": 505,
+      "sha256": "3037b63565655e693243a1717e4985448cdf41b77d4902a0d51560fe037e6ce7"
+    },
+    {
+      "path": "day-11/source-map.md",
+      "bytes": 863,
+      "sha256": "44ea9f279448e67f2b6d65b9ad6f7e5bc95fb871736e824ad9ca32eec018001c"
+    },
+    {
+      "path": "day-12/exercises.md",
+      "bytes": 740,
+      "sha256": "c8f2eb54d27d7b60cae7f1bf633d01d7b2b9bef0fee4e016006e86ee36cae5da"
+    },
+    {
+      "path": "day-12/lab.md",
+      "bytes": 836,
+      "sha256": "bb2e6385b1db894f14b7858cab74fd430f2304545cb5c704b975f983ff338fdd"
+    },
+    {
+      "path": "day-12/lesson.html",
+      "bytes": 1707,
+      "sha256": "f0f0bf99471853e51b44c5a46459d95552299044033b1e44e377ccb525b4702d"
+    },
+    {
+      "path": "day-12/notes.md",
+      "bytes": 143,
+      "sha256": "5fcd3ad4c37596a5f640b50f644fb12a12328a38f40ce243adc50f50ca4f29b0"
+    },
+    {
+      "path": "day-12/README.md",
+      "bytes": 507,
+      "sha256": "2c6d63b2d59617895725fc32f974e43e333ff7b312505c7d7ba80de3e8108036"
+    },
+    {
+      "path": "day-12/source-map.md",
+      "bytes": 1181,
+      "sha256": "05eb969034420dcb5eeeff262c4ea9db0bb007fc6506b2d46de0eabca1ea6ab4"
+    },
+    {
+      "path": "day-13/exercises.md",
+      "bytes": 750,
+      "sha256": "a2fdfe25380a0c370c25b074338a700bd260a0fc79652dd7f9bff882aeb988e3"
+    },
+    {
+      "path": "day-13/lab.md",
+      "bytes": 779,
+      "sha256": "c4b52fd028fd3e936b88dfea85d3818fcbf3356778aa2eeb373cb0eb7e9873ab"
+    },
+    {
+      "path": "day-13/lesson.html",
+      "bytes": 1711,
+      "sha256": "9f49fe3d0626ac8f26ac48934edb1cf15abfc7d745720b0fd337389644a7c6a1"
+    },
+    {
+      "path": "day-13/notes.md",
+      "bytes": 143,
+      "sha256": "6e4fc1e25ead28c6d362812f68269172151dc49b4b2c19b8cbcc20b96bd5c5b6"
+    },
+    {
+      "path": "day-13/README.md",
+      "bytes": 511,
+      "sha256": "0cde3d45d8c776f97f30aab553f6b75f94be0823065bec27c7cb75766336d5d7"
+    },
+    {
+      "path": "day-13/source-map.md",
+      "bytes": 845,
+      "sha256": "67e92e4a90a54a5d21eb75e5c3a39e1039ba4bd2e28f4dade834658d2fd21801"
+    },
+    {
+      "path": "day-14/exercises.md",
+      "bytes": 798,
+      "sha256": "8a0d3ecc40362a19b836eeef30bdee779255e7e639584559814dad2dff1934ae"
+    },
+    {
+      "path": "day-14/lab.md",
+      "bytes": 787,
+      "sha256": "cbf6d12f4e2e16d335066c49a93364c033781351d2e0c66a95966ee71220abe5"
+    },
+    {
+      "path": "day-14/lesson.html",
+      "bytes": 1705,
+      "sha256": "c2774e44d8e7a2806a24c4b5f4705fa3c95a431a6e2a243e1d1236783b9079a8"
+    },
+    {
+      "path": "day-14/notes.md",
+      "bytes": 143,
+      "sha256": "80ab5d0cb2dfc72f31c10eab1962711fb4ce69a1ae63b0af6e14921fe99e7d96"
+    },
+    {
+      "path": "day-14/README.md",
+      "bytes": 505,
+      "sha256": "52dcb73cb4b09f9287e48cf41c99c7e6098aa352cf8cadcc074e3235c9a6f110"
+    },
+    {
+      "path": "day-14/source-map.md",
+      "bytes": 892,
+      "sha256": "f06f9e0f91682250af7dd3e9069b5e25e98c71f6394c7b4bc52e24b2929ca461"
+    },
+    {
+      "path": "day-15/exercises.md",
+      "bytes": 755,
+      "sha256": "136f86e740dece80aa12d39d867169b9fb00a154baf3d7bfbeefddf08c6d4ace"
+    },
+    {
+      "path": "day-15/lab.md",
+      "bytes": 821,
+      "sha256": "d5d7d99ae73dc9992a22c69852e522145e388526215575f06b9b6153cbb9694d"
+    },
+    {
+      "path": "day-15/lesson.html",
+      "bytes": 1711,
+      "sha256": "8e7f6e2ebb06c4d89aadcc45e40fc2711b83216e5c6682110eff2913c927b31a"
+    },
+    {
+      "path": "day-15/notes.md",
+      "bytes": 143,
+      "sha256": "55be53885c8cdd2a623e69fbb32319a0460c5fac20a1a053a8f541c935d2930b"
+    },
+    {
+      "path": "day-15/README.md",
+      "bytes": 511,
+      "sha256": "f675e772fa9a7376fe84f90a17990a4d681f92792dd55318bd74c0129c890224"
+    },
+    {
+      "path": "day-15/source-map.md",
+      "bytes": 1224,
+      "sha256": "44d52749b1e38245c95196f1d3143fad54af9f8d3d7ca80bb3551ffe33172497"
+    },
+    {
+      "path": "day-16/exercises.md",
+      "bytes": 897,
+      "sha256": "697bf4e90df52604f60576ed440294cd8ccd4625fbb8732a0e821f09cc66b5a4"
+    },
+    {
+      "path": "day-16/lab.md",
+      "bytes": 780,
+      "sha256": "b57a6e5d739fbdd8957b598580822a5630a750787bbe4a7ceec31e3ef5dd9f4d"
+    },
+    {
+      "path": "day-16/lesson.html",
+      "bytes": 1704,
+      "sha256": "a89195d1dcfb8b4e41a882a2802a8b854daa3752773869140f9237f223b7e3f7"
+    },
+    {
+      "path": "day-16/notes.md",
+      "bytes": 143,
+      "sha256": "0a1dcc8fc406806c47878439df02d5c6e8e689763a8dbc1c3d1474d562073a34"
+    },
+    {
+      "path": "day-16/README.md",
+      "bytes": 504,
+      "sha256": "f3df9e65f3c7abead9dc896a0d0bfedf3a52f054f2334d91cdeafbd76a1e0e97"
+    },
+    {
+      "path": "day-16/source-map.md",
+      "bytes": 923,
+      "sha256": "8ccf4e7aabef818c85f568728f4642f6a5a60f45dd9b42e5e3ff41a8a478c80e"
+    },
+    {
+      "path": "day-17/exercises.md",
+      "bytes": 737,
+      "sha256": "240256a18f67fb009049ad4aef6b754fdc593d59c308e59ea853ae5cb19f7e94"
+    },
+    {
+      "path": "day-17/lab.md",
+      "bytes": 761,
+      "sha256": "fc40e464286f8259fba220a03906de5862ab91e3207985c92e010dcc32f04651"
+    },
+    {
+      "path": "day-17/lesson.html",
+      "bytes": 1704,
+      "sha256": "939e40b68e73cace3c704c54c12b54706e722182a43e30562a6a4c9acef7cba3"
+    },
+    {
+      "path": "day-17/notes.md",
+      "bytes": 143,
+      "sha256": "a13cd4018e8eb01020204e1d0495a6e6c6562e03e2f784d18b1c716e0454a6de"
+    },
+    {
+      "path": "day-17/README.md",
+      "bytes": 504,
+      "sha256": "e1b1311597a6500ce4902bd99fab18de88f6d17c749aabe9b2d566ba83832196"
+    },
+    {
+      "path": "day-17/source-map.md",
+      "bytes": 884,
+      "sha256": "6b6781059e6522580d0116fd7cb3663fb4b29c99e7c20e707698aab94c7ead99"
+    },
+    {
+      "path": "day-18/exercises.md",
+      "bytes": 774,
+      "sha256": "7a696d1638c0864af97b5c1f1633bc50ae0919402d5ca58fed0dfe5ec91415f4"
+    },
+    {
+      "path": "day-18/lab.md",
+      "bytes": 774,
+      "sha256": "f758d8ef718db4a9cf422315a2515d2f5f44052cf95b487eea75a006999bf13f"
+    },
+    {
+      "path": "day-18/lesson.html",
+      "bytes": 1700,
+      "sha256": "0d2b486c2e81da272eb7af91da25402c7ccf7f650e62195baa22514846cc9b32"
+    },
+    {
+      "path": "day-18/notes.md",
+      "bytes": 143,
+      "sha256": "1a23113213b367cd4838fe8362cf383c1350c22dea392ff974f27a4018581964"
+    },
+    {
+      "path": "day-18/README.md",
+      "bytes": 500,
+      "sha256": "8402ba113b395fcaed07e4cf8e2f495f8b35583061b3cc09c497bbf42353b988"
+    },
+    {
+      "path": "day-18/source-map.md",
+      "bytes": 1242,
+      "sha256": "7a490b049fcd3a76c41d1bb86da1017091d6c41d40dae0716e76d8c188d891c3"
+    },
+    {
+      "path": "day-19/exercises.md",
+      "bytes": 799,
+      "sha256": "71e6e1c4291a18462e085bbb1dbfd645bc08c462d98bc8850fe3ec42511f5e99"
+    },
+    {
+      "path": "day-19/lab.md",
+      "bytes": 832,
+      "sha256": "58c1ed543c215ef3fa14cb4da3b5968f087dad9a85cae71490de6d3393b3e973"
+    },
+    {
+      "path": "day-19/lesson.html",
+      "bytes": 1706,
+      "sha256": "4bf795402e4c5b879e468f201f1c53c2812ce28213be947b8be2b7eda3f010e4"
+    },
+    {
+      "path": "day-19/notes.md",
+      "bytes": 143,
+      "sha256": "849ea3e861be19be242083beba80f543184d80716d10567c84a5696648a38d50"
+    },
+    {
+      "path": "day-19/README.md",
+      "bytes": 506,
+      "sha256": "c1bb3a054b407993d4418c68452fa9a0fb189a725f74160af300647d53f40d8c"
+    },
+    {
+      "path": "day-19/source-map.md",
+      "bytes": 1185,
+      "sha256": "784550a898fe2fd7763cdd72cdbed8f4f634be9f8e00a7227951efd34e55dfeb"
+    },
+    {
+      "path": "day-20/exercises.md",
+      "bytes": 725,
+      "sha256": "b431af71f45d17622c40c13d93801f6d5ab4798ab110e36bc5a4376321149042"
+    },
+    {
+      "path": "day-20/lab.md",
+      "bytes": 759,
+      "sha256": "6183d6254672615da5fdc8d8b317bc2af65bcc3b4ef0b68f83a7471bd5478edd"
+    },
+    {
+      "path": "day-20/lesson.html",
+      "bytes": 1715,
+      "sha256": "bfaddddb004bb3ae9f4f8c6bd8c5a6ecd7dadc93c07a53af5a5e6d999b9564c9"
+    },
+    {
+      "path": "day-20/notes.md",
+      "bytes": 143,
+      "sha256": "4be2a00693afd024d39f619588ec9d874f83275f546434dfed6d923cdb565cc8"
+    },
+    {
+      "path": "day-20/README.md",
+      "bytes": 515,
+      "sha256": "f96329a138b6199ab9c3caae9423c4b91066951ed5b79069eb7b84dc291925e3"
+    },
+    {
+      "path": "day-20/source-map.md",
+      "bytes": 836,
+      "sha256": "1ce1a81a1ea2925ffac4444e30f6002e4e76c7de8cdbc9f3758fc0f3c72d85a6"
+    },
+    {
+      "path": "day-21/exercises.md",
+      "bytes": 751,
+      "sha256": "2580ae74b29b552ae2288d98aff0b2935fba460af57bbdb98782c1bc5deaa35c"
+    },
+    {
+      "path": "day-21/lab.md",
+      "bytes": 734,
+      "sha256": "8acf3b328eeba7be49844ea314bd88ad8e16195db8e2f935f09deea1f51c3bd5"
+    },
+    {
+      "path": "day-21/lesson.html",
+      "bytes": 1708,
+      "sha256": "d611236c96210c803d6d980c09f1e79037026e8ac23c9e6816bac287b39a4dd9"
+    },
+    {
+      "path": "day-21/notes.md",
+      "bytes": 143,
+      "sha256": "8093cc1181550a44e124495f0132f83ff7f82b1611906683e8dfa82471149a14"
+    },
+    {
+      "path": "day-21/README.md",
+      "bytes": 508,
+      "sha256": "9a2f52708bb1ce384520e7a55606ac546e82b71b9b44341c2e64295195041672"
+    },
+    {
+      "path": "day-21/source-map.md",
+      "bytes": 1240,
+      "sha256": "fe665d10b79adeaaacd97fdeac90fd95a5044ba754f1ef16305d1850817c7c08"
+    },
+    {
+      "path": "day-22/exercises.md",
+      "bytes": 730,
+      "sha256": "bfd22a4c537eff008722c1e75c5ffdc9fca3e7d34592a171ee39223af3923337"
+    },
+    {
+      "path": "day-22/lab.md",
+      "bytes": 793,
+      "sha256": "68f44ec4fb4529cabf02c73d2f08363fe7b1b833295f16eebda2b9d389284986"
+    },
+    {
+      "path": "day-22/lesson.html",
+      "bytes": 1712,
+      "sha256": "3c173714d20240c38d812b8535c2ae639229bd7439ef9c678d5f0d7c79595590"
+    },
+    {
+      "path": "day-22/notes.md",
+      "bytes": 143,
+      "sha256": "d6e5ca6cce6a20f7720f6aac8d225fc40f09639c0d405907586302c5605957cb"
+    },
+    {
+      "path": "day-22/README.md",
+      "bytes": 512,
+      "sha256": "bd6d721deb5c7a66e53864589b20e3e1fbe95f4f3f2e73dc02fa51af9830ebe0"
+    },
+    {
+      "path": "day-22/source-map.md",
+      "bytes": 912,
+      "sha256": "8ce28cba938708cdb4bcf96c9ac57c28b8ccf02dcc62b453280b5be23b5d4cb3"
+    },
+    {
+      "path": "day-23/exercises.md",
+      "bytes": 784,
+      "sha256": "3dac25c4c6a345863ac17fe8587c0869f62867ae84784fbc6864b617689a740a"
+    },
+    {
+      "path": "day-23/lab.md",
+      "bytes": 735,
+      "sha256": "f4f257aa1588ba52c8a17547c474a81a998213223979b0404414b1f973b47573"
+    },
+    {
+      "path": "day-23/lesson.html",
+      "bytes": 1715,
+      "sha256": "58b14e375c3081e523b34b09a4560f20d79ed00807e0bb76883fd7bfecc7fc7f"
+    },
+    {
+      "path": "day-23/notes.md",
+      "bytes": 143,
+      "sha256": "c76622307b1add58fc1e19a5b3db0ea26cd1498a4a6a778197c16f8c0d1f8c33"
+    },
+    {
+      "path": "day-23/README.md",
+      "bytes": 515,
+      "sha256": "0c0361d75861194b1593f42c6ad736bfe2065e280298c2a01bedeb2484932ec5"
+    },
+    {
+      "path": "day-23/source-map.md",
+      "bytes": 883,
+      "sha256": "fd21a54bc811f2ae843985bb9d86983de43912eef2c1c0257aa9d6d2a5250a55"
+    },
+    {
+      "path": "day-24/exercises.md",
+      "bytes": 789,
+      "sha256": "c5a564d3ad2d95975e93d6ee11f1895006c3e6740db4a1ca08709b854b7a19ba"
+    },
+    {
+      "path": "day-24/lab.md",
+      "bytes": 826,
+      "sha256": "eee50c9e5da2fa06440c7dfc75cd3842b02a7607ddcdef9285d0749fb0af18c6"
+    },
+    {
+      "path": "day-24/lesson.html",
+      "bytes": 1709,
+      "sha256": "4dea726ff7b6184cb35bdfbc4a02ac953eb043148fde787f842d0e6bbb374df6"
+    },
+    {
+      "path": "day-24/notes.md",
+      "bytes": 143,
+      "sha256": "98e67058fce7d3cbdf5cdbefccd4f6ae87288a235aa89ac29fc7fea96de867bb"
+    },
+    {
+      "path": "day-24/README.md",
+      "bytes": 509,
+      "sha256": "431898be879a9c2be04e369aff8b01ffb828aa8e8e9675f66cfa143b9855c3c5"
+    },
+    {
+      "path": "day-24/source-map.md",
+      "bytes": 1249,
+      "sha256": "31507aad4ef8b7340f6d811baecf9b4beeff263d7620dd69421270b715824a69"
+    },
+    {
+      "path": "day-25/exercises.md",
+      "bytes": 750,
+      "sha256": "dbc1c22f3e8507ffd36daf35e9cf4cd94183dd7c3d7b871cdbf570953b78d21d"
+    },
+    {
+      "path": "day-25/lab.md",
+      "bytes": 718,
+      "sha256": "2bd2f1e9229bd26245d60201ccecffe53895f8fd764db0fbeaeac744b34d6af9"
+    },
+    {
+      "path": "day-25/lesson.html",
+      "bytes": 1713,
+      "sha256": "59031279f14db97aefa1fd818aa09674d87d39131d2e5646440e71f33423413d"
+    },
+    {
+      "path": "day-25/notes.md",
+      "bytes": 143,
+      "sha256": "1b911f72f7dd71774b48a1a9a2314a77ccd6db7ff7a0787c406eb9d8b4fedd7e"
+    },
+    {
+      "path": "day-25/README.md",
+      "bytes": 513,
+      "sha256": "442bfdf78a18152062b8adc25750b8199f07bbe5dd79a723e0bc5046571f8d30"
+    },
+    {
+      "path": "day-25/source-map.md",
+      "bytes": 1100,
+      "sha256": "f2e92f40958c4e5c3a24c30b3611ab98e72032e6c4e947a8cc4bd5683c2b3458"
+    },
+    {
+      "path": "day-26/exercises.md",
+      "bytes": 773,
+      "sha256": "e95db4aa1b4f81bac84f73c0cad3b7c50cb17b151b7c56cebab1c0422bea0312"
+    },
+    {
+      "path": "day-26/lab.md",
+      "bytes": 746,
+      "sha256": "3c8568b96d35d9f9191fc91e1d36c32f55576cef106da5540a00860e1c8dfe05"
+    },
+    {
+      "path": "day-26/lesson.html",
+      "bytes": 1709,
+      "sha256": "e5737f0ad16d9d0fe741c7b04841a1a0d416200cce5fc9e56e8a194fc95d4391"
+    },
+    {
+      "path": "day-26/notes.md",
+      "bytes": 143,
+      "sha256": "c5113e40b767355bb83f7e73d8a41e2f1212a68993b35dac3e7bb19d80381d40"
+    },
+    {
+      "path": "day-26/README.md",
+      "bytes": 509,
+      "sha256": "f708ac5fd352a083a66cc1b7058033a56090328d95a777cf6f0d5cdfe2311e45"
+    },
+    {
+      "path": "day-26/source-map.md",
+      "bytes": 861,
+      "sha256": "f8e5a8c7cab409e609f7b6aaac8f92391614358d9c160c13b229ab8273b8edd4"
+    },
+    {
+      "path": "day-27/exercises.md",
+      "bytes": 739,
+      "sha256": "3de877f0f8ef76f828a22fcf273813a2456b004db1fa8773adf656deb747d88f"
+    },
+    {
+      "path": "day-27/lab.md",
+      "bytes": 703,
+      "sha256": "8d1ecce9eb816cce3635409851beeefaccf989716b6fce4b2e1f265a6063a0f8"
+    },
+    {
+      "path": "day-27/lesson.html",
+      "bytes": 1709,
+      "sha256": "5c28d66af34ffa8958c075b06c45b94ddbc24be919d9735804d53ca6bf166f50"
+    },
+    {
+      "path": "day-27/notes.md",
+      "bytes": 143,
+      "sha256": "f88f9966b5057d5fd7661bfe5bb9abe4c377424ce9d3b33aedf4d6dcf8c02009"
+    },
+    {
+      "path": "day-27/README.md",
+      "bytes": 509,
+      "sha256": "bee3fd55dd3b2229dab1ecba6964c638e68ef2bfd0a1691d404366a4160ebc2e"
+    },
+    {
+      "path": "day-27/source-map.md",
+      "bytes": 860,
+      "sha256": "71f2e47cfd106c9bab3e4c3a3ea17c420661dd2d4ecfd02993f4e70a94052ad0"
+    },
+    {
+      "path": "day-28/exercises.md",
+      "bytes": 733,
+      "sha256": "f2386e0e247ad948361b7b84d5764c8e31a7e6faa82afd4e5c1d827ef1c9324e"
+    },
+    {
+      "path": "day-28/lab.md",
+      "bytes": 798,
+      "sha256": "fc4be757a2bc69b582613228cc38658c9ca5eb54e57738a7ff6b79e88c63a89c"
+    },
+    {
+      "path": "day-28/lesson.html",
+      "bytes": 1712,
+      "sha256": "285c85010459d2818dc7265372c35b471017ad7e9fadf21fd0079ddfaf721550"
+    },
+    {
+      "path": "day-28/notes.md",
+      "bytes": 143,
+      "sha256": "dfd7e62c7069b5515e58b2cc889c14935b154abf90325c428f284d04484a50b2"
+    },
+    {
+      "path": "day-28/README.md",
+      "bytes": 512,
+      "sha256": "51c5caaf9258ef7440ae8d2d48295e2fc1f235915279c7f829e30030d3c7da6a"
+    },
+    {
+      "path": "day-28/source-map.md",
+      "bytes": 847,
+      "sha256": "bd15a37d17092548dfcdb734584f2059f3ec61d3c10847f160c58d829ce2eac0"
+    },
+    {
+      "path": "day-29/exercises.md",
+      "bytes": 761,
+      "sha256": "14da4dd146d7685055f426e591651cb140cc3c4e7db6644443b5a3af44d841b8"
+    },
+    {
+      "path": "day-29/lab.md",
+      "bytes": 774,
+      "sha256": "955035761ea59b986ee065410c14f21da4feafbb4b9388d0b509735e89285c1a"
+    },
+    {
+      "path": "day-29/lesson.html",
+      "bytes": 1714,
+      "sha256": "049a55572ac06783453f8d8c0646fc96f3a08127364f9def8ef145af7043ce08"
+    },
+    {
+      "path": "day-29/notes.md",
+      "bytes": 143,
+      "sha256": "d00c17007f27f0b4b2cef6f524324c7ec91b5715948f7e2351ec2b5a6d5adb68"
+    },
+    {
+      "path": "day-29/README.md",
+      "bytes": 514,
+      "sha256": "6b0fbfaa97ff5abc1bd32071a7dcc6b5c2506df31b903ccd65d7000ca561ec13"
+    },
+    {
+      "path": "day-29/source-map.md",
+      "bytes": 878,
+      "sha256": "ee7689117660078891be50c1050aecaafff3380308f0c79a55d83a62f66cc4f4"
+    },
+    {
+      "path": "day-30/exercises.md",
+      "bytes": 794,
+      "sha256": "73b8a35a048de0fc2f198b7ae6a693cb7d31187579ee3e49ec2d1007395bb5f3"
+    },
+    {
+      "path": "day-30/lab.md",
+      "bytes": 808,
+      "sha256": "e01b20bd509e752b0a24823d19e735daf2ddff5fb4e688535bb5b2bcbe334110"
+    },
+    {
+      "path": "day-30/lesson.html",
+      "bytes": 1709,
+      "sha256": "8acc5842e790ffb892e71a0b562821c3f3077204604f285013dfeab84b3d0cca"
+    },
+    {
+      "path": "day-30/notes.md",
+      "bytes": 143,
+      "sha256": "0b4f55a74d8288180a1f769f027627e8a5e8329b157041028b378e3e6dfd9e44"
+    },
+    {
+      "path": "day-30/README.md",
+      "bytes": 509,
+      "sha256": "12ea46e4a8fecdafd948809e1a230817516737b1cd14c6846f4f93c6db782d98"
+    },
+    {
+      "path": "day-30/source-map.md",
+      "bytes": 1200,
+      "sha256": "15d9923cf6fb5a06c835f21697511d4fe3860fd05abfaf12b42fcbe1fcc594b2"
+    },
+    {
+      "path": "day-31/exercises.md",
+      "bytes": 798,
+      "sha256": "e38753ad1d25453ddb1ca07b54c7add7e00f68010aeb8ae642a19edbf376fc73"
+    },
+    {
+      "path": "day-31/lab.md",
+      "bytes": 806,
+      "sha256": "b9ea39a6e8725d36b9ffd7aa6c5c925f2e3d109df901ee2908caaabceec2435c"
+    },
+    {
+      "path": "day-31/lesson.html",
+      "bytes": 1721,
+      "sha256": "a7b8a32841a33e61d9ca207ff15040663ddc1d6dc8aab9eab30fa88e48c1c755"
+    },
+    {
+      "path": "day-31/notes.md",
+      "bytes": 143,
+      "sha256": "6f4d8c85129bb00fa0df88250eafe3b97ddd327e7b48901ed39490933d8f53b5"
+    },
+    {
+      "path": "day-31/README.md",
+      "bytes": 521,
+      "sha256": "9dc3a62c6674ffe259beb312c08e5efcda3f263208f3178673769d4fe812d066"
+    },
+    {
+      "path": "day-31/source-map.md",
+      "bytes": 754,
+      "sha256": "ccb4be29494241394672fe4993cb18992014933432a7363c711fdf184a86579b"
+    },
+    {
+      "path": "day-32/exercises.md",
+      "bytes": 675,
+      "sha256": "81b243c93846d9e96abd4d8b02048075f9f785ec2b8d699362f72fbbca52e0dd"
+    },
+    {
+      "path": "day-32/lab.md",
+      "bytes": 777,
+      "sha256": "4b3ce0ec91b61114beb002a1c7e73940d854a74e85dcf55868b3b00b7c9aa9bf"
+    },
+    {
+      "path": "day-32/lesson.html",
+      "bytes": 1718,
+      "sha256": "ccb07066000006e5d6194f5d4422bf01393e38791e0c9727d88aa6e23b2bf495"
+    },
+    {
+      "path": "day-32/notes.md",
+      "bytes": 143,
+      "sha256": "192e9c04ffad2202a0bfe563b6e13aef8f724937531738a238087bdd38670922"
+    },
+    {
+      "path": "day-32/README.md",
+      "bytes": 518,
+      "sha256": "adfcda989dd2bff3c690bf7c4249205ab733f3ffd9fd13e22ef67f0c643dbee5"
+    },
+    {
+      "path": "day-32/source-map.md",
+      "bytes": 830,
+      "sha256": "ec5a43b0cb75627eb8b3e8341945e3408a00133a3ab59b45488235c8e99c53b7"
+    },
+    {
+      "path": "day-33/exercises.md",
+      "bytes": 625,
+      "sha256": "b8012d5be67fbbc4b8adc4211fb46b9db9bcd6ce5e33df51f39a261888075c81"
+    },
+    {
+      "path": "day-33/lab.md",
+      "bytes": 758,
+      "sha256": "be886af167f838a9547ec4a16004bc605d49e233ff4e64f241069e13e9e93159"
+    },
+    {
+      "path": "day-33/lesson.html",
+      "bytes": 1719,
+      "sha256": "ffc8c045e455d453dee817926efc3d543c6e4d1c032cdd6a70705a026cfc3819"
+    },
+    {
+      "path": "day-33/notes.md",
+      "bytes": 143,
+      "sha256": "f83c613cff824985764022c4ad4c651c0c741bce8f6d9d8cfb1a7f9e41dbc4d6"
+    },
+    {
+      "path": "day-33/README.md",
+      "bytes": 519,
+      "sha256": "4675395f0043cea24c0b9439000b48c774e13d0e9f8f45780c749c7e265d4e34"
+    },
+    {
+      "path": "day-33/source-map.md",
+      "bytes": 743,
+      "sha256": "7ab89a09b61277f4c72c713e81706e824cbe57822e0978d60d8c1675d402dc85"
+    },
+    {
+      "path": "day-34/exercises.md",
+      "bytes": 636,
+      "sha256": "68225dd7fe7751522d05236dc7d49ccf7c3d5f066c15938d27b34205b8ba188a"
+    },
+    {
+      "path": "day-34/lab.md",
+      "bytes": 737,
+      "sha256": "efadf0a4c9b9adfad88196c908caadc1ee1192e8a87f22789bc7d6c458959e78"
+    },
+    {
+      "path": "day-34/lesson.html",
+      "bytes": 1718,
+      "sha256": "946143c8b942fc6f01ca4a69ebcd9ac4089f17f2f86951b1c7b0c3624edd3874"
+    },
+    {
+      "path": "day-34/notes.md",
+      "bytes": 143,
+      "sha256": "c5260793afa8479b1290825d18548566b8173e40b7f1eebc2b9c8dba742e550a"
+    },
+    {
+      "path": "day-34/README.md",
+      "bytes": 518,
+      "sha256": "3ff7bf650e665b1c0a52ece77f6f193cb67d1f7cbd7e6e91a3c118d12a87fb27"
+    },
+    {
+      "path": "day-34/source-map.md",
+      "bytes": 771,
+      "sha256": "114497c624f134036ce3d2d5b17fcd1494275b161681677ee7bcf790ee0b4153"
+    },
+    {
+      "path": "day-35/exercises.md",
+      "bytes": 780,
+      "sha256": "f533c9a7db3d0e45e914ee29c249145852d2edf8e8c58a0cd8a7d64adc736652"
+    },
+    {
+      "path": "day-35/lab.md",
+      "bytes": 867,
+      "sha256": "2dc13f85bda701fa7e0ce442d33e8503e11f7529f630da2e3bd723fd521fb358"
+    },
+    {
+      "path": "day-35/lesson.html",
+      "bytes": 1738,
+      "sha256": "df510ea0032b91d8b79bdcb8a2f72da655eae1a7445c21ba796eafac55b2370d"
+    },
+    {
+      "path": "day-35/notes.md",
+      "bytes": 143,
+      "sha256": "66da6e84565f34f82f871cfe75dec03c1aec1297ddd3f8d54adfefdbfeda045a"
+    },
+    {
+      "path": "day-35/README.md",
+      "bytes": 538,
+      "sha256": "c3b14bc051bdc352cc373673d7b37ba4806d9f159f4afe678fa1a7356b56c1fa"
+    },
+    {
+      "path": "day-35/source-map.md",
+      "bytes": 784,
+      "sha256": "49438dc3a482a348b41ba700c9b65c228de8df1d73f1557be1af7bda41ffca34"
+    },
+    {
+      "path": "day-36/exercises.md",
+      "bytes": 731,
+      "sha256": "d671a083f2eb9448b88d8f4e0936d9355bba09139efa24fb6a1e9130d0804363"
+    },
+    {
+      "path": "day-36/lab.md",
+      "bytes": 814,
+      "sha256": "01742bbeca024ad0d158e62c8bd57a2315682bf81336e1ff9c37fedfc1d69add"
+    },
+    {
+      "path": "day-36/lesson.html",
+      "bytes": 1714,
+      "sha256": "fefd518d359d814d856a22295f46f87a25fe148bb61c1cb140b4a3c48ba7c7d3"
+    },
+    {
+      "path": "day-36/notes.md",
+      "bytes": 143,
+      "sha256": "7e9b80c50f99f6480ba2b37a255464aee5ec736046d1f78b5e9390e0724bf3ba"
+    },
+    {
+      "path": "day-36/README.md",
+      "bytes": 514,
+      "sha256": "5f07267ae4997bb9b5242077a1a86fbc84ec2c64076211aed08eb4cd75f55b58"
+    },
+    {
+      "path": "day-36/source-map.md",
+      "bytes": 781,
+      "sha256": "6cc489f8fba59dfa9b305fd46ebbbfc4d4b9682e84fd758e03ccfce177348af7"
+    },
+    {
+      "path": "day-37/exercises.md",
+      "bytes": 760,
+      "sha256": "0609c085544a4e9c547f9538090d7feda129266000b4378c14ddb9380c06b968"
+    },
+    {
+      "path": "day-37/lab.md",
+      "bytes": 809,
+      "sha256": "d2a56f67548cd95928c7b8e15edb95a355cf7bed33b2967ff0169f99286699f0"
+    },
+    {
+      "path": "day-37/lesson.html",
+      "bytes": 1714,
+      "sha256": "0e65ece0d3fe9517b68e0a14f987167cba55aceb06245e1f49ec31ea7a7e6cc2"
+    },
+    {
+      "path": "day-37/notes.md",
+      "bytes": 143,
+      "sha256": "096e544ccd764fee5be51257c4fd7c00a737ad1d782694ae5ce70be837b69a49"
+    },
+    {
+      "path": "day-37/README.md",
+      "bytes": 514,
+      "sha256": "11f510afc654f8f1c1ed278c2febbcef8036ec6614a19e3ce62f5482842d52b8"
+    },
+    {
+      "path": "day-37/source-map.md",
+      "bytes": 803,
+      "sha256": "e781d959c4023c656d14f3d9d2f25c217a3393a8d1ff6ca6b311530928f37cee"
+    },
+    {
+      "path": "day-38/exercises.md",
+      "bytes": 799,
+      "sha256": "0b403f102cddd594dc8e73406ad57633cccc9d089e0670627975b4fe629cde2a"
+    },
+    {
+      "path": "day-38/lab.md",
+      "bytes": 744,
+      "sha256": "d8d2c31e050a4048907cf2bff9db145dbe7777529f06d468994ab0e3e0399beb"
+    },
+    {
+      "path": "day-38/lesson.html",
+      "bytes": 1713,
+      "sha256": "744616e91969149d0f3880fef779e5fabe7e5f45fd4a0798c545b5701cdc9106"
+    },
+    {
+      "path": "day-38/notes.md",
+      "bytes": 143,
+      "sha256": "734aa1ec073677fc4aa0ab9aa1fe64855a69d582dc30ce34cfa027a5d5e8ef7f"
+    },
+    {
+      "path": "day-38/README.md",
+      "bytes": 513,
+      "sha256": "a9f6a87a1b4a850a67169879414aaa74cb870b91ec4daf65cfed702761367b16"
+    },
+    {
+      "path": "day-38/source-map.md",
+      "bytes": 745,
+      "sha256": "b6944a8c99fa9ae821057224490d71a48588f87763a3e658dc64d14655eace68"
+    },
+    {
+      "path": "day-39/exercises.md",
+      "bytes": 690,
+      "sha256": "8fcf700ca282a8430939ff1ba91f19d0a617a3a5b4ad8e20f698e6328bb20437"
+    },
+    {
+      "path": "day-39/lab.md",
+      "bytes": 711,
+      "sha256": "7b44cb8e6bab2b1db05bc17f9911c03f4ff6b74a8b1054c4135c91d0dc6301fd"
+    },
+    {
+      "path": "day-39/lesson.html",
+      "bytes": 1713,
+      "sha256": "b9ba44d9c9762a3a1525d23f2105ff43ccbdd29f15e3baf27342d661919ed8e3"
+    },
+    {
+      "path": "day-39/notes.md",
+      "bytes": 143,
+      "sha256": "190019653ac9a8a503d98cfe8ceeaa1e9db78083122c88e0bab932b4e5dddb2c"
+    },
+    {
+      "path": "day-39/README.md",
+      "bytes": 513,
+      "sha256": "3685611d7f1c4f513fc621c1bae6379124931ee63f3c5d46d77728dffec96d78"
+    },
+    {
+      "path": "day-39/source-map.md",
+      "bytes": 746,
+      "sha256": "1e1173eb88a6ecbb4ac39337f8948d64f364254f4e92985c8d679eb9c8786803"
+    },
+    {
+      "path": "day-40/exercises.md",
+      "bytes": 774,
+      "sha256": "f5f4d1c59af164a1325863bcfe18c39389dd13f7fdfcf7b086238f00aeb40edf"
+    },
+    {
+      "path": "day-40/lab.md",
+      "bytes": 813,
+      "sha256": "db2573a5d14e37b7e3472d22d38209263d602554d4488c3b34b4bc1296c59cb0"
+    },
+    {
+      "path": "day-40/lesson.html",
+      "bytes": 1715,
+      "sha256": "a16a9570de9506933ed7cf581db08073b43f2e4ea204267f2192dfc44fb9aa83"
+    },
+    {
+      "path": "day-40/notes.md",
+      "bytes": 143,
+      "sha256": "fb2a7f7ccebc34c39619f575502c60f51ebaae6fc430bb3f41727d0820c92514"
+    },
+    {
+      "path": "day-40/README.md",
+      "bytes": 515,
+      "sha256": "907eb99ff6ec3eed253b83730c12fd3f1c40a42e29539ff12a206d7e49606960"
+    },
+    {
+      "path": "day-40/source-map.md",
+      "bytes": 780,
+      "sha256": "4fb32c9cae9948886837b9d8109a62a1822c8f600c34d78029b96c8b1790098c"
+    },
+    {
+      "path": "day-41/exercises.md",
+      "bytes": 752,
+      "sha256": "97fea1de724fa7e6d6632a031510b1ed8e180fd529e3492c9609bcdf87eeb866"
+    },
+    {
+      "path": "day-41/lab.md",
+      "bytes": 796,
+      "sha256": "edcfab281aa402b38882e6437364f9857fa5f1f4ba7acab702a358e6f3e09280"
+    },
+    {
+      "path": "day-41/lesson.html",
+      "bytes": 1717,
+      "sha256": "83bf8626e292ff1928356df53a2304a91f89f4f8219f9bebe802e72483a434c4"
+    },
+    {
+      "path": "day-41/notes.md",
+      "bytes": 143,
+      "sha256": "ad98aa774d68980c12dea60cc098f6cfbfaf118586e6b2dce43ba69f9011f78a"
+    },
+    {
+      "path": "day-41/README.md",
+      "bytes": 517,
+      "sha256": "1c7e2ef864eedfdce575c3239a33f1aef3e373b2bcd8a05c8fb4a9055cd93098"
+    },
+    {
+      "path": "day-41/source-map.md",
+      "bytes": 756,
+      "sha256": "a3f8267c1edd8aaf525c388ccd842984ad83180d8c583d9f4ee91b4569bebc40"
+    },
+    {
+      "path": "day-42/exercises.md",
+      "bytes": 720,
+      "sha256": "0045668467d138c13c873fe24fec2d95741e847a0142cc87ae5fc09e41293e5d"
+    },
+    {
+      "path": "day-42/lab.md",
+      "bytes": 705,
+      "sha256": "eb9d6a6a2cc4af439913bc317eb135b8b1667dcf61b62d6052424abb61b11f93"
+    },
+    {
+      "path": "day-42/lesson.html",
+      "bytes": 1705,
+      "sha256": "fb15ef751dbfc69c6114ef24c3180e16c2314cc9e310a5b8cfc4221a115ac748"
+    },
+    {
+      "path": "day-42/notes.md",
+      "bytes": 143,
+      "sha256": "626ac61688545f200b8b56c4b25f3a5f010b7391872f6405784a5c48117e8fe2"
+    },
+    {
+      "path": "day-42/README.md",
+      "bytes": 505,
+      "sha256": "ac25a681717371e01537c48c9b14e57e07355bde7a29f16a6fc3b45a3cd1051b"
+    },
+    {
+      "path": "day-42/source-map.md",
+      "bytes": 767,
+      "sha256": "ddd359ee432e730b2e541e936a374c6a3a6f23d40aa90e8eb459a3be66cfd95b"
+    },
+    {
+      "path": "day-43/exercises.md",
+      "bytes": 824,
+      "sha256": "bc7f95f67fe8088f65329de37457965859fd29704bcd63be6211e542578ec810"
+    },
+    {
+      "path": "day-43/lab.md",
+      "bytes": 797,
+      "sha256": "d66610d89a3fdb9ae8c625321a59f32e38189ae033c24c0d606fbfe26f9fd197"
+    },
+    {
+      "path": "day-43/lesson.html",
+      "bytes": 1717,
+      "sha256": "f2e10c6edf40deda83835c6adcd7d6e0d4755fc5a4930d9bab84be3e915aab06"
+    },
+    {
+      "path": "day-43/notes.md",
+      "bytes": 143,
+      "sha256": "53aa898b7cfeb1115270a238e561c4d6b3b9bf1eb2690249b1fc34b962e1e041"
+    },
+    {
+      "path": "day-43/README.md",
+      "bytes": 517,
+      "sha256": "64eb183764cde4b8a83ac1168a5c14fd1ee88207f7f1e5c08247b31914e52068"
+    },
+    {
+      "path": "day-43/source-map.md",
+      "bytes": 767,
+      "sha256": "8eda87568e7e8f58ecf9c7d87f05d7f9d8a18437a4741833581b0ab4a2fbe721"
+    },
+    {
+      "path": "day-44/exercises.md",
+      "bytes": 696,
+      "sha256": "150cdc663af9ddcd3f5a80be7672c4ce07276aafdcff3eaf526163f434cb08bd"
+    },
+    {
+      "path": "day-44/lab.md",
+      "bytes": 809,
+      "sha256": "5f9825f8b759fd3163e2d3430b3f112d2e2d5f0bf1a03103ae31dce53011e23b"
+    },
+    {
+      "path": "day-44/lesson.html",
+      "bytes": 1705,
+      "sha256": "3cf5e094c8e2047a199fc383e2b06fb80c257f6f75ac9f679e777d3ab8be9da5"
+    },
+    {
+      "path": "day-44/notes.md",
+      "bytes": 143,
+      "sha256": "36fdfdd7d6d05f0681ede2fdf44129ea40b0404e8363b2bfbb3071207cd500ab"
+    },
+    {
+      "path": "day-44/README.md",
+      "bytes": 505,
+      "sha256": "fe5bf4780ceb6a0e688245e9a49d69e1fb342e90073c2292d8480849041890e2"
+    },
+    {
+      "path": "day-44/source-map.md",
+      "bytes": 811,
+      "sha256": "cb2470aa6cc3917e6789f800bebf55fbad80ed97618a906a49f17ffbd5d28730"
+    },
+    {
+      "path": "day-45/exercises.md",
+      "bytes": 766,
+      "sha256": "98cb4385cb48a0935bcbb3486f0fb111e120271a0c95f26ad67283242c7b5fc8"
+    },
+    {
+      "path": "day-45/lab.md",
+      "bytes": 789,
+      "sha256": "618bb51472f7e14d54e8010d3035053f01488ba710a49a0d05999549e3a54a97"
+    },
+    {
+      "path": "day-45/lesson.html",
+      "bytes": 1710,
+      "sha256": "f73a70f1419c2e4ebe333986bf361aa4cc68a65e3ca54da707b306968cdabe78"
+    },
+    {
+      "path": "day-45/notes.md",
+      "bytes": 143,
+      "sha256": "10a3dbaed243be404ddd55507ca21b9c3989547aee30c15b8d146502c2698ab1"
+    },
+    {
+      "path": "day-45/README.md",
+      "bytes": 510,
+      "sha256": "6ec5bd90a86e46cb5b5054b3a0c5277b84f503ca14670fe69f9864609eb22cfd"
+    },
+    {
+      "path": "day-45/source-map.md",
+      "bytes": 810,
+      "sha256": "e5e2f2bbdf8246e99eb5bcc0d8eafb5124fc38412f04ed5f98fa472f9178520e"
+    },
+    {
+      "path": "day-46/exercises.md",
+      "bytes": 757,
+      "sha256": "b65d14f1b0770511dd277eb2e8e33434ab6e5e11cacb91600b7da5a1d4442c27"
+    },
+    {
+      "path": "day-46/lab.md",
+      "bytes": 756,
+      "sha256": "09eb2603896358ea1f8404cbe61a2b45f8382460713503c3dcaaf197d8e2bc00"
+    },
+    {
+      "path": "day-46/lesson.html",
+      "bytes": 1719,
+      "sha256": "8e9f298de20ae9056145289ef09b4884f4796a5ec73a0b6931f1fe5e5b21f8da"
+    },
+    {
+      "path": "day-46/notes.md",
+      "bytes": 143,
+      "sha256": "83eed382b3a765e84d1f06f6bd1e3ab5f2242b71c80594315d1ccc1dbab44c01"
+    },
+    {
+      "path": "day-46/README.md",
+      "bytes": 519,
+      "sha256": "ac0e0999500f41dc472f5bc35a11f7852c9abc163ca62643c7c9c7e7e972260b"
+    },
+    {
+      "path": "day-46/source-map.md",
+      "bytes": 729,
+      "sha256": "0bc5d9ccb07970757cf5567889d53ea603338a354683d0d5d456af6148407f49"
+    },
+    {
+      "path": "day-47/exercises.md",
+      "bytes": 785,
+      "sha256": "85190812246b4a08aa6187e4cd025ab49c4c4a8684f60436903bb33ebd9883f9"
+    },
+    {
+      "path": "day-47/lab.md",
+      "bytes": 838,
+      "sha256": "cb819e493b9c75fadd38beb8588acef3fbd988191884f689c09a61f4bde9a36e"
+    },
+    {
+      "path": "day-47/lesson.html",
+      "bytes": 1720,
+      "sha256": "e405523d1cfc286943b2d8842e02fd4e1772f7f8c8312c89b5ac291fd2f9e953"
+    },
+    {
+      "path": "day-47/notes.md",
+      "bytes": 143,
+      "sha256": "f3363b2554af1a6b7ac293a39436e961c4c3f5a721315c41702c422fe4d00ab4"
+    },
+    {
+      "path": "day-47/README.md",
+      "bytes": 520,
+      "sha256": "9f4ca6fc05d91fc8d7e334a4e38f023348ecc7a61b6eb17499920d9b632d74e5"
+    },
+    {
+      "path": "day-47/source-map.md",
+      "bytes": 795,
+      "sha256": "40e29f1707de3b7f9f2d0bdc7d7c9f05a8b84ec8942347e8a7876d7edcddb315"
+    },
+    {
+      "path": "day-48/exercises.md",
+      "bytes": 737,
+      "sha256": "985e5052f91736f31aa377c330f434031f8d429a3a8a1d383b778132215c0296"
+    },
+    {
+      "path": "day-48/lab.md",
+      "bytes": 853,
+      "sha256": "226ee7a26e584e28dbdf57e6c0762f1e4a822692c7597f47cf01369a5f740c29"
+    },
+    {
+      "path": "day-48/lesson.html",
+      "bytes": 1722,
+      "sha256": "44a201d7a3fb94ed1f485d5b970e6f8dfd3111a17402eabc894e4d11b125d38d"
+    },
+    {
+      "path": "day-48/notes.md",
+      "bytes": 143,
+      "sha256": "e22d4896fdb3fb2a44bcb27a805fd1249f41f0b5e047f4d3f54753dad7081818"
+    },
+    {
+      "path": "day-48/README.md",
+      "bytes": 522,
+      "sha256": "b2fc529f866412a695d579ea3a5b51a174f03b47019238a73fbf71ad5875518a"
+    },
+    {
+      "path": "day-48/source-map.md",
+      "bytes": 774,
+      "sha256": "d61b0d0457c7893786e977d2fdc98d7098030db25399ba55b16f42d9491a8241"
+    },
+    {
+      "path": "day-49/exercises.md",
+      "bytes": 805,
+      "sha256": "b194ade147df8eb3d2723b15c9a1e46ca8f9fa4ea9e2c804f2c78d8b87e13a7c"
+    },
+    {
+      "path": "day-49/lab.md",
+      "bytes": 735,
+      "sha256": "cb02b3f0be803d6cec5396e9f56cd1ee5ecc688ee41d5550ef94ed8fc90f451a"
+    },
+    {
+      "path": "day-49/lesson.html",
+      "bytes": 1722,
+      "sha256": "6b7c6108fef90d82d9459afa7cfd5c3251c5780c9d8f58afa594c71531db0013"
+    },
+    {
+      "path": "day-49/notes.md",
+      "bytes": 143,
+      "sha256": "d6586e1e82bfcc340712b5676cca9af154096c36bbdbfa45734e01f746a73683"
+    },
+    {
+      "path": "day-49/README.md",
+      "bytes": 522,
+      "sha256": "8f0ea44ed97b538ec252de464dfdd61c75bad44c4b2e0dae0521636d700e5d00"
+    },
+    {
+      "path": "day-49/source-map.md",
+      "bytes": 757,
+      "sha256": "1d0b654a63fde5e9118a73a30f45e8e7ef6cbaca496a59ab5901a4bda56b2727"
+    },
+    {
+      "path": "day-50/exercises.md",
+      "bytes": 847,
+      "sha256": "338ebe709f99c2c05b93296057a6bf605f85682d7d7e721daef93b2169fa0b0e"
+    },
+    {
+      "path": "day-50/lab.md",
+      "bytes": 942,
+      "sha256": "c6ca5c11cc4dba06243cdcc3119fb76dc89c8f8232cb322f43eb9b2c53e44874"
+    },
+    {
+      "path": "day-50/lesson.html",
+      "bytes": 1707,
+      "sha256": "a1e814c1b72a8115a8e702260a7fb94aa60385be13c61448b3561634fa11aa14"
+    },
+    {
+      "path": "day-50/notes.md",
+      "bytes": 143,
+      "sha256": "b4abb37a06f54801517d6636e10f23d169520e15b2a1963eb90074f2fe8df829"
+    },
+    {
+      "path": "day-50/README.md",
+      "bytes": 507,
+      "sha256": "846859deb92ddeba245a794f360053c217bf877a6beb30c251e7470deb6e878f"
+    },
+    {
+      "path": "day-50/source-map.md",
+      "bytes": 767,
+      "sha256": "e5fa650b484cf962a3ed20462495842d3a37c50db77d517ba8d1daf55eca808a"
+    }
+  ],
+  "currentNotes": [
+    {
+      "path": "learn/day-01/notes.md",
+      "bytes": 130,
+      "sha256": "006e66ac40656db4ce73d9e521cddab64e315a140b591bbd2c6962ff27910f15"
+    },
+    {
+      "path": "learn/day-02/notes.md",
+      "bytes": 133,
+      "sha256": "973107c513e9df3aa6c3386947205a040580f73aef099b9fb4c66fdbe1c1c3a3"
+    },
+    {
+      "path": "learn/day-03/notes.md",
+      "bytes": 117,
+      "sha256": "152b175bca69bd91014859de3642f11ab3e0f86b639b1ae3047d2af8eed24d7b"
+    },
+    {
+      "path": "learn/day-04/notes.md",
+      "bytes": 128,
+      "sha256": "4a12118d4d19202318b8cb14d004826f94e97b7e89483ca0dbccb66a1c29f47c"
+    },
+    {
+      "path": "learn/day-05/notes.md",
+      "bytes": 129,
+      "sha256": "e3d73ed999c577c38d477fc9c36d13a5475d8804fdbdbc40c1cb3733ba89bff0"
+    },
+    {
+      "path": "learn/day-06/notes.md",
+      "bytes": 116,
+      "sha256": "6e8bf54bccf32d4d553e942e7aa0e20ec460d3a2f488419a4bba801bf3041510"
+    },
+    {
+      "path": "learn/day-07/notes.md",
+      "bytes": 137,
+      "sha256": "9e57c89412a23769f68647fe07f285a576f5c10e73956399a3e2c90b40c78ce1"
+    },
+    {
+      "path": "learn/day-08/notes.md",
+      "bytes": 123,
+      "sha256": "befa95646ae05ee178452223068ea5f62e9cc091da81e08032f9f2e5d36ce559"
+    },
+    {
+      "path": "learn/day-09/notes.md",
+      "bytes": 134,
+      "sha256": "c00e0883a52c13a92285acc9b5aa4dbfd952b8a95dd089b6a1e79fc7c57df186"
+    },
+    {
+      "path": "learn/day-10/notes.md",
+      "bytes": 132,
+      "sha256": "c34a1f3f67c77d71eb6900cc41c0b7a3a4fd38a90b2ceebc003edce97c8174f3"
+    },
+    {
+      "path": "learn/day-11/notes.md",
+      "bytes": 123,
+      "sha256": "05b9455e7365e0f5cec0d4bef8ca62645783f45c58c80f73cb3c3ae3b2b40361"
+    },
+    {
+      "path": "learn/day-12/notes.md",
+      "bytes": 124,
+      "sha256": "49767fa743db076234abdda557759195ab1c7dd75f13822904157248d9197fe6"
+    },
+    {
+      "path": "learn/day-13/notes.md",
+      "bytes": 130,
+      "sha256": "d899e59f592ad58cce9c1bc0f0ada1d2537c967bd408395efd5a9c1fa890f4eb"
+    },
+    {
+      "path": "learn/day-14/notes.md",
+      "bytes": 130,
+      "sha256": "a073dfb24ccc6c6fcb41ec98ef00f3318cf9b6ecc9a55a704ececea363d3e1b3"
+    },
+    {
+      "path": "learn/day-15/notes.md",
+      "bytes": 134,
+      "sha256": "81ce56de992f8d9e799c1bd9d844373b928a6093aaed6cead96d147881d19b7f"
+    },
+    {
+      "path": "learn/day-16/notes.md",
+      "bytes": 130,
+      "sha256": "53549e5c92f73addd70348fef95b2dbfbd09b043a32d6a9a39fec75058fbdc0f"
+    },
+    {
+      "path": "learn/day-17/notes.md",
+      "bytes": 142,
+      "sha256": "e9893492a03e513282183e2cdd52dc6ce3076ab527d052ff781f66b2fb9b66b7"
+    },
+    {
+      "path": "learn/day-18/notes.md",
+      "bytes": 131,
+      "sha256": "8beeb59773b894c543474152afa19ca400c8f3e1b774d66cb82d800407517fdb"
+    },
+    {
+      "path": "learn/day-19/notes.md",
+      "bytes": 137,
+      "sha256": "3e51f63cc0f1789418773ec7f67d8a57fe58726e92d896f0a055f584499e313a"
+    },
+    {
+      "path": "learn/day-20/notes.md",
+      "bytes": 132,
+      "sha256": "e066ff34c98c577352e48528e1f62fce495f3a350cac9e1314fa6baf159d58e8"
+    },
+    {
+      "path": "learn/day-21/notes.md",
+      "bytes": 135,
+      "sha256": "04aaf19b7399c7d9728df21f4c27ebb376fc55258817dc20cd26187f1bc92948"
+    },
+    {
+      "path": "learn/day-22/notes.md",
+      "bytes": 114,
+      "sha256": "a5f3c1246dd8e22368cae62f662318eb566bec7104a413034ecab60d60756164"
+    },
+    {
+      "path": "learn/day-23/notes.md",
+      "bytes": 131,
+      "sha256": "013b8397563a71eae9c9badd698b1b6177c91a04e6d5797861f925fde1db7361"
+    },
+    {
+      "path": "learn/day-24/notes.md",
+      "bytes": 127,
+      "sha256": "4f5c3b50f9513e49c2c16542349ead798bdcf77be157380e4a897f052121c925"
+    },
+    {
+      "path": "learn/day-25/notes.md",
+      "bytes": 136,
+      "sha256": "18c4be8e745e205a537f286b8e47d37cfd25c1aed61dd2d0df5b13493c9f6583"
+    },
+    {
+      "path": "learn/day-26/notes.md",
+      "bytes": 134,
+      "sha256": "fc804283e54c163917aafe0055ad1d9a062d6c1ec5ffeadf5982460b2a75f9ed"
+    },
+    {
+      "path": "learn/day-27/notes.md",
+      "bytes": 138,
+      "sha256": "17eac95681a300cd7e320ce95e0b65920d1074f27861b548cb63c291ce25a194"
+    },
+    {
+      "path": "learn/day-28/notes.md",
+      "bytes": 133,
+      "sha256": "d67d014f2643c878381c163245243187ee8594c0b857199e24069afbfd632a74"
+    },
+    {
+      "path": "learn/day-29/notes.md",
+      "bytes": 124,
+      "sha256": "5f0ff075509755f94e6718bac6aaa3dff68de4c8d88a6d3725c76a891ec72698"
+    },
+    {
+      "path": "learn/day-30/notes.md",
+      "bytes": 139,
+      "sha256": "35957fa76db154fc4e17aa824bf32657958329c519fd5e976da1d3825d90b238"
+    },
+    {
+      "path": "learn/day-31/notes.md",
+      "bytes": 136,
+      "sha256": "88dc4d1bbdbd48a4aa1bb23a9a937b85018b1be397f98beefb211b48769589d8"
+    },
+    {
+      "path": "learn/day-32/notes.md",
+      "bytes": 119,
+      "sha256": "699d2b45c53c4e2035cd7812ed7b9c101aa070ac18d61484412e547a6f072c62"
+    },
+    {
+      "path": "learn/day-33/notes.md",
+      "bytes": 134,
+      "sha256": "a5d96f100c1e6266fd113f79a4a1952b71f47146eb3ad8cca22ebb95828ada83"
+    },
+    {
+      "path": "learn/day-34/notes.md",
+      "bytes": 140,
+      "sha256": "e5ef0773d5ef2dde209ec737627dd4ea103d3e7e48ec2a31cc5ce4b6b75ae9b9"
+    },
+    {
+      "path": "learn/day-35/notes.md",
+      "bytes": 137,
+      "sha256": "6a7d2875b6f2bb10a9a23acab8cedeefd3eed2396283ba0cfd534c331915426d"
+    },
+    {
+      "path": "learn/day-36/notes.md",
+      "bytes": 138,
+      "sha256": "bcf30a43d05dee70b235fd5acb491e073c6d99c2f8885f5da66d3b760a51baa0"
+    },
+    {
+      "path": "learn/day-37/notes.md",
+      "bytes": 141,
+      "sha256": "22235e9e1f397d6cfb54ddd2321e69e6c388bed3f94f2fc0e3633862df9814dd"
+    },
+    {
+      "path": "learn/day-38/notes.md",
+      "bytes": 133,
+      "sha256": "535f3cfa0a8e74fd548b1535685b9965a3e6e4859e1a12ac3e212a07296343b5"
+    },
+    {
+      "path": "learn/day-39/notes.md",
+      "bytes": 135,
+      "sha256": "d0c13d3412a509f4df6663ab6abbb097f32a331bc5f96789c6d567ece9d1f65a"
+    },
+    {
+      "path": "learn/day-40/notes.md",
+      "bytes": 136,
+      "sha256": "89e50575e5f69c4961e812050d1a9637bb2edefd4f7ead0db93764755cc50ffd"
+    },
+    {
+      "path": "learn/day-41/notes.md",
+      "bytes": 136,
+      "sha256": "a1e3f3f40cfd7f52de2ea1e5138c86749a02f9cabb26be9c3d26a2f24539fd84"
+    },
+    {
+      "path": "learn/day-42/notes.md",
+      "bytes": 128,
+      "sha256": "329ca3c664d95841a057ca577f6d28ceb7fca0a584a63e44941e2be7356d6414"
+    },
+    {
+      "path": "learn/day-43/notes.md",
+      "bytes": 122,
+      "sha256": "10772d9660582718d0226b373f6626fb5d5088da0b642b0cf589a88c1e2dfe50"
+    },
+    {
+      "path": "learn/day-44/notes.md",
+      "bytes": 134,
+      "sha256": "f4f64cb12b7776ea93efd4230f9794b34d254951f51e541f16465b887ce370bd"
+    },
+    {
+      "path": "learn/day-45/notes.md",
+      "bytes": 146,
+      "sha256": "62cc532ca1700efe12b99759b9342d1270dd2523d7f5ab15b4e9dea69d3db88d"
+    },
+    {
+      "path": "learn/day-46/notes.md",
+      "bytes": 137,
+      "sha256": "0eae0719654584df23fdf44b024b4e3b9e5a832c5532d4c282c5346f74cc3475"
+    },
+    {
+      "path": "learn/day-47/notes.md",
+      "bytes": 130,
+      "sha256": "24a06eda888feaf14b66ec0bc4f9ada6b55a80bc8da14eafa44aa6b2ac005877"
+    },
+    {
+      "path": "learn/day-48/notes.md",
+      "bytes": 138,
+      "sha256": "eba8586ec47c9e4bd97a4a6db6c8a8c4278da1c09fe58fa857e1921628e8cadc"
+    },
+    {
+      "path": "learn/day-49/notes.md",
+      "bytes": 129,
+      "sha256": "2062e07d0f1fdbd817a83bc0f88c6c16779929c8ea32c5c1db3266e2294270fd"
+    },
+    {
+      "path": "learn/day-50/notes.md",
+      "bytes": 133,
+      "sha256": "93c6ac3f4e237167291ddfda024f5bc79c5ddb45e75a9f0be408d7063f9f7144"
+    }
+  ],
+  "resources": [
+    {
+      "path": "my_resources/notes.txt",
+      "bytes": 1497,
+      "sha256": "8a7fc83ddd92c093f118d43f3b3a1928ae1a598e7288508f43248593148342bb"
+    },
+    {
+      "path": "my_resources/A2A/1794672931879.jpg",
+      "bytes": 82115,
+      "sha256": "d96767da4c479179301f7922338042d8568a67486f6b489d16f8397233cecbd2"
+    },
+    {
+      "path": "my_resources/A2A/1794672932543.jpg",
+      "bytes": 193327,
+      "sha256": "85bebd884f79e9a9588a23df92dfbce1c2cef106cd3ac9a059bd67962bceaaba"
+    },
+    {
+      "path": "my_resources/A2A/1794672932919.jpg",
+      "bytes": 203580,
+      "sha256": "c6ad581227cd402a6bc73a36ec5492b6547ca86b96a9b32416d0cd8e485d957c"
+    },
+    {
+      "path": "my_resources/A2A/1794672933026.jpg",
+      "bytes": 183703,
+      "sha256": "98b79b8a4b88d3c3d47677c5d67fa261baa5082d21033063ffdcd586e7a099d3"
+    },
+    {
+      "path": "my_resources/A2A/1794672933152.jpg",
+      "bytes": 216674,
+      "sha256": "cd888f908487616ad136c55568ca2ff640f7dc80462149e2e9dba0fe60a20d83"
+    },
+    {
+      "path": "my_resources/A2A/1794672933160.jpg",
+      "bytes": 204911,
+      "sha256": "8e440ec1b0ca088a147beb554f08bb6c4d48fdbf40d986ab6180b7bb2009e80f"
+    },
+    {
+      "path": "my_resources/A2A/1794672933330.jpg",
+      "bytes": 208196,
+      "sha256": "6869557741da89dd43b948c4a1bd1ba3ba1ba66744288e66c5963b9b6c121743"
+    },
+    {
+      "path": "my_resources/A2A/1794672933423.jpg",
+      "bytes": 202142,
+      "sha256": "d929e61ef6c0f23503bb6bc5e8dfa8fb387989d2fae57177812f57f49be43f41"
+    },
+    {
+      "path": "my_resources/A2A/1794672933863.jpg",
+      "bytes": 212675,
+      "sha256": "35d0c19f9a088cc0f3fa0a6e577e4e4ab8ac43dc12ab12e29b521c4f970c5325"
+    },
+    {
+      "path": "my_resources/A2A/1794672933900.jpg",
+      "bytes": 192190,
+      "sha256": "225e3c5fbc36c800c2d806bf8e977a5efb37f063c2d28355ab1e8ab6a32c870b"
+    },
+    {
+      "path": "my_resources/A2A/1794672934302.jpg",
+      "bytes": 221353,
+      "sha256": "3c5a10f2bb466d7e2c31ada8677f718cd48379da405eabb77eb5a429cce27f4f"
+    },
+    {
+      "path": "my_resources/A2A/1794672934331.jpg",
+      "bytes": 213000,
+      "sha256": "53cb76fcde2d1c58385c0b8e183699d6a1ec70d79e4d58538aa7b854472fca34"
+    },
+    {
+      "path": "my_resources/A2A/1794672934358.jpg",
+      "bytes": 215044,
+      "sha256": "79ff664c220c388a316b1922adecdacd7c9d97d02434f36b248d3d0e50779012"
+    },
+    {
+      "path": "my_resources/A2A/1794672934528.jpg",
+      "bytes": 196007,
+      "sha256": "5f69955c464668455c5e0cf45d5d088c782fed5cf592d506d0e19a4beef6e294"
+    },
+    {
+      "path": "my_resources/A2A/1794672935134.jpg",
+      "bytes": 220648,
+      "sha256": "e4e45001585b311228a3d73297c12d0cd1d57d8c892e2d779ef66e1126803a9f"
+    },
+    {
+      "path": "my_resources/A2A/1794672935234.jpg",
+      "bytes": 221100,
+      "sha256": "cef7b375083de5834cb8e0f84ea98668ad68541e2d383bc4a849922e9baa6da8"
+    },
+    {
+      "path": "my_resources/A2A/1794672935252.jpg",
+      "bytes": 222728,
+      "sha256": "fcdbeb83ce863236b5c75fba6c57dce7aad731f1834f6df336298976af8f0c5e"
+    },
+    {
+      "path": "my_resources/A2A/1794672935507.jpg",
+      "bytes": 236916,
+      "sha256": "aa53c3e5f86859a0d9600916634f86505edccd1562990df6c43ec91e035a9bdd"
+    },
+    {
+      "path": "my_resources/A2A/1794672935520.jpg",
+      "bytes": 222087,
+      "sha256": "745fd5e5104b3d124fcc23598ef8e42df0299632c10f5dbea54f24c9a97d1874"
+    },
+    {
+      "path": "my_resources/A2A/1794672935788.jpg",
+      "bytes": 217753,
+      "sha256": "e5dc45651621526bcbab1b5038b1820967a48064d437519efc4e49434a287c5e"
+    },
+    {
+      "path": "my_resources/A2A/1794880557923.png",
+      "bytes": 720319,
+      "sha256": "8c46489cc3611f38e8799e9c226e89d6b4f27bd6977dc91399095225c21c6595"
+    },
+    {
+      "path": "my_resources/A2A/1795027742177.png",
+      "bytes": 66678,
+      "sha256": "a53bb2bf78ad8163297460ad58b352d9d5d06eb20f424c367c8c105c3b93b90a"
+    },
+    {
+      "path": "my_resources/A2A/1796148829261.gif",
+      "bytes": 377480,
+      "sha256": "368daaf4838dc7b6fc4ce0663a30c04a7ff48752f19c6a445892f5f52ce49b1f"
+    },
+    {
+      "path": "my_resources/A2A/1796221853645.gif",
+      "bytes": 828628,
+      "sha256": "c5b14c6d8ab161b88780dfe3ba7ccd4865ef503e9def25807a0685f08cabe34b"
+    },
+    {
+      "path": "my_resources/A2A/1796385605004.jpg",
+      "bytes": 84630,
+      "sha256": "82f038768305420ee5146bcf58a8d94973c71eba1b20e415ffa6574613a19d8a"
+    },
+    {
+      "path": "my_resources/A2A/1796431523446.jpg",
+      "bytes": 179450,
+      "sha256": "4dc92eb2e28168fc3e2e19d69ab3319b424c05e088282c8ea54aacd423160383"
+    },
+    {
+      "path": "my_resources/A2A/Agent-to-Agent Banking_ How A2A Will Reshape Banks _ LinkedIn.htm",
+      "bytes": 3153477,
+      "sha256": "c98ed29b489c00257ef6191fbda586c0875a96ba59301500bcf72b163ec4a08d"
+    },
+    {
+      "path": "my_resources/A2A/How Agents Talk_ Agent to Agent Collaboration with A2A (Part 3 of 4) _ LinkedIn.htm",
+      "bytes": 1850385,
+      "sha256": "b9c6994457be0679139290c76fecb21ba63320f23bc368ad8c01907edd592072"
+    },
+    {
+      "path": "my_resources/A2A/LINKS.txt",
+      "bytes": 146,
+      "sha256": "96ae01d4633c31c6d819476c0f71b9df3b06c290217864a9913cd2c3b6f8e9b7"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 1 2024-5 Sem 1.pptx",
+      "bytes": 46408066,
+      "sha256": "c8e293bb73531f0e42a910a10eef526f39fd7576cc936065b09ba249755dc7b7"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "bytes": 72601109,
+      "sha256": "e4a85215c5a0d29862a1d94644ba82b5f7315b259027dc39b58d4406020d9fde"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "bytes": 86759419,
+      "sha256": "b5ab587bf04d31c670e6a04db024d2d10ace1f038ec428a5cf7054d3f459ef6d"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 13 2024-5 Sem 1.pptx",
+      "bytes": 17321322,
+      "sha256": "b86a10bc3d8fbda5426918dfd5c194929459dd4bd5bc6b297c91a700b6fc1e77"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "bytes": 14654482,
+      "sha256": "f5c8312ea18484a3ec8a59420cc8cd5f0230b26cd451b474cc977d6885492b71"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 2 2024-5 Sem 1.pptx",
+      "bytes": 14368798,
+      "sha256": "7e21836f63afcc15543c438c5cc0f6a54433888664d0df3e031b6835bbe31d2c"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 3 2024-5 Sem 1.pptx",
+      "bytes": 3209829,
+      "sha256": "a03c6192f641d59ad992a580d6d72669260258da698e9c02615d8aec98cbacc3"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 4 2024-5 sem 1.pptx",
+      "bytes": 31770025,
+      "sha256": "e23c6527b849b770d56365ec59765de28390eacf4ee44ea8b6d8d40f0a4e7e6e"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 7 2024-5 sem 1.pptx",
+      "bytes": 26072154,
+      "sha256": "b825d3c209f6e1b40fa0df825ab8fd911ab8ea24b968db0f22f4b7d3dd3f28df"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "bytes": 13115267,
+      "sha256": "8a8aadbf45073400b1e280ab8ff3aa4dfd1fc84339ac0324222c71a2c08992c2"
+    },
+    {
+      "path": "my_resources/Advanced Deep Learning/Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "bytes": 33359400,
+      "sha256": "7dd3df4764f6f171a58a9c1ce57d919eadc2cb41b47b84ba1754000be35cc798"
+    },
+    {
+      "path": "my_resources/agenticai/repo.docx",
+      "bytes": 417966,
+      "sha256": "7c910c50a7d61542b970b34d055940d541a2b3a1bbd149c96b30444cb4655176"
+    },
+    {
+      "path": "my_resources/aipapers/10.In-Context Learning & Induction Heads (2022).pdf",
+      "bytes": 2616253,
+      "sha256": "1d861f7732f65769703cb2731dc085f3c9e69771b1b6196d074646d1473c3fbf"
+    },
+    {
+      "path": "my_resources/aipapers/11.Instruction Tuning (2022.pdf",
+      "bytes": 1797405,
+      "sha256": "c1984bb50a5b90fddb895fdc3a0f72e5bc977148c9f63ef6040cbe7a3e1f0d98"
+    },
+    {
+      "path": "my_resources/aipapers/12.Toolformer (2023).pdf",
+      "bytes": 657966,
+      "sha256": "6d7483d94653008e40c2058a1c22441c92e3713dae278b6361e8efc447c99522"
+    },
+    {
+      "path": "my_resources/aipapers/13.ColBERTv2 (2022).pdf",
+      "bytes": 1081592,
+      "sha256": "46e0a2712eabf9e0b9486120356a2110f65516fa7e0d75c35e9ee3eef9ea78c0"
+    },
+    {
+      "path": "my_resources/aipapers/14.LLMs as a Judge (2023).pdf",
+      "bytes": 1580141,
+      "sha256": "1574982845157569b85c1214bfa9987000384d7a5e3b5fbdcc5a29afec59cb81"
+    },
+    {
+      "path": "my_resources/aipapers/15.DeepSeek-R1 (2025).pdf",
+      "bytes": 5034998,
+      "sha256": "b191b0a365a64b4ab2791d117069ed17a2933d03554a662ced58b37df52018f4"
+    },
+    {
+      "path": "my_resources/aipapers/16. The Curved Spacetime of Transformer Architectures.pdf",
+      "bytes": 1996148,
+      "sha256": "9b76270c2463906673841ade36fe26bf4758b0efefae71c887ef713de6122b04"
+    },
+    {
+      "path": "my_resources/aipapers/1Attention.pdf",
+      "bytes": 2215244,
+      "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"
+    },
+    {
+      "path": "my_resources/aipapers/2023_transformers2.pdf",
+      "bytes": 1449334,
+      "sha256": "ccae8eb218bce6c3ee8a826d4ef82c501b0c2aba05683519a95c704d52eb27de"
+    },
+    {
+      "path": "my_resources/aipapers/2BERT.pdf",
+      "bytes": 775166,
+      "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e"
+    },
+    {
+      "path": "my_resources/aipapers/3.GPT-3.pdf",
+      "bytes": 6768044,
+      "sha256": "97fd272f1fdfc18677462d0292f5fbf26ca86b4d1b485c2dba03269b643a0e83"
+    },
+    {
+      "path": "my_resources/aipapers/4.T5.pdf",
+      "bytes": 1190021,
+      "sha256": "ad07e47cedf437a4156419ce5d3076e08a3e59bbfd6dac7cc53df1009cdcbe7f"
+    },
+    {
+      "path": "my_resources/aipapers/5.Scaling Laws.pdf",
+      "bytes": 2493004,
+      "sha256": "a41bd7877fd1a6bcbba096b2619618bd2f90e02488f2365644903eb2f7c6a494"
+    },
+    {
+      "path": "my_resources/aipapers/6.RAG.pdf",
+      "bytes": 885323,
+      "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233"
+    },
+    {
+      "path": "my_resources/aipapers/7.LoRA.pdf",
+      "bytes": 1609513,
+      "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a"
+    },
+    {
+      "path": "my_resources/aipapers/8.Chain-of-Thought Prompting (2022).pdf",
+      "bytes": 1609513,
+      "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a"
+    },
+    {
+      "path": "my_resources/aipapers/9.Self-Consistency (2022).pdf",
+      "bytes": 10505941,
+      "sha256": "1a49ce0373afc89d2d6e97fb1aa8230f6b818c70590d732a3187f753f4df6aba"
+    },
+    {
+      "path": "my_resources/aipapers/LLMs are zero shot Reasoners.pdf",
+      "bytes": 762445,
+      "sha256": "43a3d73c77c7f3e115bb85522a4d94aaa54cdb55a0d9e17eb6af3117f39111c7"
+    },
+    {
+      "path": "my_resources/aipapers/TRANSFORMERS AS MEASURE-THEORETIC.pdf",
+      "bytes": 1115858,
+      "sha256": "ab2f896e76009af06bf769b92a2feb4fb3b16869bb5ea508411db4eff115e5ca"
+    },
+    {
+      "path": "my_resources/Books/2025-04-llms-whats-next.pdf",
+      "bytes": 25296166,
+      "sha256": "b7496bbdcbd83ad3f6f129e77af64f07df60a3e84a4c24f3e01c3bedc9bddf86"
+    },
+    {
+      "path": "my_resources/Books/950044011-Build-a-Reasoning-Model-From-Scratch-MEAP-V01-Sebastian-Raschka-Z-Library.pdf",
+      "bytes": 8017263,
+      "sha256": "869444e4e3520ba8ed672b33fbaaa86b0397116858ca0924983407f55346ed54"
+    },
+    {
+      "path": "my_resources/Books/AI Engineering_ Building Applications With Foundation Models by Chip Huyen (1).pdf",
+      "bytes": 18540396,
+      "sha256": "cba3ae5399d306112a161411c49de385f1889512275b6b1677bb32efed4cd72a"
+    },
+    {
+      "path": "my_resources/Books/Designing Machine Learning Systems.pdf",
+      "bytes": 16238412,
+      "sha256": "f06ce909ab4af9991f987b43106a6a0007d6a101d9b684d076c28b1b73ad97c2"
+    },
+    {
+      "path": "my_resources/Books/generative-ai-system-design-interview.pdf",
+      "bytes": 61314833,
+      "sha256": "d8811b7b9b68cad41935d2c354381332f0c69aba768cee5c9986ebcb56d23931"
+    },
+    {
+      "path": "my_resources/Books/Hands-On Large Language Models.pdf",
+      "bytes": 6944315,
+      "sha256": "3028a6f7ad0713304bd9ffd5cbf5dc32b0f8e7cf02508a4929fab53d07e98ab6"
+    },
+    {
+      "path": "my_resources/Books/Khang Pham - Machine Learning Design Interview_ Machine Learning System Design Interview-Independently published (2022).pdf",
+      "bytes": 15539730,
+      "sha256": "adeee207246e4ac1af7940919fbbb4ae7a7e6483a407e6008cd2c77d128a23dd"
+    },
+    {
+      "path": "my_resources/Books/Machine Learning Systems.pdf",
+      "bytes": 5865740,
+      "sha256": "1ac547445b77a5e818e2ebcd5f5052f8ed1d6bc61c5fbfbf278a7d4b1400ed27"
+    },
+    {
+      "path": "my_resources/Books/Miguel Morales - Grokking Deep Reinforcement Learning (2020, Manning Publications) - libgen.li.pdf",
+      "bytes": 18167108,
+      "sha256": "df11b3e7faeebdd84862f60bd075eb6cc0a1be781d0298913a23491f52faa736"
+    },
+    {
+      "path": "my_resources/Books/Richard O. Duda, Peter E. Hart, David G. Stork - Pattern classification (2001, Wiley)-1.pdf",
+      "bytes": 12309868,
+      "sha256": "b48ba1b465bff215ba92e6c03dcf1b00fafe8488a7f2ea22128068be3a443544"
+    },
+    {
+      "path": "my_resources/Books/Ronald_T_Kneusel_Math_for_Deep_Learning_What_You_Need_to_Know_to.pdf",
+      "bytes": 12589775,
+      "sha256": "c4a6f85da180372144a7d8a301f64d6897286965589fe651635667dbe04584d3"
+    },
+    {
+      "path": "my_resources/Books/Steven E. Shreve Stochastic Calculus for Finance II- Continuous-Time Models (Springer Finance) (v. 2).pdf",
+      "bytes": 7857841,
+      "sha256": "6da090ca423eeac63bde50891058a274e774a340fb493d446e4f58ce9aba760b"
+    },
+    {
+      "path": "my_resources/Books/System Design Interview_Alex Xu.pdf",
+      "bytes": 10450988,
+      "sha256": "1556d7a7cbcc1ec82dacfad4ffde2d39674fef27f34e00a7b7aa483878d5e821"
+    },
+    {
+      "path": "my_resources/Books/T1__Speech and Language Processing - An Introduction to Natural Language Processing-1.pdf",
+      "bytes": 13853153,
+      "sha256": "4625a8d057771a240352f8a81f85ecc332004f96c96a0b98f43dded0e01b7e54"
+    },
+    {
+      "path": "my_resources/Books/T1__Speech and Language Processing - An Introduction to Natural Language Processing.pdf",
+      "bytes": 13853153,
+      "sha256": "4625a8d057771a240352f8a81f85ecc332004f96c96a0b98f43dded0e01b7e54"
+    },
+    {
+      "path": "my_resources/Books/T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze-1.pdf",
+      "bytes": 3114779,
+      "sha256": "9578eae1774fe2da2f43cf0ef52b85355ba089b6af3e56f94248822bd9caefc5"
+    },
+    {
+      "path": "my_resources/Books/T2__Foundations of Statistical Natural Language Processing -- Manning and Schutze.pdf",
+      "bytes": 3114779,
+      "sha256": "9578eae1774fe2da2f43cf0ef52b85355ba089b6af3e56f94248822bd9caefc5"
+    },
+    {
+      "path": "my_resources/Books/The Elements of Statistical Learning (2nd Edition).pdf",
+      "bytes": 21644344,
+      "sha256": "8c15b8b603edf93910ac5784175eee7b1e7b2e94549907a7d699482c59a9949a"
+    },
+    {
+      "path": "my_resources/Books/UnderstandingDeepLearning_11_21_24_C.pdf",
+      "bytes": 22340747,
+      "sha256": "2a3669a87fca4504aff2cd81e72d42fd049c14736f79a8463a65d7a1141f09e2"
+    },
+    {
+      "path": "my_resources/Books/_OceanofPDF.com_Build_a_Reasoning_Model_MEAP_2_-_Sebastian_Raschka.pdf",
+      "bytes": 8567652,
+      "sha256": "d08e992932cec398683d09c5a27860ed68738b571dc77257728cc4681e05f1a3"
+    },
+    {
+      "path": "my_resources/Books/_OceanofPDF.com_Illustrated_guide_to_AI_-_Welch_Labs.pdf",
+      "bytes": 215442636,
+      "sha256": "84b68786e0f1f9626f49ad352f9bf812099b3f24d1d7f76c594b471ac0535867"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Deep Neural Network Module 10 Learning.pptx",
+      "bytes": 4408207,
+      "sha256": "de279ba73f071c5ca3922e21f9276d879eeea1307409c5250a16b709ee3c0d64"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Deep Neural Network Module 7 Attention Transformer.pptx",
+      "bytes": 2684483,
+      "sha256": "90d5b1d76e2d2e43834abb55bb96bd64b6820e304a2232ecd2be068b02b92577"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Deep Neural Network Module 8 NeuralNetworkSearch.pptx",
+      "bytes": 985401,
+      "sha256": "be90f3bf6abed062db5a98d4a2fc02f9da09b0cef91ba7b3c34d330c194e7a90"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Deep Neural Network Module 9 Time Series Forecasting.pptx",
+      "bytes": 1999685,
+      "sha256": "3f54b54d84480e91e4d02a0d3a96d409fe8d17b4879ec9a1192350e84f4dc469"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_1.pptx",
+      "bytes": 12331018,
+      "sha256": "2ca44815dbd6788bab3d13c5b2a3fe0eec885e0ce4cafbeabcb54788f0d07ae0"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_10 Deep Neural Network Module 5 CNN.pptx",
+      "bytes": 5848444,
+      "sha256": "21f8dde400093eb6cab354292db34a091bce00a98ae114a17f3251f482e48abe"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_11_Deep Neural Network Module 5 CNN_Architecures.pptx",
+      "bytes": 3273012,
+      "sha256": "eef460f2c45d8d8a4281969ffabd350a9b59174eec9f2f0065d95a83daeed45d"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_12_Deep Neural Network Module 6 Sequence Models.pptx",
+      "bytes": 1611937,
+      "sha256": "78099f6ae8fa6c651dc2edf10953d6548edeb42aaa0adc6a07ac11b5388b53e4"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_2.pptx",
+      "bytes": 3403063,
+      "sha256": "ccf307db8a4fe42e7eb729be23ddb581baa46a1ea627de039652059c04fd0169"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_3.pptx",
+      "bytes": 4905118,
+      "sha256": "7a0919a6eada6bf8fda7e43cfba897e8b588246ca735d03151a1d31fffd83818"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_4.pptx",
+      "bytes": 7160956,
+      "sha256": "df661ed34e3e0bd45049e77ef1c7a44e40362ae0410bfd43be3ace0d1b3898bc"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/lecture_5A_ MLP as Universal approximators.pptx",
+      "bytes": 3174882,
+      "sha256": "e5cf1377d7e6bd786deb10182af28e3fb6b559ed552229915bc991e01a3abd7d"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/lecture_6 & 7_ Module 2 Deep Feedforward NN.pdf",
+      "bytes": 1665833,
+      "sha256": "b8870e782838c92c98392d38d7f120f259b9951ef2906a303109d2b8c4107293"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_8_Module 4A Regularization.pptx",
+      "bytes": 2084995,
+      "sha256": "9676d3a609bcc2c28f40ebcb1d8da988ab66561403362e27f7e0708870ff332f"
+    },
+    {
+      "path": "my_resources/Deep Neural Network/Lecture_9_Module 3A Optimization.pptx",
+      "bytes": 3637580,
+      "sha256": "2aa3069edeaba7d9d8e459f2663ce3d603050d9d72598f7fb385ef455bc9c0ce"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #1 Course Introduction.pptx.pdf",
+      "bytes": 880121,
+      "sha256": "5771b80beb6d4bc1d6573f1c068f196073b2c6a369fcaf95f16b2181d7faa747"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #10-11 -12 On policy prediction with Approximation.pptx",
+      "bytes": 10845913,
+      "sha256": "92fd433b67dc3d71e39054cbc2489657f8e8d83999b1be3a52a997681346677a"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #13Policy_gradients_REINFORCE.pdf",
+      "bytes": 3174159,
+      "sha256": "b4371d5d51915fccb4a611eaefe5570bdbde3848367c5277cc7d9bafaa3c2948"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #14 Model Based Algorithms (2).pdf",
+      "bytes": 1935088,
+      "sha256": "0667fbe3f69d1205350433ad680a7d4623e8df15a6255765f90f2a6e5417352b"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #15 Imitation Learning.pptx (1).pdf",
+      "bytes": 3182425,
+      "sha256": "168b95f218e40985843033450de93fa278801c2bbf709b56587c06934d56b1b7"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #2-3 - Multi-Armed Bandits (1).pptx.pdf",
+      "bytes": 2556024,
+      "sha256": "0367f7f3b8d34ba2b96e1076f3604ccfdf8e933d0ae7471ba419662094ebef5f"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #4-5 - Introducing MDP and Dynamic Programming Solution.pdf",
+      "bytes": 3703088,
+      "sha256": "1b8d7d5ac8355ae5cd402c9d21b79d7accbcc38232200345beed74a2a8bbbee9"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #6-7 - Monte Carlo Methods.pptx.pdf",
+      "bytes": 4798017,
+      "sha256": "3273cb9ad28471849156e607c6e4afbd67cf14c9740250db5a4b1df45df4ebc5"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/DRL #8 - Temporal DIfference Learning (1) (1).pptx",
+      "bytes": 4551204,
+      "sha256": "49e6f0ff5e3af188b43d822aa208c05cb14f4af89517be3b8e64f877829b2699"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Mastering the game of Go with.pdf",
+      "bytes": 2682222,
+      "sha256": "9c9184385a3d37b4f4e9d9715270986c43172747b1d08f29093128c1ef878b60"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Mastering the game of Go without.pdf",
+      "bytes": 4030887,
+      "sha256": "e2f80d1918bd183894a1b897de46b69a1edabb937ee146530a575268069938ad"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Muzero.pdf",
+      "bytes": 2701361,
+      "sha256": "25588ee1d48690b33359a08a42fadfe86335aefefeee241d465b8bbd5eaa445c"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Review 1 PPT template (1).ppt",
+      "bytes": 8332800,
+      "sha256": "83c22c4613cffd201c6fd58ba61533c0345ef3f76f61e383f6e03ea8b41692ea"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/RL An Intro by Richard.pdf",
+      "bytes": 4156279,
+      "sha256": "db8fcf0fbb245d8c6779c02a2004e484c45b0f1c371ad04455a14ab0924c5166"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 1 - Introduction 1.pptx",
+      "bytes": 2799210,
+      "sha256": "01c57bcc214fe31e21f5c0c86e253c13b82e5a7429e2b0788c808907a3c3356f"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 1 - Introduction.pptx",
+      "bytes": 2799209,
+      "sha256": "e23f112d0e7fb1c21bc70ed5f41efbf4a4503b8f8204209b8a7c079846fb6f32"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 10,11, 12- On Policy approximation.pptx",
+      "bytes": 7416789,
+      "sha256": "e1080c1611a319e87de338f995e2c8252ff991a74b72e7603ab798f72c6ed7c5"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 10,11,12 - On Policy approximation.pptx",
+      "bytes": 7457224,
+      "sha256": "9141cb96a8ab2b6746a47667e30a85c3c9701e501227060bb476444ec5fb26f1"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 13 - Policy_gradients_REINFORCE.pptx",
+      "bytes": 5089664,
+      "sha256": "7f0f0e7852bf7750918a90e151e0ff7ce99a071b15320e93e387e12c5b8b340c"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 15 - Imitation Learning.pptx",
+      "bytes": 7446030,
+      "sha256": "f604945d217d1147f656a7f94d0c1d928ef75321fa1f53e062aa1fe913ef1fb0"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 16 - Multi-agent Reinforcement Learning.pptx",
+      "bytes": 4506964,
+      "sha256": "c1e344060e7a22cd88d14c7b29e64d7fc6908160d726ecf48eb3be77e4b11811"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 2,3 - Multi Armed Bandits.pptx",
+      "bytes": 4941661,
+      "sha256": "875b0f7e3b699267b472fbd31d43f8bccce4dc502f8c616db5395eb91c7cb0c0"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 4,5 - Introducing MDP and Dynamic Programming Solution.pptx",
+      "bytes": 8873944,
+      "sha256": "c952e95a757454b16a0f19e65af202c4787d9cba0ac9b1f65053093c06835fe9"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 6,7 - Monte Carlo Method (1).pptx",
+      "bytes": 6511347,
+      "sha256": "c89c59b39f8ccddebfb9c42aaf80b97f5680ef0826a4920c636ac1c1d3c58354"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/Session 6,7 - Monte Carlo Method.pptx",
+      "bytes": 6528385,
+      "sha256": "a205b063eb060eb8ddb1129a3cd0eb82c0f8fb76ed106b3051568b1db7a14440"
+    },
+    {
+      "path": "my_resources/Deep Reinforcement Learning/session 9.ppt",
+      "bytes": 5040640,
+      "sha256": "97da2439847d1b105b631d1fa656eba17877c9f96f4cd4e59323f92652ff8fc5"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization - Lect 1 Slides.pdf",
+      "bytes": 2267640,
+      "sha256": "656b917b0ef398e81571d1e1defa56001e39606121fcea6ac86e0b1dbac26bee"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization - Lect 2 Slides.pdf",
+      "bytes": 2113631,
+      "sha256": "7038c56e8f40582c411d1713617a76725a18c8deec511c40b648a7fbf888b7dc"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization - Lectiure 7 - References.docx",
+      "bytes": 58384,
+      "sha256": "7ef9f09f350cc382cdf8174e7143aeeca19e4294a1cd8464a0f0e495c59d66a2"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization - Lecture 3 Slides - AutoML, HPO & CASH.pdf",
+      "bytes": 3443020,
+      "sha256": "218ab4167688a2debe60259613b99710729cce1a27101fb2449056bc876b6c0b"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization - Lecture 7 - Federated Learning.pptx",
+      "bytes": 5301557,
+      "sha256": "ed9e588de3af214d7b955aac34e592066f10838e7cb388f0f8c60e631b8cf46d"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization Course - Lecture 2 Reading Material-A Brief Review of Parallelism.pdf",
+      "bytes": 384231,
+      "sha256": "28881e743444a7a5125a1bb271b53e6947b5ff9867f3c067fe378666c6956272"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization Course Lecture 3 - Reading Material -The Intuition behind the use of Bayesian Optimization in the context of Hyperparameter Optimization.pdf",
+      "bytes": 546421,
+      "sha256": "34b804fe1149e39817731fda5c934ed3840dad6c3e6cf7716c158313ca561cfa"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization Lecture 2 - Running Distributed ML Models - Hands On Exercise.pdf",
+      "bytes": 989090,
+      "sha256": "3f396885c4a0c88f64fe0c3ff59f0f2854b9e2c97737dc7f5411bc98ccb7638f"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization Lecture 3 Demo Handout - Local Install and Run of Katib on Docker and Kubernetes.docx",
+      "bytes": 576142,
+      "sha256": "de55640e3f8a183a311c97d88de9275e10fae722f01f90746e540a7fcaeb9f37"
+    },
+    {
+      "path": "my_resources/ML System Optimization/Ml System Optimization Lecture 3 Katib Tutorial Presentation - with Vagrant and Virtual box based Deployment.pptx",
+      "bytes": 1653146,
+      "sha256": "165c9ac8bf3008ed5d056eac6bbbb86169ff5d50367a4bcff01f5c75ffc35cda"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization Lecture 6 Hogwild! Practically Explained.pptx",
+      "bytes": 147675,
+      "sha256": "7a4c6b920f597e6b7774f9c01410922fdb186da4142fd1dab97c8198f0628eb8"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization Lecture 6 ThunderSVM.pptx",
+      "bytes": 898958,
+      "sha256": "dd39f38a009dea10a7f095c375b7ea93ff009e95346cbef39d90b0249715c370"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML System Optimization-Course Handout.pdf",
+      "bytes": 119951,
+      "sha256": "95a60523ff9853ec82bbbe9cc8b4d83fca09ed1ce259b115efdc71e7aa0c807f"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML Systems Optimization Lecture 4 Parallel and Dist Deep Learning An In Depth Review.pptx",
+      "bytes": 3347595,
+      "sha256": "2e841a331c06568bb76a144a6708121d997ccaccd23a7617a7738b11187c6961"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-sys-opt-quiz-1.docx",
+      "bytes": 21605,
+      "sha256": "64a6ec4a99d03661f7dd493e709ed3ffac885d3173c72930f6ae9efc75c2c8fa"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-sys-opt-quiz-11.docx",
+      "bytes": 21605,
+      "sha256": "64a6ec4a99d03661f7dd493e709ed3ffac885d3173c72930f6ae9efc75c2c8fa"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-System-Optimization-Lecture 4-Arithmetic-Intensity.docx",
+      "bytes": 110868,
+      "sha256": "f81c724d41bb161f042a9a75341c67466bbc795116477c8e30008272e9e1bb28"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-System-Optimization-Lecture 4-Parallel_DNN.pptx",
+      "bytes": 6020453,
+      "sha256": "a7b9f1b509b35a478078c04029874667be479e3eb190280d0ad12bd7ca4f3449"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-System-Optimization-Lecture 6-SVM_Algorithm-Details.ppt",
+      "bytes": 7992320,
+      "sha256": "36f8cc94b26a64f53fc191b7c85eea60d6f641906e0f1ad086060bc83b33e52a"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-System-Optimization-Lecture-4-Big-O-Big-Theta-Big-Omega-Quick-Explanation.docx",
+      "bytes": 79292,
+      "sha256": "b9d38720034b6be678e92694806b924ab1bfc6a026ab1ce681145fb282cdd279"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML-System-Optimization-Lecture-6-SVM-Intuition.pptx",
+      "bytes": 1099893,
+      "sha256": "a66d628bc89a4912e4f747ba530cfbd77d99726e2f201341b4701d07da49b5dd"
+    },
+    {
+      "path": "my_resources/ML System Optimization/ML=System-Optimization-Course-Lecture-3-GPU-accelerated-ML-v1.pdf",
+      "bytes": 4410898,
+      "sha256": "f1ea9f771d1866e605d555beae67e32c3af62672e5105d3b41747949b3fb6d44"
+    },
+    {
+      "path": "my_resources/ML System Optimization/Optimizing Gradient Descent with Hogwild!.pptx",
+      "bytes": 2618142,
+      "sha256": "fab612e77f5fbe2ee3f8aa3510bbe5873619d93ec4b326ac2f86bb7537a80654"
+    },
+    {
+      "path": "my_resources/ML System Optimization/Qz_MlOps_5_5.docx",
+      "bytes": 2903280,
+      "sha256": "24661c0e48bc984bb0d4b518e6024a70d9c98fc7344346c289a3ecc7fae4e4ca"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/ChowLiu.2pp.pdf",
+      "bytes": 974682,
+      "sha256": "ceb6656a830937ffbf6a4977c042dc6af9f73b9f6b39db23f163356324f69396"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/DSeparationTheorems.pptx",
+      "bytes": 15175897,
+      "sha256": "16e32583ef14ef2daa499b69f5da1bb420a7ac4dc3857368f9168d0d8faba445"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/MarkovProofs.pdf",
+      "bytes": 1013834,
+      "sha256": "1d01e1df2ab16a201f4ddbf67dee12f2c933dc2020f15cd2cfaaa2c1a9f46466"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_10_BeliefPropagation Mod.pdf",
+      "bytes": 7940817,
+      "sha256": "578a5e2d0996314a53848efcbb5151f51dd05b718b1d349ea49b6c39e18c5d57"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_11_ApproximateInference and MAP Inference Mod.pdf",
+      "bytes": 4114020,
+      "sha256": "bdbb6572d6b88a839c6414f042e199d36b7ce6cbb91309b0ad9b10cc6d5adbbd"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_12_SamplingMethods Mod.pdf",
+      "bytes": 7234352,
+      "sha256": "66133c49fcb5284090435dc2573c484276608e9d77489f9b5c82b87fb385b93a"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_13_Learning_BN_1 Mod.pdf",
+      "bytes": 12406270,
+      "sha256": "b337f7de9cf8c5858c541587bdb22a32de86fafe9d01f7d953a7444488509f12"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_14_Learning_BN_2 Mod.pdf",
+      "bytes": 8466835,
+      "sha256": "d10933bb621b427250bcbe05ea490dae4861ed9423048bf9737f65600f35b83d"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_15_Learning_MN Mod.pdf",
+      "bytes": 3536601,
+      "sha256": "03ab95d54d979e66581eb294c0e8e25ab64697b398c415880af34d743c048939"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_16 Mod.pdf",
+      "bytes": 9089170,
+      "sha256": "2ab3972a54e37c4facb244056f7dc8d6de3626ebe19ce56595419d3f3d768261"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_1_Introduction Mod.pdf",
+      "bytes": 5413787,
+      "sha256": "7fea9f6e2f46dff6d12afff828396762b2878c772afd86141e8ae61cf485914a"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_2_Math_Prelims Mod.pdf",
+      "bytes": 6612579,
+      "sha256": "0e28b540dccad49e00f2d48c43f86802189610bac0f962d9cd44c45e17b026c4"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_3_DGM_1.pdf",
+      "bytes": 2981144,
+      "sha256": "5196433620394b1187355f88891471c7e400881655fecccc54d52f9edc7e4d17"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_4_DGM_2 Mod.pdf",
+      "bytes": 5993645,
+      "sha256": "22f4f069ebd02df5c678a607b7fb12c7a0dcd8f89fa3f678ed32d2ab77511af9"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_5_DGM_3 Mod.pdf",
+      "bytes": 1237496,
+      "sha256": "d18f1bb1c235e3ca8fc740653ffef464eb31dc74a6d794c7dca08addebad9477"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_6_UGM_1 Mod.pdf",
+      "bytes": 2967822,
+      "sha256": "ed40a24b2f53a0447f6a775c91ccc027521fc932e4b71d3973a157ef6f0aceaf"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_7_UGM_2 Mod.pdf",
+      "bytes": 11644356,
+      "sha256": "ffbaf7e0ad526e015c5a814251597d798820fdd8247e99d465f5aa83652d1714"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_8_Problems.pptx",
+      "bytes": 20819577,
+      "sha256": "3c037ab63a9613900b9e53780555184c52965ecbf1bca14669bb27a9b96e0ad5"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_9_ExactInference.pdf",
+      "bytes": 7604853,
+      "sha256": "129c0ff30783976ee3f06ea656cc39b456a1439b137e93d4a856eee523e8c075"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_AIML_ComprehensiveExamSolutionKey_April2024.docx",
+      "bytes": 1183914,
+      "sha256": "4834dd4bd690ff3c59a15bfbb48210b9beaf4f2c4f07642522c38c240a3b5e03"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture10_11.08.2024.pdf",
+      "bytes": 5141888,
+      "sha256": "12fa9375a8f7b2f7f48101cde3e6069db920c4dd973ac576eca087ba80cf8708"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture11_18.08.2024.pdf",
+      "bytes": 4274937,
+      "sha256": "ead469e8d8234b0b079936bc85d865e343c6dfbcf267b12665e88be4d25ac878"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture12_01.09.2024.pdf",
+      "bytes": 7111037,
+      "sha256": "d13993ebc5728ca25c782fccf9aded1ce2a08f417d06b4a8c8de6693e66bda6a"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture13_05.09.2024.pdf",
+      "bytes": 9482821,
+      "sha256": "525031500481424d1a6a72e7c8c9b554628ec045a3ed750773b8d1a9207258a3"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture14_08.09.2024.pdf",
+      "bytes": 4427422,
+      "sha256": "2939cb049c14ffbfcca4f4b63f39aabe792ed7ba1fc44d6130115d2d635db0f5"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture15_15.09.2024.pdf",
+      "bytes": 3991028,
+      "sha256": "d6e242f428bc8efc30087526de335fdcb8a78c17f3616b71012f4497629da451"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture16_22.09.2024.pdf",
+      "bytes": 3263205,
+      "sha256": "ea1797a2771eff1d8a84e7a47f53aac2d1093a8f0f3f74974206830cece61789"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture17_23.09.2024.pdf",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture1_26.05.2024.pdf",
+      "bytes": 3553252,
+      "sha256": "52ac8e3bc9b32b599a423811d8aed994230c59fbb3c46131ef85064141bd27b7"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture2_02.06.2024.pdf",
+      "bytes": 2633634,
+      "sha256": "2d7c8ef13ce2db35453d0c6153cb47210292675d86ddad5c05be362cdcdabfef"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture3_09.06.2024.pdf",
+      "bytes": 3804561,
+      "sha256": "5bddb8663452121a61ddb0d940c32d31961f5fc0e3fb186dbddc67e52fe0c2f6"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture4_16.06.2024.pdf",
+      "bytes": 2185525,
+      "sha256": "e217d00af5a4137e9446ca59d1bcd09415b03160acca5de3b17b19b998242f60"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture5_02.07.2024.pdf",
+      "bytes": 2529255,
+      "sha256": "6a9525545b65b2741aecb766c597e75cb64b65ea216e623c35c982d73067f377"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture6_04.07.2024.pdf",
+      "bytes": 4355649,
+      "sha256": "adfcfeca93b34bed0f82c27697a9ba8a11dcc54fb9aeb90a55002d4b4129f43a"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture7_07.07.2024.pdf",
+      "bytes": 1045520,
+      "sha256": "9f3ffaa20f847592349930452218d6e203a870c8f2089e402568f21f8915021d"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture8_15.07.2024.pdf",
+      "bytes": 3850282,
+      "sha256": "fd79c7220c5d0e2798a9945f490fbcf0f526875885bfcbe893e0f0c5c5ec1d68"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_Lecture9_04.08.2024.pdf",
+      "bytes": 4800731,
+      "sha256": "9b1984e7ee31a945ad8a802f419c57b0c574889d181b8b8781f003fd222716bc"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/PGM_MidSem_DSE_AIML_Jan2024_SolutionKey.docx",
+      "bytes": 88868,
+      "sha256": "1abcc0b84bce6751984500221bb789d424410ae8542cef2aaa667c0992b7e7b7"
+    },
+    {
+      "path": "my_resources/Probabilistic Graphical Models/Probabilistic Graphical Model Handout.pdf",
+      "bytes": 351980,
+      "sha256": "4525f3b48b130078db6dadb0e4f426d94a294fac62c917140d497ac594da301e"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 1 Introduction -Dr. Chetana Gavankar.pdf",
+      "bytes": 4485172,
+      "sha256": "87f13009ee28bdf7cdd126dea40ef8471c1e567ca6a9d6e368c9116d074bb794"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 10 - Machine Translation - Neural Network by Dr. Chetana Gavankar.pdf",
+      "bytes": 3480405,
+      "sha256": "f1c9f86f83e47fe7d1080e346799a55ac80db16923b771aa6ccf8375b83b01fc"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 11 - Machine Translation Indic Languages by Dr. Chetana Gavankar.pdf",
+      "bytes": 5264410,
+      "sha256": "a5d90ac67e8959449df2f655e719c582e48cbe88ca21dcdbe279c615b4c720e0"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 12 - Information Extraction -Named Entity Recognition by Dr. Chetana Gavankar.pdf",
+      "bytes": 6060474,
+      "sha256": "332af285381e7750ea2987612e52a78c6948e8db77a2b6f7e3565418fb0b0dc2"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 13 - Information Extraction -Relation Extraction by Dr. Chetana Gavankar-1.pdf",
+      "bytes": 5475426,
+      "sha256": "bc58a01c505d803c02875bb8fa0711433d02e94e47098d967f0d033cc7e79642"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 14 - Information Extraction -Event Extraction by Dr. Chetana Gavankar.pdf",
+      "bytes": 5129913,
+      "sha256": "77638adbe10533b1c5b82cf19791feda225c754f4c37bdbbd8839c151655e9e3"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 15- Sentiment Analysis.pdf",
+      "bytes": 4141760,
+      "sha256": "6b76fd1fdabd92a9d9efac969282a52f104450c045e5e9e51346bf8b8ae2a2fa"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 2- Spell Check Dr. Chetana Gavankar.pdf",
+      "bytes": 2443804,
+      "sha256": "97cf758aaafafb3887cac04d71e104f021186ff44c8e051bc23a16a8c3416bba"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 3- Grammar Check Dr. Chetana Gavankar.pdf",
+      "bytes": 2907635,
+      "sha256": "4079895973f0151814e62403d200507c719cbbbae51a5fe91c2544aa9baa22ff"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 4- Question Answering Dr. Chetana Gavankar.pdf",
+      "bytes": 4657003,
+      "sha256": "3979efd57339dc6b049940befdf50449364bf1d403513290306005f3497ab2aa"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 5- Chatbots and Dialog System.pdf",
+      "bytes": 4702267,
+      "sha256": "552e408b7e207424746ecb44b2c57b22b9e8855c5d6b7fd357517343955930fc"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 6 Knowledge Graph Use Dr. Chetana Gavankar.pdf",
+      "bytes": 5072916,
+      "sha256": "a08a40862b8c3609c548302f4c68f5f64773117096b76c8328362c14673045d9"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 7- Knowledge Graph Applications Dr. Chetana Gavankar.pdf",
+      "bytes": 5843567,
+      "sha256": "4355ea63bbf0e93f98269e561d0a298f403e603285b5f9959bf78204cdbd7ee3"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/NLP Applications Session 9 - Machine Translation - Statistical by Dr. Chetana Gavankar.pdf",
+      "bytes": 4316031,
+      "sha256": "8f5156c5e0e6114d65c1590e47a9d5ef152297ca1bd543362cd3b9334b713cee"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/syllabus.txt",
+      "bytes": 756,
+      "sha256": "b7dab51e4428ec4a2162f21564ff37a6d5c3b873cb1c445a9d14f3b6fee277d8"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 1 2024-5 Sem 1.pptx",
+      "bytes": 46408066,
+      "sha256": "c8e293bb73531f0e42a910a10eef526f39fd7576cc936065b09ba249755dc7b7"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 10 ZG513 GAN_b Lecture 2024-5 Sem 1.pptx",
+      "bytes": 72601109,
+      "sha256": "e4a85215c5a0d29862a1d94644ba82b5f7315b259027dc39b58d4406020d9fde"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 11 ZG513 GAN Variants Lecture 2024-5 Sem 1.pptx",
+      "bytes": 86759419,
+      "sha256": "b5ab587bf04d31c670e6a04db024d2d10ace1f038ec428a5cf7054d3f459ef6d"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 13 2024-5 Sem 1.pptx",
+      "bytes": 17321322,
+      "sha256": "b86a10bc3d8fbda5426918dfd5c194929459dd4bd5bc6b297c91a700b6fc1e77"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 14 ZG513 EBM SM 2024-5 Sem 1.pptx",
+      "bytes": 14654482,
+      "sha256": "f5c8312ea18484a3ec8a59420cc8cd5f0230b26cd451b474cc977d6885492b71"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 2 2024-5 Sem 1.pptx",
+      "bytes": 14368798,
+      "sha256": "7e21836f63afcc15543c438c5cc0f6a54433888664d0df3e031b6835bbe31d2c"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 3 2024-5 Sem 1.pptx",
+      "bytes": 3209829,
+      "sha256": "a03c6192f641d59ad992a580d6d72669260258da698e9c02615d8aec98cbacc3"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 4 2024-5 sem 1.pptx",
+      "bytes": 31770025,
+      "sha256": "e23c6527b849b770d56365ec59765de28390eacf4ee44ea8b6d8d40f0a4e7e6e"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 7 2024-5 sem 1.pptx",
+      "bytes": 26072154,
+      "sha256": "b825d3c209f6e1b40fa0df825ab8fd911ab8ea24b968db0f22f4b7d3dd3f28df"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecture 9 VAE 2024-5 Sem 1.pptx",
+      "bytes": 13115267,
+      "sha256": "8a8aadbf45073400b1e280ab8ff3aa4dfd1fc84339ac0324222c71a2c08992c2"
+    },
+    {
+      "path": "my_resources/NLP/Lectures/Lectures/Lecure 15 ZG513 Lecture 15 2023-4 Sem 2.pptx",
+      "bytes": 33359400,
+      "sha256": "7dd3df4764f6f171a58a9c1ce57d919eadc2cb41b47b84ba1754000be35cc798"
+    }
+  ],
+  "browserKeys": [
+    "codex-internals-course-v1",
+    "codex-window-orientation-v1",
+    "codex-window-to-internals-v2"
+  ],
+  "progressPolicy": "Keep original keys and localhost origin. Never merge scores by day number."
+}

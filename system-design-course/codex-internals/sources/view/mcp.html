@@ -1,0 +1,1249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>codex-rs/core/src/mcp_connection_manager.rs</title><link rel="stylesheet" href="../../shared/course.css"><link rel="stylesheet" href="../../shared/light.css"><style>pre{overflow:visible;min-width:max-content}pre span:target{background:#fff0b8}pre a{color:var(--muted);text-decoration:none}body{padding:20px}pre span{scroll-margin-top:30px}</style></head><body><p><a href="../../index.html">Course map</a> · <a href="https://github.com/openai/codex/blob/99f47d6e9a3546c14c43af99c7a58fa6bd130548/codex-rs/core/src/mcp_connection_manager.rs">Pinned upstream source</a> · <a href="license.html">Apache-2.0 license</a></p><h1 style="font-size:1.6rem">codex-rs/core/src/mcp_connection_manager.rs</h1><p>Revision 99f47d6e9a3546c14c43af99c7a58fa6bd130548 · SHA-256 9ddd870a1f3c684c9d44aca6aa6eace77ba08c1a99b589e63b54cd9aeba37483</p><pre><code><span id="L1"><a href="#L1">    1</a>  //! Connection manager for Model Context Protocol (MCP) servers.</span>
+<span id="L2"><a href="#L2">    2</a>  //!</span>
+<span id="L3"><a href="#L3">    3</a>  //! The [`McpConnectionManager`] owns one [`codex_rmcp_client::RmcpClient`] per</span>
+<span id="L4"><a href="#L4">    4</a>  //! configured server (keyed by the *server name*). It offers convenience</span>
+<span id="L5"><a href="#L5">    5</a>  //! helpers to query the available tools across *all* servers and returns them</span>
+<span id="L6"><a href="#L6">    6</a>  //! in a single aggregated map using the fully-qualified tool name</span>
+<span id="L7"><a href="#L7">    7</a>  //! `&quot;&lt;server&gt;&lt;MCP_TOOL_NAME_DELIMITER&gt;&lt;tool&gt;&quot;` as the key.</span>
+<span id="L8"><a href="#L8">    8</a>  </span>
+<span id="L9"><a href="#L9">    9</a>  use std::collections::HashMap;</span>
+<span id="L10"><a href="#L10">   10</a>  use std::collections::HashSet;</span>
+<span id="L11"><a href="#L11">   11</a>  use std::env;</span>
+<span id="L12"><a href="#L12">   12</a>  use std::ffi::OsString;</span>
+<span id="L13"><a href="#L13">   13</a>  use std::path::PathBuf;</span>
+<span id="L14"><a href="#L14">   14</a>  use std::sync::Arc;</span>
+<span id="L15"><a href="#L15">   15</a>  use std::time::Duration;</span>
+<span id="L16"><a href="#L16">   16</a>  </span>
+<span id="L17"><a href="#L17">   17</a>  use crate::mcp::auth::McpAuthStatusEntry;</span>
+<span id="L18"><a href="#L18">   18</a>  use anyhow::Context;</span>
+<span id="L19"><a href="#L19">   19</a>  use anyhow::Result;</span>
+<span id="L20"><a href="#L20">   20</a>  use anyhow::anyhow;</span>
+<span id="L21"><a href="#L21">   21</a>  use async_channel::Sender;</span>
+<span id="L22"><a href="#L22">   22</a>  use codex_async_utils::CancelErr;</span>
+<span id="L23"><a href="#L23">   23</a>  use codex_async_utils::OrCancelExt;</span>
+<span id="L24"><a href="#L24">   24</a>  use codex_protocol::approvals::ElicitationRequestEvent;</span>
+<span id="L25"><a href="#L25">   25</a>  use codex_protocol::protocol::Event;</span>
+<span id="L26"><a href="#L26">   26</a>  use codex_protocol::protocol::EventMsg;</span>
+<span id="L27"><a href="#L27">   27</a>  use codex_protocol::protocol::McpStartupCompleteEvent;</span>
+<span id="L28"><a href="#L28">   28</a>  use codex_protocol::protocol::McpStartupFailure;</span>
+<span id="L29"><a href="#L29">   29</a>  use codex_protocol::protocol::McpStartupStatus;</span>
+<span id="L30"><a href="#L30">   30</a>  use codex_protocol::protocol::McpStartupUpdateEvent;</span>
+<span id="L31"><a href="#L31">   31</a>  use codex_protocol::protocol::SandboxPolicy;</span>
+<span id="L32"><a href="#L32">   32</a>  use codex_rmcp_client::ElicitationResponse;</span>
+<span id="L33"><a href="#L33">   33</a>  use codex_rmcp_client::OAuthCredentialsStoreMode;</span>
+<span id="L34"><a href="#L34">   34</a>  use codex_rmcp_client::RmcpClient;</span>
+<span id="L35"><a href="#L35">   35</a>  use codex_rmcp_client::SendElicitation;</span>
+<span id="L36"><a href="#L36">   36</a>  use futures::future::BoxFuture;</span>
+<span id="L37"><a href="#L37">   37</a>  use futures::future::FutureExt;</span>
+<span id="L38"><a href="#L38">   38</a>  use futures::future::Shared;</span>
+<span id="L39"><a href="#L39">   39</a>  use mcp_types::ClientCapabilities;</span>
+<span id="L40"><a href="#L40">   40</a>  use mcp_types::Implementation;</span>
+<span id="L41"><a href="#L41">   41</a>  use mcp_types::ListResourceTemplatesRequestParams;</span>
+<span id="L42"><a href="#L42">   42</a>  use mcp_types::ListResourceTemplatesResult;</span>
+<span id="L43"><a href="#L43">   43</a>  use mcp_types::ListResourcesRequestParams;</span>
+<span id="L44"><a href="#L44">   44</a>  use mcp_types::ListResourcesResult;</span>
+<span id="L45"><a href="#L45">   45</a>  use mcp_types::ReadResourceRequestParams;</span>
+<span id="L46"><a href="#L46">   46</a>  use mcp_types::ReadResourceResult;</span>
+<span id="L47"><a href="#L47">   47</a>  use mcp_types::RequestId;</span>
+<span id="L48"><a href="#L48">   48</a>  use mcp_types::Resource;</span>
+<span id="L49"><a href="#L49">   49</a>  use mcp_types::ResourceTemplate;</span>
+<span id="L50"><a href="#L50">   50</a>  use mcp_types::Tool;</span>
+<span id="L51"><a href="#L51">   51</a>  </span>
+<span id="L52"><a href="#L52">   52</a>  use serde::Deserialize;</span>
+<span id="L53"><a href="#L53">   53</a>  use serde::Serialize;</span>
+<span id="L54"><a href="#L54">   54</a>  use serde_json::json;</span>
+<span id="L55"><a href="#L55">   55</a>  use sha1::Digest;</span>
+<span id="L56"><a href="#L56">   56</a>  use sha1::Sha1;</span>
+<span id="L57"><a href="#L57">   57</a>  use tokio::sync::Mutex;</span>
+<span id="L58"><a href="#L58">   58</a>  use tokio::sync::oneshot;</span>
+<span id="L59"><a href="#L59">   59</a>  use tokio::task::JoinSet;</span>
+<span id="L60"><a href="#L60">   60</a>  use tokio_util::sync::CancellationToken;</span>
+<span id="L61"><a href="#L61">   61</a>  use tracing::instrument;</span>
+<span id="L62"><a href="#L62">   62</a>  use tracing::warn;</span>
+<span id="L63"><a href="#L63">   63</a>  </span>
+<span id="L64"><a href="#L64">   64</a>  use crate::codex::INITIAL_SUBMIT_ID;</span>
+<span id="L65"><a href="#L65">   65</a>  use crate::config::types::McpServerConfig;</span>
+<span id="L66"><a href="#L66">   66</a>  use crate::config::types::McpServerTransportConfig;</span>
+<span id="L67"><a href="#L67">   67</a>  </span>
+<span id="L68"><a href="#L68">   68</a>  /// Delimiter used to separate the server name from the tool name in a fully</span>
+<span id="L69"><a href="#L69">   69</a>  /// qualified tool name.</span>
+<span id="L70"><a href="#L70">   70</a>  ///</span>
+<span id="L71"><a href="#L71">   71</a>  /// OpenAI requires tool names to conform to `^[a-zA-Z0-9_-]+$`, so we must</span>
+<span id="L72"><a href="#L72">   72</a>  /// choose a delimiter from this character set.</span>
+<span id="L73"><a href="#L73">   73</a>  const MCP_TOOL_NAME_DELIMITER: &amp;str = &quot;__&quot;;</span>
+<span id="L74"><a href="#L74">   74</a>  const MAX_TOOL_NAME_LENGTH: usize = 64;</span>
+<span id="L75"><a href="#L75">   75</a>  </span>
+<span id="L76"><a href="#L76">   76</a>  /// Default timeout for initializing MCP server &amp; initially listing tools.</span>
+<span id="L77"><a href="#L77">   77</a>  pub const DEFAULT_STARTUP_TIMEOUT: Duration = Duration::from_secs(10);</span>
+<span id="L78"><a href="#L78">   78</a>  </span>
+<span id="L79"><a href="#L79">   79</a>  /// Default timeout for individual tool calls.</span>
+<span id="L80"><a href="#L80">   80</a>  const DEFAULT_TOOL_TIMEOUT: Duration = Duration::from_secs(60);</span>
+<span id="L81"><a href="#L81">   81</a>  </span>
+<span id="L82"><a href="#L82">   82</a>  /// The Responses API requires tool names to match `^[a-zA-Z0-9_-]+$`.</span>
+<span id="L83"><a href="#L83">   83</a>  /// MCP server/tool names are user-controlled, so sanitize the fully-qualified</span>
+<span id="L84"><a href="#L84">   84</a>  /// name we expose to the model by replacing any disallowed character with `_`.</span>
+<span id="L85"><a href="#L85">   85</a>  fn sanitize_responses_api_tool_name(name: &amp;str) -&gt; String {</span>
+<span id="L86"><a href="#L86">   86</a>      let mut sanitized = String::with_capacity(name.len());</span>
+<span id="L87"><a href="#L87">   87</a>      for c in name.chars() {</span>
+<span id="L88"><a href="#L88">   88</a>          if c.is_ascii_alphanumeric() || c == '_' || c == '-' {</span>
+<span id="L89"><a href="#L89">   89</a>              sanitized.push(c);</span>
+<span id="L90"><a href="#L90">   90</a>          } else {</span>
+<span id="L91"><a href="#L91">   91</a>              sanitized.push('_');</span>
+<span id="L92"><a href="#L92">   92</a>          }</span>
+<span id="L93"><a href="#L93">   93</a>      }</span>
+<span id="L94"><a href="#L94">   94</a>  </span>
+<span id="L95"><a href="#L95">   95</a>      if sanitized.is_empty() {</span>
+<span id="L96"><a href="#L96">   96</a>          &quot;_&quot;.to_string()</span>
+<span id="L97"><a href="#L97">   97</a>      } else {</span>
+<span id="L98"><a href="#L98">   98</a>          sanitized</span>
+<span id="L99"><a href="#L99">   99</a>      }</span>
+<span id="L100"><a href="#L100">  100</a>  }</span>
+<span id="L101"><a href="#L101">  101</a>  </span>
+<span id="L102"><a href="#L102">  102</a>  fn sha1_hex(s: &amp;str) -&gt; String {</span>
+<span id="L103"><a href="#L103">  103</a>      let mut hasher = Sha1::new();</span>
+<span id="L104"><a href="#L104">  104</a>      hasher.update(s.as_bytes());</span>
+<span id="L105"><a href="#L105">  105</a>      let sha1 = hasher.finalize();</span>
+<span id="L106"><a href="#L106">  106</a>      format!(&quot;{sha1:x}&quot;)</span>
+<span id="L107"><a href="#L107">  107</a>  }</span>
+<span id="L108"><a href="#L108">  108</a>  </span>
+<span id="L109"><a href="#L109">  109</a>  fn qualify_tools&lt;I&gt;(tools: I) -&gt; HashMap&lt;String, ToolInfo&gt;</span>
+<span id="L110"><a href="#L110">  110</a>  where</span>
+<span id="L111"><a href="#L111">  111</a>      I: IntoIterator&lt;Item = ToolInfo&gt;,</span>
+<span id="L112"><a href="#L112">  112</a>  {</span>
+<span id="L113"><a href="#L113">  113</a>      let mut used_names = HashSet::new();</span>
+<span id="L114"><a href="#L114">  114</a>      let mut seen_raw_names = HashSet::new();</span>
+<span id="L115"><a href="#L115">  115</a>      let mut qualified_tools = HashMap::new();</span>
+<span id="L116"><a href="#L116">  116</a>      for tool in tools {</span>
+<span id="L117"><a href="#L117">  117</a>          let qualified_name_raw = format!(</span>
+<span id="L118"><a href="#L118">  118</a>              &quot;mcp{}{}{}{}&quot;,</span>
+<span id="L119"><a href="#L119">  119</a>              MCP_TOOL_NAME_DELIMITER, tool.server_name, MCP_TOOL_NAME_DELIMITER, tool.tool_name</span>
+<span id="L120"><a href="#L120">  120</a>          );</span>
+<span id="L121"><a href="#L121">  121</a>          if !seen_raw_names.insert(qualified_name_raw.clone()) {</span>
+<span id="L122"><a href="#L122">  122</a>              warn!(&quot;skipping duplicated tool {}&quot;, qualified_name_raw);</span>
+<span id="L123"><a href="#L123">  123</a>              continue;</span>
+<span id="L124"><a href="#L124">  124</a>          }</span>
+<span id="L125"><a href="#L125">  125</a>  </span>
+<span id="L126"><a href="#L126">  126</a>          // Start from a &quot;pretty&quot; name (sanitized), then deterministically disambiguate on</span>
+<span id="L127"><a href="#L127">  127</a>          // collisions by appending a hash of the *raw* (unsanitized) qualified name. This</span>
+<span id="L128"><a href="#L128">  128</a>          // ensures tools like `foo.bar` and `foo_bar` don't collapse to the same key.</span>
+<span id="L129"><a href="#L129">  129</a>          let mut qualified_name = sanitize_responses_api_tool_name(&amp;qualified_name_raw);</span>
+<span id="L130"><a href="#L130">  130</a>  </span>
+<span id="L131"><a href="#L131">  131</a>          // Enforce length constraints early; use the raw name for the hash input so the</span>
+<span id="L132"><a href="#L132">  132</a>          // output remains stable even when sanitization changes.</span>
+<span id="L133"><a href="#L133">  133</a>          if qualified_name.len() &gt; MAX_TOOL_NAME_LENGTH {</span>
+<span id="L134"><a href="#L134">  134</a>              let sha1_str = sha1_hex(&amp;qualified_name_raw);</span>
+<span id="L135"><a href="#L135">  135</a>              let prefix_len = MAX_TOOL_NAME_LENGTH - sha1_str.len();</span>
+<span id="L136"><a href="#L136">  136</a>              qualified_name = format!(&quot;{}{}&quot;, &amp;qualified_name[..prefix_len], sha1_str);</span>
+<span id="L137"><a href="#L137">  137</a>          }</span>
+<span id="L138"><a href="#L138">  138</a>  </span>
+<span id="L139"><a href="#L139">  139</a>          if used_names.contains(&amp;qualified_name) {</span>
+<span id="L140"><a href="#L140">  140</a>              warn!(&quot;skipping duplicated tool {}&quot;, qualified_name);</span>
+<span id="L141"><a href="#L141">  141</a>              continue;</span>
+<span id="L142"><a href="#L142">  142</a>          }</span>
+<span id="L143"><a href="#L143">  143</a>  </span>
+<span id="L144"><a href="#L144">  144</a>          used_names.insert(qualified_name.clone());</span>
+<span id="L145"><a href="#L145">  145</a>          qualified_tools.insert(qualified_name, tool);</span>
+<span id="L146"><a href="#L146">  146</a>      }</span>
+<span id="L147"><a href="#L147">  147</a>  </span>
+<span id="L148"><a href="#L148">  148</a>      qualified_tools</span>
+<span id="L149"><a href="#L149">  149</a>  }</span>
+<span id="L150"><a href="#L150">  150</a>  </span>
+<span id="L151"><a href="#L151">  151</a>  #[derive(Clone)]</span>
+<span id="L152"><a href="#L152">  152</a>  pub(crate) struct ToolInfo {</span>
+<span id="L153"><a href="#L153">  153</a>      pub(crate) server_name: String,</span>
+<span id="L154"><a href="#L154">  154</a>      pub(crate) tool_name: String,</span>
+<span id="L155"><a href="#L155">  155</a>      pub(crate) tool: Tool,</span>
+<span id="L156"><a href="#L156">  156</a>  }</span>
+<span id="L157"><a href="#L157">  157</a>  </span>
+<span id="L158"><a href="#L158">  158</a>  type ResponderMap = HashMap&lt;(String, RequestId), oneshot::Sender&lt;ElicitationResponse&gt;&gt;;</span>
+<span id="L159"><a href="#L159">  159</a>  </span>
+<span id="L160"><a href="#L160">  160</a>  #[derive(Clone, Default)]</span>
+<span id="L161"><a href="#L161">  161</a>  struct ElicitationRequestManager {</span>
+<span id="L162"><a href="#L162">  162</a>      requests: Arc&lt;Mutex&lt;ResponderMap&gt;&gt;,</span>
+<span id="L163"><a href="#L163">  163</a>  }</span>
+<span id="L164"><a href="#L164">  164</a>  </span>
+<span id="L165"><a href="#L165">  165</a>  impl ElicitationRequestManager {</span>
+<span id="L166"><a href="#L166">  166</a>      async fn resolve(</span>
+<span id="L167"><a href="#L167">  167</a>          &amp;self,</span>
+<span id="L168"><a href="#L168">  168</a>          server_name: String,</span>
+<span id="L169"><a href="#L169">  169</a>          id: RequestId,</span>
+<span id="L170"><a href="#L170">  170</a>          response: ElicitationResponse,</span>
+<span id="L171"><a href="#L171">  171</a>      ) -&gt; Result&lt;()&gt; {</span>
+<span id="L172"><a href="#L172">  172</a>          self.requests</span>
+<span id="L173"><a href="#L173">  173</a>              .lock()</span>
+<span id="L174"><a href="#L174">  174</a>              .await</span>
+<span id="L175"><a href="#L175">  175</a>              .remove(&amp;(server_name, id))</span>
+<span id="L176"><a href="#L176">  176</a>              .ok_or_else(|| anyhow!(&quot;elicitation request not found&quot;))?</span>
+<span id="L177"><a href="#L177">  177</a>              .send(response)</span>
+<span id="L178"><a href="#L178">  178</a>              .map_err(|e| anyhow!(&quot;failed to send elicitation response: {e:?}&quot;))</span>
+<span id="L179"><a href="#L179">  179</a>      }</span>
+<span id="L180"><a href="#L180">  180</a>  </span>
+<span id="L181"><a href="#L181">  181</a>      fn make_sender(&amp;self, server_name: String, tx_event: Sender&lt;Event&gt;) -&gt; SendElicitation {</span>
+<span id="L182"><a href="#L182">  182</a>          let elicitation_requests = self.requests.clone();</span>
+<span id="L183"><a href="#L183">  183</a>          Box::new(move |id, elicitation| {</span>
+<span id="L184"><a href="#L184">  184</a>              let elicitation_requests = elicitation_requests.clone();</span>
+<span id="L185"><a href="#L185">  185</a>              let tx_event = tx_event.clone();</span>
+<span id="L186"><a href="#L186">  186</a>              let server_name = server_name.clone();</span>
+<span id="L187"><a href="#L187">  187</a>              async move {</span>
+<span id="L188"><a href="#L188">  188</a>                  let (tx, rx) = oneshot::channel();</span>
+<span id="L189"><a href="#L189">  189</a>                  {</span>
+<span id="L190"><a href="#L190">  190</a>                      let mut lock = elicitation_requests.lock().await;</span>
+<span id="L191"><a href="#L191">  191</a>                      lock.insert((server_name.clone(), id.clone()), tx);</span>
+<span id="L192"><a href="#L192">  192</a>                  }</span>
+<span id="L193"><a href="#L193">  193</a>                  let _ = tx_event</span>
+<span id="L194"><a href="#L194">  194</a>                      .send(Event {</span>
+<span id="L195"><a href="#L195">  195</a>                          id: &quot;mcp_elicitation_request&quot;.to_string(),</span>
+<span id="L196"><a href="#L196">  196</a>                          msg: EventMsg::ElicitationRequest(ElicitationRequestEvent {</span>
+<span id="L197"><a href="#L197">  197</a>                              server_name,</span>
+<span id="L198"><a href="#L198">  198</a>                              id,</span>
+<span id="L199"><a href="#L199">  199</a>                              message: elicitation.message,</span>
+<span id="L200"><a href="#L200">  200</a>                          }),</span>
+<span id="L201"><a href="#L201">  201</a>                      })</span>
+<span id="L202"><a href="#L202">  202</a>                      .await;</span>
+<span id="L203"><a href="#L203">  203</a>                  rx.await</span>
+<span id="L204"><a href="#L204">  204</a>                      .context(&quot;elicitation request channel closed unexpectedly&quot;)</span>
+<span id="L205"><a href="#L205">  205</a>              }</span>
+<span id="L206"><a href="#L206">  206</a>              .boxed()</span>
+<span id="L207"><a href="#L207">  207</a>          })</span>
+<span id="L208"><a href="#L208">  208</a>      }</span>
+<span id="L209"><a href="#L209">  209</a>  }</span>
+<span id="L210"><a href="#L210">  210</a>  </span>
+<span id="L211"><a href="#L211">  211</a>  #[derive(Clone)]</span>
+<span id="L212"><a href="#L212">  212</a>  struct ManagedClient {</span>
+<span id="L213"><a href="#L213">  213</a>      client: Arc&lt;RmcpClient&gt;,</span>
+<span id="L214"><a href="#L214">  214</a>      tools: Vec&lt;ToolInfo&gt;,</span>
+<span id="L215"><a href="#L215">  215</a>      tool_filter: ToolFilter,</span>
+<span id="L216"><a href="#L216">  216</a>      tool_timeout: Option&lt;Duration&gt;,</span>
+<span id="L217"><a href="#L217">  217</a>      server_supports_sandbox_state_capability: bool,</span>
+<span id="L218"><a href="#L218">  218</a>  }</span>
+<span id="L219"><a href="#L219">  219</a>  </span>
+<span id="L220"><a href="#L220">  220</a>  impl ManagedClient {</span>
+<span id="L221"><a href="#L221">  221</a>      /// Returns once the server has ack'd the sandbox state update.</span>
+<span id="L222"><a href="#L222">  222</a>      async fn notify_sandbox_state_change(&amp;self, sandbox_state: &amp;SandboxState) -&gt; Result&lt;()&gt; {</span>
+<span id="L223"><a href="#L223">  223</a>          if !self.server_supports_sandbox_state_capability {</span>
+<span id="L224"><a href="#L224">  224</a>              return Ok(());</span>
+<span id="L225"><a href="#L225">  225</a>          }</span>
+<span id="L226"><a href="#L226">  226</a>  </span>
+<span id="L227"><a href="#L227">  227</a>          let _response = self</span>
+<span id="L228"><a href="#L228">  228</a>              .client</span>
+<span id="L229"><a href="#L229">  229</a>              .send_custom_request(</span>
+<span id="L230"><a href="#L230">  230</a>                  MCP_SANDBOX_STATE_METHOD,</span>
+<span id="L231"><a href="#L231">  231</a>                  Some(serde_json::to_value(sandbox_state)?),</span>
+<span id="L232"><a href="#L232">  232</a>              )</span>
+<span id="L233"><a href="#L233">  233</a>              .await?;</span>
+<span id="L234"><a href="#L234">  234</a>          Ok(())</span>
+<span id="L235"><a href="#L235">  235</a>      }</span>
+<span id="L236"><a href="#L236">  236</a>  }</span>
+<span id="L237"><a href="#L237">  237</a>  </span>
+<span id="L238"><a href="#L238">  238</a>  #[derive(Clone)]</span>
+<span id="L239"><a href="#L239">  239</a>  struct AsyncManagedClient {</span>
+<span id="L240"><a href="#L240">  240</a>      client: Shared&lt;BoxFuture&lt;'static, Result&lt;ManagedClient, StartupOutcomeError&gt;&gt;&gt;,</span>
+<span id="L241"><a href="#L241">  241</a>  }</span>
+<span id="L242"><a href="#L242">  242</a>  </span>
+<span id="L243"><a href="#L243">  243</a>  impl AsyncManagedClient {</span>
+<span id="L244"><a href="#L244">  244</a>      fn new(</span>
+<span id="L245"><a href="#L245">  245</a>          server_name: String,</span>
+<span id="L246"><a href="#L246">  246</a>          config: McpServerConfig,</span>
+<span id="L247"><a href="#L247">  247</a>          store_mode: OAuthCredentialsStoreMode,</span>
+<span id="L248"><a href="#L248">  248</a>          cancel_token: CancellationToken,</span>
+<span id="L249"><a href="#L249">  249</a>          tx_event: Sender&lt;Event&gt;,</span>
+<span id="L250"><a href="#L250">  250</a>          elicitation_requests: ElicitationRequestManager,</span>
+<span id="L251"><a href="#L251">  251</a>      ) -&gt; Self {</span>
+<span id="L252"><a href="#L252">  252</a>          let tool_filter = ToolFilter::from_config(&amp;config);</span>
+<span id="L253"><a href="#L253">  253</a>          let fut = async move {</span>
+<span id="L254"><a href="#L254">  254</a>              if let Err(error) = validate_mcp_server_name(&amp;server_name) {</span>
+<span id="L255"><a href="#L255">  255</a>                  return Err(error.into());</span>
+<span id="L256"><a href="#L256">  256</a>              }</span>
+<span id="L257"><a href="#L257">  257</a>  </span>
+<span id="L258"><a href="#L258">  258</a>              let client =</span>
+<span id="L259"><a href="#L259">  259</a>                  Arc::new(make_rmcp_client(&amp;server_name, config.transport, store_mode).await?);</span>
+<span id="L260"><a href="#L260">  260</a>              match start_server_task(</span>
+<span id="L261"><a href="#L261">  261</a>                  server_name,</span>
+<span id="L262"><a href="#L262">  262</a>                  client,</span>
+<span id="L263"><a href="#L263">  263</a>                  config.startup_timeout_sec.or(Some(DEFAULT_STARTUP_TIMEOUT)),</span>
+<span id="L264"><a href="#L264">  264</a>                  config.tool_timeout_sec.unwrap_or(DEFAULT_TOOL_TIMEOUT),</span>
+<span id="L265"><a href="#L265">  265</a>                  tool_filter,</span>
+<span id="L266"><a href="#L266">  266</a>                  tx_event,</span>
+<span id="L267"><a href="#L267">  267</a>                  elicitation_requests,</span>
+<span id="L268"><a href="#L268">  268</a>              )</span>
+<span id="L269"><a href="#L269">  269</a>              .or_cancel(&amp;cancel_token)</span>
+<span id="L270"><a href="#L270">  270</a>              .await</span>
+<span id="L271"><a href="#L271">  271</a>              {</span>
+<span id="L272"><a href="#L272">  272</a>                  Ok(result) =&gt; result,</span>
+<span id="L273"><a href="#L273">  273</a>                  Err(CancelErr::Cancelled) =&gt; Err(StartupOutcomeError::Cancelled),</span>
+<span id="L274"><a href="#L274">  274</a>              }</span>
+<span id="L275"><a href="#L275">  275</a>          };</span>
+<span id="L276"><a href="#L276">  276</a>          Self {</span>
+<span id="L277"><a href="#L277">  277</a>              client: fut.boxed().shared(),</span>
+<span id="L278"><a href="#L278">  278</a>          }</span>
+<span id="L279"><a href="#L279">  279</a>      }</span>
+<span id="L280"><a href="#L280">  280</a>  </span>
+<span id="L281"><a href="#L281">  281</a>      async fn client(&amp;self) -&gt; Result&lt;ManagedClient, StartupOutcomeError&gt; {</span>
+<span id="L282"><a href="#L282">  282</a>          self.client.clone().await</span>
+<span id="L283"><a href="#L283">  283</a>      }</span>
+<span id="L284"><a href="#L284">  284</a>  </span>
+<span id="L285"><a href="#L285">  285</a>      async fn notify_sandbox_state_change(&amp;self, sandbox_state: &amp;SandboxState) -&gt; Result&lt;()&gt; {</span>
+<span id="L286"><a href="#L286">  286</a>          let managed = self.client().await?;</span>
+<span id="L287"><a href="#L287">  287</a>          managed.notify_sandbox_state_change(sandbox_state).await</span>
+<span id="L288"><a href="#L288">  288</a>      }</span>
+<span id="L289"><a href="#L289">  289</a>  }</span>
+<span id="L290"><a href="#L290">  290</a>  </span>
+<span id="L291"><a href="#L291">  291</a>  pub const MCP_SANDBOX_STATE_CAPABILITY: &amp;str = &quot;codex/sandbox-state&quot;;</span>
+<span id="L292"><a href="#L292">  292</a>  </span>
+<span id="L293"><a href="#L293">  293</a>  /// Custom MCP request to push sandbox state updates.</span>
+<span id="L294"><a href="#L294">  294</a>  /// When used, the `params` field of the notification is [`SandboxState`].</span>
+<span id="L295"><a href="#L295">  295</a>  pub const MCP_SANDBOX_STATE_METHOD: &amp;str = &quot;codex/sandbox-state/update&quot;;</span>
+<span id="L296"><a href="#L296">  296</a>  </span>
+<span id="L297"><a href="#L297">  297</a>  #[derive(Debug, Clone, Serialize, Deserialize)]</span>
+<span id="L298"><a href="#L298">  298</a>  #[serde(rename_all = &quot;camelCase&quot;)]</span>
+<span id="L299"><a href="#L299">  299</a>  pub struct SandboxState {</span>
+<span id="L300"><a href="#L300">  300</a>      pub sandbox_policy: SandboxPolicy,</span>
+<span id="L301"><a href="#L301">  301</a>      pub codex_linux_sandbox_exe: Option&lt;PathBuf&gt;,</span>
+<span id="L302"><a href="#L302">  302</a>      pub sandbox_cwd: PathBuf,</span>
+<span id="L303"><a href="#L303">  303</a>  }</span>
+<span id="L304"><a href="#L304">  304</a>  </span>
+<span id="L305"><a href="#L305">  305</a>  /// A thin wrapper around a set of running [`RmcpClient`] instances.</span>
+<span id="L306"><a href="#L306">  306</a>  #[derive(Default)]</span>
+<span id="L307"><a href="#L307">  307</a>  pub(crate) struct McpConnectionManager {</span>
+<span id="L308"><a href="#L308">  308</a>      clients: HashMap&lt;String, AsyncManagedClient&gt;,</span>
+<span id="L309"><a href="#L309">  309</a>      elicitation_requests: ElicitationRequestManager,</span>
+<span id="L310"><a href="#L310">  310</a>  }</span>
+<span id="L311"><a href="#L311">  311</a>  </span>
+<span id="L312"><a href="#L312">  312</a>  impl McpConnectionManager {</span>
+<span id="L313"><a href="#L313">  313</a>      pub async fn initialize(</span>
+<span id="L314"><a href="#L314">  314</a>          &amp;mut self,</span>
+<span id="L315"><a href="#L315">  315</a>          mcp_servers: &amp;HashMap&lt;String, McpServerConfig&gt;,</span>
+<span id="L316"><a href="#L316">  316</a>          store_mode: OAuthCredentialsStoreMode,</span>
+<span id="L317"><a href="#L317">  317</a>          auth_entries: HashMap&lt;String, McpAuthStatusEntry&gt;,</span>
+<span id="L318"><a href="#L318">  318</a>          tx_event: Sender&lt;Event&gt;,</span>
+<span id="L319"><a href="#L319">  319</a>          cancel_token: CancellationToken,</span>
+<span id="L320"><a href="#L320">  320</a>          initial_sandbox_state: SandboxState,</span>
+<span id="L321"><a href="#L321">  321</a>      ) {</span>
+<span id="L322"><a href="#L322">  322</a>          if cancel_token.is_cancelled() {</span>
+<span id="L323"><a href="#L323">  323</a>              return;</span>
+<span id="L324"><a href="#L324">  324</a>          }</span>
+<span id="L325"><a href="#L325">  325</a>          let mut clients = HashMap::new();</span>
+<span id="L326"><a href="#L326">  326</a>          let mut join_set = JoinSet::new();</span>
+<span id="L327"><a href="#L327">  327</a>          let elicitation_requests = ElicitationRequestManager::default();</span>
+<span id="L328"><a href="#L328">  328</a>          let mcp_servers = mcp_servers.clone();</span>
+<span id="L329"><a href="#L329">  329</a>          for (server_name, cfg) in mcp_servers.into_iter().filter(|(_, cfg)| cfg.enabled) {</span>
+<span id="L330"><a href="#L330">  330</a>              let cancel_token = cancel_token.child_token();</span>
+<span id="L331"><a href="#L331">  331</a>              let _ = emit_update(</span>
+<span id="L332"><a href="#L332">  332</a>                  &amp;tx_event,</span>
+<span id="L333"><a href="#L333">  333</a>                  McpStartupUpdateEvent {</span>
+<span id="L334"><a href="#L334">  334</a>                      server: server_name.clone(),</span>
+<span id="L335"><a href="#L335">  335</a>                      status: McpStartupStatus::Starting,</span>
+<span id="L336"><a href="#L336">  336</a>                  },</span>
+<span id="L337"><a href="#L337">  337</a>              )</span>
+<span id="L338"><a href="#L338">  338</a>              .await;</span>
+<span id="L339"><a href="#L339">  339</a>              let async_managed_client = AsyncManagedClient::new(</span>
+<span id="L340"><a href="#L340">  340</a>                  server_name.clone(),</span>
+<span id="L341"><a href="#L341">  341</a>                  cfg,</span>
+<span id="L342"><a href="#L342">  342</a>                  store_mode,</span>
+<span id="L343"><a href="#L343">  343</a>                  cancel_token.clone(),</span>
+<span id="L344"><a href="#L344">  344</a>                  tx_event.clone(),</span>
+<span id="L345"><a href="#L345">  345</a>                  elicitation_requests.clone(),</span>
+<span id="L346"><a href="#L346">  346</a>              );</span>
+<span id="L347"><a href="#L347">  347</a>              clients.insert(server_name.clone(), async_managed_client.clone());</span>
+<span id="L348"><a href="#L348">  348</a>              let tx_event = tx_event.clone();</span>
+<span id="L349"><a href="#L349">  349</a>              let auth_entry = auth_entries.get(&amp;server_name).cloned();</span>
+<span id="L350"><a href="#L350">  350</a>              let sandbox_state = initial_sandbox_state.clone();</span>
+<span id="L351"><a href="#L351">  351</a>              join_set.spawn(async move {</span>
+<span id="L352"><a href="#L352">  352</a>                  let outcome = async_managed_client.client().await;</span>
+<span id="L353"><a href="#L353">  353</a>                  if cancel_token.is_cancelled() {</span>
+<span id="L354"><a href="#L354">  354</a>                      return (server_name, Err(StartupOutcomeError::Cancelled));</span>
+<span id="L355"><a href="#L355">  355</a>                  }</span>
+<span id="L356"><a href="#L356">  356</a>                  let status = match &amp;outcome {</span>
+<span id="L357"><a href="#L357">  357</a>                      Ok(_) =&gt; {</span>
+<span id="L358"><a href="#L358">  358</a>                          // Send sandbox state notification immediately after Ready</span>
+<span id="L359"><a href="#L359">  359</a>                          if let Err(e) = async_managed_client</span>
+<span id="L360"><a href="#L360">  360</a>                              .notify_sandbox_state_change(&amp;sandbox_state)</span>
+<span id="L361"><a href="#L361">  361</a>                              .await</span>
+<span id="L362"><a href="#L362">  362</a>                          {</span>
+<span id="L363"><a href="#L363">  363</a>                              warn!(</span>
+<span id="L364"><a href="#L364">  364</a>                                  &quot;Failed to notify sandbox state to MCP server {server_name}: {e:#}&quot;,</span>
+<span id="L365"><a href="#L365">  365</a>                              );</span>
+<span id="L366"><a href="#L366">  366</a>                          }</span>
+<span id="L367"><a href="#L367">  367</a>                          McpStartupStatus::Ready</span>
+<span id="L368"><a href="#L368">  368</a>                      }</span>
+<span id="L369"><a href="#L369">  369</a>                      Err(error) =&gt; {</span>
+<span id="L370"><a href="#L370">  370</a>                          let error_str = mcp_init_error_display(</span>
+<span id="L371"><a href="#L371">  371</a>                              server_name.as_str(),</span>
+<span id="L372"><a href="#L372">  372</a>                              auth_entry.as_ref(),</span>
+<span id="L373"><a href="#L373">  373</a>                              error,</span>
+<span id="L374"><a href="#L374">  374</a>                          );</span>
+<span id="L375"><a href="#L375">  375</a>                          McpStartupStatus::Failed { error: error_str }</span>
+<span id="L376"><a href="#L376">  376</a>                      }</span>
+<span id="L377"><a href="#L377">  377</a>                  };</span>
+<span id="L378"><a href="#L378">  378</a>  </span>
+<span id="L379"><a href="#L379">  379</a>                  let _ = emit_update(</span>
+<span id="L380"><a href="#L380">  380</a>                      &amp;tx_event,</span>
+<span id="L381"><a href="#L381">  381</a>                      McpStartupUpdateEvent {</span>
+<span id="L382"><a href="#L382">  382</a>                          server: server_name.clone(),</span>
+<span id="L383"><a href="#L383">  383</a>                          status,</span>
+<span id="L384"><a href="#L384">  384</a>                      },</span>
+<span id="L385"><a href="#L385">  385</a>                  )</span>
+<span id="L386"><a href="#L386">  386</a>                  .await;</span>
+<span id="L387"><a href="#L387">  387</a>  </span>
+<span id="L388"><a href="#L388">  388</a>                  (server_name, outcome)</span>
+<span id="L389"><a href="#L389">  389</a>              });</span>
+<span id="L390"><a href="#L390">  390</a>          }</span>
+<span id="L391"><a href="#L391">  391</a>          self.clients = clients;</span>
+<span id="L392"><a href="#L392">  392</a>          self.elicitation_requests = elicitation_requests.clone();</span>
+<span id="L393"><a href="#L393">  393</a>          tokio::spawn(async move {</span>
+<span id="L394"><a href="#L394">  394</a>              let outcomes = join_set.join_all().await;</span>
+<span id="L395"><a href="#L395">  395</a>              let mut summary = McpStartupCompleteEvent::default();</span>
+<span id="L396"><a href="#L396">  396</a>              for (server_name, outcome) in outcomes {</span>
+<span id="L397"><a href="#L397">  397</a>                  match outcome {</span>
+<span id="L398"><a href="#L398">  398</a>                      Ok(_) =&gt; summary.ready.push(server_name),</span>
+<span id="L399"><a href="#L399">  399</a>                      Err(StartupOutcomeError::Cancelled) =&gt; summary.cancelled.push(server_name),</span>
+<span id="L400"><a href="#L400">  400</a>                      Err(StartupOutcomeError::Failed { error }) =&gt; {</span>
+<span id="L401"><a href="#L401">  401</a>                          summary.failed.push(McpStartupFailure {</span>
+<span id="L402"><a href="#L402">  402</a>                              server: server_name,</span>
+<span id="L403"><a href="#L403">  403</a>                              error,</span>
+<span id="L404"><a href="#L404">  404</a>                          })</span>
+<span id="L405"><a href="#L405">  405</a>                      }</span>
+<span id="L406"><a href="#L406">  406</a>                  }</span>
+<span id="L407"><a href="#L407">  407</a>              }</span>
+<span id="L408"><a href="#L408">  408</a>              let _ = tx_event</span>
+<span id="L409"><a href="#L409">  409</a>                  .send(Event {</span>
+<span id="L410"><a href="#L410">  410</a>                      id: INITIAL_SUBMIT_ID.to_owned(),</span>
+<span id="L411"><a href="#L411">  411</a>                      msg: EventMsg::McpStartupComplete(summary),</span>
+<span id="L412"><a href="#L412">  412</a>                  })</span>
+<span id="L413"><a href="#L413">  413</a>                  .await;</span>
+<span id="L414"><a href="#L414">  414</a>          });</span>
+<span id="L415"><a href="#L415">  415</a>      }</span>
+<span id="L416"><a href="#L416">  416</a>  </span>
+<span id="L417"><a href="#L417">  417</a>      async fn client_by_name(&amp;self, name: &amp;str) -&gt; Result&lt;ManagedClient&gt; {</span>
+<span id="L418"><a href="#L418">  418</a>          self.clients</span>
+<span id="L419"><a href="#L419">  419</a>              .get(name)</span>
+<span id="L420"><a href="#L420">  420</a>              .ok_or_else(|| anyhow!(&quot;unknown MCP server '{name}'&quot;))?</span>
+<span id="L421"><a href="#L421">  421</a>              .client()</span>
+<span id="L422"><a href="#L422">  422</a>              .await</span>
+<span id="L423"><a href="#L423">  423</a>              .context(&quot;failed to get client&quot;)</span>
+<span id="L424"><a href="#L424">  424</a>      }</span>
+<span id="L425"><a href="#L425">  425</a>  </span>
+<span id="L426"><a href="#L426">  426</a>      pub async fn resolve_elicitation(</span>
+<span id="L427"><a href="#L427">  427</a>          &amp;self,</span>
+<span id="L428"><a href="#L428">  428</a>          server_name: String,</span>
+<span id="L429"><a href="#L429">  429</a>          id: RequestId,</span>
+<span id="L430"><a href="#L430">  430</a>          response: ElicitationResponse,</span>
+<span id="L431"><a href="#L431">  431</a>      ) -&gt; Result&lt;()&gt; {</span>
+<span id="L432"><a href="#L432">  432</a>          self.elicitation_requests</span>
+<span id="L433"><a href="#L433">  433</a>              .resolve(server_name, id, response)</span>
+<span id="L434"><a href="#L434">  434</a>              .await</span>
+<span id="L435"><a href="#L435">  435</a>      }</span>
+<span id="L436"><a href="#L436">  436</a>  </span>
+<span id="L437"><a href="#L437">  437</a>      /// Returns a single map that contains all tools. Each key is the</span>
+<span id="L438"><a href="#L438">  438</a>      /// fully-qualified name for the tool.</span>
+<span id="L439"><a href="#L439">  439</a>      #[instrument(level = &quot;trace&quot;, skip_all)]</span>
+<span id="L440"><a href="#L440">  440</a>      pub async fn list_all_tools(&amp;self) -&gt; HashMap&lt;String, ToolInfo&gt; {</span>
+<span id="L441"><a href="#L441">  441</a>          let mut tools = HashMap::new();</span>
+<span id="L442"><a href="#L442">  442</a>          for managed_client in self.clients.values() {</span>
+<span id="L443"><a href="#L443">  443</a>              if let Ok(client) = managed_client.client().await {</span>
+<span id="L444"><a href="#L444">  444</a>                  tools.extend(qualify_tools(filter_tools(</span>
+<span id="L445"><a href="#L445">  445</a>                      client.tools,</span>
+<span id="L446"><a href="#L446">  446</a>                      client.tool_filter,</span>
+<span id="L447"><a href="#L447">  447</a>                  )));</span>
+<span id="L448"><a href="#L448">  448</a>              }</span>
+<span id="L449"><a href="#L449">  449</a>          }</span>
+<span id="L450"><a href="#L450">  450</a>          tools</span>
+<span id="L451"><a href="#L451">  451</a>      }</span>
+<span id="L452"><a href="#L452">  452</a>  </span>
+<span id="L453"><a href="#L453">  453</a>      /// Returns a single map that contains all resources. Each key is the</span>
+<span id="L454"><a href="#L454">  454</a>      /// server name and the value is a vector of resources.</span>
+<span id="L455"><a href="#L455">  455</a>      pub async fn list_all_resources(&amp;self) -&gt; HashMap&lt;String, Vec&lt;Resource&gt;&gt; {</span>
+<span id="L456"><a href="#L456">  456</a>          let mut join_set = JoinSet::new();</span>
+<span id="L457"><a href="#L457">  457</a>  </span>
+<span id="L458"><a href="#L458">  458</a>          let clients_snapshot = &amp;self.clients;</span>
+<span id="L459"><a href="#L459">  459</a>  </span>
+<span id="L460"><a href="#L460">  460</a>          for (server_name, async_managed_client) in clients_snapshot {</span>
+<span id="L461"><a href="#L461">  461</a>              let server_name = server_name.clone();</span>
+<span id="L462"><a href="#L462">  462</a>              let Ok(managed_client) = async_managed_client.client().await else {</span>
+<span id="L463"><a href="#L463">  463</a>                  continue;</span>
+<span id="L464"><a href="#L464">  464</a>              };</span>
+<span id="L465"><a href="#L465">  465</a>              let timeout = managed_client.tool_timeout;</span>
+<span id="L466"><a href="#L466">  466</a>              let client = managed_client.client.clone();</span>
+<span id="L467"><a href="#L467">  467</a>  </span>
+<span id="L468"><a href="#L468">  468</a>              join_set.spawn(async move {</span>
+<span id="L469"><a href="#L469">  469</a>                  let mut collected: Vec&lt;Resource&gt; = Vec::new();</span>
+<span id="L470"><a href="#L470">  470</a>                  let mut cursor: Option&lt;String&gt; = None;</span>
+<span id="L471"><a href="#L471">  471</a>  </span>
+<span id="L472"><a href="#L472">  472</a>                  loop {</span>
+<span id="L473"><a href="#L473">  473</a>                      let params = cursor.as_ref().map(|next| ListResourcesRequestParams {</span>
+<span id="L474"><a href="#L474">  474</a>                          cursor: Some(next.clone()),</span>
+<span id="L475"><a href="#L475">  475</a>                      });</span>
+<span id="L476"><a href="#L476">  476</a>                      let response = match client.list_resources(params, timeout).await {</span>
+<span id="L477"><a href="#L477">  477</a>                          Ok(result) =&gt; result,</span>
+<span id="L478"><a href="#L478">  478</a>                          Err(err) =&gt; return (server_name, Err(err)),</span>
+<span id="L479"><a href="#L479">  479</a>                      };</span>
+<span id="L480"><a href="#L480">  480</a>  </span>
+<span id="L481"><a href="#L481">  481</a>                      collected.extend(response.resources);</span>
+<span id="L482"><a href="#L482">  482</a>  </span>
+<span id="L483"><a href="#L483">  483</a>                      match response.next_cursor {</span>
+<span id="L484"><a href="#L484">  484</a>                          Some(next) =&gt; {</span>
+<span id="L485"><a href="#L485">  485</a>                              if cursor.as_ref() == Some(&amp;next) {</span>
+<span id="L486"><a href="#L486">  486</a>                                  return (</span>
+<span id="L487"><a href="#L487">  487</a>                                      server_name,</span>
+<span id="L488"><a href="#L488">  488</a>                                      Err(anyhow!(&quot;resources/list returned duplicate cursor&quot;)),</span>
+<span id="L489"><a href="#L489">  489</a>                                  );</span>
+<span id="L490"><a href="#L490">  490</a>                              }</span>
+<span id="L491"><a href="#L491">  491</a>                              cursor = Some(next);</span>
+<span id="L492"><a href="#L492">  492</a>                          }</span>
+<span id="L493"><a href="#L493">  493</a>                          None =&gt; return (server_name, Ok(collected)),</span>
+<span id="L494"><a href="#L494">  494</a>                      }</span>
+<span id="L495"><a href="#L495">  495</a>                  }</span>
+<span id="L496"><a href="#L496">  496</a>              });</span>
+<span id="L497"><a href="#L497">  497</a>          }</span>
+<span id="L498"><a href="#L498">  498</a>  </span>
+<span id="L499"><a href="#L499">  499</a>          let mut aggregated: HashMap&lt;String, Vec&lt;Resource&gt;&gt; = HashMap::new();</span>
+<span id="L500"><a href="#L500">  500</a>  </span>
+<span id="L501"><a href="#L501">  501</a>          while let Some(join_res) = join_set.join_next().await {</span>
+<span id="L502"><a href="#L502">  502</a>              match join_res {</span>
+<span id="L503"><a href="#L503">  503</a>                  Ok((server_name, Ok(resources))) =&gt; {</span>
+<span id="L504"><a href="#L504">  504</a>                      aggregated.insert(server_name, resources);</span>
+<span id="L505"><a href="#L505">  505</a>                  }</span>
+<span id="L506"><a href="#L506">  506</a>                  Ok((server_name, Err(err))) =&gt; {</span>
+<span id="L507"><a href="#L507">  507</a>                      warn!(&quot;Failed to list resources for MCP server '{server_name}': {err:#}&quot;);</span>
+<span id="L508"><a href="#L508">  508</a>                  }</span>
+<span id="L509"><a href="#L509">  509</a>                  Err(err) =&gt; {</span>
+<span id="L510"><a href="#L510">  510</a>                      warn!(&quot;Task panic when listing resources for MCP server: {err:#}&quot;);</span>
+<span id="L511"><a href="#L511">  511</a>                  }</span>
+<span id="L512"><a href="#L512">  512</a>              }</span>
+<span id="L513"><a href="#L513">  513</a>          }</span>
+<span id="L514"><a href="#L514">  514</a>  </span>
+<span id="L515"><a href="#L515">  515</a>          aggregated</span>
+<span id="L516"><a href="#L516">  516</a>      }</span>
+<span id="L517"><a href="#L517">  517</a>  </span>
+<span id="L518"><a href="#L518">  518</a>      /// Returns a single map that contains all resource templates. Each key is the</span>
+<span id="L519"><a href="#L519">  519</a>      /// server name and the value is a vector of resource templates.</span>
+<span id="L520"><a href="#L520">  520</a>      pub async fn list_all_resource_templates(&amp;self) -&gt; HashMap&lt;String, Vec&lt;ResourceTemplate&gt;&gt; {</span>
+<span id="L521"><a href="#L521">  521</a>          let mut join_set = JoinSet::new();</span>
+<span id="L522"><a href="#L522">  522</a>  </span>
+<span id="L523"><a href="#L523">  523</a>          let clients_snapshot = &amp;self.clients;</span>
+<span id="L524"><a href="#L524">  524</a>  </span>
+<span id="L525"><a href="#L525">  525</a>          for (server_name, async_managed_client) in clients_snapshot {</span>
+<span id="L526"><a href="#L526">  526</a>              let server_name_cloned = server_name.clone();</span>
+<span id="L527"><a href="#L527">  527</a>              let Ok(managed_client) = async_managed_client.client().await else {</span>
+<span id="L528"><a href="#L528">  528</a>                  continue;</span>
+<span id="L529"><a href="#L529">  529</a>              };</span>
+<span id="L530"><a href="#L530">  530</a>              let client = managed_client.client.clone();</span>
+<span id="L531"><a href="#L531">  531</a>              let timeout = managed_client.tool_timeout;</span>
+<span id="L532"><a href="#L532">  532</a>  </span>
+<span id="L533"><a href="#L533">  533</a>              join_set.spawn(async move {</span>
+<span id="L534"><a href="#L534">  534</a>                  let mut collected: Vec&lt;ResourceTemplate&gt; = Vec::new();</span>
+<span id="L535"><a href="#L535">  535</a>                  let mut cursor: Option&lt;String&gt; = None;</span>
+<span id="L536"><a href="#L536">  536</a>  </span>
+<span id="L537"><a href="#L537">  537</a>                  loop {</span>
+<span id="L538"><a href="#L538">  538</a>                      let params = cursor</span>
+<span id="L539"><a href="#L539">  539</a>                          .as_ref()</span>
+<span id="L540"><a href="#L540">  540</a>                          .map(|next| ListResourceTemplatesRequestParams {</span>
+<span id="L541"><a href="#L541">  541</a>                              cursor: Some(next.clone()),</span>
+<span id="L542"><a href="#L542">  542</a>                          });</span>
+<span id="L543"><a href="#L543">  543</a>                      let response = match client.list_resource_templates(params, timeout).await {</span>
+<span id="L544"><a href="#L544">  544</a>                          Ok(result) =&gt; result,</span>
+<span id="L545"><a href="#L545">  545</a>                          Err(err) =&gt; return (server_name_cloned, Err(err)),</span>
+<span id="L546"><a href="#L546">  546</a>                      };</span>
+<span id="L547"><a href="#L547">  547</a>  </span>
+<span id="L548"><a href="#L548">  548</a>                      collected.extend(response.resource_templates);</span>
+<span id="L549"><a href="#L549">  549</a>  </span>
+<span id="L550"><a href="#L550">  550</a>                      match response.next_cursor {</span>
+<span id="L551"><a href="#L551">  551</a>                          Some(next) =&gt; {</span>
+<span id="L552"><a href="#L552">  552</a>                              if cursor.as_ref() == Some(&amp;next) {</span>
+<span id="L553"><a href="#L553">  553</a>                                  return (</span>
+<span id="L554"><a href="#L554">  554</a>                                      server_name_cloned,</span>
+<span id="L555"><a href="#L555">  555</a>                                      Err(anyhow!(</span>
+<span id="L556"><a href="#L556">  556</a>                                          &quot;resources/templates/list returned duplicate cursor&quot;</span>
+<span id="L557"><a href="#L557">  557</a>                                      )),</span>
+<span id="L558"><a href="#L558">  558</a>                                  );</span>
+<span id="L559"><a href="#L559">  559</a>                              }</span>
+<span id="L560"><a href="#L560">  560</a>                              cursor = Some(next);</span>
+<span id="L561"><a href="#L561">  561</a>                          }</span>
+<span id="L562"><a href="#L562">  562</a>                          None =&gt; return (server_name_cloned, Ok(collected)),</span>
+<span id="L563"><a href="#L563">  563</a>                      }</span>
+<span id="L564"><a href="#L564">  564</a>                  }</span>
+<span id="L565"><a href="#L565">  565</a>              });</span>
+<span id="L566"><a href="#L566">  566</a>          }</span>
+<span id="L567"><a href="#L567">  567</a>  </span>
+<span id="L568"><a href="#L568">  568</a>          let mut aggregated: HashMap&lt;String, Vec&lt;ResourceTemplate&gt;&gt; = HashMap::new();</span>
+<span id="L569"><a href="#L569">  569</a>  </span>
+<span id="L570"><a href="#L570">  570</a>          while let Some(join_res) = join_set.join_next().await {</span>
+<span id="L571"><a href="#L571">  571</a>              match join_res {</span>
+<span id="L572"><a href="#L572">  572</a>                  Ok((server_name, Ok(templates))) =&gt; {</span>
+<span id="L573"><a href="#L573">  573</a>                      aggregated.insert(server_name, templates);</span>
+<span id="L574"><a href="#L574">  574</a>                  }</span>
+<span id="L575"><a href="#L575">  575</a>                  Ok((server_name, Err(err))) =&gt; {</span>
+<span id="L576"><a href="#L576">  576</a>                      warn!(</span>
+<span id="L577"><a href="#L577">  577</a>                          &quot;Failed to list resource templates for MCP server '{server_name}': {err:#}&quot;</span>
+<span id="L578"><a href="#L578">  578</a>                      );</span>
+<span id="L579"><a href="#L579">  579</a>                  }</span>
+<span id="L580"><a href="#L580">  580</a>                  Err(err) =&gt; {</span>
+<span id="L581"><a href="#L581">  581</a>                      warn!(&quot;Task panic when listing resource templates for MCP server: {err:#}&quot;);</span>
+<span id="L582"><a href="#L582">  582</a>                  }</span>
+<span id="L583"><a href="#L583">  583</a>              }</span>
+<span id="L584"><a href="#L584">  584</a>          }</span>
+<span id="L585"><a href="#L585">  585</a>  </span>
+<span id="L586"><a href="#L586">  586</a>          aggregated</span>
+<span id="L587"><a href="#L587">  587</a>      }</span>
+<span id="L588"><a href="#L588">  588</a>  </span>
+<span id="L589"><a href="#L589">  589</a>      /// Invoke the tool indicated by the (server, tool) pair.</span>
+<span id="L590"><a href="#L590">  590</a>      pub async fn call_tool(</span>
+<span id="L591"><a href="#L591">  591</a>          &amp;self,</span>
+<span id="L592"><a href="#L592">  592</a>          server: &amp;str,</span>
+<span id="L593"><a href="#L593">  593</a>          tool: &amp;str,</span>
+<span id="L594"><a href="#L594">  594</a>          arguments: Option&lt;serde_json::Value&gt;,</span>
+<span id="L595"><a href="#L595">  595</a>      ) -&gt; Result&lt;mcp_types::CallToolResult&gt; {</span>
+<span id="L596"><a href="#L596">  596</a>          let client = self.client_by_name(server).await?;</span>
+<span id="L597"><a href="#L597">  597</a>          if !client.tool_filter.allows(tool) {</span>
+<span id="L598"><a href="#L598">  598</a>              return Err(anyhow!(</span>
+<span id="L599"><a href="#L599">  599</a>                  &quot;tool '{tool}' is disabled for MCP server '{server}'&quot;</span>
+<span id="L600"><a href="#L600">  600</a>              ));</span>
+<span id="L601"><a href="#L601">  601</a>          }</span>
+<span id="L602"><a href="#L602">  602</a>  </span>
+<span id="L603"><a href="#L603">  603</a>          client</span>
+<span id="L604"><a href="#L604">  604</a>              .client</span>
+<span id="L605"><a href="#L605">  605</a>              .call_tool(tool.to_string(), arguments, client.tool_timeout)</span>
+<span id="L606"><a href="#L606">  606</a>              .await</span>
+<span id="L607"><a href="#L607">  607</a>              .with_context(|| format!(&quot;tool call failed for `{server}/{tool}`&quot;))</span>
+<span id="L608"><a href="#L608">  608</a>      }</span>
+<span id="L609"><a href="#L609">  609</a>  </span>
+<span id="L610"><a href="#L610">  610</a>      /// List resources from the specified server.</span>
+<span id="L611"><a href="#L611">  611</a>      pub async fn list_resources(</span>
+<span id="L612"><a href="#L612">  612</a>          &amp;self,</span>
+<span id="L613"><a href="#L613">  613</a>          server: &amp;str,</span>
+<span id="L614"><a href="#L614">  614</a>          params: Option&lt;ListResourcesRequestParams&gt;,</span>
+<span id="L615"><a href="#L615">  615</a>      ) -&gt; Result&lt;ListResourcesResult&gt; {</span>
+<span id="L616"><a href="#L616">  616</a>          let managed = self.client_by_name(server).await?;</span>
+<span id="L617"><a href="#L617">  617</a>          let timeout = managed.tool_timeout;</span>
+<span id="L618"><a href="#L618">  618</a>  </span>
+<span id="L619"><a href="#L619">  619</a>          managed</span>
+<span id="L620"><a href="#L620">  620</a>              .client</span>
+<span id="L621"><a href="#L621">  621</a>              .list_resources(params, timeout)</span>
+<span id="L622"><a href="#L622">  622</a>              .await</span>
+<span id="L623"><a href="#L623">  623</a>              .with_context(|| format!(&quot;resources/list failed for `{server}`&quot;))</span>
+<span id="L624"><a href="#L624">  624</a>      }</span>
+<span id="L625"><a href="#L625">  625</a>  </span>
+<span id="L626"><a href="#L626">  626</a>      /// List resource templates from the specified server.</span>
+<span id="L627"><a href="#L627">  627</a>      pub async fn list_resource_templates(</span>
+<span id="L628"><a href="#L628">  628</a>          &amp;self,</span>
+<span id="L629"><a href="#L629">  629</a>          server: &amp;str,</span>
+<span id="L630"><a href="#L630">  630</a>          params: Option&lt;ListResourceTemplatesRequestParams&gt;,</span>
+<span id="L631"><a href="#L631">  631</a>      ) -&gt; Result&lt;ListResourceTemplatesResult&gt; {</span>
+<span id="L632"><a href="#L632">  632</a>          let managed = self.client_by_name(server).await?;</span>
+<span id="L633"><a href="#L633">  633</a>          let client = managed.client.clone();</span>
+<span id="L634"><a href="#L634">  634</a>          let timeout = managed.tool_timeout;</span>
+<span id="L635"><a href="#L635">  635</a>  </span>
+<span id="L636"><a href="#L636">  636</a>          client</span>
+<span id="L637"><a href="#L637">  637</a>              .list_resource_templates(params, timeout)</span>
+<span id="L638"><a href="#L638">  638</a>              .await</span>
+<span id="L639"><a href="#L639">  639</a>              .with_context(|| format!(&quot;resources/templates/list failed for `{server}`&quot;))</span>
+<span id="L640"><a href="#L640">  640</a>      }</span>
+<span id="L641"><a href="#L641">  641</a>  </span>
+<span id="L642"><a href="#L642">  642</a>      /// Read a resource from the specified server.</span>
+<span id="L643"><a href="#L643">  643</a>      pub async fn read_resource(</span>
+<span id="L644"><a href="#L644">  644</a>          &amp;self,</span>
+<span id="L645"><a href="#L645">  645</a>          server: &amp;str,</span>
+<span id="L646"><a href="#L646">  646</a>          params: ReadResourceRequestParams,</span>
+<span id="L647"><a href="#L647">  647</a>      ) -&gt; Result&lt;ReadResourceResult&gt; {</span>
+<span id="L648"><a href="#L648">  648</a>          let managed = self.client_by_name(server).await?;</span>
+<span id="L649"><a href="#L649">  649</a>          let client = managed.client.clone();</span>
+<span id="L650"><a href="#L650">  650</a>          let timeout = managed.tool_timeout;</span>
+<span id="L651"><a href="#L651">  651</a>          let uri = params.uri.clone();</span>
+<span id="L652"><a href="#L652">  652</a>  </span>
+<span id="L653"><a href="#L653">  653</a>          client</span>
+<span id="L654"><a href="#L654">  654</a>              .read_resource(params, timeout)</span>
+<span id="L655"><a href="#L655">  655</a>              .await</span>
+<span id="L656"><a href="#L656">  656</a>              .with_context(|| format!(&quot;resources/read failed for `{server}` ({uri})&quot;))</span>
+<span id="L657"><a href="#L657">  657</a>      }</span>
+<span id="L658"><a href="#L658">  658</a>  </span>
+<span id="L659"><a href="#L659">  659</a>      pub async fn parse_tool_name(&amp;self, tool_name: &amp;str) -&gt; Option&lt;(String, String)&gt; {</span>
+<span id="L660"><a href="#L660">  660</a>          self.list_all_tools()</span>
+<span id="L661"><a href="#L661">  661</a>              .await</span>
+<span id="L662"><a href="#L662">  662</a>              .get(tool_name)</span>
+<span id="L663"><a href="#L663">  663</a>              .map(|tool| (tool.server_name.clone(), tool.tool_name.clone()))</span>
+<span id="L664"><a href="#L664">  664</a>      }</span>
+<span id="L665"><a href="#L665">  665</a>  </span>
+<span id="L666"><a href="#L666">  666</a>      pub async fn notify_sandbox_state_change(&amp;self, sandbox_state: &amp;SandboxState) -&gt; Result&lt;()&gt; {</span>
+<span id="L667"><a href="#L667">  667</a>          let mut join_set = JoinSet::new();</span>
+<span id="L668"><a href="#L668">  668</a>  </span>
+<span id="L669"><a href="#L669">  669</a>          for async_managed_client in self.clients.values() {</span>
+<span id="L670"><a href="#L670">  670</a>              let sandbox_state = sandbox_state.clone();</span>
+<span id="L671"><a href="#L671">  671</a>              let async_managed_client = async_managed_client.clone();</span>
+<span id="L672"><a href="#L672">  672</a>              join_set.spawn(async move {</span>
+<span id="L673"><a href="#L673">  673</a>                  async_managed_client</span>
+<span id="L674"><a href="#L674">  674</a>                      .notify_sandbox_state_change(&amp;sandbox_state)</span>
+<span id="L675"><a href="#L675">  675</a>                      .await</span>
+<span id="L676"><a href="#L676">  676</a>              });</span>
+<span id="L677"><a href="#L677">  677</a>          }</span>
+<span id="L678"><a href="#L678">  678</a>  </span>
+<span id="L679"><a href="#L679">  679</a>          while let Some(join_res) = join_set.join_next().await {</span>
+<span id="L680"><a href="#L680">  680</a>              match join_res {</span>
+<span id="L681"><a href="#L681">  681</a>                  Ok(Ok(())) =&gt; {}</span>
+<span id="L682"><a href="#L682">  682</a>                  Ok(Err(err)) =&gt; {</span>
+<span id="L683"><a href="#L683">  683</a>                      warn!(&quot;Failed to notify sandbox state change to MCP server: {err:#}&quot;);</span>
+<span id="L684"><a href="#L684">  684</a>                  }</span>
+<span id="L685"><a href="#L685">  685</a>                  Err(err) =&gt; {</span>
+<span id="L686"><a href="#L686">  686</a>                      warn!(&quot;Task panic when notifying sandbox state change to MCP server: {err:#}&quot;);</span>
+<span id="L687"><a href="#L687">  687</a>                  }</span>
+<span id="L688"><a href="#L688">  688</a>              }</span>
+<span id="L689"><a href="#L689">  689</a>          }</span>
+<span id="L690"><a href="#L690">  690</a>  </span>
+<span id="L691"><a href="#L691">  691</a>          Ok(())</span>
+<span id="L692"><a href="#L692">  692</a>      }</span>
+<span id="L693"><a href="#L693">  693</a>  }</span>
+<span id="L694"><a href="#L694">  694</a>  </span>
+<span id="L695"><a href="#L695">  695</a>  async fn emit_update(</span>
+<span id="L696"><a href="#L696">  696</a>      tx_event: &amp;Sender&lt;Event&gt;,</span>
+<span id="L697"><a href="#L697">  697</a>      update: McpStartupUpdateEvent,</span>
+<span id="L698"><a href="#L698">  698</a>  ) -&gt; Result&lt;(), async_channel::SendError&lt;Event&gt;&gt; {</span>
+<span id="L699"><a href="#L699">  699</a>      tx_event</span>
+<span id="L700"><a href="#L700">  700</a>          .send(Event {</span>
+<span id="L701"><a href="#L701">  701</a>              id: INITIAL_SUBMIT_ID.to_owned(),</span>
+<span id="L702"><a href="#L702">  702</a>              msg: EventMsg::McpStartupUpdate(update),</span>
+<span id="L703"><a href="#L703">  703</a>          })</span>
+<span id="L704"><a href="#L704">  704</a>          .await</span>
+<span id="L705"><a href="#L705">  705</a>  }</span>
+<span id="L706"><a href="#L706">  706</a>  </span>
+<span id="L707"><a href="#L707">  707</a>  /// A tool is allowed to be used if both are true:</span>
+<span id="L708"><a href="#L708">  708</a>  /// 1. enabled is None (no allowlist is set) or the tool is explicitly enabled.</span>
+<span id="L709"><a href="#L709">  709</a>  /// 2. The tool is not explicitly disabled.</span>
+<span id="L710"><a href="#L710">  710</a>  #[derive(Default, Clone)]</span>
+<span id="L711"><a href="#L711">  711</a>  pub(crate) struct ToolFilter {</span>
+<span id="L712"><a href="#L712">  712</a>      enabled: Option&lt;HashSet&lt;String&gt;&gt;,</span>
+<span id="L713"><a href="#L713">  713</a>      disabled: HashSet&lt;String&gt;,</span>
+<span id="L714"><a href="#L714">  714</a>  }</span>
+<span id="L715"><a href="#L715">  715</a>  </span>
+<span id="L716"><a href="#L716">  716</a>  impl ToolFilter {</span>
+<span id="L717"><a href="#L717">  717</a>      fn from_config(cfg: &amp;McpServerConfig) -&gt; Self {</span>
+<span id="L718"><a href="#L718">  718</a>          let enabled = cfg</span>
+<span id="L719"><a href="#L719">  719</a>              .enabled_tools</span>
+<span id="L720"><a href="#L720">  720</a>              .as_ref()</span>
+<span id="L721"><a href="#L721">  721</a>              .map(|tools| tools.iter().cloned().collect::&lt;HashSet&lt;_&gt;&gt;());</span>
+<span id="L722"><a href="#L722">  722</a>          let disabled = cfg</span>
+<span id="L723"><a href="#L723">  723</a>              .disabled_tools</span>
+<span id="L724"><a href="#L724">  724</a>              .as_ref()</span>
+<span id="L725"><a href="#L725">  725</a>              .map(|tools| tools.iter().cloned().collect::&lt;HashSet&lt;_&gt;&gt;())</span>
+<span id="L726"><a href="#L726">  726</a>              .unwrap_or_default();</span>
+<span id="L727"><a href="#L727">  727</a>  </span>
+<span id="L728"><a href="#L728">  728</a>          Self { enabled, disabled }</span>
+<span id="L729"><a href="#L729">  729</a>      }</span>
+<span id="L730"><a href="#L730">  730</a>  </span>
+<span id="L731"><a href="#L731">  731</a>      fn allows(&amp;self, tool_name: &amp;str) -&gt; bool {</span>
+<span id="L732"><a href="#L732">  732</a>          if let Some(enabled) = &amp;self.enabled</span>
+<span id="L733"><a href="#L733">  733</a>              &amp;&amp; !enabled.contains(tool_name)</span>
+<span id="L734"><a href="#L734">  734</a>          {</span>
+<span id="L735"><a href="#L735">  735</a>              return false;</span>
+<span id="L736"><a href="#L736">  736</a>          }</span>
+<span id="L737"><a href="#L737">  737</a>  </span>
+<span id="L738"><a href="#L738">  738</a>          !self.disabled.contains(tool_name)</span>
+<span id="L739"><a href="#L739">  739</a>      }</span>
+<span id="L740"><a href="#L740">  740</a>  }</span>
+<span id="L741"><a href="#L741">  741</a>  </span>
+<span id="L742"><a href="#L742">  742</a>  fn filter_tools(tools: Vec&lt;ToolInfo&gt;, filter: ToolFilter) -&gt; Vec&lt;ToolInfo&gt; {</span>
+<span id="L743"><a href="#L743">  743</a>      tools</span>
+<span id="L744"><a href="#L744">  744</a>          .into_iter()</span>
+<span id="L745"><a href="#L745">  745</a>          .filter(|tool| filter.allows(&amp;tool.tool_name))</span>
+<span id="L746"><a href="#L746">  746</a>          .collect()</span>
+<span id="L747"><a href="#L747">  747</a>  }</span>
+<span id="L748"><a href="#L748">  748</a>  </span>
+<span id="L749"><a href="#L749">  749</a>  fn resolve_bearer_token(</span>
+<span id="L750"><a href="#L750">  750</a>      server_name: &amp;str,</span>
+<span id="L751"><a href="#L751">  751</a>      bearer_token_env_var: Option&lt;&amp;str&gt;,</span>
+<span id="L752"><a href="#L752">  752</a>  ) -&gt; Result&lt;Option&lt;String&gt;&gt; {</span>
+<span id="L753"><a href="#L753">  753</a>      let Some(env_var) = bearer_token_env_var else {</span>
+<span id="L754"><a href="#L754">  754</a>          return Ok(None);</span>
+<span id="L755"><a href="#L755">  755</a>      };</span>
+<span id="L756"><a href="#L756">  756</a>  </span>
+<span id="L757"><a href="#L757">  757</a>      match env::var(env_var) {</span>
+<span id="L758"><a href="#L758">  758</a>          Ok(value) =&gt; {</span>
+<span id="L759"><a href="#L759">  759</a>              if value.is_empty() {</span>
+<span id="L760"><a href="#L760">  760</a>                  Err(anyhow!(</span>
+<span id="L761"><a href="#L761">  761</a>                      &quot;Environment variable {env_var} for MCP server '{server_name}' is empty&quot;</span>
+<span id="L762"><a href="#L762">  762</a>                  ))</span>
+<span id="L763"><a href="#L763">  763</a>              } else {</span>
+<span id="L764"><a href="#L764">  764</a>                  Ok(Some(value))</span>
+<span id="L765"><a href="#L765">  765</a>              }</span>
+<span id="L766"><a href="#L766">  766</a>          }</span>
+<span id="L767"><a href="#L767">  767</a>          Err(env::VarError::NotPresent) =&gt; Err(anyhow!(</span>
+<span id="L768"><a href="#L768">  768</a>              &quot;Environment variable {env_var} for MCP server '{server_name}' is not set&quot;</span>
+<span id="L769"><a href="#L769">  769</a>          )),</span>
+<span id="L770"><a href="#L770">  770</a>          Err(env::VarError::NotUnicode(_)) =&gt; Err(anyhow!(</span>
+<span id="L771"><a href="#L771">  771</a>              &quot;Environment variable {env_var} for MCP server '{server_name}' contains invalid Unicode&quot;</span>
+<span id="L772"><a href="#L772">  772</a>          )),</span>
+<span id="L773"><a href="#L773">  773</a>      }</span>
+<span id="L774"><a href="#L774">  774</a>  }</span>
+<span id="L775"><a href="#L775">  775</a>  </span>
+<span id="L776"><a href="#L776">  776</a>  #[derive(Debug, Clone, thiserror::Error)]</span>
+<span id="L777"><a href="#L777">  777</a>  enum StartupOutcomeError {</span>
+<span id="L778"><a href="#L778">  778</a>      #[error(&quot;MCP startup cancelled&quot;)]</span>
+<span id="L779"><a href="#L779">  779</a>      Cancelled,</span>
+<span id="L780"><a href="#L780">  780</a>      // We can't store the original error here because anyhow::Error doesn't implement</span>
+<span id="L781"><a href="#L781">  781</a>      // `Clone`.</span>
+<span id="L782"><a href="#L782">  782</a>      #[error(&quot;MCP startup failed: {error}&quot;)]</span>
+<span id="L783"><a href="#L783">  783</a>      Failed { error: String },</span>
+<span id="L784"><a href="#L784">  784</a>  }</span>
+<span id="L785"><a href="#L785">  785</a>  </span>
+<span id="L786"><a href="#L786">  786</a>  impl From&lt;anyhow::Error&gt; for StartupOutcomeError {</span>
+<span id="L787"><a href="#L787">  787</a>      fn from(error: anyhow::Error) -&gt; Self {</span>
+<span id="L788"><a href="#L788">  788</a>          Self::Failed {</span>
+<span id="L789"><a href="#L789">  789</a>              error: error.to_string(),</span>
+<span id="L790"><a href="#L790">  790</a>          }</span>
+<span id="L791"><a href="#L791">  791</a>      }</span>
+<span id="L792"><a href="#L792">  792</a>  }</span>
+<span id="L793"><a href="#L793">  793</a>  </span>
+<span id="L794"><a href="#L794">  794</a>  async fn start_server_task(</span>
+<span id="L795"><a href="#L795">  795</a>      server_name: String,</span>
+<span id="L796"><a href="#L796">  796</a>      client: Arc&lt;RmcpClient&gt;,</span>
+<span id="L797"><a href="#L797">  797</a>      startup_timeout: Option&lt;Duration&gt;, // TODO: cancel_token should handle this.</span>
+<span id="L798"><a href="#L798">  798</a>      tool_timeout: Duration,</span>
+<span id="L799"><a href="#L799">  799</a>      tool_filter: ToolFilter,</span>
+<span id="L800"><a href="#L800">  800</a>      tx_event: Sender&lt;Event&gt;,</span>
+<span id="L801"><a href="#L801">  801</a>      elicitation_requests: ElicitationRequestManager,</span>
+<span id="L802"><a href="#L802">  802</a>  ) -&gt; Result&lt;ManagedClient, StartupOutcomeError&gt; {</span>
+<span id="L803"><a href="#L803">  803</a>      let params = mcp_types::InitializeRequestParams {</span>
+<span id="L804"><a href="#L804">  804</a>          capabilities: ClientCapabilities {</span>
+<span id="L805"><a href="#L805">  805</a>              experimental: None,</span>
+<span id="L806"><a href="#L806">  806</a>              roots: None,</span>
+<span id="L807"><a href="#L807">  807</a>              sampling: None,</span>
+<span id="L808"><a href="#L808">  808</a>              // https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation#capabilities</span>
+<span id="L809"><a href="#L809">  809</a>              // indicates this should be an empty object.</span>
+<span id="L810"><a href="#L810">  810</a>              elicitation: Some(json!({})),</span>
+<span id="L811"><a href="#L811">  811</a>          },</span>
+<span id="L812"><a href="#L812">  812</a>          client_info: Implementation {</span>
+<span id="L813"><a href="#L813">  813</a>              name: &quot;codex-mcp-client&quot;.to_owned(),</span>
+<span id="L814"><a href="#L814">  814</a>              version: env!(&quot;CARGO_PKG_VERSION&quot;).to_owned(),</span>
+<span id="L815"><a href="#L815">  815</a>              title: Some(&quot;Codex&quot;.into()),</span>
+<span id="L816"><a href="#L816">  816</a>              // This field is used by Codex when it is an MCP</span>
+<span id="L817"><a href="#L817">  817</a>              // server: it should not be used when Codex is</span>
+<span id="L818"><a href="#L818">  818</a>              // an MCP client.</span>
+<span id="L819"><a href="#L819">  819</a>              user_agent: None,</span>
+<span id="L820"><a href="#L820">  820</a>          },</span>
+<span id="L821"><a href="#L821">  821</a>          protocol_version: mcp_types::MCP_SCHEMA_VERSION.to_owned(),</span>
+<span id="L822"><a href="#L822">  822</a>      };</span>
+<span id="L823"><a href="#L823">  823</a>  </span>
+<span id="L824"><a href="#L824">  824</a>      let send_elicitation = elicitation_requests.make_sender(server_name.clone(), tx_event);</span>
+<span id="L825"><a href="#L825">  825</a>  </span>
+<span id="L826"><a href="#L826">  826</a>      let initialize_result = client</span>
+<span id="L827"><a href="#L827">  827</a>          .initialize(params, startup_timeout, send_elicitation)</span>
+<span id="L828"><a href="#L828">  828</a>          .await</span>
+<span id="L829"><a href="#L829">  829</a>          .map_err(StartupOutcomeError::from)?;</span>
+<span id="L830"><a href="#L830">  830</a>  </span>
+<span id="L831"><a href="#L831">  831</a>      let tools = list_tools_for_client(&amp;server_name, &amp;client, startup_timeout)</span>
+<span id="L832"><a href="#L832">  832</a>          .await</span>
+<span id="L833"><a href="#L833">  833</a>          .map_err(StartupOutcomeError::from)?;</span>
+<span id="L834"><a href="#L834">  834</a>  </span>
+<span id="L835"><a href="#L835">  835</a>      let server_supports_sandbox_state_capability = initialize_result</span>
+<span id="L836"><a href="#L836">  836</a>          .capabilities</span>
+<span id="L837"><a href="#L837">  837</a>          .experimental</span>
+<span id="L838"><a href="#L838">  838</a>          .as_ref()</span>
+<span id="L839"><a href="#L839">  839</a>          .and_then(|exp| exp.get(MCP_SANDBOX_STATE_CAPABILITY))</span>
+<span id="L840"><a href="#L840">  840</a>          .is_some();</span>
+<span id="L841"><a href="#L841">  841</a>  </span>
+<span id="L842"><a href="#L842">  842</a>      let managed = ManagedClient {</span>
+<span id="L843"><a href="#L843">  843</a>          client: Arc::clone(&amp;client),</span>
+<span id="L844"><a href="#L844">  844</a>          tools,</span>
+<span id="L845"><a href="#L845">  845</a>          tool_timeout: Some(tool_timeout),</span>
+<span id="L846"><a href="#L846">  846</a>          tool_filter,</span>
+<span id="L847"><a href="#L847">  847</a>          server_supports_sandbox_state_capability,</span>
+<span id="L848"><a href="#L848">  848</a>      };</span>
+<span id="L849"><a href="#L849">  849</a>  </span>
+<span id="L850"><a href="#L850">  850</a>      Ok(managed)</span>
+<span id="L851"><a href="#L851">  851</a>  }</span>
+<span id="L852"><a href="#L852">  852</a>  </span>
+<span id="L853"><a href="#L853">  853</a>  async fn make_rmcp_client(</span>
+<span id="L854"><a href="#L854">  854</a>      server_name: &amp;str,</span>
+<span id="L855"><a href="#L855">  855</a>      transport: McpServerTransportConfig,</span>
+<span id="L856"><a href="#L856">  856</a>      store_mode: OAuthCredentialsStoreMode,</span>
+<span id="L857"><a href="#L857">  857</a>  ) -&gt; Result&lt;RmcpClient, StartupOutcomeError&gt; {</span>
+<span id="L858"><a href="#L858">  858</a>      match transport {</span>
+<span id="L859"><a href="#L859">  859</a>          McpServerTransportConfig::Stdio {</span>
+<span id="L860"><a href="#L860">  860</a>              command,</span>
+<span id="L861"><a href="#L861">  861</a>              args,</span>
+<span id="L862"><a href="#L862">  862</a>              env,</span>
+<span id="L863"><a href="#L863">  863</a>              env_vars,</span>
+<span id="L864"><a href="#L864">  864</a>              cwd,</span>
+<span id="L865"><a href="#L865">  865</a>          } =&gt; {</span>
+<span id="L866"><a href="#L866">  866</a>              let command_os: OsString = command.into();</span>
+<span id="L867"><a href="#L867">  867</a>              let args_os: Vec&lt;OsString&gt; = args.into_iter().map(Into::into).collect();</span>
+<span id="L868"><a href="#L868">  868</a>              RmcpClient::new_stdio_client(command_os, args_os, env, &amp;env_vars, cwd)</span>
+<span id="L869"><a href="#L869">  869</a>                  .await</span>
+<span id="L870"><a href="#L870">  870</a>                  .map_err(|err| StartupOutcomeError::from(anyhow!(err)))</span>
+<span id="L871"><a href="#L871">  871</a>          }</span>
+<span id="L872"><a href="#L872">  872</a>          McpServerTransportConfig::StreamableHttp {</span>
+<span id="L873"><a href="#L873">  873</a>              url,</span>
+<span id="L874"><a href="#L874">  874</a>              http_headers,</span>
+<span id="L875"><a href="#L875">  875</a>              env_http_headers,</span>
+<span id="L876"><a href="#L876">  876</a>              bearer_token_env_var,</span>
+<span id="L877"><a href="#L877">  877</a>          } =&gt; {</span>
+<span id="L878"><a href="#L878">  878</a>              let resolved_bearer_token =</span>
+<span id="L879"><a href="#L879">  879</a>                  match resolve_bearer_token(server_name, bearer_token_env_var.as_deref()) {</span>
+<span id="L880"><a href="#L880">  880</a>                      Ok(token) =&gt; token,</span>
+<span id="L881"><a href="#L881">  881</a>                      Err(error) =&gt; return Err(error.into()),</span>
+<span id="L882"><a href="#L882">  882</a>                  };</span>
+<span id="L883"><a href="#L883">  883</a>              RmcpClient::new_streamable_http_client(</span>
+<span id="L884"><a href="#L884">  884</a>                  server_name,</span>
+<span id="L885"><a href="#L885">  885</a>                  &amp;url,</span>
+<span id="L886"><a href="#L886">  886</a>                  resolved_bearer_token,</span>
+<span id="L887"><a href="#L887">  887</a>                  http_headers,</span>
+<span id="L888"><a href="#L888">  888</a>                  env_http_headers,</span>
+<span id="L889"><a href="#L889">  889</a>                  store_mode,</span>
+<span id="L890"><a href="#L890">  890</a>              )</span>
+<span id="L891"><a href="#L891">  891</a>              .await</span>
+<span id="L892"><a href="#L892">  892</a>              .map_err(StartupOutcomeError::from)</span>
+<span id="L893"><a href="#L893">  893</a>          }</span>
+<span id="L894"><a href="#L894">  894</a>      }</span>
+<span id="L895"><a href="#L895">  895</a>  }</span>
+<span id="L896"><a href="#L896">  896</a>  </span>
+<span id="L897"><a href="#L897">  897</a>  async fn list_tools_for_client(</span>
+<span id="L898"><a href="#L898">  898</a>      server_name: &amp;str,</span>
+<span id="L899"><a href="#L899">  899</a>      client: &amp;Arc&lt;RmcpClient&gt;,</span>
+<span id="L900"><a href="#L900">  900</a>      timeout: Option&lt;Duration&gt;,</span>
+<span id="L901"><a href="#L901">  901</a>  ) -&gt; Result&lt;Vec&lt;ToolInfo&gt;&gt; {</span>
+<span id="L902"><a href="#L902">  902</a>      let resp = client.list_tools(None, timeout).await?;</span>
+<span id="L903"><a href="#L903">  903</a>      Ok(resp</span>
+<span id="L904"><a href="#L904">  904</a>          .tools</span>
+<span id="L905"><a href="#L905">  905</a>          .into_iter()</span>
+<span id="L906"><a href="#L906">  906</a>          .map(|tool| ToolInfo {</span>
+<span id="L907"><a href="#L907">  907</a>              server_name: server_name.to_owned(),</span>
+<span id="L908"><a href="#L908">  908</a>              tool_name: tool.name.clone(),</span>
+<span id="L909"><a href="#L909">  909</a>              tool,</span>
+<span id="L910"><a href="#L910">  910</a>          })</span>
+<span id="L911"><a href="#L911">  911</a>          .collect())</span>
+<span id="L912"><a href="#L912">  912</a>  }</span>
+<span id="L913"><a href="#L913">  913</a>  </span>
+<span id="L914"><a href="#L914">  914</a>  fn validate_mcp_server_name(server_name: &amp;str) -&gt; Result&lt;()&gt; {</span>
+<span id="L915"><a href="#L915">  915</a>      let re = regex_lite::Regex::new(r&quot;^[a-zA-Z0-9_-]+$&quot;)?;</span>
+<span id="L916"><a href="#L916">  916</a>      if !re.is_match(server_name) {</span>
+<span id="L917"><a href="#L917">  917</a>          return Err(anyhow!(</span>
+<span id="L918"><a href="#L918">  918</a>              &quot;Invalid MCP server name '{server_name}': must match pattern {pattern}&quot;,</span>
+<span id="L919"><a href="#L919">  919</a>              pattern = re.as_str()</span>
+<span id="L920"><a href="#L920">  920</a>          ));</span>
+<span id="L921"><a href="#L921">  921</a>      }</span>
+<span id="L922"><a href="#L922">  922</a>      Ok(())</span>
+<span id="L923"><a href="#L923">  923</a>  }</span>
+<span id="L924"><a href="#L924">  924</a>  </span>
+<span id="L925"><a href="#L925">  925</a>  fn mcp_init_error_display(</span>
+<span id="L926"><a href="#L926">  926</a>      server_name: &amp;str,</span>
+<span id="L927"><a href="#L927">  927</a>      entry: Option&lt;&amp;McpAuthStatusEntry&gt;,</span>
+<span id="L928"><a href="#L928">  928</a>      err: &amp;StartupOutcomeError,</span>
+<span id="L929"><a href="#L929">  929</a>  ) -&gt; String {</span>
+<span id="L930"><a href="#L930">  930</a>      if let Some(McpServerTransportConfig::StreamableHttp {</span>
+<span id="L931"><a href="#L931">  931</a>          url,</span>
+<span id="L932"><a href="#L932">  932</a>          bearer_token_env_var,</span>
+<span id="L933"><a href="#L933">  933</a>          http_headers,</span>
+<span id="L934"><a href="#L934">  934</a>          ..</span>
+<span id="L935"><a href="#L935">  935</a>      }) = &amp;entry.map(|entry| &amp;entry.config.transport)</span>
+<span id="L936"><a href="#L936">  936</a>          &amp;&amp; url == &quot;https://api.githubcopilot.com/mcp/&quot;</span>
+<span id="L937"><a href="#L937">  937</a>          &amp;&amp; bearer_token_env_var.is_none()</span>
+<span id="L938"><a href="#L938">  938</a>          &amp;&amp; http_headers.as_ref().map(HashMap::is_empty).unwrap_or(true)</span>
+<span id="L939"><a href="#L939">  939</a>      {</span>
+<span id="L940"><a href="#L940">  940</a>          format!(</span>
+<span id="L941"><a href="#L941">  941</a>              &quot;GitHub MCP does not support OAuth. Log in by adding a personal access token (https://github.com/settings/personal-access-tokens) to your environment and config.toml:\n[mcp_servers.{server_name}]\nbearer_token_env_var = CODEX_GITHUB_PERSONAL_ACCESS_TOKEN&quot;</span>
+<span id="L942"><a href="#L942">  942</a>          )</span>
+<span id="L943"><a href="#L943">  943</a>      } else if is_mcp_client_auth_required_error(err) {</span>
+<span id="L944"><a href="#L944">  944</a>          format!(</span>
+<span id="L945"><a href="#L945">  945</a>              &quot;The {server_name} MCP server is not logged in. Run `codex mcp login {server_name}`.&quot;</span>
+<span id="L946"><a href="#L946">  946</a>          )</span>
+<span id="L947"><a href="#L947">  947</a>      } else if is_mcp_client_startup_timeout_error(err) {</span>
+<span id="L948"><a href="#L948">  948</a>          let startup_timeout_secs = match entry {</span>
+<span id="L949"><a href="#L949">  949</a>              Some(entry) =&gt; match entry.config.startup_timeout_sec {</span>
+<span id="L950"><a href="#L950">  950</a>                  Some(timeout) =&gt; timeout,</span>
+<span id="L951"><a href="#L951">  951</a>                  None =&gt; DEFAULT_STARTUP_TIMEOUT,</span>
+<span id="L952"><a href="#L952">  952</a>              },</span>
+<span id="L953"><a href="#L953">  953</a>              None =&gt; DEFAULT_STARTUP_TIMEOUT,</span>
+<span id="L954"><a href="#L954">  954</a>          }</span>
+<span id="L955"><a href="#L955">  955</a>          .as_secs();</span>
+<span id="L956"><a href="#L956">  956</a>          format!(</span>
+<span id="L957"><a href="#L957">  957</a>              &quot;MCP client for `{server_name}` timed out after {startup_timeout_secs} seconds. Add or adjust `startup_timeout_sec` in your config.toml:\n[mcp_servers.{server_name}]\nstartup_timeout_sec = XX&quot;</span>
+<span id="L958"><a href="#L958">  958</a>          )</span>
+<span id="L959"><a href="#L959">  959</a>      } else {</span>
+<span id="L960"><a href="#L960">  960</a>          format!(&quot;MCP client for `{server_name}` failed to start: {err:#}&quot;)</span>
+<span id="L961"><a href="#L961">  961</a>      }</span>
+<span id="L962"><a href="#L962">  962</a>  }</span>
+<span id="L963"><a href="#L963">  963</a>  </span>
+<span id="L964"><a href="#L964">  964</a>  fn is_mcp_client_auth_required_error(error: &amp;StartupOutcomeError) -&gt; bool {</span>
+<span id="L965"><a href="#L965">  965</a>      match error {</span>
+<span id="L966"><a href="#L966">  966</a>          StartupOutcomeError::Failed { error } =&gt; error.contains(&quot;Auth required&quot;),</span>
+<span id="L967"><a href="#L967">  967</a>          _ =&gt; false,</span>
+<span id="L968"><a href="#L968">  968</a>      }</span>
+<span id="L969"><a href="#L969">  969</a>  }</span>
+<span id="L970"><a href="#L970">  970</a>  </span>
+<span id="L971"><a href="#L971">  971</a>  fn is_mcp_client_startup_timeout_error(error: &amp;StartupOutcomeError) -&gt; bool {</span>
+<span id="L972"><a href="#L972">  972</a>      match error {</span>
+<span id="L973"><a href="#L973">  973</a>          StartupOutcomeError::Failed { error } =&gt; {</span>
+<span id="L974"><a href="#L974">  974</a>              error.contains(&quot;request timed out&quot;)</span>
+<span id="L975"><a href="#L975">  975</a>                  || error.contains(&quot;timed out handshaking with MCP server&quot;)</span>
+<span id="L976"><a href="#L976">  976</a>          }</span>
+<span id="L977"><a href="#L977">  977</a>          _ =&gt; false,</span>
+<span id="L978"><a href="#L978">  978</a>      }</span>
+<span id="L979"><a href="#L979">  979</a>  }</span>
+<span id="L980"><a href="#L980">  980</a>  </span>
+<span id="L981"><a href="#L981">  981</a>  #[cfg(test)]</span>
+<span id="L982"><a href="#L982">  982</a>  mod mcp_init_error_display_tests {}</span>
+<span id="L983"><a href="#L983">  983</a>  </span>
+<span id="L984"><a href="#L984">  984</a>  #[cfg(test)]</span>
+<span id="L985"><a href="#L985">  985</a>  mod tests {</span>
+<span id="L986"><a href="#L986">  986</a>      use super::*;</span>
+<span id="L987"><a href="#L987">  987</a>      use codex_protocol::protocol::McpAuthStatus;</span>
+<span id="L988"><a href="#L988">  988</a>      use mcp_types::ToolInputSchema;</span>
+<span id="L989"><a href="#L989">  989</a>      use std::collections::HashSet;</span>
+<span id="L990"><a href="#L990">  990</a>  </span>
+<span id="L991"><a href="#L991">  991</a>      fn create_test_tool(server_name: &amp;str, tool_name: &amp;str) -&gt; ToolInfo {</span>
+<span id="L992"><a href="#L992">  992</a>          ToolInfo {</span>
+<span id="L993"><a href="#L993">  993</a>              server_name: server_name.to_string(),</span>
+<span id="L994"><a href="#L994">  994</a>              tool_name: tool_name.to_string(),</span>
+<span id="L995"><a href="#L995">  995</a>              tool: Tool {</span>
+<span id="L996"><a href="#L996">  996</a>                  annotations: None,</span>
+<span id="L997"><a href="#L997">  997</a>                  description: Some(format!(&quot;Test tool: {tool_name}&quot;)),</span>
+<span id="L998"><a href="#L998">  998</a>                  input_schema: ToolInputSchema {</span>
+<span id="L999"><a href="#L999">  999</a>                      properties: None,</span>
+<span id="L1000"><a href="#L1000"> 1000</a>                      required: None,</span>
+<span id="L1001"><a href="#L1001"> 1001</a>                      r#type: &quot;object&quot;.to_string(),</span>
+<span id="L1002"><a href="#L1002"> 1002</a>                  },</span>
+<span id="L1003"><a href="#L1003"> 1003</a>                  name: tool_name.to_string(),</span>
+<span id="L1004"><a href="#L1004"> 1004</a>                  output_schema: None,</span>
+<span id="L1005"><a href="#L1005"> 1005</a>                  title: None,</span>
+<span id="L1006"><a href="#L1006"> 1006</a>              },</span>
+<span id="L1007"><a href="#L1007"> 1007</a>          }</span>
+<span id="L1008"><a href="#L1008"> 1008</a>      }</span>
+<span id="L1009"><a href="#L1009"> 1009</a>  </span>
+<span id="L1010"><a href="#L1010"> 1010</a>      #[test]</span>
+<span id="L1011"><a href="#L1011"> 1011</a>      fn test_qualify_tools_short_non_duplicated_names() {</span>
+<span id="L1012"><a href="#L1012"> 1012</a>          let tools = vec![</span>
+<span id="L1013"><a href="#L1013"> 1013</a>              create_test_tool(&quot;server1&quot;, &quot;tool1&quot;),</span>
+<span id="L1014"><a href="#L1014"> 1014</a>              create_test_tool(&quot;server1&quot;, &quot;tool2&quot;),</span>
+<span id="L1015"><a href="#L1015"> 1015</a>          ];</span>
+<span id="L1016"><a href="#L1016"> 1016</a>  </span>
+<span id="L1017"><a href="#L1017"> 1017</a>          let qualified_tools = qualify_tools(tools);</span>
+<span id="L1018"><a href="#L1018"> 1018</a>  </span>
+<span id="L1019"><a href="#L1019"> 1019</a>          assert_eq!(qualified_tools.len(), 2);</span>
+<span id="L1020"><a href="#L1020"> 1020</a>          assert!(qualified_tools.contains_key(&quot;mcp__server1__tool1&quot;));</span>
+<span id="L1021"><a href="#L1021"> 1021</a>          assert!(qualified_tools.contains_key(&quot;mcp__server1__tool2&quot;));</span>
+<span id="L1022"><a href="#L1022"> 1022</a>      }</span>
+<span id="L1023"><a href="#L1023"> 1023</a>  </span>
+<span id="L1024"><a href="#L1024"> 1024</a>      #[test]</span>
+<span id="L1025"><a href="#L1025"> 1025</a>      fn test_qualify_tools_duplicated_names_skipped() {</span>
+<span id="L1026"><a href="#L1026"> 1026</a>          let tools = vec![</span>
+<span id="L1027"><a href="#L1027"> 1027</a>              create_test_tool(&quot;server1&quot;, &quot;duplicate_tool&quot;),</span>
+<span id="L1028"><a href="#L1028"> 1028</a>              create_test_tool(&quot;server1&quot;, &quot;duplicate_tool&quot;),</span>
+<span id="L1029"><a href="#L1029"> 1029</a>          ];</span>
+<span id="L1030"><a href="#L1030"> 1030</a>  </span>
+<span id="L1031"><a href="#L1031"> 1031</a>          let qualified_tools = qualify_tools(tools);</span>
+<span id="L1032"><a href="#L1032"> 1032</a>  </span>
+<span id="L1033"><a href="#L1033"> 1033</a>          // Only the first tool should remain, the second is skipped</span>
+<span id="L1034"><a href="#L1034"> 1034</a>          assert_eq!(qualified_tools.len(), 1);</span>
+<span id="L1035"><a href="#L1035"> 1035</a>          assert!(qualified_tools.contains_key(&quot;mcp__server1__duplicate_tool&quot;));</span>
+<span id="L1036"><a href="#L1036"> 1036</a>      }</span>
+<span id="L1037"><a href="#L1037"> 1037</a>  </span>
+<span id="L1038"><a href="#L1038"> 1038</a>      #[test]</span>
+<span id="L1039"><a href="#L1039"> 1039</a>      fn test_qualify_tools_long_names_same_server() {</span>
+<span id="L1040"><a href="#L1040"> 1040</a>          let server_name = &quot;my_server&quot;;</span>
+<span id="L1041"><a href="#L1041"> 1041</a>  </span>
+<span id="L1042"><a href="#L1042"> 1042</a>          let tools = vec![</span>
+<span id="L1043"><a href="#L1043"> 1043</a>              create_test_tool(</span>
+<span id="L1044"><a href="#L1044"> 1044</a>                  server_name,</span>
+<span id="L1045"><a href="#L1045"> 1045</a>                  &quot;extremely_lengthy_function_name_that_absolutely_surpasses_all_reasonable_limits&quot;,</span>
+<span id="L1046"><a href="#L1046"> 1046</a>              ),</span>
+<span id="L1047"><a href="#L1047"> 1047</a>              create_test_tool(</span>
+<span id="L1048"><a href="#L1048"> 1048</a>                  server_name,</span>
+<span id="L1049"><a href="#L1049"> 1049</a>                  &quot;yet_another_extremely_lengthy_function_name_that_absolutely_surpasses_all_reasonable_limits&quot;,</span>
+<span id="L1050"><a href="#L1050"> 1050</a>              ),</span>
+<span id="L1051"><a href="#L1051"> 1051</a>          ];</span>
+<span id="L1052"><a href="#L1052"> 1052</a>  </span>
+<span id="L1053"><a href="#L1053"> 1053</a>          let qualified_tools = qualify_tools(tools);</span>
+<span id="L1054"><a href="#L1054"> 1054</a>  </span>
+<span id="L1055"><a href="#L1055"> 1055</a>          assert_eq!(qualified_tools.len(), 2);</span>
+<span id="L1056"><a href="#L1056"> 1056</a>  </span>
+<span id="L1057"><a href="#L1057"> 1057</a>          let mut keys: Vec&lt;_&gt; = qualified_tools.keys().cloned().collect();</span>
+<span id="L1058"><a href="#L1058"> 1058</a>          keys.sort();</span>
+<span id="L1059"><a href="#L1059"> 1059</a>  </span>
+<span id="L1060"><a href="#L1060"> 1060</a>          assert_eq!(keys[0].len(), 64);</span>
+<span id="L1061"><a href="#L1061"> 1061</a>          assert_eq!(</span>
+<span id="L1062"><a href="#L1062"> 1062</a>              keys[0],</span>
+<span id="L1063"><a href="#L1063"> 1063</a>              &quot;mcp__my_server__extremel119a2b97664e41363932dc84de21e2ff1b93b3e9&quot;</span>
+<span id="L1064"><a href="#L1064"> 1064</a>          );</span>
+<span id="L1065"><a href="#L1065"> 1065</a>  </span>
+<span id="L1066"><a href="#L1066"> 1066</a>          assert_eq!(keys[1].len(), 64);</span>
+<span id="L1067"><a href="#L1067"> 1067</a>          assert_eq!(</span>
+<span id="L1068"><a href="#L1068"> 1068</a>              keys[1],</span>
+<span id="L1069"><a href="#L1069"> 1069</a>              &quot;mcp__my_server__yet_anot419a82a89325c1b477274a41f8c65ea5f3a7f341&quot;</span>
+<span id="L1070"><a href="#L1070"> 1070</a>          );</span>
+<span id="L1071"><a href="#L1071"> 1071</a>      }</span>
+<span id="L1072"><a href="#L1072"> 1072</a>  </span>
+<span id="L1073"><a href="#L1073"> 1073</a>      #[test]</span>
+<span id="L1074"><a href="#L1074"> 1074</a>      fn test_qualify_tools_sanitizes_invalid_characters() {</span>
+<span id="L1075"><a href="#L1075"> 1075</a>          let tools = vec![create_test_tool(&quot;server.one&quot;, &quot;tool.two&quot;)];</span>
+<span id="L1076"><a href="#L1076"> 1076</a>  </span>
+<span id="L1077"><a href="#L1077"> 1077</a>          let qualified_tools = qualify_tools(tools);</span>
+<span id="L1078"><a href="#L1078"> 1078</a>  </span>
+<span id="L1079"><a href="#L1079"> 1079</a>          assert_eq!(qualified_tools.len(), 1);</span>
+<span id="L1080"><a href="#L1080"> 1080</a>          let (qualified_name, tool) = qualified_tools.into_iter().next().expect(&quot;one tool&quot;);</span>
+<span id="L1081"><a href="#L1081"> 1081</a>          assert_eq!(qualified_name, &quot;mcp__server_one__tool_two&quot;);</span>
+<span id="L1082"><a href="#L1082"> 1082</a>  </span>
+<span id="L1083"><a href="#L1083"> 1083</a>          // The key is sanitized for OpenAI, but we keep original parts for the actual MCP call.</span>
+<span id="L1084"><a href="#L1084"> 1084</a>          assert_eq!(tool.server_name, &quot;server.one&quot;);</span>
+<span id="L1085"><a href="#L1085"> 1085</a>          assert_eq!(tool.tool_name, &quot;tool.two&quot;);</span>
+<span id="L1086"><a href="#L1086"> 1086</a>  </span>
+<span id="L1087"><a href="#L1087"> 1087</a>          assert!(</span>
+<span id="L1088"><a href="#L1088"> 1088</a>              qualified_name</span>
+<span id="L1089"><a href="#L1089"> 1089</a>                  .chars()</span>
+<span id="L1090"><a href="#L1090"> 1090</a>                  .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'),</span>
+<span id="L1091"><a href="#L1091"> 1091</a>              &quot;qualified name must be Responses API compatible: {qualified_name:?}&quot;</span>
+<span id="L1092"><a href="#L1092"> 1092</a>          );</span>
+<span id="L1093"><a href="#L1093"> 1093</a>      }</span>
+<span id="L1094"><a href="#L1094"> 1094</a>  </span>
+<span id="L1095"><a href="#L1095"> 1095</a>      #[test]</span>
+<span id="L1096"><a href="#L1096"> 1096</a>      fn tool_filter_allows_by_default() {</span>
+<span id="L1097"><a href="#L1097"> 1097</a>          let filter = ToolFilter::default();</span>
+<span id="L1098"><a href="#L1098"> 1098</a>  </span>
+<span id="L1099"><a href="#L1099"> 1099</a>          assert!(filter.allows(&quot;any&quot;));</span>
+<span id="L1100"><a href="#L1100"> 1100</a>      }</span>
+<span id="L1101"><a href="#L1101"> 1101</a>  </span>
+<span id="L1102"><a href="#L1102"> 1102</a>      #[test]</span>
+<span id="L1103"><a href="#L1103"> 1103</a>      fn tool_filter_applies_enabled_list() {</span>
+<span id="L1104"><a href="#L1104"> 1104</a>          let filter = ToolFilter {</span>
+<span id="L1105"><a href="#L1105"> 1105</a>              enabled: Some(HashSet::from([&quot;allowed&quot;.to_string()])),</span>
+<span id="L1106"><a href="#L1106"> 1106</a>              disabled: HashSet::new(),</span>
+<span id="L1107"><a href="#L1107"> 1107</a>          };</span>
+<span id="L1108"><a href="#L1108"> 1108</a>  </span>
+<span id="L1109"><a href="#L1109"> 1109</a>          assert!(filter.allows(&quot;allowed&quot;));</span>
+<span id="L1110"><a href="#L1110"> 1110</a>          assert!(!filter.allows(&quot;denied&quot;));</span>
+<span id="L1111"><a href="#L1111"> 1111</a>      }</span>
+<span id="L1112"><a href="#L1112"> 1112</a>  </span>
+<span id="L1113"><a href="#L1113"> 1113</a>      #[test]</span>
+<span id="L1114"><a href="#L1114"> 1114</a>      fn tool_filter_applies_disabled_list() {</span>
+<span id="L1115"><a href="#L1115"> 1115</a>          let filter = ToolFilter {</span>
+<span id="L1116"><a href="#L1116"> 1116</a>              enabled: None,</span>
+<span id="L1117"><a href="#L1117"> 1117</a>              disabled: HashSet::from([&quot;blocked&quot;.to_string()]),</span>
+<span id="L1118"><a href="#L1118"> 1118</a>          };</span>
+<span id="L1119"><a href="#L1119"> 1119</a>  </span>
+<span id="L1120"><a href="#L1120"> 1120</a>          assert!(!filter.allows(&quot;blocked&quot;));</span>
+<span id="L1121"><a href="#L1121"> 1121</a>          assert!(filter.allows(&quot;open&quot;));</span>
+<span id="L1122"><a href="#L1122"> 1122</a>      }</span>
+<span id="L1123"><a href="#L1123"> 1123</a>  </span>
+<span id="L1124"><a href="#L1124"> 1124</a>      #[test]</span>
+<span id="L1125"><a href="#L1125"> 1125</a>      fn tool_filter_applies_enabled_then_disabled() {</span>
+<span id="L1126"><a href="#L1126"> 1126</a>          let filter = ToolFilter {</span>
+<span id="L1127"><a href="#L1127"> 1127</a>              enabled: Some(HashSet::from([&quot;keep&quot;.to_string(), &quot;remove&quot;.to_string()])),</span>
+<span id="L1128"><a href="#L1128"> 1128</a>              disabled: HashSet::from([&quot;remove&quot;.to_string()]),</span>
+<span id="L1129"><a href="#L1129"> 1129</a>          };</span>
+<span id="L1130"><a href="#L1130"> 1130</a>  </span>
+<span id="L1131"><a href="#L1131"> 1131</a>          assert!(filter.allows(&quot;keep&quot;));</span>
+<span id="L1132"><a href="#L1132"> 1132</a>          assert!(!filter.allows(&quot;remove&quot;));</span>
+<span id="L1133"><a href="#L1133"> 1133</a>          assert!(!filter.allows(&quot;unknown&quot;));</span>
+<span id="L1134"><a href="#L1134"> 1134</a>      }</span>
+<span id="L1135"><a href="#L1135"> 1135</a>  </span>
+<span id="L1136"><a href="#L1136"> 1136</a>      #[test]</span>
+<span id="L1137"><a href="#L1137"> 1137</a>      fn filter_tools_applies_per_server_filters() {</span>
+<span id="L1138"><a href="#L1138"> 1138</a>          let server1_tools = vec![</span>
+<span id="L1139"><a href="#L1139"> 1139</a>              create_test_tool(&quot;server1&quot;, &quot;tool_a&quot;),</span>
+<span id="L1140"><a href="#L1140"> 1140</a>              create_test_tool(&quot;server1&quot;, &quot;tool_b&quot;),</span>
+<span id="L1141"><a href="#L1141"> 1141</a>          ];</span>
+<span id="L1142"><a href="#L1142"> 1142</a>          let server2_tools = vec![create_test_tool(&quot;server2&quot;, &quot;tool_a&quot;)];</span>
+<span id="L1143"><a href="#L1143"> 1143</a>          let server1_filter = ToolFilter {</span>
+<span id="L1144"><a href="#L1144"> 1144</a>              enabled: Some(HashSet::from([&quot;tool_a&quot;.to_string(), &quot;tool_b&quot;.to_string()])),</span>
+<span id="L1145"><a href="#L1145"> 1145</a>              disabled: HashSet::from([&quot;tool_b&quot;.to_string()]),</span>
+<span id="L1146"><a href="#L1146"> 1146</a>          };</span>
+<span id="L1147"><a href="#L1147"> 1147</a>          let server2_filter = ToolFilter {</span>
+<span id="L1148"><a href="#L1148"> 1148</a>              enabled: None,</span>
+<span id="L1149"><a href="#L1149"> 1149</a>              disabled: HashSet::from([&quot;tool_a&quot;.to_string()]),</span>
+<span id="L1150"><a href="#L1150"> 1150</a>          };</span>
+<span id="L1151"><a href="#L1151"> 1151</a>  </span>
+<span id="L1152"><a href="#L1152"> 1152</a>          let filtered: Vec&lt;_&gt; = filter_tools(server1_tools, server1_filter)</span>
+<span id="L1153"><a href="#L1153"> 1153</a>              .into_iter()</span>
+<span id="L1154"><a href="#L1154"> 1154</a>              .chain(filter_tools(server2_tools, server2_filter))</span>
+<span id="L1155"><a href="#L1155"> 1155</a>              .collect();</span>
+<span id="L1156"><a href="#L1156"> 1156</a>  </span>
+<span id="L1157"><a href="#L1157"> 1157</a>          assert_eq!(filtered.len(), 1);</span>
+<span id="L1158"><a href="#L1158"> 1158</a>          assert_eq!(filtered[0].server_name, &quot;server1&quot;);</span>
+<span id="L1159"><a href="#L1159"> 1159</a>          assert_eq!(filtered[0].tool_name, &quot;tool_a&quot;);</span>
+<span id="L1160"><a href="#L1160"> 1160</a>      }</span>
+<span id="L1161"><a href="#L1161"> 1161</a>  </span>
+<span id="L1162"><a href="#L1162"> 1162</a>      #[test]</span>
+<span id="L1163"><a href="#L1163"> 1163</a>      fn mcp_init_error_display_prompts_for_github_pat() {</span>
+<span id="L1164"><a href="#L1164"> 1164</a>          let server_name = &quot;github&quot;;</span>
+<span id="L1165"><a href="#L1165"> 1165</a>          let entry = McpAuthStatusEntry {</span>
+<span id="L1166"><a href="#L1166"> 1166</a>              config: McpServerConfig {</span>
+<span id="L1167"><a href="#L1167"> 1167</a>                  transport: McpServerTransportConfig::StreamableHttp {</span>
+<span id="L1168"><a href="#L1168"> 1168</a>                      url: &quot;https://api.githubcopilot.com/mcp/&quot;.to_string(),</span>
+<span id="L1169"><a href="#L1169"> 1169</a>                      bearer_token_env_var: None,</span>
+<span id="L1170"><a href="#L1170"> 1170</a>                      http_headers: None,</span>
+<span id="L1171"><a href="#L1171"> 1171</a>                      env_http_headers: None,</span>
+<span id="L1172"><a href="#L1172"> 1172</a>                  },</span>
+<span id="L1173"><a href="#L1173"> 1173</a>                  enabled: true,</span>
+<span id="L1174"><a href="#L1174"> 1174</a>                  disabled_reason: None,</span>
+<span id="L1175"><a href="#L1175"> 1175</a>                  startup_timeout_sec: None,</span>
+<span id="L1176"><a href="#L1176"> 1176</a>                  tool_timeout_sec: None,</span>
+<span id="L1177"><a href="#L1177"> 1177</a>                  enabled_tools: None,</span>
+<span id="L1178"><a href="#L1178"> 1178</a>                  disabled_tools: None,</span>
+<span id="L1179"><a href="#L1179"> 1179</a>              },</span>
+<span id="L1180"><a href="#L1180"> 1180</a>              auth_status: McpAuthStatus::Unsupported,</span>
+<span id="L1181"><a href="#L1181"> 1181</a>          };</span>
+<span id="L1182"><a href="#L1182"> 1182</a>          let err: StartupOutcomeError = anyhow::anyhow!(&quot;OAuth is unsupported&quot;).into();</span>
+<span id="L1183"><a href="#L1183"> 1183</a>  </span>
+<span id="L1184"><a href="#L1184"> 1184</a>          let display = mcp_init_error_display(server_name, Some(&amp;entry), &amp;err);</span>
+<span id="L1185"><a href="#L1185"> 1185</a>  </span>
+<span id="L1186"><a href="#L1186"> 1186</a>          let expected = format!(</span>
+<span id="L1187"><a href="#L1187"> 1187</a>              &quot;GitHub MCP does not support OAuth. Log in by adding a personal access token (https://github.com/settings/personal-access-tokens) to your environment and config.toml:\n[mcp_servers.{server_name}]\nbearer_token_env_var = CODEX_GITHUB_PERSONAL_ACCESS_TOKEN&quot;</span>
+<span id="L1188"><a href="#L1188"> 1188</a>          );</span>
+<span id="L1189"><a href="#L1189"> 1189</a>  </span>
+<span id="L1190"><a href="#L1190"> 1190</a>          assert_eq!(expected, display);</span>
+<span id="L1191"><a href="#L1191"> 1191</a>      }</span>
+<span id="L1192"><a href="#L1192"> 1192</a>  </span>
+<span id="L1193"><a href="#L1193"> 1193</a>      #[test]</span>
+<span id="L1194"><a href="#L1194"> 1194</a>      fn mcp_init_error_display_prompts_for_login_when_auth_required() {</span>
+<span id="L1195"><a href="#L1195"> 1195</a>          let server_name = &quot;example&quot;;</span>
+<span id="L1196"><a href="#L1196"> 1196</a>          let err: StartupOutcomeError = anyhow::anyhow!(&quot;Auth required for server&quot;).into();</span>
+<span id="L1197"><a href="#L1197"> 1197</a>  </span>
+<span id="L1198"><a href="#L1198"> 1198</a>          let display = mcp_init_error_display(server_name, None, &amp;err);</span>
+<span id="L1199"><a href="#L1199"> 1199</a>  </span>
+<span id="L1200"><a href="#L1200"> 1200</a>          let expected = format!(</span>
+<span id="L1201"><a href="#L1201"> 1201</a>              &quot;The {server_name} MCP server is not logged in. Run `codex mcp login {server_name}`.&quot;</span>
+<span id="L1202"><a href="#L1202"> 1202</a>          );</span>
+<span id="L1203"><a href="#L1203"> 1203</a>  </span>
+<span id="L1204"><a href="#L1204"> 1204</a>          assert_eq!(expected, display);</span>
+<span id="L1205"><a href="#L1205"> 1205</a>      }</span>
+<span id="L1206"><a href="#L1206"> 1206</a>  </span>
+<span id="L1207"><a href="#L1207"> 1207</a>      #[test]</span>
+<span id="L1208"><a href="#L1208"> 1208</a>      fn mcp_init_error_display_reports_generic_errors() {</span>
+<span id="L1209"><a href="#L1209"> 1209</a>          let server_name = &quot;custom&quot;;</span>
+<span id="L1210"><a href="#L1210"> 1210</a>          let entry = McpAuthStatusEntry {</span>
+<span id="L1211"><a href="#L1211"> 1211</a>              config: McpServerConfig {</span>
+<span id="L1212"><a href="#L1212"> 1212</a>                  transport: McpServerTransportConfig::StreamableHttp {</span>
+<span id="L1213"><a href="#L1213"> 1213</a>                      url: &quot;https://example.com&quot;.to_string(),</span>
+<span id="L1214"><a href="#L1214"> 1214</a>                      bearer_token_env_var: Some(&quot;TOKEN&quot;.to_string()),</span>
+<span id="L1215"><a href="#L1215"> 1215</a>                      http_headers: None,</span>
+<span id="L1216"><a href="#L1216"> 1216</a>                      env_http_headers: None,</span>
+<span id="L1217"><a href="#L1217"> 1217</a>                  },</span>
+<span id="L1218"><a href="#L1218"> 1218</a>                  enabled: true,</span>
+<span id="L1219"><a href="#L1219"> 1219</a>                  disabled_reason: None,</span>
+<span id="L1220"><a href="#L1220"> 1220</a>                  startup_timeout_sec: None,</span>
+<span id="L1221"><a href="#L1221"> 1221</a>                  tool_timeout_sec: None,</span>
+<span id="L1222"><a href="#L1222"> 1222</a>                  enabled_tools: None,</span>
+<span id="L1223"><a href="#L1223"> 1223</a>                  disabled_tools: None,</span>
+<span id="L1224"><a href="#L1224"> 1224</a>              },</span>
+<span id="L1225"><a href="#L1225"> 1225</a>              auth_status: McpAuthStatus::Unsupported,</span>
+<span id="L1226"><a href="#L1226"> 1226</a>          };</span>
+<span id="L1227"><a href="#L1227"> 1227</a>          let err: StartupOutcomeError = anyhow::anyhow!(&quot;boom&quot;).into();</span>
+<span id="L1228"><a href="#L1228"> 1228</a>  </span>
+<span id="L1229"><a href="#L1229"> 1229</a>          let display = mcp_init_error_display(server_name, Some(&amp;entry), &amp;err);</span>
+<span id="L1230"><a href="#L1230"> 1230</a>  </span>
+<span id="L1231"><a href="#L1231"> 1231</a>          let expected = format!(&quot;MCP client for `{server_name}` failed to start: {err:#}&quot;);</span>
+<span id="L1232"><a href="#L1232"> 1232</a>  </span>
+<span id="L1233"><a href="#L1233"> 1233</a>          assert_eq!(expected, display);</span>
+<span id="L1234"><a href="#L1234"> 1234</a>      }</span>
+<span id="L1235"><a href="#L1235"> 1235</a>  </span>
+<span id="L1236"><a href="#L1236"> 1236</a>      #[test]</span>
+<span id="L1237"><a href="#L1237"> 1237</a>      fn mcp_init_error_display_includes_startup_timeout_hint() {</span>
+<span id="L1238"><a href="#L1238"> 1238</a>          let server_name = &quot;slow&quot;;</span>
+<span id="L1239"><a href="#L1239"> 1239</a>          let err: StartupOutcomeError = anyhow::anyhow!(&quot;request timed out&quot;).into();</span>
+<span id="L1240"><a href="#L1240"> 1240</a>  </span>
+<span id="L1241"><a href="#L1241"> 1241</a>          let display = mcp_init_error_display(server_name, None, &amp;err);</span>
+<span id="L1242"><a href="#L1242"> 1242</a>  </span>
+<span id="L1243"><a href="#L1243"> 1243</a>          assert_eq!(</span>
+<span id="L1244"><a href="#L1244"> 1244</a>              &quot;MCP client for `slow` timed out after 10 seconds. Add or adjust `startup_timeout_sec` in your config.toml:\n[mcp_servers.slow]\nstartup_timeout_sec = XX&quot;,</span>
+<span id="L1245"><a href="#L1245"> 1245</a>              display</span>
+<span id="L1246"><a href="#L1246"> 1246</a>          );</span>
+<span id="L1247"><a href="#L1247"> 1247</a>      }</span>
+<span id="L1248"><a href="#L1248"> 1248</a>  }</span>
+<span id="L1249"><a href="#L1249"> 1249</a>  </span></code></pre></body></html>
