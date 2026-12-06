@@ -5,6 +5,7 @@ import { basename, extname, relative, resolve, sep } from "node:path";
 import { createTutorHandler, createLocalProvider } from "./course-tutor-server.mjs";
 import { createCareerProfile } from "./career-profile.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
+import { createPdfIndex } from "./pdf-index.mjs";
 import { createMaterialLibrary } from "./material-library.mjs";
 import { localRequest, readJson, respondJson, sameOriginJson } from "./study-accounts.mjs";
 import { pathKey, readLibraryPaths } from "./library-paths.mjs";
@@ -91,6 +92,7 @@ function refreshStudyRoot() {
   const root = resolve(workspace, configured || fallback);
   if (root !== studyRoot) {
     studyRoot = root;
+    pdfIndex.setRoot(root);
     relocatedMaterials = undefined;
   }
 }
@@ -166,10 +168,13 @@ function codexAsset(name) {
 
 const port = Number(process.argv[2] || 8792);
 const studyStore = createStudyStore(workspace);
-const library = createMaterialLibrary();
+const pdfIndex = createPdfIndex(workspace);
+const library = createMaterialLibrary((root, entries) => {
+  if (root === studyRoot) pdfIndex.sync(root, entries);
+});
 const provider = createLocalProvider(directory);
-const career = createCareerProfile({ workspace, directory, studyPdfs, store: studyStore, provider });
-const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext);
+const career = createCareerProfile({ workspace, directory, studyPdfs, store: studyStore, provider, pdfIndex });
+const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext, pdfIndex);
 
 createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -180,6 +185,14 @@ createServer(async (request, response) => {
   if (["api/study-account", "api/study-session", "api/study-journal"].includes(name)) return void studyStore.handle(name, request, response);
   if (name === "api/career-profile") return void career.handle(request, response);
   if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
+  if (name === "api/material-library/index") {
+    if (!localRequest(request)) return fail(403);
+    if (request.method !== "GET") return fail(405);
+    try {
+      if (!studyStore.current(request)) return fail(401);
+      return respondJson(response, 200, pdfIndex.status());
+    } catch { return fail(503); }
+  }
   if (name === "api/material-library") {
     if (!localRequest(request)) return fail(403);
     if (request.method !== "GET") return fail(405);
@@ -188,7 +201,8 @@ createServer(async (request, response) => {
       if (!learner) return respondJson(response, 401, { error: "Sign in to browse the local library." });
       refreshStudyRoot();
       const { searchParams } = new URL(request.url, "http://localhost");
-      return respondJson(response, 200, await library.list(studyRoot, searchParams));
+      const data = await library.list(studyRoot, searchParams);
+      return respondJson(response, 200, { ...data, pdfIndex: pdfIndex.status() });
     } catch {
       return respondJson(response, 503, { error: "The local study materials folder is unavailable." });
     }
@@ -217,6 +231,9 @@ createServer(async (request, response) => {
         });
       }
       library.invalidate();
+      if (name.endsWith("/upload") && extname(path).toLowerCase() === ".pdf") {
+        void library.refresh(studyRoot).catch(() => {});
+      }
       return respondJson(response, 201, { path });
     } catch (error) {
       if (response.destroyed) return;

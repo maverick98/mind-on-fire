@@ -23,7 +23,7 @@ async function uploadPdf(request) {
   return extractResumePdf(Buffer.concat(chunks));
 }
 
-export function createCareerProfile({ workspace, directory, studyPdfs, store, provider }) {
+export function createCareerProfile({ workspace, directory, studyPdfs, store, provider, pdfIndex }) {
   let statements;
   let registry;
   let analyzing = false;
@@ -70,7 +70,9 @@ export function createCareerProfile({ workspace, directory, studyPdfs, store, pr
       learner: learner.username, localPdf: Boolean(await localProfile(learner)), tutorAvailable: provider.available(),
       profile: profile && { resume: profile.resume, goal: profile.goal, updated: profile.updated,
         analysis: profile.analysis ? JSON.parse(profile.analysis) : null },
-      plan
+      plan: plan.map(item => ({ ...item, libraryReadings: pdfIndex.search(item.title + " " + item.resumeSignal, 2) })),
+      libraryReadings: profile?.goal ? pdfIndex.search(profile.goal) : [],
+      pdfIndex: pdfIndex.status()
     };
   }
 

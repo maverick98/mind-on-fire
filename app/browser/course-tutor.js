@@ -212,6 +212,16 @@
       readings.append(item);
     }
     output.append(element("h3", "Study links"), readings);
+    if (result.libraryReadings?.length) {
+      const library = element("ul");
+      for (const pdf of result.libraryReadings) {
+        const item = element("li");
+        item.append(link(pdf.title + " · PDF p. " + pdf.page, pdf.href, true));
+        if (pdf.cited) item.append(document.createTextNode(" · Cited by tutor"));
+        library.append(item);
+      }
+      output.append(element("h3", "Library PDF pages"), library);
+    }
     output.hidden = false;
     output.focus();
   }
@@ -281,7 +291,7 @@
       if (current !== revision) return;
       if (submission && mode === "ask") last = { id: currentContext, input: submission };
       topic.lesson = result.references[0]?.lesson.href;
-      topic.references = readingEntries(result.references);
+      topic.references = [...readingEntries(result.references), ...(result.libraryReadings || []).filter(page => page.cited)];
       const gaps = result.criteria.filter(item => item.status !== "met");
       if (mode === "ask") window.StudyJournal?.recordAttempt({
         ...topic, discussionId, outcome: "discussed", question: submission, detail: result.answer

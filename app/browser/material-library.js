@@ -9,6 +9,7 @@
   const addStatus = get("add-status");
   let page = 1, folder = "", controller;
   const number = new Intl.NumberFormat();
+  let indexTimer;
 
   function size(bytes) {
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
@@ -86,6 +87,27 @@
     }));
   }
 
+  function showIndex(state) {
+    if (!state) return;
+    clearTimeout(indexTimer);
+    const message = get("pdf-index");
+    message.hidden = false;
+    message.textContent = state.available ?
+      number.format(state.searchable) + " PDFs searchable by page" +
+        (state.pending ? " · " + number.format(state.pending) + " indexing" : "") +
+        (state.noText ? " · " + number.format(state.noText) + " without extractable text" : "") +
+        (state.failed ? " · " + number.format(state.failed) + " unreadable" : "") :
+      "PDF text indexing is unavailable.";
+    if (state.available && state.pending) indexTimer = setTimeout(refreshIndex, 4000);
+  }
+
+  async function refreshIndex() {
+    try {
+      const response = await fetch("/api/material-library/index");
+      if (response.ok) showIndex(await response.json());
+    } catch {}
+  }
+
   async function load(refresh = false) {
     controller?.abort();
     controller = new AbortController();
@@ -108,6 +130,7 @@
       get("add-material").hidden = false;
       renderCategories(data.categories);
       renderFolders(data);
+      showIndex(data.pdfIndex);
       const labels = new Map(data.categories.map(item => [item.id, item.label]));
       results.replaceChildren(...data.items.map(item => row(item, labels)));
       get("summary").textContent = number.format(data.fileCount) + " files · " +

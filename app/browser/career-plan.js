@@ -6,6 +6,7 @@
   const form = get("form"), resume = get("resume"), goal = get("goal"), file = get("file");
   const status = get("status"), analyze = get("analyze"), importLocal = get("import");
   let learner = "", dirty = false, busy = false, planReady = false, tutorAvailable = false;
+  let indexRevision = -1, hasProfile = false, updating = false;
 
   const element = (tag, value = "") => Object.assign(document.createElement(tag), { textContent: value });
   function link(title, href, newTab = false) {
@@ -37,7 +38,38 @@
     body: JSON.stringify({ action: name, learner, ...fields })
   });
 
+  function readingItems(readings) {
+    return (readings || []).map(pdf => {
+      const item = element("li");
+      item.append(link(pdf.title + " · PDF p. " + pdf.page, pdf.href, true));
+      return item;
+    });
+  }
+
+  async function refreshReadings() {
+    if (!hasProfile || busy || updating || document.hidden) return;
+    updating = true;
+    try {
+      const response = await fetch("/api/material-library/index");
+      if (!response.ok) return;
+      const index = await response.json();
+      if (index.revision !== indexRevision && !busy) {
+        const result = await request();
+        if (!busy) render(result);
+      }
+    } catch {}
+    finally { updating = false; }
+  }
+
+  window.addEventListener("focus", () => void refreshReadings());
+  window.setInterval(() => void refreshReadings(), 8000);
+
   function render(result, refill = false) {
+    indexRevision = result.pdfIndex?.revision ?? indexRevision;
+    hasProfile = Boolean(result.profile);
+    const goalReadings = readingItems(result.libraryReadings);
+    get("library-section").hidden = !goalReadings.length;
+    get("library-readings").replaceChildren(...goalReadings);
     learner = result.learner;
     tutorAvailable = result.tutorAvailable;
     planReady = Boolean(result.plan.length);
@@ -71,6 +103,7 @@
         }
         references.append(reference);
       }
+      references.append(...readingItems(item.libraryReadings));
       block.append(references);
       return block;
     }));

@@ -46,7 +46,7 @@ const tutorFixture = createServer(async (request, response) => {
 tutorFixture.listen(0, "127.0.0.1");
 await once(tutorFixture, "listening");
 const server = spawn(process.execPath, [fileURLToPath(new URL("./serve.mjs", import.meta.url)), String(port)], {
-  env: { ...process.env, COURSE_STUDY_DB: ":memory:", COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
+  env: { ...process.env, COURSE_STUDY_DB: ":memory:", COURSE_PDF_INDEX: "off", COURSE_TUTOR_URL: "http://127.0.0.1:" + tutorFixture.address().port }
 });
 let browser;
 let demo;

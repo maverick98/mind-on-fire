@@ -26,6 +26,8 @@ You can also set the `MIND_ON_FIRE_MATERIALS` environment variable before starti
 
 The [Study Materials catalog](http://127.0.0.1:8792/material-library.html) organizes the folders by subject when you sign in. It shows the active folder and separates study resources from supporting files. Use **Add materials** to upload files or create a subject subfolder. You can also add files or folders in Explorer. Choose **Rescan library** to refresh immediately, or reopen the app to scan the library at startup. Uploads preserve any existing file with the same name and accept files up to 512 MB each.
 
+After **Rescan library**, Mind on Fire extracts searchable text by PDF viewer page in the background. Startup and uploads also queue PDFs for indexing. New or changed PDFs get priority. The catalog shows indexing progress. The local tutor retrieves matching pages to answer doubts, and the Career plan refreshes its recommended readings when the index changes. Image-only pages need OCR before their text can be searched. PDF extraction uses the same local Python and PyMuPDF or pypdf setup as résumé import.
+
 ## Study with the local tutor
 
 Install the Windows x64 model with [Setup-Tutor.ps1](app/Setup-Tutor.ps1), then start the course. The default is Qwen3.5-4B, a 4-billion-parameter model in a 3.03 GB quantized GGUF file. Run the installer with `-Small` for Qwen2.5-1.5B, and set `COURSE_TUTOR_TIER=small` before starting the server if both models are installed. The model runs in llama.cpp on your computer. A custom loopback OpenAI-compatible provider can also be selected with `COURSE_TUTOR_URL` and `COURSE_TUTOR_MODEL`.

@@ -120,7 +120,7 @@ async function scan(root) {
       catch (error) { if (error.code === "ENOENT") return null; else throw error; }
       return {
         id: Buffer.from(original, "utf8").toString("base64url"), relative, title,
-        category, kind, ext, bytes: info.size, privateFile, search: (relative + " " + original + " " + title).toLowerCase()
+        category, kind, ext, bytes: info.size, modified: info.mtimeMs, privateFile, search: (relative + " " + original + " " + title).toLowerCase()
       };
     }));
     for (const item of found) if (item) entries.push(item);
@@ -130,14 +130,17 @@ async function scan(root) {
   return { entries, folders, children, byId: new Map(entries.map(item => [item.id, item])) };
 }
 
-export function createMaterialLibrary() {
+export function createMaterialLibrary(onScan = () => {}) {
   let cached;
   function load(root, refresh = false) {
     if (cached?.root === root && !refresh && (cached.loading || Date.now() - cached.timestamp <= 300_000)) {
       return cached.promise;
     }
     const item = { root, timestamp: Date.now(), loading: true };
-    item.promise = scan(root).catch(error => {
+    item.promise = scan(root).then(result => {
+      if (cached === item) onScan(root, result.entries.filter(entry => entry.ext === "pdf" && !entry.privateFile && permitted(entry)));
+      return result;
+    }).catch(error => {
       if (cached === item) cached = undefined;
       throw error;
     }).finally(() => { item.loading = false; });
