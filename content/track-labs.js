@@ -117,6 +117,16 @@ const trackLabs = {
         "docker exec course-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group course.scorecard-1"]
     ]
   },
+  "kafka-hardware": {
+    title: "Lab · Diagnose Audit replay during a live match",
+    steps: [
+      ["Predict the bottleneck", "Use the match feed’s 30 MB/s input, replication factor 3 and three full-rate groups. Let Audit replay at 120 MB/s including live events. Calculate the total egress, net catch-up rate and catch-up time for 900 GB before inspecting the measurements."],
+      ["Collect a Linux baseline", "Run these read-only commands on a Linux Kafka test broker. Use the actual broker PID. If you are studying on Windows, run them in the Linux broker environment. The iostat and pidstat commands are part of sysstat. In a container, compare OS observations with the broker’s cgroup limits and counters. Capture Kafka produce and fetch p99, consumer lag, bytes in and out, and ISR changes for the same time window.",
+        "pgrep -af 'kafka.Kafka'\n# Set BROKER_PID to the PID you found.\nawk '/^(MemAvailable|Cached|Dirty|Writeback):/' /proc/meminfo\ncat /proc/sys/vm/max_map_count\nawk '/Max open files/' /proc/$BROKER_PID/limits\nwc -l /proc/$BROKER_PID/maps\niostat -xz 1 10\npidstat -dru -p \"$BROKER_PID\" 1 10"],
+      ["Compare live traffic with a bounded replay", "Use a disposable topic and a fresh Audit group. Sustain the same live rate in both runs, with replay disabled for the baseline and enabled for the second run. Use an older retained range for replay and verify whether it actually generates disk reads. Compare live p99, disk await, bytes out, CPU, and Audit’s catch-up rate."],
+      ["Work the supplied incident without a broker", "In this illustrative snapshot, the baseline has produce p99 12 ms, disk read await 2 ms, CPU 45%, and NIC egress 36% of sustainable throughput. During Audit replay they become 82 ms, 18 ms, 53%, and 54%, while dirty pages rise. Cap replay and predict which numbers should move first if storage contention drives the latency. Then explain what you would investigate if disk latency stayed low while p99 remained high."]
+    ]
+  },
   "kafka-java": {
     title: "Java Kafka replay lab",
     steps: [

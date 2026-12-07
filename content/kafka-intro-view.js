@@ -286,6 +286,46 @@ function renderKafkaPartitionFlow() {
 }
 
 
+const kafkaHardwareSteps = [
+  { x: 211, y: 94, node: "append", title: "A batch enters Broker A",
+    detail: "The scoring feed sends ball 10.4 with other records for P1. Kafka appends the batch to P1’s active log segment. Linux updates the file’s cached pages in RAM and marks them dirty." },
+  { x: 405, y: 94, node: "warm", title: "Scorecard follows the warm tail",
+    detail: "Scorecard fetches the latest records. When those file pages are already resident, Linux can serve them from RAM. The NIC still sends the bytes, and the broker still does protocol work." },
+  { x: 293, y: 151, node: "writeback", title: "Linux writes dirty pages to storage",
+    detail: "The kernel writes dirty file pages back to disk. If the disk sustains less than the incoming write rate, dirty data builds up and the kernel can throttle writing. Producer acknowledgment follows Kafka’s replication settings." },
+  { x: 403, y: 195, node: "cold", title: "Audit replays a cold segment",
+    detail: "The old segment is out of cache. Linux reads it from disk into RAM before Kafka can send it to Audit. Audit now spends disk bandwidth and network bandwidth alongside the live scorecard and ongoing replication." }
+];
+
+function renderKafkaHardwareFlow() {
+  const card = (x, y, title, detail) => `<g transform="translate(${x} ${y})">
+    <path class="kafka-flow-extrusion" d="M0 0h169l8 8v60H8l-8-8z"/>
+    <rect class="kafka-offset-card" width="169" height="60" rx="5"/>
+    <text x="11" y="26">${title}</text>
+    <text class="kafka-offset-small" x="11" y="47">${detail}</text></g>`;
+
+  return `<section class="panel kafka-hardware-demo" aria-labelledby="kafka-hardware-title">
+    <h2 id="kafka-hardware-title">Match 80 · The path through Broker A</h2>
+    <svg class="kafka-scene-diagram kafka-offset-diagram" viewBox="0 0 620 258" aria-hidden="true" focusable="false">
+      <defs><marker id="kafka-hardware-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M0 0l7 3.5-7 3.5z" fill="#ffd49b"/>
+      </marker></defs>
+      <text class="kafka-offset-small" x="226" y="43">Broker A · P1</text>
+      <path class="kafka-hardware-route kafka-hardware-append" d="M201 94h24"/>
+      <path class="kafka-hardware-route kafka-hardware-warm" d="M395 94h24"/>
+      <path class="kafka-hardware-route kafka-hardware-writeback" d="M293 124v47"/>
+      <path class="kafka-hardware-route kafka-hardware-cold" d="M328 171v-47m67-13h13v90h11"/>
+      ${card(32,64,"Scoring feed","Record batch")}
+      ${card(226,64,"Page cache","File pages in RAM")}
+      ${card(420,64,"Scorecard","Live tail")}
+      ${card(226,172,"Disk","Log segments")}
+      ${card(420,172,"Audit","Older history")}
+      <g class="kafka-scene-token" id="kafka-hardware-token"><circle r="5" fill="#ffd49b"/></g>
+    </svg>
+    ${renderKafkaPlayback("kafka-hardware")}
+  </section>`;
+}
+
 const kafkaOffsetSteps = [
   { x: 176, y: 48, node: "read", title: "Scorecard reads offset 25",
     detail: "Kafka’s saved bookmark for the Scorecard group on P1 is 25. The worker reads the record at 25: four runs off ball 10.4. Reading it leaves the saved bookmark at 25." },

@@ -555,7 +555,7 @@ try {
   const newTracks = [["rabbitmq", "RabbitMQ"], ["jms", "JMS / Jakarta Messaging"],
     ["mdb", "Message-Driven Beans"], ["memcached", "Memcached"]];
   for (const [key, name, count, hasIntro = false] of [
-    ["kafka", "Apache Kafka", 10, true], ["redis", "Redis", 9], ["load-balancing", "Load Balancing", 9],
+    ["kafka", "Apache Kafka", 11, true], ["redis", "Redis", 9], ["load-balancing", "Load Balancing", 9],
     ...newTracks.map(([key, name]) => [key, name, 5])
   ]) {
     await page.goto(base + "/#" + key);
@@ -778,6 +778,20 @@ try {
   assert.equal(await cutover.locator(".kafka-cutover-published:visible").count(), 0);
   assert.match(await page.locator("#track-lab").textContent(), /course\.match-events.*match-80:ball-10\.4-four/s);
   assert.doesNotMatch(await page.locator(".textbook-chapter").textContent(), /order 42|order-42|OrderPaid|OrderRefunded|invoice/i);
+  await page.goto(base + "/#kafka-02");
+  await page.getByRole("link", { name: "Explore the hardware and Linux limits behind Kafka throughput" }).click();
+  await page.waitForURL("**/#kafka-11");
+  await page.getByRole("heading", { name: "Hardware, Linux, and Kafka scalability" }).waitFor();
+  const hardware = page.locator(".kafka-hardware-demo");
+  for (const title of ["Scorecard follows the warm tail", "Linux writes dirty pages to storage", "Audit replays a cold segment"]) {
+    await hardware.getByRole("button", { name: "Next step" }).click();
+    await hardware.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  await page.getByRole("heading", { name: "Lab · Diagnose Audit replay during a live match" }).waitFor();
+  assert.equal(await page.getByRole("link", { name: /Original Kafka paper.*PDF page 3/ }).getAttribute("href"),
+    "https://www.cs.cmu.edu/~15721-f24/papers/Kafka.pdf#page=3");
+  const hardwareContext = await (await context.request.get(base + "/api/tutor/context?file=index.html&anchor=%23kafka-11")).json();
+  assert(hardwareContext.contexts.some(item => item.id === "kafka-11-written"));
   await page.goto(base + "/#kafka-04");
   const java = await page.getByRole("link", {name: "KafkaDemo.java", exact: true}).getAttribute("href");
   assert.match(await (await fetch(new URL(java, base))).text(), /commitSync\(nextOffsets\)/);

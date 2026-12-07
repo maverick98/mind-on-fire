@@ -68,6 +68,12 @@ const trackSources = {
   producer: ["Kafka producer configuration", "https://kafka.apache.org/44/configuration/producer-configs/"],
   "producer-api": ["Java KafkaProducer API", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html"],
   consumer: ["Kafka consumer configuration", "https://kafka.apache.org/44/configuration/consumer-configs/"],
+  "kafka-hardware": ["Apache Kafka 4.4 · Hardware and OS", "https://kafka.apache.org/44/operations/hardware-and-os/"],
+  "kafka-io-design": ["Kafka design · Batch I/O, page cache, and byte copying", "https://kafka.apache.org/44/design/design/#efficiency"],
+  "kafka-hardware-paper": ["Original Kafka paper · File cache and sendfile · PDF page 3", "https://www.cs.cmu.edu/~15721-f24/papers/Kafka.pdf#page=3"],
+  "kafka-monitoring": ["Kafka 4.4 · Broker and client metrics", "https://kafka.apache.org/44/operations/monitoring/"],
+  "kafka-disk-pdf": ["Systems Performance · Disk performance methods · PDF page 57", "study-pdf/perf-io.pdf#page=57"],
+  "kafka-tcp-pdf": ["Systems Performance · TCP send path · PDF page 53", "study-pdf/perf-net.pdf#page=53"],
   "offset-storage": ["Kafka documentation · Where committed offsets are stored", "https://kafka.apache.org/40/implementation/distribution/#consumer-offset-tracking"],
   "group-offsets": ["Kafka Admin API · List committed group offsets", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/admin/Admin.html#listConsumerGroupOffsets(java.lang.String)"],
   "consumer-api": ["Java KafkaConsumer API", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"],
@@ -180,11 +186,14 @@ function showTrack(key, number) {
   const lab = trackLabs[current.lab];
   const kafkaIntro = key === "kafka" && number === 0;
   const kafkaPartitionDemo = key === "kafka" && number === 1;
+  const kafkaHardwareDemo = key === "kafka" && current.lab === "kafka-hardware";
   main.innerHTML = `<div class="breadcrumbs"><a href="#${key}">All ${e(track.name)} lessons</a><a href="${overview}">${overviewLabel}</a></div>
     <article class="textbook-chapter"><header class="lesson-heading">
     <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
+    ${key === "kafka" && [2, 3].includes(number) ? '<p><a href="#kafka-11">Explore the hardware and Linux limits behind Kafka throughput</a></p>' : ""}
     ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaCoordinatorFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
+    ${kafkaHardwareDemo ? renderKafkaHardwareFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
       const paragraphs = entry.paragraphs.map(paragraph => "<p>" + e(paragraph) + "</p>").join("");
@@ -229,6 +238,10 @@ function showTrack(key, number) {
     bindKafkaPlayback(document.querySelector(".kafka-coordinator-demo"), "kafka-coordinator", kafkaCoordinatorSteps, 9500);
     bindKafkaPlayback(document.querySelector(".kafka-resize-demo"), "kafka-resize", kafkaResizeSteps, 10000);
     bindKafkaPlayback(document.querySelector(".kafka-cutover-demo"), "kafka-cutover", kafkaCricketCutoverSteps, 8000);
+  }
+
+  if (kafkaHardwareDemo) {
+    bindKafkaPlayback(document.querySelector(".kafka-hardware-demo"), "kafka-hardware", kafkaHardwareSteps, 8500);
   }
 
   document.querySelector("#track-read").addEventListener("change", (event) => {

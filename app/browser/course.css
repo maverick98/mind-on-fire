@@ -329,6 +329,12 @@ th { background: #e5eef5; }
 .kafka-offset-demo:is([data-node="crash"], [data-node="retry"], [data-node="commit"]) .kafka-offset-worker-active { display: none; }
 .kafka-offset-diagram #kafka-offset-token text { fill: #39260f; font-size: 17px; }
 
+.kafka-hardware-route { fill: none; stroke: #67879b; stroke-width: 2; }
+.kafka-hardware-demo[data-node="append"] .kafka-hardware-append,
+.kafka-hardware-demo[data-node="warm"] .kafka-hardware-warm,
+.kafka-hardware-demo[data-node="writeback"] .kafka-hardware-writeback,
+.kafka-hardware-demo[data-node="cold"] .kafka-hardware-cold { stroke: #ffd49b; stroke-width: 3; marker-end: url(#kafka-hardware-arrow); }
+
 .kafka-coordinator-route { display: none; fill: none; stroke: #ffd49b; stroke-width: 2.5; marker-end: url(#kafka-coordinator-arrow); }
 .kafka-coordinator-status, .kafka-coordinator-stop, .kafka-coordinator-a-offline { display: none; }
 .kafka-coordinator-denied { stroke: #f3a39a; stroke-width: 3; marker-end: none; }
