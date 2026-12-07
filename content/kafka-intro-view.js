@@ -5,7 +5,7 @@ const kafkaFaqQuestions = [
   "When is a RabbitMQ queue enough?",
   "When does Kafka earn its keep?",
   "Why did LinkedIn build Kafka?",
-  "How is redelivery different from replay?",
+  "What is the difference between catch-up, redelivery, and replay?",
   "When are RabbitMQ Streams enough?",
   "When did these capabilities arrive?",
   "What happens if the invoice worker crashes?",
