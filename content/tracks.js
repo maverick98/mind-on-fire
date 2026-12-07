@@ -176,10 +176,12 @@ function showTrack(key, number) {
   const progressKey = trackLink(key, number).slice(1);
   const lab = trackLabs[current.lab];
   const kafkaIntro = key === "kafka" && number === 0;
+  const kafkaPartitionDemo = key === "kafka" && number === 1;
   main.innerHTML = `<div class="breadcrumbs"><a href="#${key}">All ${e(track.name)} lessons</a><a href="${overview}">${overviewLabel}</a></div>
     <article class="textbook-chapter"><header class="lesson-heading">
     <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
+    ${kafkaPartitionDemo ? renderKafkaPartitionFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
       const paragraphs = entry.paragraphs.map(paragraph => "<p>" + e(paragraph) + "</p>").join("");
@@ -216,6 +218,10 @@ function showTrack(key, number) {
     bindKafkaPlayback(document.querySelector(".kafka-flow"), "kafka-flow", kafkaOrderSteps, 10000);
     bindKafkaPlayback(document.querySelector(".kafka-architecture"), "kafka-architecture", kafkaArchitectureSteps, 10000);
     bindKafkaPlayback(document.querySelector(".kafka-scene"), "kafka-scene", kafkaInvoiceSteps, 3000);
+  }
+
+  if (kafkaPartitionDemo) {
+    bindKafkaPlayback(document.querySelector(".kafka-partition-demo"), "kafka-partition", kafkaPartitionSteps, 9000);
   }
 
   document.querySelector("#track-read").addEventListener("change", (event) => {

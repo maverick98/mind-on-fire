@@ -234,3 +234,53 @@ function renderKafkaArchitecture() {
     '</section>'
   ].join("");
 }
+
+
+const kafkaPartitionSteps = [
+  { x: 312, y: 92, node: "single", title: "One partition · one ordered line",
+    detail: "All orders share one log. Its leader handles every append. Within the Inventory consumer group, only worker A can own this partition. Workers B and C are idle even though more orders are waiting." },
+  { x: 282, y: 133, node: "parallel", title: "Three partitions · unrelated orders can run in parallel",
+    detail: "Now orders 87, 42, and 93 land in partitions 0, 1, and 2. Inventory workers A, B, and C can each read one partition at the same time. The partitions can also have leaders on different brokers." },
+  { x: 399, y: 133, node: "sequence", title: "One order · placed before paid",
+    detail: "With stable routing by order ID, both events with key order-42 land in partition 1. OrderPlaced is appended before OrderPaid, and worker B reads that partition in the same sequence. Orders 87 and 93 can proceed independently. There is no topic-wide order across the three partitions." },
+  { x: 487, y: 133, node: "groups", title: "Separate groups · Inventory and Audit each get a read",
+    detail: "The three Inventory workers split the partitions. Audit uses a separate consumer group, so it can read all three partitions from its own positions. Adding Inventory workers divides work within Inventory. Adding the Audit group creates another independent reader of the topic." }
+];
+
+function renderKafkaPartitionFlow() {
+  const record = (x, y, label, kind = "") =>
+    '<g class="kafka-partition-record ' + kind + '" transform="translate(' + x + ' ' + y + ')">' +
+      '<rect width="102" height="30" rx="4"/><text x="51" y="21" text-anchor="middle">' + label + '</text></g>';
+  const lane = (number, y, order, worker) => [
+    '<g class="kafka-partition-lane kafka-partition-lane-' + number + '">',
+    '<path class="kafka-flow-extrusion" d="M24 ' + y + 'h552l15 12v58H39l-15-12z"/>',
+    '<rect class="kafka-partition-band" x="24" y="' + y + '" width="552" height="58" rx="7"/>',
+    '<text x="40" y="' + (y + 36) + '">P' + number + '</text>',
+    '<text class="kafka-partition-order" x="91" y="' + (y + 36) + '">Order ' + order + '</text>',
+    record(222, y + 14, "Placed"),
+    record(338, y + 14, "Paid", number === 1 ? "kafka-partition-paid-42" : ""),
+    '<path class="kafka-flow-wire" d="M447 ' + (y + 31) + 'h26"/>',
+    '<text class="kafka-partition-owner" x="482" y="' + (y + 36) + '">Worker ' + worker + '</text></g>'
+  ].join("");
+
+  return [
+    '<section id="track-flow" class="panel kafka-partition-demo" aria-labelledby="kafka-partition-title">',
+    '<h2 id="kafka-partition-title">Why split the orders topic?</h2>',
+    '<svg class="kafka-scene-diagram kafka-partition-diagram" viewBox="0 0 620 300" aria-hidden="true" focusable="false">',
+    '<g class="kafka-partition-single"><text x="25" y="44">Orders topic · 1 partition</text>',
+    '<path class="kafka-flow-extrusion" d="M24 74h552l15 12v94H39l-15-12z"/>',
+    '<rect class="kafka-partition-band" x="24" y="74" width="552" height="94" rx="7"/>',
+    '<text x="40" y="109">Partition 0</text>',
+    record(42, 126, "87 placed"), record(154, 126, "42 placed"),
+    record(266, 126, "93 placed"), record(378, 126, "42 paid"),
+    '<text x="40" y="222">Inventory A reads P0</text>',
+    '<text class="kafka-partition-muted" x="40" y="256">Workers B and C are idle</text></g>',
+    '<g class="kafka-partition-split"><text x="25" y="34">Orders topic · 3 partitions</text>',
+    lane(0,49,87,"A"), lane(1,126,42,"B"), lane(2,203,93,"C"),
+    '<text class="kafka-partition-audit" x="29" y="284">Audit can read P0, P1, and P2 independently</text></g>',
+    '<g class="kafka-scene-token" id="kafka-partition-token"><rect x="-21" y="-11" width="42" height="26" rx="5"/>',
+    '<text text-anchor="middle" y="8">42</text></g></svg>',
+    renderKafkaPlayback("kafka-partition"),
+    '</section>'
+  ].join("");
+}

@@ -664,6 +664,18 @@ try {
   await page.waitForURL("**/#kafka-01");
   await page.getByRole("heading", { name: "Records, topics, partitions, and offsets" }).waitFor();
   assert.equal(await page.getByRole("link", { name: "← Previous lesson" }).getAttribute("href"), "#kafka-00");
+  await page.goto(base + "/#kafka-01-flow");
+  const partitionDemo = page.locator(".kafka-partition-demo");
+  await partitionDemo.getByRole("heading", { name: "One partition · one ordered line" }).waitFor();
+  await partitionDemo.locator(".kafka-partition-single").waitFor();
+  await partitionDemo.getByRole("button", { name: "Next step" }).click();
+  assert.equal(await partitionDemo.locator(".kafka-partition-lane:visible").count(), 3);
+  assert.equal(await partitionDemo.locator(".kafka-partition-paid-42").evaluate(node => getComputedStyle(node).opacity), "0");
+  await partitionDemo.getByRole("button", { name: "Next step" }).click();
+  await partitionDemo.getByRole("heading", { name: "One order · placed before paid" }).waitFor();
+  assert.equal(await partitionDemo.locator(".kafka-partition-paid-42").evaluate(node => getComputedStyle(node).opacity), "1");
+  await partitionDemo.getByRole("button", { name: "Next step" }).click();
+  await partitionDemo.getByRole("heading", { name: "Separate groups · Inventory and Audit each get a read" }).waitFor();
   await page.goto(base + "/#kafka-04");
   const java = await page.getByRole("link", {name: "KafkaDemo.java", exact: true}).getAttribute("href");
   assert.match(await (await fetch(new URL(java, base))).text(), /commitSync\(nextOffsets\)/);

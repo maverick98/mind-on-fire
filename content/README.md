@@ -24,6 +24,8 @@ Use the Mind on Fire launcher to open both tracks on the same local origin. The 
 
 The [34 case-study lectures](index.html#cases) follow the Codex Internals course pattern. Start with a visible behavior, trace its mechanism, vary a parameter in a computed SVG, and predict what happens in a lab. Each case has a worked design and a lab solution. Concept and numerical checks give feedback, and written responses use self-review. The [topic guide](index.html#topics) is a quick lookup across cases.
 
+For new lessons that explain a changing state, a failure, or a recovery sequence, include a step-through animation with a concrete example, readable captions, and reduced-motion support. Use it to show what changes at each step.
+
 ## Messaging and Caching
 
 [Messaging and Caching](index.html#systems-tracks) adds five lessons each on [RabbitMQ](index.html#rabbitmq), [Jakarta Messaging](index.html#jms), [Message-Driven Beans](index.html#mdb), and [Memcached](index.html#memcached). Each track includes 15 adaptive questions and two written design interviews. Corrective links lead to lesson sections, official sources, and local PDF pages.

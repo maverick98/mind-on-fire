@@ -279,3 +279,17 @@ th { background: #e5eef5; }
 @media (prefers-reduced-motion: reduce) {
   .kafka-flow .kafka-flow-offset { transition: none; }
 }
+
+.kafka-partition-diagram text { font: 680 23px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
+.kafka-partition-diagram .kafka-partition-owner, .kafka-partition-record text { font-size: 18px; }
+.kafka-partition-diagram .kafka-partition-muted { fill: #b8cada; font-size: 20px; }
+.kafka-partition-band { fill: #233f54; stroke: #779db2; }
+.kafka-partition-record rect { fill: #456986; stroke: #80a6be; }
+.kafka-partition-demo[data-node="single"] .kafka-partition-split,
+.kafka-partition-demo:not([data-node="single"]) .kafka-partition-single { display: none; }
+.kafka-partition-demo[data-node="parallel"] .kafka-partition-lane .kafka-partition-band,
+.kafka-partition-demo[data-node="sequence"] .kafka-partition-lane-1 .kafka-partition-band { stroke: #ffd49b; stroke-width: 2.5; }
+.kafka-partition-demo[data-node="parallel"] .kafka-partition-paid-42 { opacity: 0; }
+.kafka-partition-diagram .kafka-partition-audit { visibility: hidden; fill: #ffd49b; font-size: 18px; }
+.kafka-partition-demo[data-node="groups"] .kafka-partition-audit { visibility: visible; }
+.kafka-partition-diagram #kafka-partition-token text { fill: #39260f; font-size: 17px; }
