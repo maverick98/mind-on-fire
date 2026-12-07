@@ -103,6 +103,9 @@ const trackSources = {
   "redis-cluster": ["Redis Cluster operations", "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/"],
   "redis-spec": ["Redis Cluster specification", "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"],
   "redis-pubsub": ["Redis Pub/Sub delivery semantics", "https://redis.io/docs/latest/develop/pubsub/"],
+  "redis-xrange": ["Redis XRANGE · Ordered ranges and COUNT", "https://redis.io/docs/latest/commands/xrange/"],
+  "redis-encoding": ["Redis OBJECT ENCODING · Streams as a radix tree of listpacks", "https://redis.io/docs/latest/commands/object-encoding/"],
+  "redis-stream-source": ["Redis 8.0 stream implementation · ID encoding and listpacks", "https://github.com/redis/redis/blob/8.0.0/src/t_stream.c"],
   "redis-streams": ["Redis Streams", "https://redis.io/docs/latest/develop/data-types/streams/"],
   "redis-xread": ["XREAD", "https://redis.io/docs/latest/commands/xread/"],
   "redis-xautoclaim": ["XAUTOCLAIM", "https://redis.io/docs/latest/commands/xautoclaim/"],
@@ -189,6 +192,7 @@ function showTrack(key, number) {
   const progressKey = trackLink(key, number).slice(1);
   const lab = trackLabs[current.lab];
   const redisIntro = key === "redis" && number === 0;
+  const redisStreams = key === "redis" && current.lab === "redis-streams";
   const kafkaIntro = key === "kafka" && number === 0;
   const kafkaPartitionDemo = key === "kafka" && number === 1;
   const kafkaHardwareDemo = key === "kafka" && current.lab === "kafka-hardware";
@@ -198,6 +202,8 @@ function showTrack(key, number) {
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
     ${key === "kafka" && [2, 3].includes(number) ? '<p><a href="#kafka-11">Explore the hardware and Linux limits behind Kafka throughput</a></p>' : ""}
     ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaCoordinatorFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
+    ${key === "redis" && number === 1 ? '<p><a href="#redis-07-flow">See how a radix tree indexes Redis Streams</a></p>' : ""}
+    ${redisStreams ? renderRedisRadixFlow() : ""}
     ${redisIntro ? renderRedisScorecardFlow() + renderRedisArchitectureFlow() : ""}
     ${kafkaHardwareDemo ? renderKafkaHardwareFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
@@ -231,6 +237,11 @@ function showTrack(key, number) {
       <a href="${number > first ? trackLink(key, number - 1) : "#" + key}">${number > first ? "← Previous lesson" : "All lessons"}</a>
       <a href="${number < track.units.length ? trackLink(key, number + 1) : "#" + key + "-interview"}">${number < track.units.length ? "Next lesson →" : "Interview practice →"}</a>
     </nav></article>`;
+
+  if (redisStreams) {
+    bindKafkaPlayback(document.querySelector(".redis-radix-trie"), "redis-radix-trie", redisRadixTrieSteps, 8500);
+    bindKafkaPlayback(document.querySelector(".redis-radix-stream"), "redis-radix-stream", redisRadixStreamSteps, 9000);
+  }
 
   if (redisIntro) {
     bindKafkaPlayback(document.querySelector(".redis-intro-demo"), "redis-intro", redisScorecardSteps, 9000);

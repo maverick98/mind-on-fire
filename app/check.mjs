@@ -821,6 +821,27 @@ try {
   await page.waitForURL("**/#redis-01");
   await page.getByRole("heading", { name: "Redis mental model, keys, TTL, and data structures" }).waitFor();
 
+  await page.getByRole("link", { name: "See how a radix tree indexes Redis Streams" }).click();
+  await page.waitForURL("**/#redis-07-flow");
+  const trie = page.locator(".redis-radix-trie");
+  const trieNext = trie.getByRole("button", { name: "Next step" });
+  await trie.getByRole("heading", { name: "A plain trie walks one byte at a time" }).waitFor();
+  await trieNext.click();
+  assert(await trie.locator(".redis-radix-compressed").isVisible());
+  await trieNext.click();
+  assert(await trie.locator(".redis-radix-branch").isVisible());
+  await trieNext.click();
+  await trieNext.click();
+  assert(await trie.getByText("No stored key here", { exact: true }).isVisible());
+  await trieNext.click();
+  assert(await trie.locator(".redis-radix-compressed").isVisible());
+  const streamTree = page.locator(".redis-radix-stream");
+  for (const step of ["seek", "scan", "advance"]) {
+    await streamTree.getByRole("button", { name: "Next step" }).click();
+    assert.equal(await streamTree.getAttribute("data-node"), step);
+  }
+  assert.match(await streamTree.locator("#redis-radix-stream-detail").textContent(), /1020-0.*1020-1.*COUNT 3/s);
+
   await page.goto(base + "/#kafka-02");
   await page.getByRole("link", { name: "Explore the hardware and Linux limits behind Kafka throughput" }).click();
   await page.waitForURL("**/#kafka-11");

@@ -347,6 +347,23 @@ th { background: #e5eef5; }
 .redis-intro-demo:not([data-node="correction"]) .redis-intro-cache-stale,
 .redis-intro-demo:not([data-node="refresh"]) .redis-intro-cache-two { display: none; }
 
+.redis-radix-stream pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.redis-radix-diagram text { font: 690 20px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
+.redis-radix-diagram rect { fill: #28485d; stroke: #8aafc2; }
+.redis-radix-diagram path:not(.kafka-flow-extrusion) { fill: none; stroke: #7a9fb3; stroke-width: 2; }
+.redis-radix-branch > circle { fill: #a3e8dd; }
+.redis-radix-trie:not([data-node="trie"]) .redis-radix-plain,
+.redis-radix-trie:not(:is([data-node="compress"], [data-node="merge"])) .redis-radix-compressed,
+.redis-radix-trie:not(:is([data-node="split"], [data-node="lookup"], [data-node="prefix"])) .redis-radix-branch,
+.redis-radix-trie:not([data-node="prefix"]) .redis-radix-no-value { display: none; }
+.redis-radix-trie:is([data-node="lookup"], [data-node="prefix"]) .redis-radix-diagram path.redis-radix-shared,
+.redis-radix-trie[data-node="lookup"] .redis-radix-diagram path.redis-radix-right { stroke: #ffd49b; stroke-width: 3; }
+.redis-radix-stream:not([data-node="index"]) .redis-radix-old { opacity: .5; }
+.redis-radix-stream:is([data-node="seek"], [data-node="scan"]) .redis-radix-middle rect,
+.redis-radix-stream[data-node="advance"] .redis-radix-new rect { stroke: #ffd49b; stroke-width: 3; }
+.redis-radix-stream:is([data-node="scan"], [data-node="advance"]) .redis-radix-middle .redis-radix-entry,
+.redis-radix-stream[data-node="advance"] .redis-radix-new .redis-radix-entry { fill: #ffe0ac; }
+
 .redis-architecture-key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .9rem; }
 .redis-architecture-key span::before { content: ""; display: inline-block; vertical-align: middle; width: .85em; height: .35em; margin-right: .35em; border-radius: .15em; background: #b0732c; }
 .redis-architecture-key span + span::before { background: #348073; }
