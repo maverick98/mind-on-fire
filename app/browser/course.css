@@ -238,15 +238,15 @@ th { background: #e5eef5; }
 .kafka-flow[data-step="3"] .kafka-flow-later { opacity: 0; }
 .kafka-flow .kafka-flow-offset { transition: opacity .25s ease-in-out; }
 .kafka-flow[data-node="offset"] .kafka-flow-offset,
-.kafka-flow[data-node="inventory"] .kafka-flow-offset, .kafka-flow[data-node="audit"] .kafka-flow-offset,
-.kafka-flow[data-node="analytics"] .kafka-flow-offset, .kafka-flow[data-node="fraud"] .kafka-flow-offset { opacity: 1; }
+.kafka-flow[data-node="scorecard"] .kafka-flow-offset, .kafka-flow[data-node="audit"] .kafka-flow-offset,
+.kafka-flow[data-node="analytics"] .kafka-flow-offset, .kafka-flow[data-node="integrity"] .kafka-flow-offset { opacity: 1; }
 .kafka-flow[data-node="producer"] .kafka-flow-producer rect,
 .kafka-flow[data-node="topic"] .kafka-flow-topic,
 .kafka-flow[data-node="partition"] .kafka-flow-p1,
-.kafka-flow[data-node="inventory"] .kafka-flow-inventory rect,
+.kafka-flow[data-node="scorecard"] .kafka-flow-scorecard rect,
 .kafka-flow[data-node="audit"] .kafka-flow-audit rect,
 .kafka-flow[data-node="analytics"] .kafka-flow-analytics rect,
-.kafka-flow[data-node="fraud"] .kafka-flow-fraud rect { stroke: #ffd49b; stroke-width: 3; }
+.kafka-flow[data-node="integrity"] .kafka-flow-integrity rect { stroke: #ffd49b; stroke-width: 3; }
 .kafka-flow-key { font-size: .87rem; color: var(--muted); margin-bottom: .25rem; }
 .kafka-flow-glossary {
   display: grid;
@@ -289,20 +289,20 @@ th { background: #e5eef5; }
 .kafka-partition-demo:not([data-node="single"]) .kafka-partition-single { display: none; }
 .kafka-partition-demo[data-node="parallel"] .kafka-partition-lane .kafka-partition-band,
 .kafka-partition-demo[data-node="sequence"] .kafka-partition-lane-1 .kafka-partition-band { stroke: #ffd49b; stroke-width: 2.5; }
-.kafka-partition-demo[data-node="parallel"] .kafka-partition-paid-42 { opacity: 0; }
+.kafka-partition-demo[data-node="parallel"] .kafka-partition-ball-80 { opacity: 0; }
 .kafka-partition-diagram .kafka-partition-audit { visibility: hidden; fill: #ffd49b; font-size: 18px; }
 .kafka-partition-demo[data-node="groups"] .kafka-partition-audit { visibility: visible; }
 .kafka-partition-diagram #kafka-partition-token text { fill: #39260f; font-size: 17px; }
 
 .kafka-resize-diagram text { font: 680 22px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
 .kafka-resize-input, .kafka-resize-formula, .kafka-resize-p1, .kafka-resize-p3 { fill: #233f54; stroke: #779db2; }
-.kafka-resize-existing rect, .kafka-resize-refund rect { fill: #456986; stroke: #80a6be; }
+.kafka-resize-existing rect, .kafka-resize-correction rect { fill: #456986; stroke: #80a6be; }
 .kafka-resize-diagram .kafka-resize-hash, .kafka-resize-diagram .kafka-resize-nine { fill: #ffd49b; }
 .kafka-resize-diagram .kafka-resize-empty { fill: #b8cada; font-size: 20px; }
 .kafka-resize-demo[data-node="seven"] .kafka-resize-nine,
 .kafka-resize-demo:not([data-node="seven"]) .kafka-resize-seven,
-.kafka-resize-demo[data-step="1"] .kafka-resize-refund,
-.kafka-resize-demo[data-step="2"] .kafka-resize-refund,
+.kafka-resize-demo[data-step="1"] .kafka-resize-correction,
+.kafka-resize-demo[data-step="2"] .kafka-resize-correction,
 .kafka-resize-demo[data-step="3"] .kafka-resize-empty,
 .kafka-resize-demo[data-step="4"] .kafka-resize-empty { display: none; }
 .kafka-resize-demo[data-node="seven"] .kafka-resize-p1,
@@ -314,27 +314,22 @@ th { background: #e5eef5; }
 .kafka-resize-diagram :is(.kafka-resize-wire-seven, .kafka-resize-wire-nine) { stroke: #ffd49b; }
 .kafka-resize-diagram #kafka-resize-token text { fill: #39260f; font-size: 17px; }
 
-.kafka-cutover-examples { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: 0 0 .8rem; padding: 0; border: 0; }
-.kafka-cutover-examples legend { margin-bottom: .25rem; font-weight: 650; color: var(--navy); }
-.kafka-cutover-examples .choice { margin: 0; }
 .kafka-cutover-diagram text { font: 700 24px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
 .kafka-cutover-diagram .kafka-cutover-secondary { font-size: 20px; fill: #c7ddeb; }
 .kafka-cutover-face { fill: #233f54; stroke: #779db2; }
 .kafka-cutover-wire { fill: none; stroke: #66889d; stroke-width: 2; }
 .kafka-cutover-signal-wire { visibility: hidden; stroke-dasharray: 6 5; }
-.kafka-cutover-demo[data-example="cricket"] .kafka-cutover-example-order,
-.kafka-cutover-demo[data-example="order"] .kafka-cutover-example-cricket,
 .kafka-cutover-demo[data-saved="false"] .kafka-cutover-saved,
 .kafka-cutover-demo[data-saved="true"] .kafka-cutover-awaiting,
 .kafka-cutover-demo:not([data-step="1"]) .kafka-cutover-idle,
 .kafka-cutover-demo:is([data-step="1"],[data-step="4"]) .kafka-cutover-held,
 .kafka-cutover-demo:not([data-step="4"]) :is(.kafka-cutover-released,.kafka-cutover-published),
 .kafka-cutover-demo[data-step="4"] .kafka-cutover-unpublished { display: none; }
-.kafka-cutover-demo[data-node="payment"] .kafka-cutover-payment .kafka-cutover-face,
-.kafka-cutover-demo[data-node="hold"] .kafka-cutover-orders .kafka-cutover-face,
-.kafka-cutover-demo[data-saved="true"] .kafka-cutover-inventory .kafka-cutover-face,
-.kafka-cutover-demo[data-node="publish"] .kafka-cutover-refund .kafka-cutover-face,
-.kafka-cutover-demo[data-node="publish"] .kafka-cutover-refund-wire { stroke: #ffd49b; stroke-width: 2.5; }
+.kafka-cutover-demo[data-node="original"] .kafka-cutover-original .kafka-cutover-face,
+.kafka-cutover-demo[data-node="hold"] .kafka-cutover-feed .kafka-cutover-face,
+.kafka-cutover-demo[data-saved="true"] .kafka-cutover-scorecard .kafka-cutover-face,
+.kafka-cutover-demo[data-node="publish"] .kafka-cutover-correction .kafka-cutover-face,
+.kafka-cutover-demo[data-node="publish"] .kafka-cutover-correction-wire { stroke: #ffd49b; stroke-width: 2.5; }
 .kafka-cutover-demo[data-saved="true"] .kafka-cutover-signal-wire { visibility: visible; stroke: #ffd49b; }
 .kafka-cutover-diagram :is(.kafka-cutover-held,.kafka-cutover-saved,.kafka-cutover-published) { fill: #ffd49b; }
 .kafka-cutover-diagram #kafka-cutover-token text { fill: #39260f; font-size: 18px; }

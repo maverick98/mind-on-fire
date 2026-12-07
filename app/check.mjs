@@ -619,12 +619,12 @@ try {
   assert.equal(await page.locator(".kafka-faq summary").count(), 13);
   assert.equal(await page.locator(".kafka-faq details[open]").count(), 0);
   await page.getByText("When is a RabbitMQ queue enough?", {exact:true}).click();
-  assert.match(await page.locator("#track-section-3[open]").textContent(), /order 42/);
+  assert.match(await page.locator("#track-section-3[open]").textContent(), /match 80/);
   const flow = page.locator(".kafka-flow");
   await flow.getByRole("heading", { name: "Record · what happened?" }).waitFor();
   assert.equal(await flow.locator(".kafka-flow-glossary dt").allTextContents().then(terms => terms.join(", ")), "Record, Topic, Partition, Offset");
   for (const title of ["Topic · where should readers look?", "Partition · where can work run in parallel?",
-    "Offset · where do I resume?", "Inventory reads now", "Audit catches up after an outage", "Analytics reads in bulk", "Fraud joins next week"]) {
+    "Offset · where do I resume?", "Scorecard reads now", "Audit catches up after an outage", "Analytics reads in bulk", "Integrity joins next week"]) {
     await flow.getByRole("button", { name: "Next step" }).click();
     await flow.getByRole("heading", { name: title, exact: true }).waitFor();
   }
@@ -633,7 +633,7 @@ try {
   await page.waitForURL("**/#kafka-00-architecture");
   const architecture = page.locator(".kafka-architecture");
   await architecture.getByRole("heading", { name: "Bootstrap · find the cluster" }).waitFor();
-  for (const title of ["KRaft controllers · coordinate the brokers", "Leader · append OrderPaid",
+  for (const title of ["KRaft controllers · coordinate the brokers", "Leader · append BallRecorded",
     "Followers · keep copies for recovery", "Consumers · fetch and checkpoint",
     "Broker A fails · choose an eligible replica", "Broker B leads · keep the same log position"]) {
     await architecture.getByRole("button", { name: "Next step" }).click();
@@ -655,9 +655,12 @@ try {
   assert.equal(await page.locator(".kafka-faq details[open]").count(), 1);
   assert.match(await page.locator("#track-section-12[open]").textContent(), /onMessage/);
   await page.goto(base + "/#kafka-00-section-13");
-  const refundJoin = page.locator("#track-section-13[open]");
-  await refundJoin.getByText("How do RabbitMQ Streams and Kafka Streams join a payment and a refund?").waitFor();
-  assert.match(await refundJoin.textContent(), /order 42.*p17.*r9.*RabbitMQ Streams.*Kafka Streams.*30 days later/s);
+  const deliveryJoin = page.locator("#track-section-13[open]");
+  await deliveryJoin.getByText("How do RabbitMQ Streams and Kafka Streams join a delivery and its correction?").waitFor();
+  assert.match(await deliveryJoin.textContent(), /match 80.*d64.*c9.*RabbitMQ Streams.*Kafka Streams.*join window/s);
+  await page.getByRole("heading", { name: "PostgreSQL lab · Two workers try to save the final scorecard for match 80" }).waitFor();
+  assert.match(await page.locator("#track-lab").textContent(), /VALUES \(80, 186\).*ON CONFLICT \(match_id\) DO NOTHING/s);
+  assert.doesNotMatch(await page.locator(".textbook-chapter").textContent(), /order 42|order-42|OrderPaid|OrderRefunded|invoice/i);
   const rationale = await (await context.request.get(base + "/api/tutor/context?file=index.html&anchor=%23kafka-00")).json();
   assert(rationale.contexts.some(item => item.id === "kafka-00-written"));
   await page.getByRole("link", { name: "Next lesson →" }).click();
@@ -670,25 +673,25 @@ try {
   await partitionDemo.locator(".kafka-partition-single").waitFor();
   await partitionDemo.getByRole("button", { name: "Next step" }).click();
   assert.equal(await partitionDemo.locator(".kafka-partition-lane:visible").count(), 3);
-  assert.equal(await partitionDemo.locator(".kafka-partition-paid-42").evaluate(node => getComputedStyle(node).opacity), "0");
+  assert.equal(await partitionDemo.locator(".kafka-partition-ball-80").evaluate(node => getComputedStyle(node).opacity), "0");
   await partitionDemo.getByRole("button", { name: "Next step" }).click();
-  await partitionDemo.getByRole("heading", { name: "One order · placed before paid" }).waitFor();
-  assert.equal(await partitionDemo.locator(".kafka-partition-paid-42").evaluate(node => getComputedStyle(node).opacity), "1");
+  await partitionDemo.getByRole("heading", { name: "One match · ball 10.3 before ball 10.4" }).waitFor();
+  assert.equal(await partitionDemo.locator(".kafka-partition-ball-80").evaluate(node => getComputedStyle(node).opacity), "1");
   await partitionDemo.getByRole("button", { name: "Next step" }).click();
-  await partitionDemo.getByRole("heading", { name: "Separate groups · Inventory and Audit each get a read" }).waitFor();
+  await partitionDemo.getByRole("heading", { name: "Separate groups · Scorecard and Audit each get a read" }).waitFor();
   await partitionDemo.getByRole("link", { name: "See what changes when you add partitions" }).click();
   await page.waitForURL("**/#kafka-01-resize");
   const resize = page.locator(".kafka-resize-demo");
-  await resize.getByRole("heading", { name: "Seven partitions · order 42 maps to P1" }).waitFor();
-  assert.match(await resize.locator(".kafka-resize-hash").textContent(), /501,153,024/);
+  await resize.getByRole("heading", { name: "Seven partitions · match 80 maps to P1" }).waitFor();
+  assert.match(await resize.locator(".kafka-resize-hash").textContent(), /1,107,802,452/);
   await resize.getByRole("button", { name: "Next step" }).click();
   await resize.getByRole("heading", { name: "Nine partitions · the same hash now maps to P3" }).waitFor();
   await resize.locator(".kafka-resize-nine").waitFor();
-  assert.match(await resize.locator(".kafka-resize-hash").textContent(), /501,153,024/);
-  assert.equal(await resize.locator(".kafka-resize-refund").isVisible(), false);
+  assert.match(await resize.locator(".kafka-resize-hash").textContent(), /1,107,802,452/);
+  assert.equal(await resize.locator(".kafka-resize-correction").isVisible(), false);
   await resize.getByRole("button", { name: "Next step" }).click();
-  await resize.locator(".kafka-resize-refund").waitFor();
-  assert.match(await resize.locator(".kafka-resize-existing").textContent(), /42 placed.*42 paid/);
+  await resize.locator(".kafka-resize-correction").waitFor();
+  assert.match(await resize.locator(".kafka-resize-existing").textContent(), /Ball 10\.3.*Ball 10\.4/);
   await resize.getByRole("link", { name: "See how a cutover preserves order" }).click();
   await page.waitForURL("**/#kafka-01-cutover");
   const cutover = page.locator(".kafka-cutover-demo");
@@ -696,7 +699,9 @@ try {
   await cutover.getByRole("button", { name: "Next step" }).click();
   assert.equal(await cutover.locator(".kafka-cutover-published:visible").count(), 0);
   await cutover.getByRole("button", { name: "Next step" }).click();
-  await cutover.getByRole("heading", { name: "The scorecard saves the original entry" }).waitFor();
+  await cutover.getByRole("heading", { name: "The scorecard saves the four, then commits 26" }).waitFor();
+  assert.match(await cutover.locator("#kafka-cutover-detail").textContent(), /commits next offset 26 for P1/);
+  assert.equal(await cutover.locator(".kafka-cutover-saved:visible").count(), 1);
   assert.equal(await cutover.locator(".kafka-cutover-held:visible").count(), 1);
   assert.equal(await cutover.locator(".kafka-cutover-published:visible").count(), 0);
   await cutover.getByRole("button", { name: "Next step" }).click();
@@ -704,10 +709,9 @@ try {
   assert.equal(await cutover.locator(".kafka-cutover-published:visible").count(), 1);
   await cutover.getByRole("button", { name: "Replay animation" }).click();
   await cutover.getByRole("heading", { name: "The delivery was recorded as four runs" }).waitFor();
-  await cutover.getByRole("radio", { name: "Order 42" }).check();
-  await cutover.getByRole("heading", { name: "The payment is in P1" }).waitFor();
-  for (let step = 0; step < 3; step++) await cutover.getByRole("button", { name: "Next step" }).click();
-  await cutover.getByRole("heading", { name: "Orders publishes the refund to P3" }).waitFor();
+  assert.equal(await cutover.locator(".kafka-cutover-published:visible").count(), 0);
+  assert.match(await page.locator("#track-lab").textContent(), /course\.match-events.*match-80:ball-10\.4-four/s);
+  assert.doesNotMatch(await page.locator(".textbook-chapter").textContent(), /order 42|order-42|OrderPaid|OrderRefunded|invoice/i);
   await page.goto(base + "/#kafka-04");
   const java = await page.getByRole("link", {name: "KafkaDemo.java", exact: true}).getAttribute("href");
   assert.match(await (await fetch(new URL(java, base))).text(), /commitSync\(nextOffsets\)/);

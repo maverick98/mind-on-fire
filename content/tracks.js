@@ -68,10 +68,11 @@ const trackSources = {
   producer: ["Kafka producer configuration", "https://kafka.apache.org/44/configuration/producer-configs/"],
   "producer-api": ["Java KafkaProducer API", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html"],
   consumer: ["Kafka consumer configuration", "https://kafka.apache.org/44/configuration/consumer-configs/"],
+  "group-offsets": ["Kafka Admin API · List committed group offsets", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/admin/Admin.html#listConsumerGroupOffsets(java.lang.String)"],
   "consumer-api": ["Java KafkaConsumer API", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"],
   topic: ["Kafka topic configuration", "https://kafka.apache.org/44/configuration/topic-configs/"],
   streams: ["Kafka Streams concepts", "https://kafka.apache.org/44/streams/core-concepts/"],
-  "streams-payment-join": ["Kafka Streams · windowed stream joins", "https://kafka.apache.org/44/streams/developer-guide/dsl-api/#kstream-kstream-join"],
+  "streams-delivery-join": ["Kafka Streams · windowed stream joins", "https://kafka.apache.org/44/streams/developer-guide/dsl-api/#kstream-kstream-join"],
   "streams-restore-state": ["Kafka Streams · restoring processing state", "https://kafka.apache.org/44/streams/developer-guide/running-app/"],
   "streams-config": ["Kafka Streams configuration", "https://kafka.apache.org/44/streams/developer-guide/config-streams/"],
   connect: ["Kafka Connect documentation", "https://kafka.apache.org/44/kafka-connect/"],
@@ -216,21 +217,15 @@ function showTrack(key, number) {
     </nav></article>`;
 
   if (kafkaIntro) {
-    bindKafkaPlayback(document.querySelector(".kafka-flow"), "kafka-flow", kafkaOrderSteps, 10000);
+    bindKafkaPlayback(document.querySelector(".kafka-flow"), "kafka-flow", kafkaMatchSteps, 10000);
     bindKafkaPlayback(document.querySelector(".kafka-architecture"), "kafka-architecture", kafkaArchitectureSteps, 10000);
-    bindKafkaPlayback(document.querySelector(".kafka-scene"), "kafka-scene", kafkaInvoiceSteps, 3000);
+    bindKafkaPlayback(document.querySelector(".kafka-scene"), "kafka-scene", kafkaScorecardSteps, 3000);
   }
 
   if (kafkaPartitionDemo) {
     bindKafkaPlayback(document.querySelector(".kafka-partition-demo"), "kafka-partition", kafkaPartitionSteps, 9000);
     bindKafkaPlayback(document.querySelector(".kafka-resize-demo"), "kafka-resize", kafkaResizeSteps, 10000);
-    const cutover = document.querySelector(".kafka-cutover-demo");
-    const selectExample = bindKafkaPlayback(cutover, "kafka-cutover", kafkaCricketCutoverSteps, 8000);
-    cutover.querySelector(".kafka-cutover-examples").addEventListener("change", event => {
-      const example = event.target.value;
-      cutover.dataset.example = example;
-      selectExample(example === "order" ? kafkaCutoverSteps : kafkaCricketCutoverSteps);
-    });
+    bindKafkaPlayback(document.querySelector(".kafka-cutover-demo"), "kafka-cutover", kafkaCricketCutoverSteps, 8000);
   }
 
   document.querySelector("#track-read").addEventListener("change", (event) => {

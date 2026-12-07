@@ -1,36 +1,36 @@
 const trackLabs = {
-  "kafka-postgres-invoice": {
-    title: "PostgreSQL lab · Two workers try to save invoice 42",
+  "kafka-postgres-scorecard": {
+    title: "PostgreSQL lab · Two workers try to save the final scorecard for match 80",
     steps: [
       [
-        "Set up the invoice table",
-        "Open two SQL sessions against the same PostgreSQL sandbox database. In session A, run this setup once and commit it so both sessions can see the table.",
-        "CREATE TABLE invoices_order42_lab (\n    order_id bigint PRIMARY KEY,\n    total_cents integer NOT NULL\n);"
+        "Set up the scorecard table",
+        "Open two SQL sessions against the same PostgreSQL sandbox database. In session A, run this setup once and commit it so both sessions can see the table. Each match gets one final scorecard row.",
+        "CREATE TABLE scorecards_match80_lab (\n    match_id bigint PRIMARY KEY,\n    total_runs integer NOT NULL\n);"
       ],
       [
-        "Session A inserts order 42",
+        "Session A inserts the scorecard for match 80",
         "Leave this transaction open after the insert. A has proposed the row, but it has yet to commit.",
-        "BEGIN;\nINSERT INTO invoices_order42_lab (order_id, total_cents)\nVALUES (42, 12500);"
+        "BEGIN;\nINSERT INTO scorecards_match80_lab (match_id, total_runs)\nVALUES (80, 186);"
       ],
       [
         "Session B reads, then tries the same insert",
         "In session B, the SELECT should return zero rows. The INSERT should wait for A to end its transaction. While B waits, switch back to A and choose one of the next two branches.",
-        "BEGIN ISOLATION LEVEL READ COMMITTED;\nSELECT order_id, total_cents FROM invoices_order42_lab\nWHERE order_id = 42;\n\nINSERT INTO invoices_order42_lab (order_id, total_cents)\nVALUES (42, 12500)\nON CONFLICT (order_id) DO NOTHING\nRETURNING order_id, total_cents;"
+        "BEGIN ISOLATION LEVEL READ COMMITTED;\nSELECT match_id, total_runs FROM scorecards_match80_lab\nWHERE match_id = 80;\n\nINSERT INTO scorecards_match80_lab (match_id, total_runs)\nVALUES (80, 186)\nON CONFLICT (match_id) DO NOTHING\nRETURNING match_id, total_runs;"
       ],
       [
         "Branch 1 · A commits",
-        "Run COMMIT in session A. B’s waiting INSERT finishes with zero rows from RETURNING. In session B, issue a new SELECT and confirm it returns order 42 with 12500 cents. Commit B’s transaction. At that point a real worker B can acknowledge its current delivery.",
-        "-- Session A\nCOMMIT;\n\n-- Session B, after the waiting INSERT finishes\nSELECT order_id, total_cents FROM invoices_order42_lab\nWHERE order_id = 42;\nCOMMIT;"
+        "Run COMMIT in session A. B’s waiting INSERT finishes with zero rows from RETURNING. In session B, issue a new SELECT and confirm it returns match 80 with 186 runs. Commit B’s transaction. At that point a real worker B can acknowledge its current delivery.",
+        "-- Session A\nCOMMIT;\n\n-- Session B, after the waiting INSERT finishes\nSELECT match_id, total_runs FROM scorecards_match80_lab\nWHERE match_id = 80;\nCOMMIT;"
       ],
       [
         "Branch 2 · A rolls back",
-        "Repeat the setup of the overlapping inserts with an empty lab table and the same order ID. Run ROLLBACK in session A. B’s waiting INSERT now returns 42 and 12500. Commit B’s transaction to make its invoice durable, then acknowledge its current delivery.",
-        "-- Session A\nROLLBACK;\n\n-- Session B, after RETURNING yields (42, 12500)\nCOMMIT;"
+        "Repeat the setup of the overlapping inserts with an empty lab table and the same match ID. Run ROLLBACK in session A. B’s waiting INSERT now returns 80 and 186. Commit B’s transaction to save the scorecard, then acknowledge its current delivery.",
+        "-- Session A\nROLLBACK;\n\n-- Session B, after RETURNING yields (80, 186)\nCOMMIT;"
       ],
       [
         "Reset between runs",
         "After both sessions have finished their transactions, clear only the row created by this lab in the sandbox database. Run the two insert steps again before trying the other branch.",
-        "DELETE FROM invoices_order42_lab WHERE order_id = 42;"
+        "DELETE FROM scorecards_match80_lab WHERE match_id = 80;"
       ]
     ]
   },
@@ -95,7 +95,7 @@ const trackLabs = {
     files: [["Load balancer source","examples/load-balancer/demo.mjs"]]
   },
   "kafka-cli": {
-    title: "Kafka CLI lab",
+    title: "Kafka CLI lab · Read the match feed twice",
     steps: [
       ["Run a disposable Kafka broker",
         "Run in a terminal with Docker. This pin uses the official Kafka 4.4.0 image. The published port is available on localhost. The single broker demonstrates client behavior and cannot demonstrate replica failover.",
@@ -105,23 +105,23 @@ const trackLabs = {
         "$courseClusterId = (.\\bin\\windows\\kafka-storage.bat random-uuid).Trim()\n" +
         ".\\bin\\windows\\kafka-storage.bat format --standalone -t $courseClusterId -c .\\config\\course-local.properties\n" +
         ".\\bin\\windows\\kafka-server-start.bat .\\config\\course-local.properties"],
-      ["Create and inspect the topic", "Wait for broker startup. The orders topic has three partitions and one replica in this lab.",
-        "docker exec course-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic course.orders --partitions 3 --replication-factor 1\n" +
-        "docker exec course-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic course.orders"],
+      ["Create and inspect the topic", "Wait for broker startup. The match-events topic has seven partitions and one replica in this lab.",
+        "docker exec course-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic course.match-events --partitions 7 --replication-factor 1\n" +
+        "docker exec course-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic course.match-events"],
       ["Send three keyed events", "Enter the three lines at the producer prompt. The colon separates the key from the value. Stop the producer with Ctrl+C when done.",
-        "docker exec -it course-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic course.orders --property parse.key=true --property key.separator=:\n\n" +
-        "order-42:placed\norder-43:placed\norder-42:paid"],
-      ["Read without deleting data", "Use a fresh topic for a three-record run. Change the group ID to make another independent reader. The same key should appear in one partition, with placed before paid. Different keys have no global order across partitions.",
-        "docker exec course-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic course.orders --from-beginning --group course.audit-1 --max-messages 3 --timeout-ms 10000 --property print.key=true --property print.partition=true --property print.offset=true"],
-      ["Inspect group progress", "The committed offset is per partition. On a fresh run, use another group ID for a separate replay. When finished, docker stop course-kafka ends the disposable broker and deletes this container’s data.",
-        "docker exec course-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group course.audit-1"]
+        "docker exec -it course-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic course.match-events --property parse.key=true --property key.separator=:\n\n" +
+        "match-80:ball-10.3-dot\nmatch-85:ball-7.1-single\nmatch-80:ball-10.4-four"],
+      ["Read without deleting data", "Use a fresh topic for a three-record run. Ball 10.3 and ball 10.4 for match 80 should appear in P1 in that sequence. Match 85 should appear in P0 and can be read before, between, or after the two P1 records. The exact offsets depend on what was already written to each partition.",
+        "docker exec course-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic course.match-events --from-beginning --group course.scorecard-1 --max-messages 3 --timeout-ms 10000 --property print.key=true --property print.partition=true --property print.offset=true"],
+      ["Inspect group progress", "The committed offset is per partition. Replace course.scorecard-1 with a fresh group such as course.match-audit-1 in the read command to replay the same three deliveries independently. When finished, docker stop course-kafka removes the disposable container. Keep it running if you are continuing with the later Java labs.",
+        "docker exec course-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group course.scorecard-1"]
     ]
   },
   "kafka-java": {
     title: "Java Kafka replay lab",
     steps: [
       ["Set up the broker and Java client",
-        "Complete the Kafka CLI setup and create course.orders. Use Maven with JAVA_HOME set to JDK 21. Confirm with mvn -version and run these commands from examples/kafka-java. Source files and build configuration are linked below.",
+        "Start the broker from the Kafka CLI setup. This later lab uses its own course.orders topic. Create it with the same topic command using course.orders and three partitions. Use Maven with JAVA_HOME set to JDK 21. Confirm with mvn -version and run these commands from examples/kafka-java. Source files and build configuration are linked below.",
         "mvn compile exec:java '-Dexec.args=produce'\nmvn compile exec:java '-Dexec.args=consume'"],
       ["Reproduce an uncertain side effect",
         "The crash group is independent from the ordinary group. The crash mode prints one record and exits before committing any offset. The restart mode uses the same group and should print that record again. Printing is the side effect in this lab.",
