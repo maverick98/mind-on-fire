@@ -52,6 +52,8 @@ const trackSources = {
   "rabbit-release-history": ["RabbitMQ release history", "https://www.rabbitmq.com/release-information"],
   "kafka-share-design": ["Kafka share groups and acquisition locks", "https://kafka.apache.org/design/"],
   "rabbit-consumer-timeout": ["RabbitMQ delivery acknowledgment timeout", "https://www.rabbitmq.com/docs/consumers#delivery-acknowledgement-timeout"],
+  "postgres-unique-index": ["PostgreSQL unique-index checks", "https://www.postgresql.org/docs/current/index-unique-checks.html"],
+  "postgres-read-committed": ["PostgreSQL Read Committed and concurrent inserts", "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED"],
   "postgres-insert-conflict": ["PostgreSQL INSERT and ON CONFLICT", "https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT"],
   "rabbit-requeue": ["RabbitMQ automatic requeueing on consumer failure", "https://www.rabbitmq.com/docs/confirms#when-consumers-fail-or-lose-connection-automatic-requeueing"],
   "kafka-share-release": ["Kafka 4.2 share groups", "https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/"],

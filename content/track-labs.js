@@ -1,4 +1,39 @@
 const trackLabs = {
+  "kafka-postgres-invoice": {
+    title: "PostgreSQL lab · Two workers try to save invoice 42",
+    steps: [
+      [
+        "Set up the invoice table",
+        "Open two SQL sessions against the same PostgreSQL sandbox database. In session A, run this setup once and commit it so both sessions can see the table.",
+        "CREATE TABLE invoices_order42_lab (\n    order_id bigint PRIMARY KEY,\n    total_cents integer NOT NULL\n);"
+      ],
+      [
+        "Session A inserts order 42",
+        "Leave this transaction open after the insert. A has proposed the row, but it has yet to commit.",
+        "BEGIN;\nINSERT INTO invoices_order42_lab (order_id, total_cents)\nVALUES (42, 12500);"
+      ],
+      [
+        "Session B reads, then tries the same insert",
+        "In session B, the SELECT should return zero rows. The INSERT should wait for A to end its transaction. While B waits, switch back to A and choose one of the next two branches.",
+        "BEGIN ISOLATION LEVEL READ COMMITTED;\nSELECT order_id, total_cents FROM invoices_order42_lab\nWHERE order_id = 42;\n\nINSERT INTO invoices_order42_lab (order_id, total_cents)\nVALUES (42, 12500)\nON CONFLICT (order_id) DO NOTHING\nRETURNING order_id, total_cents;"
+      ],
+      [
+        "Branch 1 · A commits",
+        "Run COMMIT in session A. B’s waiting INSERT finishes with zero rows from RETURNING. In session B, issue a new SELECT and confirm it returns order 42 with 12500 cents. Commit B’s transaction. At that point a real worker B can acknowledge its current delivery.",
+        "-- Session A\nCOMMIT;\n\n-- Session B, after the waiting INSERT finishes\nSELECT order_id, total_cents FROM invoices_order42_lab\nWHERE order_id = 42;\nCOMMIT;"
+      ],
+      [
+        "Branch 2 · A rolls back",
+        "Repeat the setup of the overlapping inserts with an empty lab table and the same order ID. Run ROLLBACK in session A. B’s waiting INSERT now returns 42 and 12500. Commit B’s transaction to make its invoice durable, then acknowledge its current delivery.",
+        "-- Session A\nROLLBACK;\n\n-- Session B, after RETURNING yields (42, 12500)\nCOMMIT;"
+      ],
+      [
+        "Reset between runs",
+        "After both sessions have finished their transactions, clear only the row created by this lab in the sandbox database. Run the two insert steps again before trying the other branch.",
+        "DELETE FROM invoices_order42_lab WHERE order_id = 42;"
+      ]
+    ]
+  },
   "rabbit-java": {
     title: "Java lab · Publisher confirms, routing, and redelivery",
     steps: [
