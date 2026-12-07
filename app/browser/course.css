@@ -314,6 +314,21 @@ th { background: #e5eef5; }
 .kafka-resize-diagram :is(.kafka-resize-wire-seven, .kafka-resize-wire-nine) { stroke: #ffd49b; }
 .kafka-resize-diagram #kafka-resize-token text { fill: #39260f; font-size: 17px; }
 
+.kafka-offset-diagram text { font: 690 23px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
+.kafka-offset-diagram .kafka-offset-small { font-size: 19px; fill: #ccdeeb; }
+.kafka-offset-card { fill: #28485d; stroke: #789db2; }
+.kafka-offset-empty { fill: #162e40; stroke-dasharray: 5 4; }
+.kafka-offset-demo[data-saved="true"] .kafka-offset-db,
+.kafka-offset-demo[data-node="commit"] .kafka-offset-empty { stroke: #ffd49b; stroke-width: 2.5; }
+.kafka-offset-demo[data-node="crash"] .kafka-offset-worker { stroke: #f3a39a; stroke-width: 2.5; }
+.kafka-offset-demo[data-saved="true"] .kafka-offset-db-pending,
+.kafka-offset-demo[data-saved="false"] .kafka-offset-db-saved,
+.kafka-offset-demo:not([data-node="crash"]) .kafka-offset-worker-crashed,
+.kafka-offset-demo:not([data-node="retry"]) .kafka-offset-worker-retry,
+.kafka-offset-demo:not([data-node="commit"]) .kafka-offset-worker-waiting,
+.kafka-offset-demo:is([data-node="crash"], [data-node="retry"], [data-node="commit"]) .kafka-offset-worker-active { display: none; }
+.kafka-offset-diagram #kafka-offset-token text { fill: #39260f; font-size: 17px; }
+
 .kafka-cutover-diagram text { font: 700 24px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
 .kafka-cutover-diagram .kafka-cutover-secondary { font-size: 20px; fill: #c7ddeb; }
 .kafka-cutover-face { fill: #233f54; stroke: #779db2; }

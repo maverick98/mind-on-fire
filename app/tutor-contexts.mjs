@@ -214,7 +214,7 @@ export function buildTutorContexts(directory, studyPdfs) {
         return ids.includes(active) ? [active, ...ids.filter(id => id !== active)] : ids;
       }
       const chapterSection = /^(chapter-\d+)-section-\d+$/.exec(hashPart)?.[1];
-      const trackSection = /^([a-z-]+-\d+)(?:-section-\d+|-lab|-flow|-architecture|-resize|-cutover)$/.exec(hashPart)?.[1];
+      const trackSection = /^([a-z-]+-\d+)(?:-section-\d+|-lab|-flow|-architecture|-offset|-resize|-cutover)$/.exec(hashPart)?.[1];
       const key = chapterSection || trackSection || hashPart;
       const direct = indexRoutes.get(key);
       const inPractice = /^([a-z-]+)-interview$/.exec(key)?.[1];

@@ -286,6 +286,51 @@ function renderKafkaPartitionFlow() {
 }
 
 
+const kafkaOffsetSteps = [
+  { x: 176, y: 48, node: "read", title: "Scorecard reads offset 25",
+    detail: "Kafka’s saved bookmark for the Scorecard group on P1 is 25. The worker reads the record at 25: four runs off ball 10.4. Reading it leaves the saved bookmark at 25." },
+  { x: 176, y: 48, node: "save", saved: true, title: "The database commit saves the four",
+    detail: "Scorecard saves ball 10.4 as four runs in its database. Kafka still has 25 as the group’s bookmark because Scorecard has yet to send an offset commit." },
+  { x: 176, y: 48, node: "crash", saved: true, title: "The worker crashes before committing to Kafka",
+    detail: "The database still has ball 10.4 and its four runs. Kafka still has the bookmark at 25. Another worker in the Scorecard group can take over P1." },
+  { x: 176, y: 48, node: "retry", saved: true, title: "The next worker reads 25 again",
+    detail: "The new worker uses the group’s bookmark and sees the same record. It recognizes ball 10.4 by its delivery ID and leaves the already saved four runs alone." },
+  { x: 444, y: 48, node: "commit", saved: true, title: "Kafka saves 26 as the next position",
+    detail: "The worker commits 26 to the group coordinator. Kafka stores it in __consumer_offsets for the Scorecard group’s P1. There is no record at 26 yet in this example. The worker waits for the next record. Audit’s bookmark stays independent." }
+];
+
+function renderKafkaOffsetFlow() {
+  return `<section id="track-offset" class="panel kafka-offset-demo" aria-labelledby="kafka-offset-title">
+    <h2 id="kafka-offset-title">Why Scorecard reads 25 and commits 26</h2>
+    <p>In match 80, follow ball 10.4 through two separate writes. The database stores the four runs. Kafka stores the Scorecard group’s bookmark for P1.</p>
+    <svg class="kafka-scene-diagram kafka-offset-diagram" viewBox="0 0 620 253" aria-hidden="true" focusable="false">
+      <text x="34" y="30">match-events · P1</text>
+      <path class="kafka-flow-extrusion" d="M34 75h541l11 10v70H45l-11-10z"/>
+      <rect class="kafka-offset-card kafka-offset-record" x="34" y="75" width="274" height="70" rx="6"/>
+      <rect class="kafka-offset-card kafka-offset-empty" x="318" y="75" width="257" height="70" rx="6"/>
+      <text x="53" y="105">Offset 25</text>
+      <text class="kafka-offset-small" x="53" y="130">Ball 10.4 · Four runs</text>
+      <text x="338" y="105">Offset 26</text>
+      <text class="kafka-offset-small" x="338" y="130">Empty for now</text>
+      <rect class="kafka-offset-card kafka-offset-worker" x="34" y="166" width="274" height="65" rx="6"/>
+      <text x="53" y="195">Scorecard worker</text>
+      <text class="kafka-offset-small kafka-offset-worker-active" x="53" y="218">Reading P1</text>
+      <text class="kafka-offset-small kafka-offset-worker-crashed" x="53" y="218">Crashed</text>
+      <text class="kafka-offset-small kafka-offset-worker-retry" x="53" y="218">Re-reads 25</text>
+      <text class="kafka-offset-small kafka-offset-worker-waiting" x="53" y="218">Waiting at 26</text>
+      <rect class="kafka-offset-card kafka-offset-db" x="318" y="166" width="257" height="65" rx="6"/>
+      <text x="338" y="195">Scorecard database</text>
+      <text class="kafka-offset-small kafka-offset-db-pending" x="338" y="218">Save pending</text>
+      <text class="kafka-offset-small kafka-offset-db-saved" x="338" y="218">Four runs saved</text>
+      <g class="kafka-scene-token" id="kafka-offset-token">
+        <rect x="-99" y="-12" width="198" height="30" rx="5"/>
+        <text text-anchor="middle" y="8">Scorecard bookmark</text>
+      </g>
+    </svg>
+    ${renderKafkaPlayback("kafka-offset")}
+  </section>`;
+}
+
 const kafkaResizeSteps = [
   { x: 286, y: 157, node: "seven", title: "Seven partitions · match 80 maps to P1",
     detail: "The producer serializes match-80 to UTF-8. Kafka’s default Java key routing hashes those bytes and makes the result nonnegative: 1,107,802,452. The remainder after dividing by seven is 1. Ball 10.3 and ball 10.4 are appended to P1." },
