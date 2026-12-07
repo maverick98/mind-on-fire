@@ -620,6 +620,27 @@ try {
   assert.equal(await page.locator(".kafka-faq details[open]").count(), 0);
   await page.getByText("When is a RabbitMQ queue enough?", {exact:true}).click();
   assert.match(await page.locator("#track-section-3[open]").textContent(), /order 42/);
+  const flow = page.locator(".kafka-flow");
+  await flow.getByRole("heading", { name: "Record · what happened?" }).waitFor();
+  assert.equal(await flow.locator(".kafka-flow-glossary dt").allTextContents().then(terms => terms.join(", ")), "Record, Topic, Partition, Offset");
+  for (const title of ["Topic · where should readers look?", "Partition · where can work run in parallel?",
+    "Offset · where do I resume?", "Inventory reads now", "Audit catches up after an outage", "Analytics reads in bulk", "Fraud joins next week"]) {
+    await flow.getByRole("button", { name: "Next step" }).click();
+    await flow.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  assert(await flow.getByRole("button", { name: "Next step" }).isDisabled());
+  await page.getByRole("link", { name: "Cluster architecture", exact: true }).click();
+  await page.waitForURL("**/#kafka-00-architecture");
+  const architecture = page.locator(".kafka-architecture");
+  await architecture.getByRole("heading", { name: "Bootstrap · find the cluster" }).waitFor();
+  for (const title of ["KRaft controllers · coordinate the brokers", "Leader · append OrderPaid",
+    "Followers · keep copies for recovery", "Consumers · fetch and checkpoint",
+    "Broker A fails · choose an eligible replica", "Broker B leads · keep the same log position"]) {
+    await architecture.getByRole("button", { name: "Next step" }).click();
+    await architecture.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  assert.equal(await architecture.getAttribute("data-step"), "7");
+  await architecture.locator(".kafka-arch-new-leader .kafka-arch-role-after").waitFor();
   const scene = page.locator(".kafka-scene");
   await scene.getByRole("button", { name: "Next step" }).click();
   await scene.getByRole("button", { name: "Next step" }).click();

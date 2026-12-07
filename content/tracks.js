@@ -210,7 +210,11 @@ function showTrack(key, number) {
       <a href="${number < track.units.length ? trackLink(key, number + 1) : "#" + key + "-interview"}">${number < track.units.length ? "Next lesson →" : "Interview practice →"}</a>
     </nav></article>`;
 
-  if (kafkaIntro) bindKafkaRefresher();
+  if (kafkaIntro) {
+    bindKafkaPlayback(document.querySelector(".kafka-flow"), "kafka-flow", kafkaOrderSteps, 10000);
+    bindKafkaPlayback(document.querySelector(".kafka-architecture"), "kafka-architecture", kafkaArchitectureSteps, 10000);
+    bindKafkaPlayback(document.querySelector(".kafka-scene"), "kafka-scene", kafkaInvoiceSteps, 3000);
+  }
 
   document.querySelector("#track-read").addEventListener("change", (event) => {
     progress[progressKey] = event.target.checked;

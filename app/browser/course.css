@@ -215,3 +215,67 @@ th { background: #e5eef5; }
 @media (prefers-reduced-motion: reduce) {
   .kafka-scene-token { transition: none; }
 }
+
+
+.kafka-flow-diagram, .kafka-architecture-diagram { max-height: 28rem; }
+.kafka-flow-wire, .kafka-arch-wire { fill: none; stroke: #668799; stroke-width: 2; }
+.kafka-flow-wire { stroke-dasharray: 6 5; }
+.kafka-flow-extrusion, .kafka-arch-extrusion { fill: #081a27; stroke: #486b81; stroke-width: 1.4; }
+.kafka-flow-producer rect, .kafka-flow-reader rect, .kafka-architecture-diagram g > rect {
+  fill: #31546d;
+  stroke: #789db2;
+  stroke-width: 1.4;
+}
+.kafka-flow-topic { fill: #223e53; stroke: #688fa6; stroke-width: 1.4; }
+.kafka-flow-partition { fill: #162c3d; stroke: #54738a; stroke-width: 1.2; }
+.kafka-flow-diagram text, .kafka-architecture-diagram text { font: 680 23px "Segoe UI", system-ui, sans-serif; fill: #f1f8fc; }
+.kafka-flow-diagram .kafka-flow-other { fill: #b9d1e2; }
+.kafka-flow-diagram .kafka-flow-reader text { font-size: 19px; }
+.kafka-flow-records rect { fill: #476a80; stroke: #789db2; }
+.kafka-flow-records text { font-size: 21px; }
+.kafka-flow-diagram .kafka-flow-offset { opacity: .18; fill: #ffe1b2; }
+.kafka-flow[data-step="1"] .kafka-flow-records, .kafka-flow[data-step="2"] .kafka-flow-records { opacity: 0; }
+.kafka-flow[data-step="3"] .kafka-flow-later { opacity: 0; }
+.kafka-flow .kafka-flow-offset { transition: opacity .25s ease-in-out; }
+.kafka-flow[data-node="offset"] .kafka-flow-offset,
+.kafka-flow[data-node="inventory"] .kafka-flow-offset, .kafka-flow[data-node="audit"] .kafka-flow-offset,
+.kafka-flow[data-node="analytics"] .kafka-flow-offset, .kafka-flow[data-node="fraud"] .kafka-flow-offset { opacity: 1; }
+.kafka-flow[data-node="producer"] .kafka-flow-producer rect,
+.kafka-flow[data-node="topic"] .kafka-flow-topic,
+.kafka-flow[data-node="partition"] .kafka-flow-p1,
+.kafka-flow[data-node="inventory"] .kafka-flow-inventory rect,
+.kafka-flow[data-node="audit"] .kafka-flow-audit rect,
+.kafka-flow[data-node="analytics"] .kafka-flow-analytics rect,
+.kafka-flow[data-node="fraud"] .kafka-flow-fraud rect { stroke: #ffd49b; stroke-width: 3; }
+.kafka-flow-key { font-size: .87rem; color: var(--muted); margin-bottom: .25rem; }
+.kafka-flow-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: .65rem;
+  margin: 1.1rem 0 0;
+}
+.kafka-flow-glossary > div { padding: .55rem .75rem; border-left: .2rem solid var(--line); background: #f1f5f7; }
+.kafka-flow-glossary dt { font-weight: 750; color: var(--navy); }
+.kafka-flow-glossary dd { margin: .1rem 0 0; font-size: .91rem; }
+.kafka-architecture-diagram .kafka-arch-sub,
+.kafka-architecture-diagram .kafka-arch-role-before, .kafka-architecture-diagram .kafka-arch-role-after {
+  font-size: 18px;
+  fill: #d1e7f4;
+}
+.kafka-arch-role-after,
+.kafka-architecture[data-step="7"] .kafka-arch-role-before { display: none; }
+.kafka-architecture[data-step="7"] .kafka-arch-role-after { display: inline; }
+.kafka-architecture[data-step="6"] .kafka-arch-old-leader,
+.kafka-architecture[data-step="7"] .kafka-arch-old-leader { opacity: .5; }
+.kafka-architecture[data-node="bootstrap"] .kafka-arch-bootstrap-wire,
+.kafka-architecture[data-node="append"] .kafka-arch-publish-wire,
+.kafka-architecture[data-node="metadata"] .kafka-arch-metadata-wire,
+.kafka-architecture[data-node="replication"] .kafka-arch-replica-wire,
+.kafka-architecture[data-node="fetch"] .kafka-arch-consumer-wire { stroke: #ffd49b; stroke-width: 3; }
+.kafka-architecture[data-step="7"] .kafka-arch-new-leader rect { stroke: #ffd49b; stroke-width: 3; }
+.kafka-flow-diagram .kafka-flow-token text, .kafka-architecture-diagram .kafka-flow-token text { fill: #39260f; font-size: 17px; }
+.kafka-architecture-diagram .kafka-flow-token rect { fill: #ffd49b; stroke: #fff2d9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kafka-flow .kafka-flow-offset { transition: none; }
+}
