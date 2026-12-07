@@ -88,6 +88,7 @@ const trackSources = {
   connect: ["Kafka Connect documentation", "https://kafka.apache.org/44/kafka-connect/"],
   ops: ["Kafka operations", "https://kafka.apache.org/44/operations/"],
   security: ["Kafka security", "https://kafka.apache.org/44/security/"],
+  "redis-cache-aside": ["Redis documentation · Cache-aside reads and write invalidation", "https://redis.io/docs/latest/develop/use-cases/cache-aside/"],
   "redis-types": ["Redis data types", "https://redis.io/docs/latest/develop/data-types/"],
   "redis-expire": ["EXPIRE", "https://redis.io/docs/latest/commands/expire/"],
   "redis-scan": ["SCAN", "https://redis.io/docs/latest/commands/scan/"],
@@ -187,6 +188,7 @@ function showTrack(key, number) {
 
   const progressKey = trackLink(key, number).slice(1);
   const lab = trackLabs[current.lab];
+  const redisIntro = key === "redis" && number === 0;
   const kafkaIntro = key === "kafka" && number === 0;
   const kafkaPartitionDemo = key === "kafka" && number === 1;
   const kafkaHardwareDemo = key === "kafka" && current.lab === "kafka-hardware";
@@ -196,6 +198,7 @@ function showTrack(key, number) {
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
     ${key === "kafka" && [2, 3].includes(number) ? '<p><a href="#kafka-11">Explore the hardware and Linux limits behind Kafka throughput</a></p>' : ""}
     ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaCoordinatorFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
+    ${redisIntro ? renderRedisScorecardFlow() : ""}
     ${kafkaHardwareDemo ? renderKafkaHardwareFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
@@ -228,6 +231,10 @@ function showTrack(key, number) {
       <a href="${number > first ? trackLink(key, number - 1) : "#" + key}">${number > first ? "← Previous lesson" : "All lessons"}</a>
       <a href="${number < track.units.length ? trackLink(key, number + 1) : "#" + key + "-interview"}">${number < track.units.length ? "Next lesson →" : "Interview practice →"}</a>
     </nav></article>`;
+
+  if (redisIntro) {
+    bindKafkaPlayback(document.querySelector(".redis-intro-demo"), "redis-intro", redisScorecardSteps, 9000);
+  }
 
   if (kafkaIntro) {
     bindKafkaPlayback(document.querySelector(".kafka-flow"), "kafka-flow", kafkaMatchSteps, 10000);

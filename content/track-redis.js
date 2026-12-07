@@ -1,6 +1,25 @@
 const redisTrack = {
   name: "Redis",
   summary: "Model data, cache safely, understand persistence and failover, and use Pub/Sub and Streams with explicit delivery guarantees.",
+  intro: unit("Why Redis?", "Follow match 80 from an indexed database read to a shared cache. Watch what the audience sees when a score correction reaches the two stores at different times.", [
+    section("Start with PostgreSQL",
+      "Ball 10.4 goes for four. The scoring service records the delivery and updates the scorecard total from 146 to 150 in one PostgreSQL transaction. The Scorecard API looks up one row by match ID, using an index. Viewers get the total without recalculating the innings from every ball.",
+      "That database-only design is enough when measured peak traffic fits the database’s capacity and latency target. It also keeps reads of the latest committed score straightforward. Read from the primary when that freshness is required."),
+    section("Why a crowd changes the read path",
+      "If 100,000 viewers refresh every five seconds, the API averages 20,000 reads per second. Synchronized refreshes can make the peak higher. The total changes at the pace of the match, and thousands of requests can ask for the same snapshot between changes.",
+      "Keep the current match 80 snapshot in Redis under scorecard:match:80. The API tries Redis first. On a hit it returns the snapshot. On a miss it reads the indexed PostgreSQL row and saves a copy with a time-to-live, or TTL. This pattern is called cache-aside. PostgreSQL still owns the official score."),
+    section("When the four becomes two",
+      "The scorer corrects ball 10.4 to two runs. PostgreSQL commits the corrected delivery and total of 148 first. Until the cache is refreshed or invalidated, a viewer can still see 150. In the animation the application refreshes Redis to 148. With invalidation, the application removes the key and the next cache miss refills it.",
+      "The TTL gives an individual cached snapshot an expiration time. It does not tell the cache that the database just changed. Measure how long it takes corrections to reach viewers. If an old read can refill the cache after a newer correction, use a revision-aware update or coordinate the refill. If every request must see the latest committed score, use the PostgreSQL read path for those requests."),
+    section("A missing cache entry during a busy over",
+      "One popular key can expire while many viewers are checking it. If each request refills it independently, those requests can flood PostgreSQL. This is a cache stampede. Have concurrent misses share a refill where possible and bound database fallback when the cache is unavailable."),
+    section("Could Memcached do this too?",
+      "Yes. If the application just stores and retrieves one serialized match 80 snapshot, both Redis and Memcached can serve it with a TTL. Both need the application to refresh or invalidate the old snapshot. Choose based on measured workload and what your team already runs.",
+      "Redis earns its place when its server-side data structures solve another requirement. For example, a sorted set can return the top scorers in the tournament as points change. A simple scorecard snapshot can work with either cache.")
+  ], "The official total is 148 but some viewers still see 150. Where should you check first? When would you use PostgreSQL alone or Memcached instead?",
+  "Confirm the correction committed in PostgreSQL, then check whether the Redis snapshot was refreshed or invalidated. PostgreSQL alone is a good fit if it meets peak read demand and the freshness requirement. Memcached is enough for a simple TTL-backed snapshot if the application handles cache updates and misses.",
+  ["redis-cache-aside", "redis-expire", "memcached-text", "redis-types"], ["d:3","1:1"]),
+
   units: [
     unit("Redis mental model, keys, TTL, and data structures", "Choose commands by the operation and complexity your application actually needs.", [
       section("What resides on the server",

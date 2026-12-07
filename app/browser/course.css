@@ -329,6 +329,24 @@ th { background: #e5eef5; }
 .kafka-offset-demo:is([data-node="crash"], [data-node="retry"], [data-node="commit"]) .kafka-offset-worker-active { display: none; }
 .kafka-offset-diagram #kafka-offset-token text { fill: #39260f; font-size: 17px; }
 
+.redis-intro-diagram text { font: 690 23px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
+.redis-intro-diagram .redis-intro-detail { font-size: 19px; fill: #ccdeeb; }
+.redis-intro-card { fill: #28485d; stroke: #789db2; }
+.redis-intro-wire { fill: none; stroke: #618295; stroke-width: 2; }
+.redis-intro-request,
+.redis-intro-demo:is([data-node="database"], [data-node="crowd"]) .redis-intro-read-db,
+.redis-intro-demo:is([data-node="cache"], [data-node="correction"], [data-node="refresh"]) .redis-intro-read-cache,
+.redis-intro-demo[data-node="refresh"] .redis-intro-refresh { stroke: #ffd49b; stroke-width: 2.5; marker-end: url(#redis-intro-arrow); }
+.redis-intro-demo:is([data-node="database"], [data-node="crowd"]) .redis-intro-cache { opacity: .6; }
+.redis-intro-demo[data-node="correction"] .redis-intro-cache rect { stroke: #f3a39a; stroke-width: 2.5; }
+.redis-intro-diagram .redis-intro-cache-stale { fill: #ffc1ba; }
+.redis-intro-demo:is([data-node="correction"], [data-node="refresh"]) .redis-intro-db-four,
+.redis-intro-demo:not(:is([data-node="correction"], [data-node="refresh"])) .redis-intro-db-two,
+.redis-intro-demo:not(:is([data-node="database"], [data-node="crowd"])) .redis-intro-cache-off,
+.redis-intro-demo:not([data-node="cache"]) .redis-intro-cache-four,
+.redis-intro-demo:not([data-node="correction"]) .redis-intro-cache-stale,
+.redis-intro-demo:not([data-node="refresh"]) .redis-intro-cache-two { display: none; }
+
 .kafka-hardware-route { fill: none; stroke: #67879b; stroke-width: 2; }
 .kafka-hardware-demo[data-node="append"] .kafka-hardware-append,
 .kafka-hardware-demo[data-node="warm"] .kafka-hardware-warm,
