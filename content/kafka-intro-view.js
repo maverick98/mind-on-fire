@@ -328,6 +328,56 @@ function renderKafkaOffsetFlow() {
       </g>
     </svg>
     ${renderKafkaPlayback("kafka-offset")}
+    <p class="kafka-refresher-links"><a href="#kafka-01-coordinator-failover">See how Kafka recovers the bookmark after a broker crash</a></p>
+  </section>`;
+}
+
+const kafkaCoordinatorSteps = [
+  { x: 500, y: 156, node: "read", title: "Producer → broker → consumer",
+    detail: "The scoring feed produces the four-run event for ball 10.4 in match 80. Broker A, the leader of match-events P1, stores it at offset 25. Scorecard A reads 25 from Broker A and saves the four runs in its database." },
+  { x: 116, y: 156, node: "commit", title: "Broker C stores the bookmark for offset 26",
+    detail: "Scorecard commits next offset 26 to Broker C, its group coordinator. C leads the relevant __consumer_offsets partition. Broker B already has an in-sync replica containing the bookmark by the time Scorecard receives a successful commit response." },
+  { x: 116, y: 156, node: "crash", title: "Broker C crashes",
+    detail: "The bookmark is temporarily unavailable while the coordinator changes. Broker B still has its copy. Broker A is still the leader of match-events P1." },
+  { x: 309, y: 156, node: "takeover", title: "Broker B takes over and returns 26",
+    detail: "Kafka elects Broker B to lead the internal offsets partition. B becomes the Scorecard group coordinator and loads the bookmark from its replica. When Scorecard needs to resume P1, it discovers B and asks for the group’s committed offset. B returns 26." },
+  { x: 500, y: 156, node: "resume", title: "Scorecard resumes P1 at 26 from Broker A",
+    detail: "Scorecard sends its fetch to Broker A, which still leads match-events P1. The four-run record is still at 25. Offset 26 is empty for now, so Scorecard waits for the next record." }
+];
+
+function renderKafkaCoordinatorFlow() {
+  const card = (x, y, width, title, role, name) => `<g class="kafka-coordinator-${name}" transform="translate(${x} ${y})">
+    <path class="kafka-flow-extrusion" d="M0 0h${width}l8 8v61H8l-8-8z"/>
+    <rect class="kafka-offset-card" width="${width}" height="61" rx="5"/>
+    <text x="12" y="26">${title}</text>${role}</g>`;
+  const label = (value, name = "") =>
+    `<text class="kafka-offset-small ${name}" x="12" y="49">${value}</text>`;
+
+  return `<section id="track-coordinator-failover" class="panel kafka-coordinator-demo" aria-labelledby="kafka-coordinator-title">
+    <h2 id="kafka-coordinator-title">Who keeps Scorecard’s bookmark when Broker C crashes?</h2>
+    <svg class="kafka-scene-diagram kafka-offset-diagram" viewBox="0 0 620 313" aria-hidden="true" focusable="false">
+      <defs><marker id="kafka-coordinator-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0 0l8 4-8 4z" fill="#ffd49b"/>
+      </marker></defs>
+      <text class="kafka-offset-small" x="31" y="39">__consumer_offsets</text>
+      <text class="kafka-offset-small" x="415" y="39">match-events · P1</text>
+      ${card(30,54,175,"Broker C",label("Coordinator","kafka-coordinator-online") + label("Offline","kafka-coordinator-offline"),"c")}
+      ${card(222,54,175,"Broker B",label("Offsets replica","kafka-coordinator-standby") + label("Replica has 26","kafka-coordinator-replica") + label("New coordinator","kafka-coordinator-promoted"),"b")}
+      ${card(414,54,175,"Broker A",label("P1 leader"),"a")}
+      <path class="kafka-coordinator-route kafka-coordinator-read" d="M115 225v-35h346v-64"/>
+      <path class="kafka-coordinator-route kafka-coordinator-read" d="M542 126v99"/>
+      <path class="kafka-coordinator-route kafka-coordinator-commit" d="M349 225v-34H116v-65"/>
+      <path class="kafka-coordinator-route kafka-coordinator-takeover" d="M309 126v65h73v34"/>
+      <path class="kafka-coordinator-route kafka-coordinator-resume" d="M542 225v-99"/>
+      ${card(30,225,238,"Scoring feed",label("Producer · sends ball 10.4"),"producer")}
+      ${card(300,225,289,"Scorecard A",label("Consumer · reads P1"),"consumer")}
+      <g class="kafka-scene-token" id="kafka-coordinator-token">
+        <rect x="-55" y="-12" width="110" height="28" rx="5"/>
+        <text class="kafka-coordinator-first" text-anchor="middle" y="7">Record 25</text>
+        <text class="kafka-coordinator-next" text-anchor="middle" y="7">Next: 26</text>
+      </g>
+    </svg>
+    ${renderKafkaPlayback("kafka-coordinator")}
   </section>`;
 }
 

@@ -184,7 +184,7 @@ function showTrack(key, number) {
     <article class="textbook-chapter"><header class="lesson-heading">
     <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
-    ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
+    ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaCoordinatorFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
       const paragraphs = entry.paragraphs.map(paragraph => "<p>" + e(paragraph) + "</p>").join("");
@@ -226,6 +226,7 @@ function showTrack(key, number) {
   if (kafkaPartitionDemo) {
     bindKafkaPlayback(document.querySelector(".kafka-partition-demo"), "kafka-partition", kafkaPartitionSteps, 9000);
     bindKafkaPlayback(document.querySelector(".kafka-offset-demo"), "kafka-offset", kafkaOffsetSteps, 9500);
+    bindKafkaPlayback(document.querySelector(".kafka-coordinator-demo"), "kafka-coordinator", kafkaCoordinatorSteps, 9500);
     bindKafkaPlayback(document.querySelector(".kafka-resize-demo"), "kafka-resize", kafkaResizeSteps, 10000);
     bindKafkaPlayback(document.querySelector(".kafka-cutover-demo"), "kafka-cutover", kafkaCricketCutoverSteps, 8000);
   }
