@@ -330,22 +330,33 @@ th { background: #e5eef5; }
 .kafka-offset-diagram #kafka-offset-token text { fill: #39260f; font-size: 17px; }
 
 .kafka-coordinator-route { display: none; fill: none; stroke: #ffd49b; stroke-width: 2.5; marker-end: url(#kafka-coordinator-arrow); }
+.kafka-coordinator-status, .kafka-coordinator-stop, .kafka-coordinator-a-offline { display: none; }
+.kafka-coordinator-denied { stroke: #f3a39a; stroke-width: 3; marker-end: none; }
 .kafka-coordinator-demo[data-node="read"] .kafka-coordinator-read,
 .kafka-coordinator-demo[data-node="commit"] .kafka-coordinator-commit,
 .kafka-coordinator-demo[data-node="takeover"] .kafka-coordinator-takeover,
-.kafka-coordinator-demo[data-node="resume"] .kafka-coordinator-resume { display: inline; }
-.kafka-coordinator-demo:is([data-node="crash"], [data-node="takeover"], [data-node="resume"]) .kafka-coordinator-online,
+.kafka-coordinator-demo[data-node="resume"] .kafka-coordinator-resume,
+.kafka-coordinator-demo[data-node="a-crash"] .kafka-coordinator-no-leader,
+.kafka-coordinator-demo[data-node="b-leads"] :is(.kafka-coordinator-fetch-b, .kafka-coordinator-elected),
+.kafka-coordinator-demo[data-node="write-blocked"] :is(.kafka-coordinator-denied, .kafka-coordinator-low-isr),
+.kafka-coordinator-demo[data-node="no-quorum"] .kafka-coordinator-lost-quorum,
+.kafka-coordinator-demo:is([data-node="a-crash"], [data-node="b-leads"], [data-node="write-blocked"], [data-node="no-quorum"]) .kafka-coordinator-a-offline { display: inline; }
+.kafka-coordinator-demo:not(:is([data-node="read"], [data-node="commit"])) .kafka-coordinator-online,
 .kafka-coordinator-demo:is([data-node="read"], [data-node="commit"]) .kafka-coordinator-offline,
+.kafka-coordinator-demo:is([data-node="a-crash"], [data-node="b-leads"], [data-node="write-blocked"], [data-node="no-quorum"]) .kafka-coordinator-a-leader,
 .kafka-coordinator-demo:not([data-node="read"]) .kafka-coordinator-standby,
 .kafka-coordinator-demo:not(:is([data-node="commit"], [data-node="crash"])) .kafka-coordinator-replica,
-.kafka-coordinator-demo:not(:is([data-node="takeover"], [data-node="resume"])) .kafka-coordinator-promoted,
+.kafka-coordinator-demo:is([data-node="read"], [data-node="commit"], [data-node="crash"], [data-node="b-leads"], [data-node="write-blocked"]) .kafka-coordinator-promoted,
+.kafka-coordinator-demo:not(:is([data-node="b-leads"], [data-node="write-blocked"])) .kafka-coordinator-dual,
 .kafka-coordinator-demo:not([data-node="read"]) .kafka-coordinator-first,
 .kafka-coordinator-demo[data-node="read"] .kafka-coordinator-next { display: none; }
-.kafka-coordinator-demo[data-node="crash"] #kafka-coordinator-token { visibility: hidden; }
+.kafka-coordinator-demo:is([data-node="crash"], [data-node="a-crash"], [data-node="write-blocked"], [data-node="no-quorum"]) #kafka-coordinator-token { visibility: hidden; }
 .kafka-coordinator-demo[data-node="commit"] .kafka-coordinator-c rect,
-.kafka-coordinator-demo[data-node="takeover"] .kafka-coordinator-b rect,
+.kafka-coordinator-demo:is([data-node="takeover"], [data-node="b-leads"], [data-node="write-blocked"]) .kafka-coordinator-b rect,
 .kafka-coordinator-demo:is([data-node="read"], [data-node="resume"]) .kafka-coordinator-a rect { stroke: #ffd49b; stroke-width: 2.5; }
-.kafka-coordinator-demo:is([data-node="crash"], [data-node="takeover"], [data-node="resume"]) .kafka-coordinator-c rect { stroke: #f3a39a; }
+.kafka-coordinator-demo:not(:is([data-node="read"], [data-node="commit"])) .kafka-coordinator-c rect,
+.kafka-coordinator-demo:is([data-node="a-crash"], [data-node="b-leads"], [data-node="write-blocked"], [data-node="no-quorum"]) .kafka-coordinator-a rect { stroke: #f3a39a; }
+.kafka-offset-diagram :is(.kafka-coordinator-low-isr, .kafka-coordinator-lost-quorum) { fill: #ffc1ba; }
 .kafka-offset-diagram #kafka-coordinator-token text { fill: #39260f; font-size: 17px; }
 
 .kafka-cutover-diagram text { font: 700 24px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }

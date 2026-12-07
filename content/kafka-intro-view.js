@@ -342,7 +342,15 @@ const kafkaCoordinatorSteps = [
   { x: 309, y: 156, node: "takeover", title: "Broker B takes over and returns 26",
     detail: "Kafka elects Broker B to lead the internal offsets partition. B becomes the Scorecard group coordinator and loads the bookmark from its replica. When Scorecard needs to resume P1, it discovers B and asks for the group’s committed offset. B returns 26." },
   { x: 500, y: 156, node: "resume", title: "Scorecard resumes P1 at 26 from Broker A",
-    detail: "Scorecard sends its fetch to Broker A, which still leads match-events P1. The four-run record is still at 25. Offset 26 is empty for now, so Scorecard waits for the next record." }
+    detail: "Scorecard sends its fetch to Broker A, which still leads match-events P1. The four-run record is still at 25. Offset 26 is empty for now, so Scorecard waits for the next record." },
+  { x: 309, y: 156, node: "a-crash", title: "Broker A also crashes",
+    detail: "Broker C is already offline. A disappears while serving the cricket log, so Scorecard’s fetch is interrupted. Broker B still has the saved 26 and an in-sync copy of match-events P1. Kafka needs to elect B before Scorecard can fetch from it." },
+  { x: 309, y: 156, node: "b-leads", title: "With controller quorum, B leads P1",
+    detail: "Assume at least two of the three KRaft controller voters are still reachable and B is eligible to lead P1. Kafka elects B. B now has two roles: as group coordinator it supplies the saved offset 26, and as P1 leader it handles the fetch from 26. Ball 10.4 is still at offset 25." },
+  { x: 309, y: 156, node: "write-blocked", title: "The next ball may still be blocked",
+    detail: "B now leads P1, so Scorecard can wait at 26. The scoring feed tries to publish ball 10.5 using acks=all. With min.insync.replicas=2 and B as the only in-sync replica, the write cannot succeed. Once a second replica catches up and rejoins the in-sync set, the feed can retry." },
+  { x: 309, y: 156, node: "no-quorum", title: "Alternate outcome · without quorum, P1 stays offline",
+    detail: "Go back to the moment A crashes. If A, B, and C also host the only three KRaft voters, two of those voters are now down. A majority of two is required. B still has the bookmark and its P1 replica, but Kafka cannot elect it to lead P1. Scorecard cannot fetch from 26 until the controller quorum recovers and P1 gets a leader." }
 ];
 
 function renderKafkaCoordinatorFlow() {
@@ -354,23 +362,30 @@ function renderKafkaCoordinatorFlow() {
     `<text class="kafka-offset-small ${name}" x="12" y="49">${value}</text>`;
 
   return `<section id="track-coordinator-failover" class="panel kafka-coordinator-demo" aria-labelledby="kafka-coordinator-title">
-    <h2 id="kafka-coordinator-title">Who keeps Scorecard’s bookmark when Broker C crashes?</h2>
-    <svg class="kafka-scene-diagram kafka-offset-diagram" viewBox="0 0 620 313" aria-hidden="true" focusable="false">
+    <h2 id="kafka-coordinator-title">Match 80 · What if Brokers C and A both crash?</h2>
+    <svg class="kafka-scene-diagram kafka-offset-diagram" viewBox="0 0 620 357" aria-hidden="true" focusable="false">
       <defs><marker id="kafka-coordinator-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
         <path d="M0 0l8 4-8 4z" fill="#ffd49b"/>
       </marker></defs>
       <text class="kafka-offset-small" x="31" y="39">__consumer_offsets</text>
       <text class="kafka-offset-small" x="415" y="39">match-events · P1</text>
       ${card(30,54,175,"Broker C",label("Coordinator","kafka-coordinator-online") + label("Offline","kafka-coordinator-offline"),"c")}
-      ${card(222,54,175,"Broker B",label("Offsets replica","kafka-coordinator-standby") + label("Replica has 26","kafka-coordinator-replica") + label("New coordinator","kafka-coordinator-promoted"),"b")}
-      ${card(414,54,175,"Broker A",label("P1 leader"),"a")}
+      ${card(222,54,175,"Broker B",label("Offsets replica","kafka-coordinator-standby") + label("Replica has 26","kafka-coordinator-replica") + label("Coordinator","kafka-coordinator-promoted") + label("Coordinator + P1","kafka-coordinator-dual"),"b")}
+      ${card(414,54,175,"Broker A",label("P1 leader","kafka-coordinator-a-leader") + label("Offline","kafka-coordinator-a-offline"),"a")}
       <path class="kafka-coordinator-route kafka-coordinator-read" d="M115 225v-35h346v-64"/>
       <path class="kafka-coordinator-route kafka-coordinator-read" d="M542 126v99"/>
       <path class="kafka-coordinator-route kafka-coordinator-commit" d="M349 225v-34H116v-65"/>
       <path class="kafka-coordinator-route kafka-coordinator-takeover" d="M309 126v65h73v34"/>
       <path class="kafka-coordinator-route kafka-coordinator-resume" d="M542 225v-99"/>
-      ${card(30,225,238,"Scoring feed",label("Producer · sends ball 10.4"),"producer")}
+      <path class="kafka-coordinator-route kafka-coordinator-fetch-b" d="M383 225v-34h-74v-65"/>
+      <path class="kafka-coordinator-route kafka-coordinator-denied" d="M115 225v-34h194v-18"/>
+      <path class="kafka-coordinator-denied kafka-coordinator-stop" d="m302 156 14 14m0-14-14 14"/>
+      ${card(30,225,238,"Scoring feed",label("Producer · sends the ball"),"producer")}
       ${card(300,225,289,"Scorecard A",label("Consumer · reads P1"),"consumer")}
+      <text class="kafka-offset-small kafka-coordinator-status kafka-coordinator-no-leader" x="30" y="332">A and C offline · P1 election pending</text>
+      <text class="kafka-offset-small kafka-coordinator-status kafka-coordinator-elected" x="30" y="332">Controllers have quorum · B serves P1 at 26</text>
+      <text class="kafka-offset-small kafka-coordinator-status kafka-coordinator-low-isr" x="30" y="332">Write blocked · 1 in-sync replica · 2 required</text>
+      <text class="kafka-offset-small kafka-coordinator-status kafka-coordinator-lost-quorum" x="30" y="332">1 of 3 controllers up · no P1 leader · 26 saved</text>
       <g class="kafka-scene-token" id="kafka-coordinator-token">
         <rect x="-55" y="-12" width="110" height="28" rx="5"/>
         <text class="kafka-coordinator-first" text-anchor="middle" y="7">Record 25</text>
