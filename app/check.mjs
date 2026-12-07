@@ -616,7 +616,7 @@ try {
   await kafkaLessons.nth(0).click();
   await page.waitForURL("**/#kafka-00");
   await page.getByRole("heading", { name: "Why Kafka in one minute" }).waitFor();
-  assert.equal(await page.locator(".kafka-faq summary").count(), 12);
+  assert.equal(await page.locator(".kafka-faq summary").count(), 13);
   assert.equal(await page.locator(".kafka-faq details[open]").count(), 0);
   await page.getByText("When is a RabbitMQ queue enough?", {exact:true}).click();
   assert.match(await page.locator("#track-section-3[open]").textContent(), /order 42/);
@@ -654,6 +654,10 @@ try {
   await page.goto(base + "/#kafka-00-section-12");
   assert.equal(await page.locator(".kafka-faq details[open]").count(), 1);
   assert.match(await page.locator("#track-section-12[open]").textContent(), /onMessage/);
+  await page.goto(base + "/#kafka-00-section-13");
+  const refundJoin = page.locator("#track-section-13[open]");
+  await refundJoin.getByText("How do RabbitMQ Streams and Kafka Streams join a payment and a refund?").waitFor();
+  assert.match(await refundJoin.textContent(), /order 42.*p17.*r9.*RabbitMQ Streams.*Kafka Streams.*30 days later/s);
   const rationale = await (await context.request.get(base + "/api/tutor/context?file=index.html&anchor=%23kafka-00")).json();
   assert(rationale.contexts.some(item => item.id === "kafka-00-written"));
   await page.getByRole("link", { name: "Next lesson →" }).click();

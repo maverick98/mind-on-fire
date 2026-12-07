@@ -70,6 +70,8 @@ const trackSources = {
   "consumer-api": ["Java KafkaConsumer API", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"],
   topic: ["Kafka topic configuration", "https://kafka.apache.org/44/configuration/topic-configs/"],
   streams: ["Kafka Streams concepts", "https://kafka.apache.org/44/streams/core-concepts/"],
+  "streams-payment-join": ["Kafka Streams · windowed stream joins", "https://kafka.apache.org/44/streams/developer-guide/dsl-api/#kstream-kstream-join"],
+  "streams-restore-state": ["Kafka Streams · restoring processing state", "https://kafka.apache.org/44/streams/developer-guide/running-app/"],
   "streams-config": ["Kafka Streams configuration", "https://kafka.apache.org/44/streams/developer-guide/config-streams/"],
   connect: ["Kafka Connect documentation", "https://kafka.apache.org/44/kafka-connect/"],
   ops: ["Kafka operations", "https://kafka.apache.org/44/operations/"],

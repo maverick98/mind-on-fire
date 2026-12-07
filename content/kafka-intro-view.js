@@ -11,7 +11,8 @@ const kafkaFaqQuestions = [
   "What happens if the invoice worker crashes?",
   "How can two workers run and still save one invoice?",
   "Why does PostgreSQL make the second insert wait?",
-  "How did JMS and J2EE handle order 42?"
+  "How did JMS and J2EE handle order 42?",
+  "How do RabbitMQ Streams and Kafka Streams join a payment and a refund?"
 ];
 
 const kafkaInvoiceSteps = [
