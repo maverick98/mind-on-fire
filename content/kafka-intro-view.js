@@ -281,6 +281,50 @@ function renderKafkaPartitionFlow() {
     '<g class="kafka-scene-token" id="kafka-partition-token"><rect x="-21" y="-11" width="42" height="26" rx="5"/>',
     '<text text-anchor="middle" y="8">42</text></g></svg>',
     renderKafkaPlayback("kafka-partition"),
+    '<p class="kafka-refresher-links"><a href="#kafka-01-resize">See what changes when you add partitions</a></p>',
+    '</section>'
+  ].join("");
+}
+
+
+const kafkaResizeSteps = [
+  { x: 286, y: 157, node: "seven", title: "Seven partitions · order 42 maps to P1",
+    detail: "The producer serializes order-42 to UTF-8 and hashes those bytes. Kafka’s Java partitioner gets 501,153,024 after making the hash nonnegative. The remainder after dividing by seven is 1, so OrderPlaced and OrderPaid are appended to partition 1." },
+  { x: 480, y: 149, node: "nine", title: "Nine partitions · the same hash now maps to P3",
+    detail: "The producer refreshes its metadata and sees nine partitions. The key bytes and hash are the same. The new divisor makes the remainder 3. Partition 3 already existed when the topic had seven partitions. The producer is just choosing a different destination for its next send." },
+  { x: 310, y: 239, node: "append", title: "The new refund goes to P3",
+    detail: "The producer sends OrderRefunded with the same order-42 key. It now goes to partition 3. OrderPlaced and OrderPaid stay in partition 1 with their original offsets." },
+  { x: 480, y: 239, node: "replay", title: "Old and new events now have separate reading positions",
+    detail: "A HashMap redistributes existing entries across its buckets when it resizes. Kafka preserves the old log entries. Inventory can read the refund from partition 3 before it catches up to the payment in partition 1. If that sequence matters, plan a cutover or keep a stable routing map for existing orders." }
+];
+
+function renderKafkaResizeFlow() {
+  return [
+    '<section id="track-resize" class="panel kafka-resize-demo" aria-labelledby="kafka-resize-title">',
+    '<h2 id="kafka-resize-title">What happens to order 42 when partitions grow from 7 to 9?</h2>',
+    '<svg class="kafka-scene-diagram kafka-resize-diagram" viewBox="0 0 620 320" aria-hidden="true" focusable="false">',
+    '<path class="kafka-flow-extrusion" d="M29 22h548l13 10v55H42L29 77z"/>',
+    '<rect class="kafka-resize-input" x="29" y="22" width="548" height="55" rx="7"/>',
+    '<text x="48" y="56">Key · order-42</text><path class="kafka-flow-wire" d="M234 49h39"/>',
+    '<text class="kafka-resize-hash" x="289" y="56">Hash · 501,153,024</text>',
+    '<path class="kafka-flow-wire" d="M306 88v12"/>',
+    '<path class="kafka-flow-wire kafka-resize-wire-seven" d="M306 140v25"/>',
+    '<path class="kafka-flow-wire kafka-resize-wire-nine" d="M551 140h50v115h-24"/>',
+    '<rect class="kafka-resize-formula" x="29" y="100" width="548" height="40" rx="5"/>',
+    '<text class="kafka-resize-seven" x="49" y="127">7 partitions · 501153024 % 7 = 1</text>',
+    '<text class="kafka-resize-nine" x="49" y="127">9 partitions · 501153024 % 9 = 3</text>',
+    '<path class="kafka-flow-extrusion" d="M29 165h548l13 10v61H42l-13-11zM29 244h548l13 10v61H42l-13-11z"/>',
+    '<rect class="kafka-resize-p1" x="29" y="165" width="548" height="60" rx="7"/>',
+    '<rect class="kafka-resize-p3" x="29" y="244" width="548" height="60" rx="7"/>',
+    '<text x="48" y="202">P1</text><text x="48" y="281">P3</text>',
+    '<g class="kafka-resize-existing"><rect x="108" y="177" width="180" height="36" rx="5"/><text x="122" y="202">42 placed</text>',
+    '<rect x="306" y="177" width="180" height="36" rx="5"/><text x="320" y="202">42 paid</text></g>',
+    '<text class="kafka-resize-empty" x="118" y="281">No order-42 records</text>',
+    '<g class="kafka-resize-refund"><rect x="108" y="256" width="220" height="36" rx="5"/><text x="122" y="281">42 refunded</text></g>',
+    '<g class="kafka-scene-token" id="kafka-resize-token"><rect x="-21" y="-12" width="42" height="26" rx="5"/>',
+    '<text text-anchor="middle" y="7">42</text></g></svg>',
+    '<p class="kafka-flow-key">The diagram shows partitions 1 and 3. The producer chooses a partition for each new send.</p>',
+    renderKafkaPlayback("kafka-resize"),
     '</section>'
   ].join("");
 }

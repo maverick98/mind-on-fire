@@ -293,3 +293,23 @@ th { background: #e5eef5; }
 .kafka-partition-diagram .kafka-partition-audit { visibility: hidden; fill: #ffd49b; font-size: 18px; }
 .kafka-partition-demo[data-node="groups"] .kafka-partition-audit { visibility: visible; }
 .kafka-partition-diagram #kafka-partition-token text { fill: #39260f; font-size: 17px; }
+
+.kafka-resize-diagram text { font: 680 22px "Segoe UI", system-ui, sans-serif; fill: #eef7ff; }
+.kafka-resize-input, .kafka-resize-formula, .kafka-resize-p1, .kafka-resize-p3 { fill: #233f54; stroke: #779db2; }
+.kafka-resize-existing rect, .kafka-resize-refund rect { fill: #456986; stroke: #80a6be; }
+.kafka-resize-diagram .kafka-resize-hash, .kafka-resize-diagram .kafka-resize-nine { fill: #ffd49b; }
+.kafka-resize-diagram .kafka-resize-empty { fill: #b8cada; font-size: 20px; }
+.kafka-resize-demo[data-node="seven"] .kafka-resize-nine,
+.kafka-resize-demo:not([data-node="seven"]) .kafka-resize-seven,
+.kafka-resize-demo[data-step="1"] .kafka-resize-refund,
+.kafka-resize-demo[data-step="2"] .kafka-resize-refund,
+.kafka-resize-demo[data-step="3"] .kafka-resize-empty,
+.kafka-resize-demo[data-step="4"] .kafka-resize-empty { display: none; }
+.kafka-resize-demo[data-node="seven"] .kafka-resize-p1,
+.kafka-resize-demo[data-node="nine"] .kafka-resize-formula,
+.kafka-resize-demo[data-node="append"] .kafka-resize-p3,
+.kafka-resize-demo[data-node="replay"] :is(.kafka-resize-p1, .kafka-resize-p3) { stroke: #ffd49b; stroke-width: 2.5; }
+.kafka-resize-demo[data-node="seven"] .kafka-resize-wire-nine,
+.kafka-resize-demo:not([data-node="seven"]) .kafka-resize-wire-seven { display: none; }
+.kafka-resize-diagram :is(.kafka-resize-wire-seven, .kafka-resize-wire-nine) { stroke: #ffd49b; }
+.kafka-resize-diagram #kafka-resize-token text { fill: #39260f; font-size: 17px; }

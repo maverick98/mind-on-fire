@@ -64,6 +64,7 @@ const trackSources = {
   design: ["Kafka design and guarantees", "https://kafka.apache.org/44/design/design/"],
   kraft: ["KRaft operations", "https://kafka.apache.org/44/operations/kraft/"],
   broker: ["Kafka broker configuration", "https://kafka.apache.org/44/configuration/broker-configs/"],
+  "topic-expansion": ["Kafka operations · adding partitions to a topic", "https://kafka.apache.org/44/operations/basic-kafka-operations/#modifying-topics"],
   producer: ["Kafka producer configuration", "https://kafka.apache.org/44/configuration/producer-configs/"],
   "producer-api": ["Java KafkaProducer API", "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html"],
   consumer: ["Kafka consumer configuration", "https://kafka.apache.org/44/configuration/consumer-configs/"],
@@ -181,7 +182,7 @@ function showTrack(key, number) {
     <article class="textbook-chapter"><header class="lesson-heading">
     <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
-    ${kafkaPartitionDemo ? renderKafkaPartitionFlow() : ""}
+    ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaResizeFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
       const paragraphs = entry.paragraphs.map(paragraph => "<p>" + e(paragraph) + "</p>").join("");
@@ -222,6 +223,7 @@ function showTrack(key, number) {
 
   if (kafkaPartitionDemo) {
     bindKafkaPlayback(document.querySelector(".kafka-partition-demo"), "kafka-partition", kafkaPartitionSteps, 9000);
+    bindKafkaPlayback(document.querySelector(".kafka-resize-demo"), "kafka-resize", kafkaResizeSteps, 10000);
   }
 
   document.querySelector("#track-read").addEventListener("change", (event) => {

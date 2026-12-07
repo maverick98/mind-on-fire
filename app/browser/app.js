@@ -406,7 +406,7 @@ function route() {
   const chapterMatch = /^(chapter-(\d+))(?:-section-(\d+))?$/.exec(hash);
   const chapterId = chapterMatch ? Number(chapterMatch[2]) : 0;
   const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace"].includes(hash);
-  const trackMatch = /^(kafka|redis|load-balancing|rabbitmq|jms|mdb|memcached)(?:-(\d+)(?:-(section-\d+|lab|flow|architecture))?)?$/.exec(hash);
+  const trackMatch = /^(kafka|redis|load-balancing|rabbitmq|jms|mdb|memcached)(?:-(\d+)(?:-(section-\d+|lab|flow|architecture|resize))?)?$/.exec(hash);
   const interviewRoute = /^([a-z-]+)-interview(-design)?$/.exec(hash);
   const interview = interviewRoute && Object.hasOwn(interviews, interviewRoute[1]) ? interviewRoute : null;
   const guideInterview = interview && interviews[interview[1]].skills[0]?.lessonHref;
