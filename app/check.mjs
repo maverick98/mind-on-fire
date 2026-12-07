@@ -790,6 +790,10 @@ try {
   await page.getByRole("heading", { name: "Lab · Diagnose Audit replay during a live match" }).waitFor();
   assert.equal(await page.getByRole("link", { name: /Original Kafka paper.*PDF page 3/ }).getAttribute("href"),
     "https://www.cs.cmu.edu/~15721-f24/papers/Kafka.pdf#page=3");
+  await page.getByRole("link", { name: "Hardware and OS · Filesystem selection and mount options" }).waitFor();
+  assert.match(await page.locator("#track-section-2").textContent(), /byte-based positions.*logical record offsets/s);
+  assert.match(await page.locator("#track-section-3").textContent(), /record batch CRCs.*rebuilds affected indexes/s);
+  assert.match(await page.locator("#track-lab").textContent(), /kafka-metadata-quorum\.sh.*describe --replication/s);
   const hardwareContext = await (await context.request.get(base + "/api/tutor/context?file=index.html&anchor=%23kafka-11")).json();
   assert(hardwareContext.contexts.some(item => item.id === "kafka-11-written"));
   await page.goto(base + "/#kafka-04");
