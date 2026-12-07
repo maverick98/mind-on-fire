@@ -554,19 +554,21 @@ try {
   assert.deepEqual(outbound, []);
   const newTracks = [["rabbitmq", "RabbitMQ"], ["jms", "JMS / Jakarta Messaging"],
     ["mdb", "Message-Driven Beans"], ["memcached", "Memcached"]];
-  for (const [key, name, count] of [
-    ["kafka", "Apache Kafka", 10], ["redis", "Redis", 9], ["load-balancing", "Load Balancing", 9],
+  for (const [key, name, count, hasIntro = false] of [
+    ["kafka", "Apache Kafka", 10, true], ["redis", "Redis", 9], ["load-balancing", "Load Balancing", 9],
     ...newTracks.map(([key, name]) => [key, name, 5])
   ]) {
     await page.goto(base + "/#" + key);
     await page.getByRole("heading", {name, exact: true}).waitFor();
     const urls = await page.locator(".track-list a").evaluateAll((links) => links.map((link) => link.href));
-    assert.equal(urls.length, count);
+    assert.equal(urls.length, count + Number(hasIntro));
     for (const width of [1250, 360]) {
       await page.setViewportSize({ width, height: 860 });
       for (const [index, url] of urls.entries()) {
         await page.goto(url);
-        await page.getByText(name + " · Lesson " + (index + 1) + " of " + count, {exact: true}).waitFor();
+        const number = index + (hasIntro ? 0 : 1);
+        const label = number === 0 ? "Introduction" : "Lesson " + number + " of " + count;
+        await page.getByText(name + " · " + label, {exact: true}).waitFor();
         assert(await page.locator(".chapter-section p").count() >= 4, url);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url);
         await page.getByText("Check the answer", {exact: true}).click();
@@ -607,6 +609,22 @@ try {
   }
   const consistencyLab = "/examples/java-systems/src/main/java/course/labs/DataConsistencyDemo.java";
   assert.match(await (await fetch(base + consistencyLab)).text(), /TransactionTemplate/);
+  await page.goto(base + "/#kafka");
+  const kafkaLessons = page.locator(".track-list > li > a");
+  assert.equal(await kafkaLessons.nth(0).textContent(), "Why Kafka?");
+  assert.equal(await kafkaLessons.nth(1).getAttribute("href"), "#kafka-01");
+  await kafkaLessons.nth(0).click();
+  await page.waitForURL("**/#kafka-00");
+  await page.getByRole("heading", { name: "When the database is enough" }).waitFor();
+  await page.getByRole("heading", { name: "When RabbitMQ is enough" }).waitFor();
+  await page.getByRole("heading", { name: "When to choose Kafka" }).waitFor();
+  assert.match(await page.locator("#track-section-1").textContent(), /Order 42/);
+  const rationale = await (await context.request.get(base + "/api/tutor/context?file=index.html&anchor=%23kafka-00")).json();
+  assert(rationale.contexts.some(item => item.id === "kafka-00-written"));
+  await page.getByRole("link", { name: "Next lesson →" }).click();
+  await page.waitForURL("**/#kafka-01");
+  await page.getByRole("heading", { name: "Records, topics, partitions, and offsets" }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "← Previous lesson" }).getAttribute("href"), "#kafka-00");
   await page.goto(base + "/#kafka-04");
   const java = await page.getByRole("link", {name: "KafkaDemo.java", exact: true}).getAttribute("href");
   assert.match(await (await fetch(new URL(java, base))).text(), /commitSync\(nextOffsets\)/);

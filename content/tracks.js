@@ -47,6 +47,7 @@ const trackSources = {
   "lb-retries": ["Google SRE: Addressing cascading failures", "https://sre.google/sre-book/addressing-cascading-failures/"],
   "lb-forwarded": ["RFC 7239 Forwarded HTTP header", "https://www.rfc-editor.org/rfc/rfc7239.html"],
   quick: ["Kafka quickstart", "https://kafka.apache.org/44/getting-started/quickstart/"],
+  "kafka-paper": ["Original Kafka paper · PDF p. 1", "https://www.cs.cmu.edu/~15721-f24/papers/Kafka.pdf#page=1"],
   design: ["Kafka design and guarantees", "https://kafka.apache.org/44/design/design/"],
   kraft: ["KRaft operations", "https://kafka.apache.org/44/operations/kraft/"],
   broker: ["Kafka broker configuration", "https://kafka.apache.org/44/configuration/broker-configs/"],
@@ -120,8 +121,8 @@ function showTrackIndex() {
       const track = distributedTracks()[key];
       return `
       <section class="panel"><h2><a href="#${key}">${e(track.name)}</a></h2>
-      <p>${track.units.length} lessons · ${e(track.summary)}</p>
-      <p><a href="#${key}-interview">Adaptive ${e(interviews[key].name)} interview practice</a></p></section>`;
+      <p>${track.units.length} lessons${track.intro ? " and an introduction" : ""} · ${e(track.summary)}</p>
+      <p>${track.intro ? '<a href="#' + key + '-00">Start with ' + e(track.intro.title) + '</a> · ' : ""}<a href="#${key}-interview">Adaptive ${e(interviews[key].name)} interview practice</a></p></section>`;
     }).join("")}
     <section class="panel"><h2>Compare the delivery contracts</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Kafka and Redis delivery contracts">
@@ -136,7 +137,8 @@ function showTrackIndex() {
 
 function showTrack(key, number) {
   const track = distributedTracks()[key];
-  const current = track.units[number - 1];
+  const first = track.intro ? 0 : 1;
+  const current = number === 0 ? track.intro : track.units[number - 1];
   const systemsTrack = systemsTrackKeys.includes(key);
   const overview = key === "load-balancing" ? "#home" : systemsTrack ? "#systems-tracks" : "#data-tracks";
   const overviewLabel = key === "load-balancing" ? "Textbook" : systemsTrack ? "Messaging and Caching" : "Both tracks";
@@ -148,8 +150,8 @@ function showTrack(key, number) {
       <p><a href="${overview}">${overviewLabel}</a></p></section>
       <section class="panel"><h2>Interview practice</h2><p>${questionCount} questions and ${designs.length} open-ended design interviews.</p>
       <p><a href="#${key}-interview">Start adaptive practice</a> · <a href="#${key}-interview-design">Open design interviews</a></p></section>
-      <section class="panel"><h2>Lessons</h2><ol class="lesson-list track-list">${track.units.map((item, index) => {
-        const link = trackLink(key, index + 1);
+      <section class="panel"><h2>Lessons</h2><ol class="lesson-list track-list" start="${first}">${(track.intro ? [track.intro, ...track.units] : track.units).map((item, index) => {
+        const link = trackLink(key, index + first);
         return `<li><a href="${link}">${e(item.title)}</a>${progress[link.slice(1)] ? "<small>Read</small>" : ""}
           <p>${e(item.summary)}</p></li>`;
       }).join("")}</ol></section>`;
@@ -160,7 +162,7 @@ function showTrack(key, number) {
   const lab = trackLabs[current.lab];
   main.innerHTML = `<div class="breadcrumbs"><a href="#${key}">All ${e(track.name)} lessons</a><a href="${overview}">${overviewLabel}</a></div>
     <article class="textbook-chapter"><header class="lesson-heading">
-    <p class="lesson-number">${e(track.name)} · Lesson ${number} of ${track.units.length}</p>
+    <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
     ${current.sections.map((entry, index) => `<section class="panel chapter-section" id="track-section-${index + 1}"><h2>${e(entry.title)}</h2>
       ${entry.paragraphs.map((paragraph) => "<p>" + e(paragraph) + "</p>").join("")}</section>`).join("")}
@@ -173,13 +175,13 @@ function showTrack(key, number) {
       <details><summary>Check the answer</summary><p>${e(current.answer)}</p></details>
       <label class="choice"><input id="track-read" type="checkbox" ${progress[progressKey] ? "checked" : ""}> Mark this lesson as read</label>
       <p id="storage-status" role="status"></p></section>
-    <section class="panel"><h2>Further reading</h2><h3>Official documentation</h3><ul class="readings">
+    <section class="panel"><h2>Further reading</h2><h3>Documentation and papers</h3><ul class="readings">
       ${current.sources.map((key) => {
         const [title, url] = trackSources[key];
         return `<li><a href="${e(url)}" target="_blank" rel="noopener">${e(title)}</a></li>`;
       }).join("")}</ul><h3>Local books</h3><ul class="readings">${renderReadings(current.references)}</ul></section>
     <nav class="lesson-nav" aria-label="${e(track.name)} lesson order">
-      <a href="${number > 1 ? trackLink(key, number - 1) : "#" + key}">${number > 1 ? "← Previous lesson" : "All lessons"}</a>
+      <a href="${number > first ? trackLink(key, number - 1) : "#" + key}">${number > first ? "← Previous lesson" : "All lessons"}</a>
       <a href="${number < track.units.length ? trackLink(key, number + 1) : "#" + key + "-interview"}">${number < track.units.length ? "Next lesson →" : "Interview practice →"}</a>
     </nav></article>`;
 

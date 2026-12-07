@@ -78,8 +78,10 @@ export function buildTutorContexts(directory, studyPdfs) {
   });
 
   for (const [key, track] of Object.entries(data.tracks)) {
-    track.units.forEach((unit, unitIndex) => {
-      const root = key + "-" + String(unitIndex + 1).padStart(2, "0");
+    const units = track.intro ? [track.intro, ...track.units] : track.units;
+    const first = track.intro ? 0 : 1;
+    units.forEach((unit, unitIndex) => {
+      const root = key + "-" + String(unitIndex + first).padStart(2, "0");
       const pdfs = unit.references.map(ref => book(data.reading(ref)));
       const refs = unit.sections.map((section, sectionIndex) => {
         const id = root + "-section-" + (sectionIndex + 1);
@@ -217,7 +219,7 @@ export function buildTutorContexts(directory, studyPdfs) {
       const direct = indexRoutes.get(key);
       const inPractice = /^([a-z-]+)-interview$/.exec(key)?.[1];
       const ids = direct || (inPractice ? indexRoutes.get(inPractice + "-interview-design") : null)
-        || indexRoutes.get(key + "-01") || indexRoutes.get("chapter-01");
+        || indexRoutes.get(key + "-00") || indexRoutes.get(key + "-01") || indexRoutes.get("chapter-01");
       return ids.includes(hashPart) ? [hashPart, ...ids.filter(id => id !== hashPart)] : ids;
     }
   };
