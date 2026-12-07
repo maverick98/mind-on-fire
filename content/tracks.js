@@ -198,7 +198,7 @@ function showTrack(key, number) {
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
     ${key === "kafka" && [2, 3].includes(number) ? '<p><a href="#kafka-11">Explore the hardware and Linux limits behind Kafka throughput</a></p>' : ""}
     ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaCoordinatorFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
-    ${redisIntro ? renderRedisScorecardFlow() : ""}
+    ${redisIntro ? renderRedisScorecardFlow() + renderRedisArchitectureFlow() : ""}
     ${kafkaHardwareDemo ? renderKafkaHardwareFlow() : ""}
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
@@ -234,6 +234,7 @@ function showTrack(key, number) {
 
   if (redisIntro) {
     bindKafkaPlayback(document.querySelector(".redis-intro-demo"), "redis-intro", redisScorecardSteps, 9000);
+    bindKafkaPlayback(document.querySelector(".redis-architecture-demo"), "redis-architecture", redisArchitectureSteps, 8500);
   }
 
   if (kafkaIntro) {

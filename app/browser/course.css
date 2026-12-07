@@ -347,6 +347,25 @@ th { background: #e5eef5; }
 .redis-intro-demo:not([data-node="correction"]) .redis-intro-cache-stale,
 .redis-intro-demo:not([data-node="refresh"]) .redis-intro-cache-two { display: none; }
 
+.redis-architecture-key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .9rem; }
+.redis-architecture-key span::before { content: ""; display: inline-block; vertical-align: middle; width: .85em; height: .35em; margin-right: .35em; border-radius: .15em; background: #b0732c; }
+.redis-architecture-key span + span::before { background: #348073; }
+.redis-architecture-wire { fill: none; stroke: #526e80; stroke-width: 2; }
+.redis-architecture-demo:is([data-node="db-query"], [data-node="cache-query"]) .redis-architecture-in,
+.redis-architecture-demo:is([data-node="db-query"], [data-node="cache-miss"]) .redis-architecture-to-db,
+.redis-architecture-demo:is([data-node="cache-query"], [data-node="cache-fill"]) .redis-architecture-to-cache {
+  stroke: #ffd49b; stroke-width: 3; marker-end: url(#redis-request-arrow);
+}
+.redis-architecture-demo:is([data-node="db-reply"], [data-node="cache-hit"], [data-node="viewer-reply"]) .redis-architecture-out,
+.redis-architecture-demo:is([data-node="db-reply"], [data-node="cache-fill"]) .redis-architecture-from-db,
+.redis-architecture-demo:is([data-node="cache-hit"], [data-node="cache-miss"]) .redis-architecture-from-cache {
+  stroke: #a3e8dd; stroke-width: 3; marker-end: url(#redis-response-arrow);
+}
+.redis-architecture-demo:is([data-node="db-query"], [data-node="db-reply"]) .redis-intro-arch-cache { opacity: .55; }
+.redis-architecture-demo[data-node="cache-hit"] .redis-intro-arch-db { opacity: .55; }
+#redis-architecture-token { color: #ffd49b; }
+.redis-architecture-demo:is([data-node="db-reply"], [data-node="cache-hit"], [data-node="viewer-reply"]) #redis-architecture-token { color: #a3e8dd; }
+
 .kafka-hardware-route { fill: none; stroke: #67879b; stroke-width: 2; }
 .kafka-hardware-demo[data-node="append"] .kafka-hardware-append,
 .kafka-hardware-demo[data-node="warm"] .kafka-hardware-warm,
