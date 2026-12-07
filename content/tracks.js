@@ -50,6 +50,8 @@ const trackSources = {
   "rabbit-launch": ["RabbitMQ launch announcement · PDF p. 1", "https://www.rabbitmq.com/resources/RabbitMQ_PressRelease_080207.pdf#page=1"],
   "rabbit-streams-history": ["RabbitMQ 3.9 introduces Streams", "https://www.rabbitmq.com/blog/2021/07/13/rabbitmq-streams-overview"],
   "rabbit-release-history": ["RabbitMQ release history", "https://www.rabbitmq.com/release-information"],
+  "kafka-share-design": ["Kafka share groups and acquisition locks", "https://kafka.apache.org/design/"],
+  "rabbit-requeue": ["RabbitMQ automatic requeueing on consumer failure", "https://www.rabbitmq.com/docs/confirms#when-consumers-fail-or-lose-connection-automatic-requeueing"],
   "kafka-share-release": ["Kafka 4.2 share groups", "https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/"],
   "kafka-origin": ["Apache Kafka incubation and graduation", "https://incubator.apache.org/projects/kafka.html"],
   "kafka-history": ["Apache Kafka release archive", "https://kafka.apache.org/community/downloads/"],
