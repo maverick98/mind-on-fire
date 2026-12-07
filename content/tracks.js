@@ -11,6 +11,7 @@ const trackSources = {
   "rabbit-quorum": ["RabbitMQ quorum queues", "https://www.rabbitmq.com/docs/quorum-queues"],
   "rabbit-streams": ["RabbitMQ streams", "https://www.rabbitmq.com/docs/streams"],
   "rabbit-jms": ["RabbitMQ JMS client", "https://www.rabbitmq.com/client-libraries/jms-client"],
+  "j2ee-jms-transactions": ["J2EE tutorial · JMS, message-driven beans, and transaction management", "https://docs.oracle.com/javaee/1.4/tutorial/doc/JMS7.html"],
   "jms-spec": ["Jakarta Messaging 3.1 specification", "https://jakarta.ee/specifications/messaging/3.1/jakarta-messaging-spec-3.1"],
   "jms-concepts": ["Jakarta Messaging concepts", "https://jakarta.ee/learn/jakartaee-tutorial/current/messaging/jms-concepts/jms-concepts.html"],
   "artemis-jms": ["ActiveMQ Artemis JMS documentation", "https://artemis.apache.org/components/artemis/documentation/latest/using-jms.html"],
