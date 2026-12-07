@@ -167,3 +167,51 @@ th { background: #e5eef5; }
 .workspace-groups ul { padding-inline-start: 1.2rem; margin-block: .4rem 0; }
 .workspace-groups li + li { margin-top: .45rem; }
 .workspace-groups [data-workspace-state] { display: block; }
+
+
+.kafka-refresher { border-top: .24rem solid #be672f; }
+.kafka-refresher-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .65rem;
+  margin: 1rem 0;
+}
+.kafka-refresher-choices > div { padding: .65rem .8rem; background: #f1f5f7; border-radius: .3rem; }
+.kafka-refresher-choices dt { font-weight: 750; color: var(--navy); }
+.kafka-refresher-choices dd { margin: .15rem 0 0; }
+.kafka-refresher-links { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; margin-bottom: 0; }
+.kafka-scene-diagram {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+  background: linear-gradient(145deg, #122839, #1c3a4c);
+  border-radius: .6rem;
+}
+.kafka-scene-edge { fill: none; stroke: #63879b; stroke-width: 2; stroke-dasharray: 5 5; }
+.kafka-scene-shadow { fill: #0b1b29; }
+.kafka-scene-side { fill: #315770; }
+.kafka-scene-face { fill: #49718a; stroke: #83aabc; stroke-width: 1.4; }
+.kafka-scene-node text { font: 650 22px "Segoe UI", system-ui, sans-serif; fill: #f3f9fd; }
+.kafka-scene[data-node="a"] .kafka-scene-a .kafka-scene-face,
+.kafka-scene[data-node="broker"] .kafka-scene-broker .kafka-scene-face,
+.kafka-scene[data-node="b"] .kafka-scene-b .kafka-scene-face,
+.kafka-scene[data-saved="true"] .kafka-scene-db .kafka-scene-face { fill: #ffd49b; stroke: #fff0d3; }
+.kafka-scene-token { transition: transform 520ms ease-in-out; }
+.kafka-scene-token rect { fill: #ffd49b; stroke: #fff2d9; stroke-width: 1.4; }
+.kafka-scene-token text { fill: #39260f; font: 760 17px "Segoe UI", system-ui, sans-serif; }
+.kafka-scene-saved { opacity: 0; fill: #ffe5bd; font: 740 14px "Segoe UI", system-ui, sans-serif; }
+.kafka-scene[data-saved="true"] .kafka-scene-saved { opacity: 1; }
+.kafka-scene-caption { min-height: 8.5rem; padding-top: .3rem; }
+.kafka-scene-caption h3 { margin: .3rem 0; }
+.kafka-scene-count { font-size: .88rem; margin: .5rem 0 .15rem; color: var(--muted); }
+.kafka-scene-play { background: var(--paper); color: var(--blue); }
+.kafka-scene-play:hover { background: #edf5ff; }
+.kafka-faq { margin-top: 1.5rem; }
+.kafka-faq-item { margin-top: .45rem; padding: .8rem 1rem; }
+.kafka-faq-item summary { line-height: 1.5; }
+.kafka-faq-item[open] { border-left: .24rem solid var(--blue); }
+.kafka-faq-answer > p:last-child { margin-bottom: .15rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kafka-scene-token { transition: none; }
+}

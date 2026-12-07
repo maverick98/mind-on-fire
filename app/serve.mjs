@@ -30,7 +30,7 @@ const courseFiles = [
   "design-foundations.js", "design-services.js", "design-delivery.js", "design-media-location.js",
   "design-money-operations.js", "lab-answers.js", "topic-guide.js", "textbook-foundations.js",
   "textbook-distributed.js", "textbook-case-patterns.js", "textbook-production.js", "textbook-references.js",
-  "textbook-notebooks.js", "tracks.js", "track-kafka.js", "track-redis.js", "track-labs.js",
+  "textbook-notebooks.js", "tracks.js", "track-kafka.js", "kafka-intro-view.js", "track-redis.js", "track-labs.js",
   "kafka-interview-questions.js", "kafka-interview-advanced.js",
   "redis-interview-questions.js", "redis-interview-advanced.js", "interview-catalog.js",
   "realtime-interview.js", "realtime-interview-advanced.js", "track-load-balancing.js",

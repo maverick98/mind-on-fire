@@ -173,12 +173,24 @@ function showTrack(key, number) {
 
   const progressKey = trackLink(key, number).slice(1);
   const lab = trackLabs[current.lab];
+  const kafkaIntro = key === "kafka" && number === 0;
   main.innerHTML = `<div class="breadcrumbs"><a href="#${key}">All ${e(track.name)} lessons</a><a href="${overview}">${overviewLabel}</a></div>
     <article class="textbook-chapter"><header class="lesson-heading">
     <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
-    ${current.sections.map((entry, index) => `<section class="panel chapter-section" id="track-section-${index + 1}"><h2>${e(entry.title)}</h2>
-      ${entry.paragraphs.map((paragraph) => "<p>" + e(paragraph) + "</p>").join("")}</section>`).join("")}
+    ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
+    ${current.sections.map((entry, index) => {
+      const paragraphs = entry.paragraphs.map(paragraph => "<p>" + e(paragraph) + "</p>").join("");
+      const id = "track-section-" + (index + 1);
+      if (kafkaIntro) {
+        return `<details class="panel chapter-section kafka-faq-item" id="${id}"
+          ${location.hash === "#" + progressKey + "-section-" + (index + 1) ? "open" : ""}>
+          <summary>${e(kafkaFaqQuestions[index] || entry.title)}</summary>
+          <div class="kafka-faq-answer">${paragraphs}</div></details>`;
+      }
+      return `<section class="panel chapter-section" id="${id}"><h2>${e(entry.title)}</h2>${paragraphs}</section>`;
+    }).join("")}
+    ${kafkaIntro ? "</div>" : ""}
     ${lab ? `<section class="panel track-lab" id="track-lab"><h2>${e(lab.title)}</h2>
       ${lab.steps.map(([heading, body, code]) => `<h3>${e(heading)}</h3><p>${e(body)}</p>
         ${code ? "<pre><code>" + e(code) + "</code></pre>" : ""}`).join("")}
@@ -197,6 +209,8 @@ function showTrack(key, number) {
       <a href="${number > first ? trackLink(key, number - 1) : "#" + key}">${number > first ? "← Previous lesson" : "All lessons"}</a>
       <a href="${number < track.units.length ? trackLink(key, number + 1) : "#" + key + "-interview"}">${number < track.units.length ? "Next lesson →" : "Interview practice →"}</a>
     </nav></article>`;
+
+  if (kafkaIntro) bindKafkaRefresher();
 
   document.querySelector("#track-read").addEventListener("change", (event) => {
     progress[progressKey] = event.target.checked;
