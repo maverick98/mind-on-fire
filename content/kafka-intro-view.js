@@ -112,13 +112,18 @@ function bindKafkaPlayback(scene, prefix, steps, interval) {
   next.onclick = () => { index++; pause(); render(); };
   play.onclick = () => {
     if (timer) return pause();
-    if (index === kafkaInvoiceSteps.length - 1) { index = 0; render(); }
+    if (index === steps.length - 1) { index = 0; render(); }
     play.textContent = "Pause animation";
     advance();
   };
   render();
+  return nextSteps => {
+    steps = nextSteps;
+    index = 0;
+    pause();
+    render();
+  };
 }
-
 
 const kafkaOrderSteps = [
   { x: 310, y: 76, node: "producer", title: "Record · what happened?",
@@ -325,6 +330,63 @@ function renderKafkaResizeFlow() {
     '<text text-anchor="middle" y="7">42</text></g></svg>',
     '<p class="kafka-flow-key">The diagram shows partitions 1 and 3. The producer chooses a partition for each new send.</p>',
     renderKafkaPlayback("kafka-resize"),
+    '<p class="kafka-refresher-links"><a href="#kafka-01-cutover">See how a cutover preserves order</a></p>',
     '</section>'
   ].join("");
+}
+
+
+const kafkaCutoverSteps = [
+  { x: 152, y: 24, node: "payment", title: "The payment is in P1",
+    detail: "Kafka already has OrderPaid for order 42 in partition 1. Inventory still needs to apply it." },
+  { x: 152, y: 151, node: "hold", title: "Orders holds the refund",
+    detail: "During the switch from 7 to 9 partitions, Orders keeps OrderRefunded waiting to be published. There is no refund in P3 yet." },
+  { x: 467, y: 24, node: "saved", saved: true, title: "Inventory saves the payment",
+    detail: "Inventory applies OrderPaid from P1 and saves the result. Orders waits for that confirmation. The refund is still on hold." },
+  { x: 467, y: 151, node: "publish", saved: true, title: "Orders publishes the refund to P3",
+    detail: "After Inventory has finished the payment, Orders releases the refund. The producer sees 9 partitions and routes the new OrderRefunded record to P3. Inventory can now process it." }
+];
+
+const kafkaCricketCutoverSteps = [
+  { x: 152, y: 24, node: "payment", title: "The delivery was recorded as four runs",
+    detail: "In match 80, the scoring feed records four runs off ball 10.4. That entry is in P1. The scorecard service still needs to apply it." },
+  { x: 152, y: 151, node: "hold", title: "Hold the correction",
+    detail: "The scorer corrects the delivery from four runs to two. The topic is changing from 7 to 9 partitions, so the publisher keeps the correction waiting." },
+  { x: 467, y: 24, node: "saved", saved: true, title: "The scorecard saves the original entry",
+    detail: "The scorecard applies the four-run entry from P1 and saves it. The publisher waits for confirmation that this happened. The correction is still on hold." },
+  { x: 467, y: 151, node: "publish", saved: true, title: "Publish the correction to P3",
+    detail: "The publisher sends the correction on the new route. The scorecard can change that delivery from four runs to two because the original entry has already been applied." }
+];
+
+function renderKafkaCutoverFlow() {
+  const labels = {
+    cricket: ["P1 · Delivery", "Ball 10.4 · Four runs", "Scorecard", "Delivery pending", "Four runs saved",
+      "Scoring feed", "Publishes corrections", "Correction on hold", "Correction released", "P3 · Correction", "Change to two runs"],
+    order: ["P1 · Payment", "OrderPaid(42)", "Inventory", "Payment pending", "Payment saved",
+      "Orders", "Refund publisher", "Refund 42 on hold", "Refund released", "P3 · Refund", "OrderRefunded(42)"]
+  };
+  const text = (value, kind = "") => `<text class="kafka-cutover-secondary ${kind}" x="16" y="61">${value}</text>`;
+  const node = (x, y, label, kind, content) => `<g class="kafka-cutover-node kafka-cutover-${kind}" transform="translate(${x} ${y})">
+    <path class="kafka-flow-extrusion" d="M0 0h235l12 11v84H12L0 84z"/>
+    <rect class="kafka-cutover-face" width="235" height="84" rx="7"/>
+    <text x="16" y="31">${label}</text>${content}</g>`;
+  const diagram = (mode, list) => `<g class="kafka-cutover-example kafka-cutover-example-${mode}">
+    ${node(32,41,list[0],"payment",text(list[1]))}
+    ${node(350,41,list[2],"inventory",text(list[3],"kafka-cutover-awaiting") + text(list[4],"kafka-cutover-saved"))}
+    ${node(32,166,list[5],"orders",text(list[6],"kafka-cutover-idle") + text(list[7],"kafka-cutover-held") + text(list[8],"kafka-cutover-released"))}
+    ${node(350,166,list[9],"refund",text("Waiting for publish","kafka-cutover-unpublished") + text(list[10],"kafka-cutover-published"))}</g>`;
+
+  return `<section id="track-cutover" class="panel kafka-cutover-demo" data-example="cricket" aria-labelledby="kafka-cutover-title">
+    <h2 id="kafka-cutover-title">Cutover · Finish the earlier event before releasing the next one</h2>
+    <fieldset class="kafka-cutover-examples"><legend>Choose an example</legend>
+    <label class="choice"><input type="radio" name="kafka-cutover-example" value="cricket" checked> Cricket scorecard</label>
+    <label class="choice"><input type="radio" name="kafka-cutover-example" value="order"> Order 42</label></fieldset>
+    <svg class="kafka-scene-diagram kafka-cutover-diagram" viewBox="0 0 620 290" aria-hidden="true" focusable="false">
+    <path class="kafka-cutover-wire kafka-cutover-payment-wire" d="M270 83h76m-9-8 9 8-9 8"/>
+    <path class="kafka-cutover-wire kafka-cutover-signal-wire" d="M467 126v27H152v22m-8-9 8 9 8-9"/>
+    <path class="kafka-cutover-wire kafka-cutover-refund-wire" d="M270 208h76m-9-8 9 8-9 8"/>
+    ${diagram("cricket",labels.cricket)}${diagram("order",labels.order)}
+    <g class="kafka-scene-token" id="kafka-cutover-token"><rect x="-18" y="-12" width="36" height="26" rx="5"/>
+    <text text-anchor="middle" y="7">→</text></g></svg>
+    ${renderKafkaPlayback("kafka-cutover")}</section>`;
 }
