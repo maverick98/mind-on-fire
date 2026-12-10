@@ -308,6 +308,21 @@ try {
     await page.locator(lesson + " h2").waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
   }
+  await page.goto(base + "/database-engines.html#sstables");
+  const walkthrough = page.locator("#storage-walkthrough");
+  const storageNext = walkthrough.getByRole("button", { name: "Next step" });
+  await walkthrough.getByRole("heading", { name: "Updates arrive out of order" }).waitFor();
+  for (const title of ["Flush the memtable to SSTable A", "A correction becomes part of SSTable B",
+    "Merge the smallest key", "Resolve the duplicate", "Finish the merge and switch reads"]) {
+    await storageNext.click();
+    await walkthrough.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  assert.match(await walkthrough.locator(".storage-stacks").textContent(), /10.4 → 2/);
+  assert.doesNotMatch(await walkthrough.locator(".storage-stacks").textContent(), /10.4 → 4/);
+  const storageContext = await (await context.request.get(base + "/api/tutor/context?file=database-engines.html&anchor=%23sstables")).json();
+  assert(storageContext.contexts.some(item => item.id === "database-engines.html#sstables"));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.goto(base + "/physical-limits.html#bandwidth");
   assert.match(await page.locator("#link-result").textContent(), /RTT 60 ms · serialization 0\.839 ms · .*75 MB/);
   await page.locator("#fiber-km").fill("3000");
   assert.match(await page.locator("#link-result").textContent(), /RTT 30 ms · serialization 0\.839 ms.*37\.5 MB/);

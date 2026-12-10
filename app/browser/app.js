@@ -102,6 +102,7 @@ function showChapter(id) {
   main.innerHTML = `<div class="breadcrumbs"><a href="#home">All textbook chapters</a><a href="#cases">Case studies</a></div>
     <article class="textbook-chapter"><header class="lesson-heading"><p class="lesson-number">Chapter ${id} of ${textbook.length}</p>
     <h1>${e(chapter.title)}</h1><p>${e(chapter.summary)}</p></header>
+    ${id === 3 ? '<p><a href="database-engines.html#segments">Follow match 80 through segment files, Linux I/O, and SSTables</a></p>' : ""}
     <nav class="panel" aria-label="In this chapter"><h2>In this chapter</h2><ol>${chapter.sections.map((entry, index) =>
       `<li><a href="${sectionLink(index)}">${e(entry.title)}</a></li>`).join("")}</ol></nav>
     ${chapter.sections.map((entry, index) => {
