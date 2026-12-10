@@ -3,7 +3,7 @@
   <script defer src="course-tutor.js"></script><script defer src="storage-engine.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a><header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><nav aria-label="Course navigation"><a href="index.html#home">Curriculum</a><a href="index.html#cases">Case studies</a><a href="index.html#materials">Reading library</a></nav></div></header>
 <main class="frame" id="main"><article class="textbook-chapter"><header class="lesson-heading"><h1>Database Engines and Retrieval</h1><p>Choose a system from its queries and invariants. For each candidate, work out placement, query cost, and recovery before committing to an engine.</p></header>
-<nav class="panel" aria-label="On this page"><h2>Lessons</h2><ol><li><a href="#segments">Segment files and hash indexes</a></li><li><a href="#storage-os">Linux file I/O</a></li><li><a href="#storage-wal">WAL and crash recovery</a></li><li><a href="#sstables">SSTables and LSM trees</a></li><li><a href="#relational">Oracle Database, MySQL/InnoDB, and PostgreSQL</a></li><li><a href="#mongodb">MongoDB and document aggregates</a></li><li><a href="#cassandra">Cassandra, partition design, and tunable consistency</a></li><li><a href="#graph">Neo4j and bounded graph traversal</a></li><li><a href="#vector">Vector search, hybrid retrieval, and vector databases</a></li><li><a href="#choices">Pick an initial architecture and its exit criteria</a></li></ol></nav>
+<nav class="panel" aria-label="On this page"><h2>Lessons</h2><ol><li><a href="#segments">Segment files and hash indexes</a></li><li><a href="#storage-os">Linux file I/O</a></li><li><a href="#storage-wal">WAL and crash recovery</a></li><li><a href="#sstables">SSTables and LSM trees</a></li><li><a href="#bloom-filter">Bloom filters, false positives, and sizing</a></li><li><a href="#relational">Oracle Database, MySQL/InnoDB, and PostgreSQL</a></li><li><a href="#mongodb">MongoDB and document aggregates</a></li><li><a href="#cassandra">Cassandra, partition design, and tunable consistency</a></li><li><a href="#graph">Neo4j and bounded graph traversal</a></li><li><a href="#vector">Vector search, hybrid retrieval, and vector databases</a></li><li><a href="#choices">Pick an initial architecture and its exit criteria</a></li></ol></nav>
 
 <section class="panel chapter-section" id="segments"><h2>DDIA Chapter 3 · Segment files and hash indexes</h2>
 <p>In match 80, ball 10.4 is recorded as four runs and corrected to two. In a simple append-only engine, the correction is a new record. A segment is one ordinary file in that logical log. The database rolls the log when the active segment reaches a size limit. It stops appending to that file and sends later writes to a new file. The older files remain readable.</p>
@@ -49,10 +49,53 @@ Filesystem: map the file position to storage blocks</code></pre>
   <div role="status" aria-live="polite"><p id="lsm-read-step-count"></p><h3 id="lsm-read-step-title">Trace the lookup</h3><p id="lsm-read-step-detail">Start with the memtable.</p></div>
   <div class="stage-controls"><button type="button" id="lsm-read-previous">Previous</button><button type="button" id="lsm-read-next">Next step</button><button type="button" class="storage-play">Play animation</button></div>
 </div>
-<p>The order is <strong>memtable → candidate files → data block → visible version</strong>. File key ranges narrow which files could contain the key. A Bloom filter can rule a file out, but a positive result only means the key might be there. The sparse index points to a candidate block. The engine searches the block and applies its visibility rules. If the necessary data is cached, this can avoid a physical disk read.</p>
+<p>The order is <strong>memtable → candidate files → data block → visible version</strong>. File key ranges narrow which files could contain the key. A Bloom filter can rule a file out, but a positive result only means the key might be there. The <a href="#bloom-filter">Bloom filter animation</a> shows why a negative answer is definitive. The sparse index points to a candidate block. The engine searches the block and applies its visibility rules. If the necessary data is cached, this can avoid a physical disk read.</p>
 <p>For a range scan, position a cursor in each relevant sorted run and merge the cursors in key order. Exact-key Bloom filters cannot tell you that an entire range is absent. A tombstone is a newer version that suppresses an older value. Compaction can discard a tombstone only when doing so cannot expose an older value or break a retained snapshot.</p>
 <details><summary>Test yourself · Why can’t the Bloom filter return the score?</summary><p>It tests probable membership. It contains neither the score nor the block address. The sparse index and data block resolve the lookup.</p></details>
 <p><a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=99">DDIA · Sparse indexes and block reads · PDF p. 99</a> · <a href="https://github.com/facebook/rocksdb/wiki/Indexing-SST-Files-for-Better-Lookup-Performance">RocksDB SST file indexes</a></p>
+</section>
+
+<section class="panel chapter-section" id="bloom-filter"><h2>Bloom filters · Match 80</h2>
+<p>A Bloom filter for an SSTable can tell you that a key is definitely absent or possibly present. A negative answer lets the LSM read skip that file’s data blocks. A positive answer sends the read to the sparse index and data block to verify the key.</p>
+<h3>Set the bits and test a missing delivery</h3>
+<p>Start with 12 zero bits. In this teaching example, three hash positions stand for each key. Ball 10.3 sets positions 1, 4, and 9. Ball 10.4 sets 2, 4, and 7. Later inserts only set bits. Clearing a shared bit on delete could hide another member, so the ordinary filter is rebuilt with the SSTable when files are compacted.</p>
+<div class="storage-walkthrough" id="bloom-walkthrough">
+  <ol class="bloom-bits" aria-label="Bloom filter bits"></ol>
+  <div role="status" aria-live="polite"><p id="bloom-step-count"></p><h4 id="bloom-step-title">The bits start at zero</h4><p id="bloom-step-detail">Step through the inserts and lookups.</p></div>
+  <div class="stage-controls"><button type="button" id="bloom-previous">Previous</button><button type="button" id="bloom-next">Next step</button><button type="button" class="storage-play">Play animation</button></div>
+</div>
+<p>A missing key can land on bits set by several previous inserts. A key that was actually inserted finds all its positions still set, so the standard filter has no false negatives as long as the same hashes are used and bits are never cleared.</p>
+
+<h3>Derive the false-positive probability</h3>
+<p>Let <var>m</var> be the number of bits, <var>n</var> the number of inserted keys, and <var>k</var> the hashes per key. In the independent uniform model, a bit escapes one hash with probability 1 − 1/<var>m</var>. To remain zero it must escape all <var>kn</var> draws. If <var>q</var> is expected occupancy, the standard estimates follow.</p>
+<div class="equation"><math display="block"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><mo>)</mo></mrow><mrow><mi>k</mi><mi>n</mi></mrow></msup><mo>≈</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi><mi>n</mi><mo>/</mo><mi>m</mi></mrow></msup></mrow><annotation encoding="application/x-tex">q=1-(1-1/m)^{kn}\approx1-e^{-kn/m}</annotation></semantics></math></div>
+<div class="equation"><math display="block"><semantics><mrow><msub><mi>p</mi><mtext>FP</mtext></msub><mo>≈</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi><mi>n</mi><mo>/</mo><mi>m</mi></mrow></msup><mo>)</mo></mrow><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">p_{\mathrm{FP}}\approx(1-e^{-kn/m})^k</annotation></semantics></math></div>
+<p>If a realized filter has <var>X</var> one-bits, an independent query that samples with replacement has exact probability (<var>X</var>/<var>m</var>)<sup><var>k</var></sup> of passing. Average that expression over randomized constructions to get the exact model probability. The standard estimate uses expected occupancy in its place and approximates the finite power with an exponential.</p>
+
+<h3>Why half occupancy is optimal</h3>
+<p>Hold the memory per key fixed at <var>b</var> = <var>m</var>/<var>n</var>. Extra hashes add a check to every query and also fill the array faster. Let <var>u</var> = e<sup>−<var>k</var>/<var>b</var></sup>, the approximate fraction of zero bits. Treat the hash count as continuous while finding the optimum.</p>
+<div class="equation"><math display="block"><semantics><mrow><mfrac><mrow><mi>d</mi><mo> </mo><mi>ln</mi><mo> </mo><msub><mi>p</mi><mtext>FP</mtext></msub></mrow><mrow><mi>d</mi><mi>k</mi></mrow></mfrac><mo>=</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>u</mi><mo>)</mo><mo>+</mo><mfrac><mi>k</mi><mi>b</mi></mfrac><mfrac><mi>u</mi><mrow><mn>1</mn><mo>−</mo><mi>u</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{d\ln p_{\mathrm{FP}}}{dk}=\ln(1-u)+\frac{k}{b}\frac{u}{1-u}</annotation></semantics></math></div>
+<p>The derivative is negative before <var>k</var> = <var>b</var> ln 2 and positive after it. At that point <var>u</var> = ½. Half the bits are expected to be set. At the optimum the estimated false-positive rate is 2<sup>−<var>k</var></sup>, which gives a useful sizing rule.</p>
+<div class="equation"><math display="block"><semantics><mrow><mfrac><mi>m</mi><mi>n</mi></mfrac><mo>≈</mo><mfrac><mrow><mo>−</mo><mi>ln</mi><mo> </mo><msub><mi>p</mi><mtext>FP</mtext></msub></mrow><mrow><msup><mrow><mo>(</mo><mi>ln</mi><mo> </mo><mn>2</mn><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{m}{n}\approx\frac{-\ln p_{\mathrm{FP}}}{(\ln 2)^2}</annotation></semantics></math></div>
+<div class="storage-walkthrough bloom-model" id="bloom-optimum">
+  <p>Use 10 bits per key. Change the number of hashes and watch the expected occupancy and false-positive rate.</p>
+  <label for="bloom-hashes">Hashes per key</label>
+  <input type="range" id="bloom-hashes" min="1" max="20" step="1" value="1">
+  <label for="bloom-occupancy">Expected fraction of bits set</label>
+  <meter id="bloom-occupancy" min="0" max="1" value="0"></meter>
+  <p id="bloom-model-result" role="status" aria-live="polite"></p>
+  <svg class="bloom-plot" viewBox="0 0 420 151" aria-hidden="true" focusable="false">
+    <path d="M44 15v108h354M44 69h354" class="bloom-axis"/>
+    <text x="10" y="19">10%</text><text x="17" y="73">5%</text><text x="17" y="127">0%</text>
+    <text x="41" y="143">1</text><text x="371" y="143">20 k</text>
+    <polyline class="bloom-curve" points=""/>
+    <line class="bloom-best" y1="15" y2="123"/>
+    <circle class="bloom-marker" r="5"/>
+  </svg>
+  <div class="stage-controls"><button type="button" id="bloom-jump">Jump to the best integer</button><button type="button" id="bloom-sweep">Play hash sweep</button></div>
+</div>
+<p>A 1% target takes about 9.59 bits per key and seven hashes. One million keys need about 1.2 MB for the bit array. Each tenfold drop in false positives costs roughly 4.8 more bits per key near the optimum. If 20 candidate SSTables each have a 1% false-positive rate for an absent key, expect 0.2 unnecessary file probes on average. A probe may still hit a cache.</p>
+<p><a href="../Designing%20Data%20Intensive%20Applications%20by%20Martin%20Kleppmann.pdf#page=101">DDIA · Bloom filters and missing keys · PDF p. 101</a></p>
 </section>
 <section class="panel chapter-section" id="lsm-compaction"><h2>LSM compaction · Levels and amplification</h2>
 <p>In a leveled layout such as RocksDB’s, fresh flushes go to L0. Two L0 files can cover overlapping key ranges, so a point query may need to check multiple candidates. Compaction merges files into lower levels, where files in the same level have non-overlapping key ranges. For a point lookup, that lets a level narrow its candidates to one file. Several levels can still contain versions of the same key.</p>

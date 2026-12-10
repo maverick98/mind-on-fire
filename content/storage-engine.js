@@ -28,7 +28,26 @@ const lsmReadTrace = [
     [["Memtable · latest", ["*10.4 · tombstone"]], ["SSTable B", ["10.4 → 2 · hidden"]], ["SSTable A", ["10.4 → 4 · hidden"]]]]
 ];
 
-function bindStorageWalkthrough(root, prefix, trace) {
+function drawStorageStacks(root, stacks) {
+  const boxes = stacks.map(([label, rows]) => {
+    const box = document.createElement("div");
+    box.className = "storage-stack";
+    const heading = document.createElement("strong");
+    heading.textContent = label;
+    const entries = document.createElement("ul");
+    for (const row of rows) {
+      const entry = document.createElement("li");
+      entry.textContent = row;
+      if (row.startsWith("*")) entry.className = "storage-highlight";
+      entries.append(entry);
+    }
+    box.append(heading, entries);
+    return box;
+  });
+  root.querySelector(".storage-stacks").replaceChildren(...boxes);
+}
+
+function bindStorageWalkthrough(root, prefix, trace, draw = drawStorageStacks) {
   const previous = root.querySelector("#" + prefix + "-previous");
   const next = root.querySelector("#" + prefix + "-next");
   const play = root.querySelector(".storage-play");
@@ -37,22 +56,7 @@ function bindStorageWalkthrough(root, prefix, trace) {
 
   function render() {
     const [title, detail, stacks] = trace[step];
-    const boxes = stacks.map(([label, rows]) => {
-      const box = document.createElement("div");
-      box.className = "storage-stack";
-      const heading = document.createElement("strong");
-      heading.textContent = label;
-      const entries = document.createElement("ul");
-      for (const row of rows) {
-        const entry = document.createElement("li");
-        entry.textContent = row;
-        if (row.startsWith("*")) entry.className = "storage-highlight";
-        entries.append(entry);
-      }
-      box.append(heading, entries);
-      return box;
-    });
-    root.querySelector(".storage-stacks").replaceChildren(...boxes);
+    draw(root, stacks);
     root.querySelector("#" + prefix + "-step-count").textContent = "Step " + (step + 1) + " of " + trace.length;
     root.querySelector("#" + prefix + "-step-title").textContent = title;
     root.querySelector("#" + prefix + "-step-detail").textContent = detail;
@@ -83,3 +87,87 @@ function bindStorageWalkthrough(root, prefix, trace) {
 
 bindStorageWalkthrough(document.querySelector("#storage-walkthrough"), "storage", storageTrace);
 bindStorageWalkthrough(document.querySelector("#lsm-read-walkthrough"), "lsm-read", lsmReadTrace);
+
+const bloomTrace = [
+  ["Start with twelve zero bits", "The filter belongs to an illustrative SSTable for match 80.", [[], []]],
+  ["Insert ball 10.3", "Its three hashes select positions 1, 4, and 9. Set those bits to one.", [[1, 4, 9], [1, 4, 9]]],
+  ["Insert ball 10.4", "Its hashes select 2, 4, and 7. Position 4 was already set and stays one.", [[1, 2, 4, 7, 9], [2, 4, 7]]],
+  ["False positive · all three bits are already set", "An absent delivery hashes to 1, 7, and 9. The filter says possibly present. Only the SSTable lookup tells us the key is absent.", [[1, 2, 4, 7, 9], [1, 7, 9]]],
+  ["Definite miss · one zero is enough", "Another absent delivery hashes to 2, 5, and 7. Bit 5 is still zero, so the engine can skip this file.", [[1, 2, 4, 7, 9], [2, 5, 7]]]
+];
+
+function drawBloomBits(root, [ones, selected]) {
+  const bits = Array.from({ length: 12 }, (_, index) => {
+    const bit = document.createElement("li");
+    const position = document.createElement("span");
+    const value = document.createElement("strong");
+    position.textContent = index;
+    const isSet = ones.includes(index);
+    const isSelected = selected.includes(index);
+    value.textContent = isSet ? "1" : "0";
+    bit.setAttribute("aria-label", "Bit " + index + " is " + value.textContent + (isSelected ? ", checked" : ""));
+    bit.classList.toggle("bloom-set", isSet);
+    bit.classList.toggle("bloom-selected", isSelected);
+    bit.append(position, value);
+    return bit;
+  });
+  root.querySelector(".bloom-bits").replaceChildren(...bits);
+}
+
+bindStorageWalkthrough(document.querySelector("#bloom-walkthrough"), "bloom", bloomTrace, drawBloomBits);
+
+const bloomModel = document.querySelector("#bloom-optimum");
+const bloomHashes = bloomModel.querySelector("#bloom-hashes");
+const bloomSweep = bloomModel.querySelector("#bloom-sweep");
+const bloomResult = bloomModel.querySelector("#bloom-model-result");
+const bloomMeter = bloomModel.querySelector("#bloom-occupancy");
+const bloomMarker = bloomModel.querySelector(".bloom-marker");
+const bloomBest = bloomModel.querySelector(".bloom-best");
+const bloomBitsPerKey = 10;
+const bloomCounts = Array.from({ length: Number(bloomHashes.max) }, (_, index) => index + 1);
+const bloomOccupancy = k => -Math.expm1(-k / bloomBitsPerKey);
+const bloomProbability = k => bloomOccupancy(k) ** k;
+const bestHashCount = bloomCounts.reduce((best, current) =>
+  bloomProbability(current) < bloomProbability(best) ? current : best);
+const bloomX = k => 44 + 354 * (k - 1) / (bloomCounts.length - 1);
+const bloomY = k => 123 - 1080 * bloomProbability(k);
+let sweepTimer;
+
+bloomModel.querySelector(".bloom-curve").setAttribute("points", bloomCounts.map(k => bloomX(k) + "," + bloomY(k)).join(" "));
+bloomBest.setAttribute("x1", bloomX(bestHashCount));
+bloomBest.setAttribute("x2", bloomX(bestHashCount));
+
+function updateBloomModel() {
+  const k = Number(bloomHashes.value);
+  bloomMeter.value = bloomOccupancy(k);
+  bloomResult.textContent = k + (k === 1 ? " hash" : " hashes") + " · " + (100 * bloomOccupancy(k)).toFixed(2)
+    + "% bits set · " + (100 * bloomProbability(k)).toFixed(2) + "% false positives"
+    + (k === bestHashCount ? " · Best integer" : "");
+  bloomMarker.setAttribute("cx", bloomX(k));
+  bloomMarker.setAttribute("cy", bloomY(k));
+}
+
+function stopBloomSweep() {
+  clearInterval(sweepTimer);
+  sweepTimer = undefined;
+  bloomSweep.textContent = "Play hash sweep";
+}
+
+bloomHashes.oninput = () => { stopBloomSweep(); updateBloomModel(); };
+bloomModel.querySelector("#bloom-jump").onclick = () => {
+  stopBloomSweep();
+  bloomHashes.value = bestHashCount;
+  updateBloomModel();
+};
+bloomSweep.onclick = () => {
+  if (sweepTimer) return stopBloomSweep();
+  bloomHashes.value = 1;
+  updateBloomModel();
+  bloomSweep.textContent = "Pause hash sweep";
+  sweepTimer = setInterval(() => {
+    bloomHashes.stepUp();
+    updateBloomModel();
+    if (bloomHashes.value === bloomHashes.max) stopBloomSweep();
+  }, 450);
+};
+updateBloomModel();
