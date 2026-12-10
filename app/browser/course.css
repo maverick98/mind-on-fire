@@ -349,6 +349,13 @@ th { background: #e5eef5; }
 
 .storage-stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .85rem; padding: 1rem; background: #193343; color: #eef7ff; border-radius: .6rem; }
 .storage-stack { min-width: 0; padding: .7rem .8rem; border-radius: .4rem; background: #294d61; box-shadow: .24rem .27rem 0 #132735; }
+@media (prefers-reduced-motion: no-preference) {
+  .storage-stack { animation: storage-stack-enter 230ms ease-out; }
+  @keyframes storage-stack-enter {
+    from { opacity: .35; transform: translateY(.2rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 .storage-stack ul { margin: .4rem 0 0; padding: 0; list-style: none; }
 .storage-stack li { font-family: ui-monospace, Consolas, monospace; }
 .storage-highlight { color: #ffdfab; }

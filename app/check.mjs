@@ -319,6 +319,17 @@ try {
   }
   assert.match(await walkthrough.locator(".storage-stacks").textContent(), /10.4 → 2/);
   assert.doesNotMatch(await walkthrough.locator(".storage-stacks").textContent(), /10.4 → 4/);
+  await page.locator('#sstables a[href="#lsm-read"]').click();
+  const lsmRead = page.locator("#lsm-read-walkthrough");
+  await lsmRead.getByRole("heading", { name: "Check RAM for ball 10.4" }).waitFor();
+  await lsmRead.getByRole("button", { name: "Play animation" }).click();
+  await lsmRead.getByRole("button", { name: "Pause animation" }).click();
+  for (const title of ["Bloom filter narrows the work", "The sparse index finds a block", "Return the latest visible value",
+    "Merge during a range scan", "A delete can hide both versions"]) {
+    await lsmRead.getByRole("button", { name: "Next step" }).click();
+    await lsmRead.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  assert.match(await lsmRead.locator(".storage-stacks").textContent(), /tombstone.*10.4 → 2 · hidden/s);
   const storageContext = await (await context.request.get(base + "/api/tutor/context?file=database-engines.html&anchor=%23sstables")).json();
   assert(storageContext.contexts.some(item => item.id === "database-engines.html#sstables"));
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
