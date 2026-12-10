@@ -107,6 +107,7 @@ export function buildTutorContexts(directory, studyPdfs) {
     "frameworks-persistence.html": [page("d", 243, "Transactions")],
     "java-enterprise.html": [page("d", 243, "Transactions"), page("2", 97, "Distributed message queues")],
     "data-consistency.html": [page("d", 243, "Transactions"), page("d", 343, "Consistency and consensus")],
+    "two-three-java-stack.html": [page("d", 102, "B-tree page indexes")],
     "tree-fundamentals.html": [page("d", 102, "B-tree page indexes")],
     "database-engines.html": [page("d", 49, "Data models and query languages")],
     "technology-choices.html": [page("2", 97, "Distributed message queues"), page("d", 468, "Redelivery and ordering")],

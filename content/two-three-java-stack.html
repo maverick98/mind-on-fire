@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Call Stack · Mind on Fire</title><link rel="stylesheet" href="course.css">
+<script defer src="study-journal.js"></script><script defer src="course-tutor.js"></script>
+<style>
+#match80-java-stack {
+  --font-size-base: 1rem; --foreground: #183244; --muted: #f0f4f7; --muted-foreground: #355368;
+  --accent: #e1eff8; --accent-foreground: #173b51;
+}
+#match80-java-stack .viz-controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+#match80-java-stack select { max-width:100%; font:inherit; padding:.35rem; }
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a>
+<nav aria-label="Course navigation"><a href="index.html#home">Curriculum</a><a href="tree-fundamentals.html#two-three">2–3 tree</a></nav></div></header>
+<main class="frame" id="main"><article class="textbook-chapter"><header class="lesson-heading"><h1>Java 2–3 Tree Insertion</h1></header>
+<section class="panel chapter-section" id="java-insertion">
+<div id="match80-java-stack">
+  <h2>Match 80 · Java 2–3 tree call stack</h2>
+  <div class="viz-controls">
+    <label class="form-label" for="match80-insert">Insertion</label>
+    <select class="form-select" id="match80-insert">
+      <option value="0">Empty tree</option>
+      <option value="103">103 · ball 10.3</option>
+      <option value="105">105 · ball 10.5</option>
+      <option value="104">104 · ball 10.4</option>
+      <option value="106">106 · ball 10.6</option>
+      <option value="111">111 · ball 11.1</option>
+      <option value="112">112 · ball 11.2</option>
+      <option value="113">113 · ball 11.3</option>
+    </select>
+  </div>
+  <div class="stack-event" role="status" aria-live="polite"></div>
+  <div class="stack-caption text-small"><span>Top frame first</span><span class="stack-root"></span></div>
+  <ol class="stack-frames" aria-label="Call stack, top frame first"></ol>
+  <div class="viz-controls">
+    <button type="button" class="btn" data-back disabled>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Next step</button>
+  </div>
+</div>
+<style>
+  #match80-java-stack { display:grid; gap:calc(var(--font-size-base, 14px) * .7); }
+  #match80-java-stack .stack-caption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.25rem .75rem; color:var(--muted-foreground); }
+  #match80-java-stack .stack-frames { display:grid; gap:.45rem; min-height:calc(var(--font-size-base, 14px) * 12); align-content:start; list-style:none; margin:0; padding:0; }
+  #match80-java-stack .stack-frame { display:grid; gap:.15rem; padding:.42rem .65rem; background:var(--muted); color:var(--muted-foreground); border-radius:.35rem; }
+  #match80-java-stack .stack-frame:first-child { background:var(--accent); color:var(--accent-foreground); }
+  #match80-java-stack .stack-event { min-height:calc(var(--font-size-base, 14px) * 3); display:grid; align-content:start; gap:.18rem; }
+  #match80-java-stack code { overflow-wrap:anywhere; }
+  #match80-java-stack .stack-empty { color:var(--muted-foreground); }
+  @media (prefers-reduced-motion:no-preference) {
+    #match80-java-stack .stack-enter { animation:match80-push .32s ease-out; }
+    @keyframes match80-push { from { transform:translateY(-.65rem); opacity:.4; } to { transform:translateY(0); opacity:1; } }
+  }
+</style>
+<script>
+(() => {
+  const surface = document.getElementById("match80-java-stack");
+  const choose = surface.querySelector("select");
+  const back = surface.querySelector("[data-back]");
+  const next = surface.querySelector("[data-next]");
+  const eventBox = surface.querySelector(".stack-event");
+  const rootLabel = surface.querySelector(".stack-root");
+  const frameList = surface.querySelector(".stack-frames");
+  const node = (keys = [], children = []) => ({keys, children});
+  const keys = n => "[" + n.keys.join(", ") + "]";
+  const describe = result => result ? "Split(" + result.median + ", " + keys(result.left) + ", " + keys(result.right) + ")" : "null";
+  const order = [103,105,104,106,111,112,113];
+  const events = [];
+  const starts = new Map([[0,0]]);
+  const frames = [];
+  let root = node();
+  let inserting = 0;
+
+  function emit(action, detail) {
+    events.push({action, detail, inserting, root:keys(root), frames:frames.map(frame => ({
+      name:frame.name,
+      detail:(frame.node ? "keys = " + keys(frame.node) : "key = " + inserting)
+        + (frame.name === "insert(node, key)" ? " · i = " + (frame.i ?? "—") : "")
+        + (frame.leaf === undefined ? "" : " · leaf = " + frame.leaf)
+    })).reverse()});
+  }
+  function push(name, n) {
+    const frame = {name, node:n};
+    frames.push(frame);
+    emit("Push " + name, "");
+    return frame;
+  }
+  function pop(value, formatted) {
+    const frame = frames.pop();
+    emit("Pop " + frame.name, "Returns " + formatted);
+    return value;
+  }
+  function split(n) {
+    const frame = push("split(node)", n);
+    frame.leaf = n.children.length === 0;
+    const left = node([n.keys[0]], n.children.slice(0,2));
+    const right = node([n.keys[2]], n.children.slice(2,4));
+    const result = {median:n.keys[1], left, right};
+    emit("Build the Split", "Median " + result.median + " · left " + keys(left) + " · right " + keys(right));
+    return pop(result,describe(result));
+  }
+  function insert(n,key) {
+    const frame = push("insert(node, key)", n);
+    let i = 0;
+    frame.i = i;
+    emit("Initialize local i","i = 0");
+    while (i < n.keys.length && n.keys[i] < key) {
+      const smaller = n.keys[i++];
+      frame.i = i;
+      emit("Advance local i",smaller + " < " + key + " · i = " + i);
+    }
+    if (n.children.length === 0) {
+      n.keys.splice(i,0,key);
+      emit("Insert into the leaf","keys.add(" + i + ", " + key + ")");
+    } else {
+      emit("Descend to child " + i,"Caller keeps its own i = " + i);
+      const result = insert(n.children[i],key);
+      if (!result) return pop(null,"null · no split to handle");
+      n.keys.splice(i,0,result.median);
+      n.children.splice(i,1,result.left,result.right);
+      emit("Apply the returned Split","Insert " + result.median + " at index " + i + " and replace the child with two");
+    }
+    const result = n.keys.length === 3 ? split(n) : null;
+    return pop(result,describe(result));
+  }
+  emit("Empty tree","root.keys = []");
+  for (const key of order) {
+    inserting = key;
+    starts.set(key,events.length);
+    push("insert(key)");
+    const result = insert(root,key);
+    if (result) {
+      root = node([result.median],[result.left,result.right]);
+      emit("Install a new root","Promoted key " + result.median);
+    }
+    pop(undefined,"void");
+  }
+
+  let index = 0;
+  function render() {
+    const current = events[index];
+    choose.value = current.inserting;
+    const action = document.createElement("strong");
+    action.textContent = current.action;
+    const detail = document.createElement("span");
+    detail.textContent = current.detail;
+    eventBox.replaceChildren(action,detail);
+    rootLabel.textContent = "root.keys = " + current.root;
+    const rows = current.frames.map(({name,detail}, position) => {
+      const row = document.createElement("li");
+      row.className = "stack-frame";
+      if (position === 0 && current.action.startsWith("Push")) row.classList.add("stack-enter");
+      const label = document.createElement("code");
+      label.textContent = name;
+      const value = document.createElement("span");
+      value.textContent = detail;
+      row.append(label,value);
+      return row;
+    });
+    if (!rows.length) {
+      const empty = document.createElement("li");
+      empty.className = "stack-empty";
+      empty.textContent = "Empty stack";
+      rows.push(empty);
+    }
+    frameList.replaceChildren(...rows);
+    back.disabled = index === 0;
+    next.textContent = index === events.length - 1 ? "Replay" : "Next step";
+  }
+  function change(target) {
+    index = target;
+    render();
+    window.openai?.setWidgetState?.({modelContent:{index}})?.catch(()=>{});
+  }
+  function restore(state) {
+    const saved = state?.modelContent?.index;
+    if (Number.isInteger(saved) && saved >= 0 && saved < events.length) index = saved;
+    render();
+  }
+  back.onclick = () => change(index - 1);
+  next.onclick = () => change((index + 1) % events.length);
+  choose.onchange = () => change(starts.get(Number(choose.value)));
+  window.addEventListener("openai:set_globals", event => restore(event.detail?.globals?.widgetState));
+  restore(window.openai?.widgetState);
+})();
+</script>
+
+<p>The public insertion pushes a private call with the current root. Each recursive call gets its own local <code>i</code>. A private call returning <code>null</code> leaves the parent with no split to apply. A split returns the promoted key and two replacement nodes. When the old root returns a split, the public call installs the new root.</p>
+<p><a href="tree-fundamentals.html#two-three">Return to the 2–3 tree lesson</a></p>
+</section></article></main><footer class="frame footer">Mind on Fire</footer></body></html>

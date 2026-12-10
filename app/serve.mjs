@@ -36,7 +36,7 @@ const courseFiles = [
   "realtime-interview.js", "realtime-interview-advanced.js", "track-load-balancing.js",
   "load-balancing-interview.js", "load-balancing-interview-advanced.js",
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
-  "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "production-design.html",
+  "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
   "engineering-math.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
   "quantum-physics.html", "quantum-practice.js",
   "codex-study-path.html",
