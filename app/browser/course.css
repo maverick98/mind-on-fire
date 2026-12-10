@@ -472,3 +472,16 @@ th { background: #e5eef5; }
 .kafka-cutover-demo[data-saved="true"] .kafka-cutover-signal-wire { visibility: visible; stroke: #ffd49b; }
 .kafka-cutover-diagram :is(.kafka-cutover-held,.kafka-cutover-saved,.kafka-cutover-published) { fill: #ffd49b; }
 .kafka-cutover-diagram #kafka-cutover-token text { fill: #39260f; font-size: 18px; }
+
+
+.tree-demo { margin: 1rem 0; }
+.tree-diagram { display: block; width: 100%; max-height: 23rem; background: linear-gradient(150deg,#142c3c,#20465b); border-radius: .6rem; }
+.tree-edge, .tree-red-edge { stroke: #8db0c1; stroke-width: 2; }
+.tree-red-edge { stroke: #ffa79b; stroke-width: 4; }
+.tree-extrusion { fill: #102434; stroke: #587889; }
+.tree-node rect { fill: #31566b; stroke: #9bb8c8; }
+.tree-node[data-tone="focus"] rect { stroke: #ffd49b; stroke-width: 3; }
+.tree-node[data-tone="red"] rect { stroke: #ffa79b; stroke-width: 3; }
+.tree-node text { fill: #f3f8fc; font: 700 17px system-ui,sans-serif; }
+.tree-count { color: var(--muted); font-size: .88rem; }
+@media (prefers-reduced-motion: no-preference) { .tree-node { transition: transform 380ms ease-in-out; } }

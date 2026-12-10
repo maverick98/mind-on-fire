@@ -353,8 +353,24 @@ try {
   await bloomModel.getByRole("button", { name: "Play hash sweep" }).click();
   await bloomModel.getByRole("button", { name: "Pause hash sweep" }).click();
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.getByRole("heading", { name: "Count the ways the inserts can leave a bit at zero" }).waitFor();
+  await page.getByRole("heading", { name: "Use calculus to find the best hash count" }).waitFor();
+  await page.getByText("Prove the derivative changes sign", { exact: true }).click();
+  assert(await page.getByText(/Below half full, the derivative is negative/).isVisible());
   const bloomContext = await (await context.request.get(base + "/api/tutor/context?file=database-engines.html&anchor=%23bloom-filter")).json();
   assert(bloomContext.contexts.some(item => item.id === "database-engines.html#bloom-filter"));
+  await page.goto(base + "/index.html#home");
+  await page.getByRole("link", { name: "Trees inside data systems · 2–3, AVL, red-black, and segment trees" }).click();
+  await page.waitForURL("**/tree-fundamentals.html");
+  for (const [section, finalTitle] of [["two-three", "Promote the median"], ["avl", "Rotate right at 10.5"],
+    ["red-black", "Flip colors and finish the root split"], ["segment-tree", "Correct four runs to two"]]) {
+    const tree = page.locator("#" + section + " .tree-demo");
+    const button = tree.getByRole("button", { name: "Next step" });
+    for (let i = 0; i < (section === "red-black" ? 3 : 2); i++) await button.click();
+    await tree.getByRole("heading", { name: finalTitle, exact: true }).waitFor();
+    assert(await tree.getByRole("button", { name: "Replay" }).isVisible());
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await page.goto(base + "/physical-limits.html#bandwidth");
   assert.match(await page.locator("#link-result").textContent(), /RTT 60 ms · serialization 0\.839 ms · .*75 MB/);
   await page.locator("#fiber-km").fill("3000");
