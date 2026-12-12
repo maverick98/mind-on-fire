@@ -29,7 +29,7 @@
 
 #isomorphism-theorems { display:grid; gap:.65rem; margin-top:1rem; }
 #isomorphism-theorems h5 { margin:.55rem 0 .3rem; font-size:1rem; }
-#isomorphism-theorems .isomorphism-rule, #infimum-to-supremum .isomorphism-rule {
+#isomorphism-theorems .isomorphism-rule, #infimum-to-supremum .isomorphism-rule, #bounded-operator-space .isomorphism-rule {
   padding:.45rem .65rem;
   border-inline-start:3px solid var(--blue);
   color:var(--navy);
@@ -40,6 +40,336 @@
 #infimum-to-supremum svg path { fill:none; stroke:var(--muted); stroke-width:1.5px; }
 #infimum-to-supremum svg circle { fill:var(--blue); }
 #infimum-to-supremum svg text { fill:var(--navy); text-anchor:middle; font-size:13px; }
+
+#operator-space-completeness {
+  --fa-complete-ink: #f4f1ff;
+  --fa-complete-muted: #cec6ec;
+  --fa-complete-accent: #a7f5dd;
+  scroll-margin-top: 1rem;
+}
+.fa-completeness-steps {
+  background: linear-gradient(145deg, #24203d, #151729 66%);
+  color: var(--fa-complete-ink);
+  border: 1px solid #4e4667;
+  border-radius: .85rem;
+  padding: clamp(.8rem, 2.8vw, 1.45rem);
+}
+.fa-completeness-steps h4 { color: var(--fa-complete-ink); margin: .1rem 0 .85rem; font-size: 1.16rem; }
+.fa-completeness-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; }
+.fa-completeness-node {
+  display: grid; align-content: center; gap: .35rem;
+  border: 1px solid #5a5079; border-radius: .55rem;
+  background: #302948; padding: .65rem; line-height: 1.35; overflow-wrap: anywhere;
+}
+.fa-completeness-node span { font-size: .88rem; color: var(--fa-complete-muted); }
+.fa-completeness-node strong { font-weight: 650; color: var(--fa-complete-ink); }
+.fa-completeness-node:last-child { background: #183d3b; border-color: #4e9a8d; }
+.fa-completeness-node:last-child strong { color: var(--fa-complete-accent); }
+#operator-space-completeness .isomorphism-rule {
+  border-inline-start-color: #78d8bd; background: #101522;
+  color: var(--fa-complete-accent); margin-bottom: .15rem;
+}
+@media (max-width: 38rem) {
+  .fa-completeness-flow { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fa-completeness-steps [data-week-step]:not([hidden]) .fa-completeness-node {
+    animation: fa-reveal-bound .35s ease-out both;
+  }
+  .fa-completeness-node:nth-child(2) { animation-delay: .09s !important; }
+  .fa-completeness-node:nth-child(3) { animation-delay: .18s !important; }
+  @keyframes fa-reveal-bound {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+
+.fa-domain-scene {
+  margin: .85rem 0 1rem;
+  border: 1px solid #6d5694;
+  border-radius: .95rem;
+  background: #100924;
+  overflow: hidden;
+}
+.fa-flight-stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(13rem, 29vw, 21rem);
+  overflow: hidden;
+  perspective: 800px;
+  background: radial-gradient(ellipse at 12% 50%, #782369 0%, transparent 45%),
+              radial-gradient(ellipse at 84% 58%, #06677b 0%, transparent 45%),
+              radial-gradient(ellipse at 52% 60%, #503065 0%, transparent 38%),
+              linear-gradient(155deg,#17092c,#090d24 62%,#110c31);
+}
+.fa-flight-stars, .fa-flight-floor, .fa-flight-rail { position:absolute; pointer-events:none; }
+.fa-flight-stars {
+  inset: 0;
+  opacity: .62;
+  background-image: radial-gradient(circle, #fae1ff 0 1px, transparent 1.45px),
+                    radial-gradient(circle, #96dfff 0 1px, transparent 1.45px);
+  background-size: 53px 57px, 73px 43px;
+  background-position: 9px 2px, 25px 31px;
+  mask-image: linear-gradient(180deg,#000,transparent 74%);
+}
+.fa-flight-floor {
+  inset: 47% -36% -45%;
+  transform-origin: center 12%;
+  transform: rotateX(67deg);
+  background-image: repeating-linear-gradient(0deg, #8269d084 0 1px, transparent 1px 22px),
+                    repeating-linear-gradient(90deg, #8269d077 0 1px, transparent 1px 25px);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 7%, #000b 42%, transparent 75%);
+}
+.fa-flight-rail {
+  inset: 54% 14% auto; height: 2px;
+  background: linear-gradient(90deg,#ff88d5,#ffd383,#9c8cff,#73ffe5);
+  box-shadow: 0 0 10px #dc9eff, 0 0 22px #93ffea;
+}
+.fa-flight-station {
+  --flight-color: #ff87d6;
+  position:absolute; inset: 13% auto 16%;
+  width:30%; display:grid; place-items:center;
+  transform-style: preserve-3d; pointer-events:none;
+}
+.fa-flight-input { left: 0; }
+.fa-flight-gate { left: 35%; --flight-color:#ffcf83; }
+.fa-flight-output { right: 0; --flight-color:#72ffe3; }
+.fa-flight-location {
+  align-self: start; text-align:center; color: var(--flight-color);
+  font-size: clamp(.68rem, 1.55vw, .92rem); font-weight: 720;
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.fa-flight-station strong, .fa-flight-operators {
+  position:absolute; top: 69%; padding: .12rem .46rem;
+  color: #fff; background:#0d0a21d9; border-radius: .35rem;
+  font-size: clamp(.94rem, 2.45vw, 1.6rem); line-height: 1.2;
+}
+.fa-flight-aura {
+  position:absolute; top:57%; width:75%; height:28%; border-radius:50%;
+  border:1px solid var(--flight-color);
+  transform: rotateX(63deg);
+  box-shadow: 0 0 20px color-mix(in srgb,var(--flight-color) 72%,transparent),
+    inset 0 0 25px color-mix(in srgb,var(--flight-color) 35%,transparent);
+}
+.fa-flight-aura::after {
+  content:""; position:absolute; inset:12%; border-radius:inherit;
+  border:1px dashed var(--flight-color); opacity:.75;
+}
+.fa-flight-gate-ring, .fa-flight-orbit {
+  position:absolute; top:39%; width:55%; max-width:8.5rem; aspect-ratio:1;
+  border:2px solid var(--flight-color); border-radius:50%;
+  box-shadow: 0 0 19px var(--flight-color), inset 0 0 13px var(--flight-color);
+  transform: translateY(-19%) rotateY(-25deg) rotateX(15deg);
+}
+.fa-flight-gate-ring::before, .fa-flight-orbit::before {
+  content:""; position:absolute; inset:11%; border-radius:inherit; border:1px dashed var(--flight-color);
+}
+.fa-flight-orbit { opacity:.65; transform:translateY(-19%) rotateY(34deg) rotateX(15deg); }
+.fa-flight-operators { display:grid; place-items:center; min-width:2.25em; }
+.fa-flight-operators b { grid-area:1 / 1; }
+.fa-flight-operators b:not(:last-child) { opacity:0; }
+[data-domain-scene="fixed"] .fa-flight-target,
+[data-domain-scene="preview"] .fa-flight-target { visibility:hidden; }
+.fa-flight-anchor, .fa-flight-crate {
+  --flight-size:clamp(15px,3.2vw,35px);
+  position:absolute; width:var(--flight-size); height:var(--flight-size);
+  transform-style:preserve-3d;
+}
+.fa-flight-anchor { top:48%; transform:rotateX(-22deg) rotateY(36deg) rotateZ(9deg); }
+.fa-flight-solid { position:relative; width:100%; height:100%; transform-style:preserve-3d; }
+.fa-flight-solid > i {
+  --flight-half:calc(var(--flight-size) / 2);
+  position:absolute; inset:0; border:1px solid #fff9;
+  background:linear-gradient(145deg,#ffe9fae0,var(--flight-color) 39%,#271635);
+  box-shadow:0 0 10px color-mix(in srgb,var(--flight-color) 68%,transparent);
+  backface-visibility:hidden;
+}
+.fa-flight-solid > i:nth-child(1) { transform:translateZ(var(--flight-half)); }
+.fa-flight-solid > i:nth-child(2) { transform:rotateY(180deg) translateZ(var(--flight-half)); }
+.fa-flight-solid > i:nth-child(3) { transform:rotateY(90deg) translateZ(var(--flight-half)); }
+.fa-flight-solid > i:nth-child(4) { transform:rotateY(-90deg) translateZ(var(--flight-half)); }
+.fa-flight-solid > i:nth-child(5) { transform:rotateX(90deg) translateZ(var(--flight-half)); }
+.fa-flight-solid > i:nth-child(6) { transform:rotateX(-90deg) translateZ(var(--flight-half)); }
+.fa-flight-track {
+  position:absolute; inset:0; pointer-events:none; transform-style:preserve-3d;
+  transform:translate3d(var(--flight-land),var(--flight-y),12px);
+}
+.fa-flight-track:nth-last-child(4) { --flight-time:0s; --flight-land:76%; --flight-y:16px; }
+.fa-flight-track:nth-last-child(3) { --flight-time:.72s; --flight-land:65%; --flight-y:-12px; }
+.fa-flight-track:nth-last-child(2) { --flight-time:1.44s; --flight-land:73%; --flight-y:-8px; }
+.fa-flight-track:nth-last-child(1) { --flight-time:2.16s; --flight-land:70%; --flight-y:0px; }
+.fa-flight-crate {
+  --flight-size:clamp(9px,1.75vw,20px);
+  left:15%; top:52%; transform:rotateX(-24deg) rotateY(30deg);
+}
+.fa-flight-crate::before {
+  content:""; position:absolute; inset:40% 72% 30% auto;
+  width:240%; background:linear-gradient(90deg,transparent,var(--flight-color));
+  filter:blur(1px); opacity:.75;
+}
+.fa-domain-scene figcaption {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:.45rem .8rem; padding:.65rem .8rem; color:#e9e1ff; font-size:.88rem;
+}
+.fa-domain-scene [data-flight-replay] {
+  color:#f3e6ff; background:#342252; border-color:#a783c8; padding:.3rem .62rem;
+  font-size:.83rem;
+}
+.fa-domain-scene [data-flight-replay]:hover { background:#553478; }
+@media (prefers-reduced-motion: reduce) {
+  .fa-domain-scene [data-flight-replay] { display:none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-track {
+    animation: fa-fly-output 1.8s var(--flight-time) cubic-bezier(.45,.03,.25,1) both;
+  }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-crate .fa-flight-solid {
+    animation: fa-spin-output 1.8s var(--flight-time) ease-out both;
+  }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-gate-ring {
+    animation: fa-energize-gate .72s .28s ease-in-out 5 both;
+  }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-operators b:nth-child(1) { animation:fa-flash-operator .72s .29s both; }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-operators b:nth-child(2) { animation:fa-flash-operator .72s 1.01s both; }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-operators b:nth-child(3) { animation:fa-flash-operator .72s 1.73s both; }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-operators b:nth-child(4) { animation:fa-final-operator .3s 2.45s both; }
+  .fa-domain-scene:not(.fa-flight-reset) .fa-flight-target { animation:fa-final-operator .55s 3.4s both; }
+  @keyframes fa-fly-output {
+    0% { opacity:0; transform:translate3d(0,0,0) scale(.96); }
+    17% { opacity:1; }
+    47% { transform:translate3d(35%,-12px,22px); }
+    73% { transform:translate3d(57%,-32px,35px); }
+    100% { opacity:1; transform:translate3d(var(--flight-land),var(--flight-y),12px); }
+  }
+  @keyframes fa-spin-output {
+    from { transform:rotateX(-20deg) rotateY(0deg) rotateZ(0deg); }
+    to { transform:rotateX(38deg) rotateY(330deg) rotateZ(74deg); }
+  }
+  @keyframes fa-energize-gate {
+    0%,100% { filter:brightness(.9); transform:translateY(-19%) rotateY(-25deg) rotateX(15deg); }
+    50% { filter:brightness(1.65); transform:translateY(-19%) rotateY(23deg) rotateX(15deg); }
+  }
+  @keyframes fa-flash-operator {
+    0%,100% { opacity:0; transform:translateY(4px); }
+    18%,82% { opacity:1; transform:translateY(0); }
+  }
+  @keyframes fa-final-operator {
+    from { opacity:0; transform:translateY(4px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+}
+
+.fa-cinema { margin-block: 1rem 1.5rem; scroll-margin-top: 1rem; }
+.fa-cinema .stage-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.fa-cinema [data-flight-replay] { color:#f4eaff; background:#382951; border-color:#7652a2; }
+.fa-cine-stage {
+  --cine-glow:#793d85;
+  --cine-target:#1a6374;
+  --cine-height:clamp(10.6rem,25vw,17.5rem);
+  position:relative; isolation:isolate; perspective:760px; overflow:hidden;
+  height:var(--cine-height); min-width:0;
+  background:radial-gradient(ellipse at 14% 52%,var(--cine-glow),transparent 53%),
+             radial-gradient(ellipse at 88% 61%,var(--cine-target),transparent 50%),
+             linear-gradient(145deg,#201338,#080c24 62%,#140e27);
+  border:1px solid #655381; border-radius:.85rem .85rem 0 0;
+}
+.fa-cinema[data-lecture="14"] .fa-cine-stage { --cine-glow:#785132; --cine-target:#3a4187; }
+.fa-cinema[data-lecture="16"] .fa-cine-stage { --cine-glow:#274f92; --cine-target:#126a61; }
+.fa-cine-sites, .fa-cine-lanes, .fa-cine-labels { position:absolute; inset:0; }
+.fa-cine-sites { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; justify-items:center; }
+.fa-cine-sites > div {
+  --cine-site:#f089e2;
+  width:66%; max-width:12rem; aspect-ratio:1; border:2px solid var(--cine-site);
+  border-radius:50%; transform:rotateX(66deg) translateY(29%);
+  background:#23284b78; box-shadow:0 0 1.2rem var(--cine-site),inset 0 0 1rem var(--cine-site);
+}
+.fa-cine-sites > div:nth-child(2) { --cine-site:#ffcc77; width:47%; transform:rotateY(-34deg) rotateX(16deg); }
+.fa-cine-sites > div:nth-child(3) { --cine-site:#66ffde; }
+.fa-cine-stage[data-mode="normalize"] .fa-cine-sites > div:nth-child(3) {
+  transform:rotateY(-25deg) rotateX(11deg); background:#1e745855;
+}
+.fa-cine-labels {
+  inset:auto 4% 6%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem;
+  color:#f8edff; text-align:center; font-weight:700;
+  font-size:clamp(.68rem,1.65vw,.96rem); line-height:1.18;
+}
+.fa-cine-labels span { min-width:0; overflow-wrap:anywhere; padding:.22rem; background:#100c2bdd; border-radius:.35rem; }
+.fa-cine-bound {
+  display:none; position:absolute; left:64%; right:4%; top:var(--cine-beam,37%); height:3px;
+  background:#feec9e; box-shadow:0 0 14px #ffdfa0; border-radius:1rem;
+}
+.fa-cine-stage:is([data-mode="bound"],[data-mode="ceiling"],[data-mode="outside"],[data-mode="cross"]) .fa-cine-bound { display:block; }
+.fa-cine-stage[data-k="100"] { --cine-beam:60%; }
+.fa-cine-stage[data-k="101"] { --cine-beam:47%; }
+.fa-cine-stage[data-k="102"] { --cine-beam:34%; }
+.fa-cine-lanes { transform-style:preserve-3d; }
+.fa-cine-lane {
+  --cine-start-y:56%;
+  --cine-end-x:79%;
+  --cine-end-y:51%;
+  --cine-scale:1;
+  --cine-delay:0s;
+  position:absolute; inset:0; transform-style:preserve-3d;
+}
+.fa-cine-lane:nth-child(2) { --cine-start-y:42%; --cine-end-x:85%; --cine-end-y:44%; --cine-delay:.32s; }
+.fa-cine-lane:nth-child(3) { --cine-start-y:36%; --cine-end-x:89%; --cine-end-y:56%; --cine-delay:.64s; }
+.fa-cine-stage[data-mode="merge"] .fa-cine-lane { --cine-end-y:49%; --cine-scale:.72; }
+.fa-cine-stage[data-mode="merge"] .fa-cine-lane:nth-child(1) { --cine-end-x:82%; }
+.fa-cine-stage[data-mode="merge"] .fa-cine-lane:nth-child(3) { --cine-end-x:88%; }
+.fa-cine-stage[data-mode="normalize"] .fa-cine-lane { --cine-scale:.67; }
+.fa-cine-stage[data-mode="scale"] .fa-cine-lane { --cine-scale:1.34; }
+.fa-cine-stage[data-mode="zero"] .fa-cine-lane { --cine-scale:.3; --cine-end-x:83%; --cine-end-y:50%; }
+.fa-cine-stage[data-mode="fixed"] .fa-cine-lane { --cine-end-y:48%; }
+.fa-cine-stage[data-mode="fixed"] .fa-cine-lane:nth-child(2) { --cine-scale:.85; }
+.fa-cine-stage[data-mode="fixed"] .fa-cine-lane:nth-child(3) { --cine-scale:.64; }
+.fa-cine-stage[data-mode="bound"] .fa-cine-lane:nth-child(1) { --cine-end-y:60%; }
+.fa-cine-stage[data-mode="bound"] .fa-cine-lane:nth-child(2) { --cine-end-y:47%; }
+.fa-cine-stage[data-mode="bound"] .fa-cine-lane:nth-child(3) { --cine-end-y:34%; }
+.fa-cine-stage[data-mode="outside"] .fa-cine-lane:nth-child(1) { --cine-end-y:18%; }
+.fa-cine-stage[data-mode="outside"] .fa-cine-lane:nth-child(2) { --cine-end-y:25%; }
+.fa-cine-stage[data-mode="outside"] .fa-cine-lane:nth-child(3) { --cine-end-y:31%; }
+.fa-cine-stage[data-mode="cross"] .fa-cine-lane:nth-child(3) { --cine-end-y:19%; }
+.fa-cine-piece {
+  --flight-size:clamp(10px,2vw,24px);
+  position:absolute; left:var(--cine-end-x); top:var(--cine-end-y);
+  width:var(--flight-size); height:var(--flight-size);
+  transform:translate(-50%,-50%) translateZ(24px) scale(var(--cine-scale));
+  transform-style:preserve-3d;
+}
+.fa-cine-piece .fa-flight-solid { transform:rotateX(28deg) rotateY(40deg); }
+.fa-cine-piece span {
+  position:absolute; right:70%; bottom:80%; padding:.05rem .24rem; border-radius:.2rem;
+  color:#fff6ec; background:#181329;
+  font-size:clamp(.63rem,1.3vw,.8rem); font-weight:700;
+}
+.fa-cine-piece span:empty { display:none; }
+.fa-cine-explanation {
+  border:1px solid #d8cdea; border-top:0; border-radius:0 0 .8rem .8rem;
+  padding:clamp(.65rem,2vw,1.25rem); background:#fcf9ff;
+}
+.fa-cine-explanation h4 { margin:.1rem 0 .5rem; font-size:1.11rem; }
+.fa-cine-explanation p { margin-block:.5rem; overflow-wrap:anywhere; }
+.fa-cine-explanation .isomorphism-rule { border-color:#6f54a3; background:#f1e9ff; }
+@media (prefers-reduced-motion: reduce) { .fa-cinema [data-flight-replay] { display:none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fa-cine-stage[data-playing] .fa-cine-piece {
+    animation:fa-cine-travel 1.6s var(--cine-delay) cubic-bezier(.42,.04,.23,1) both;
+  }
+  .fa-cine-stage[data-playing] .fa-cine-piece .fa-flight-solid {
+    animation:fa-cine-roll 1.6s var(--cine-delay) ease-out both;
+  }
+  @keyframes fa-cine-travel {
+    0% { left:15%; top:var(--cine-start-y); opacity:.2; transform:translate(-50%,-50%) translateZ(5px); }
+    27% { opacity:1; }
+    53% { left:50%; top:37%; transform:translate(-50%,-50%) translateZ(80px) scale(1.3); }
+    100% { left:var(--cine-end-x); top:var(--cine-end-y); transform:translate(-50%,-50%) translateZ(24px) scale(var(--cine-scale)); }
+  }
+  @keyframes fa-cine-roll {
+    from { transform:rotateX(-17deg) rotateY(0deg); }
+    to { transform:rotateX(28deg) rotateY(400deg); }
+  }
+}
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -86,9 +416,23 @@
 <li><a href="#week-10">Self-adjoint, normal, and unitary operators</a> · <a href="#animate-week-10">Animation</a></li>
 <li><a href="#week-11">Hahn–Banach and uniform boundedness</a> · <a href="#animate-week-11">Animation</a></li>
 <li><a href="#week-12">Open mapping and closed graph theorems</a> · <a href="#animate-week-12">Animation</a></li></ol>
-<p><a href="#functional-analysis-lecture-14">Lecture 14 operator-norm animation</a> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="https://nptel.ac.in/courses/111105610?tab=lessons">NPTEL video lectures</a></p>
+<p><a href="#functional-analysis-lecture-14">Lecture 14 operator-norm animation</a> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="#bounded-operator-space">Lecture 16 bounded maps and norms</a> · <a href="#operator-space-completeness">Lecture 16 completeness animation</a> · <a href="https://nptel.ac.in/courses/111105610?tab=lessons">NPTEL video lectures</a></p>
+<p><strong>3D walkthroughs</strong> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a></p>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
+  <template id="fa-cinema-stage">
+    <div class="fa-cine-stage" aria-hidden="true">
+      <div class="fa-flight-stars"></div><div class="fa-flight-floor"></div>
+      <div class="fa-cine-sites"><div></div><div></div><div></div></div>
+      <div class="fa-cine-bound"></div>
+      <div class="fa-cine-lanes">
+        <div class="fa-cine-lane" style="--flight-color:#ff94e1"><div class="fa-cine-piece"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span></span></div></div>
+        <div class="fa-cine-lane" style="--flight-color:#ffc86f"><div class="fa-cine-piece"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span></span></div></div>
+        <div class="fa-cine-lane" style="--flight-color:#70ffdc"><div class="fa-cine-piece"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span></span></div></div>
+      </div>
+      <div class="fa-cine-labels"><span></span><span></span><span></span></div>
+    </div>
+  </template>
 <div id="functional-lectures">
 <section class="panel chapter-section" id="week-1"><h2>Week 1 · Metric spaces and linear maps</h2>
 <section id="animate-week-1" class="functional-week-demo"><h3>Check a Cauchy sequence</h3><div aria-live="polite"><p data-week-step>Choose ε &gt; 0.</p><p data-week-step hidden>Find an index after which every pair of terms is within ε.</p><p data-week-step hidden>Completeness guarantees a limit in the same space.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
@@ -114,7 +458,51 @@
 <li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span> · <a href="#quotient-norm-walkthrough">Quotient-norm animation</a></li>
 <li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span></li>
 <li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span></li>
-<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span>
+<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span> · <a href="#lecture-14-cinematic">3D walkthrough</a>
+<section id="lecture-14-cinematic" class="functional-week-demo fa-cinema" data-lecture="14">
+  <h3>Operator norms and quotient norms · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="direct" data-labels="Input x|Apply T|Output Tx">
+      <h4>Input and output lengths</h4>
+      <p>Place x and Tx on opposite platforms. Their lengths form one stretch factor. The operator norm is the supremum across every nonzero x.</p>
+      <p class="isomorphism-rule">‖Tx‖ / ‖x‖</p>
+    </div>
+    <div data-week-step hidden data-scene="normalize" data-labels="x in the unit ball|Normalize x|u on the unit sphere">
+      <h4>Unit ball, unit sphere, same supremum</h4>
+      <p>For nonzero x in the unit ball, set u = x/‖x‖. Then ‖u‖ = 1 and ‖Tx‖ = ‖x‖‖Tu‖ ≤ ‖Tu‖. The unit sphere is already inside the ball, so the two suprema agree.</p>
+      <p class="isomorphism-rule">u = x/‖x‖</p>
+      <p><a href="#functional-analysis-lecture-14">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Three inputs|Measure the stretch|K = 100" data-k="100">
+      <h4>K = 100 leaves two stretches above the beam</h4>
+      <p>Follow a, b and c with stretch factors 100, 101 and 102. The beam is the candidate bound K. With K = 100, the outputs for b and c are above it.</p>
+      <p class="isomorphism-rule">r(a) = 100, r(b) = 101, r(c) = 102</p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Three inputs|Measure the stretch|K = 101" data-k="101">
+      <h4>K = 101 still leaves c above the beam</h4>
+      <p>The middle stretch now meets the beam. The stretch for c is 102, so this smaller bound still fails.</p>
+      <p class="isomorphism-rule">101 &lt; r(c) = 102</p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Three inputs|Measure the stretch|K = 102" data-k="102">
+      <h4>K = 102 covers all three</h4>
+      <p>The beam reaches the largest stretch. For these three test values, 102 is both the supremum of the stretches and the infimum of working K values.</p>
+      <p class="isomorphism-rule">sup {100, 101, 102} = inf [102, ∞) = 102</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Representatives x + m|One coset x + M|Infimum of lengths">
+      <h4>Measure a whole coset</h4>
+      <p>Each glowing object represents one of the vectors x + m. They all belong to the same coset. Its quotient norm is the infimum of their lengths. Taking m = 0 gives the estimate ‖x + M‖ ≤ ‖x‖.</p>
+      <p class="isomorphism-rule">‖x + M‖ = inf { ‖x + m‖ : m ∈ M }</p>
+      <p><a href="#quotient-norm-walkthrough">Follow the full proof</a></p>
+    </div>
+  </div>
+</section>
 <section id="functional-analysis-lecture-14">
 <h3>Norm of a bounded linear transformation</h3>
 <p>Let <var>T</var> map a nonzero normed space <var>N</var> linearly and boundedly into a normed space <var>N′</var>. We use <var>s</var> for the supremum of the stretch factors. Step through why it works as the bound, then connect all four forms of the operator norm.</p>
@@ -232,7 +620,67 @@
 </script>
 </section>
 </li>
-<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"></span> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a>
+<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"></span> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="#lecture-15-cinematic">3D walkthrough</a>
+<section id="lecture-15-cinematic" class="functional-week-demo fa-cinema" data-lecture="15">
+  <h3>Continuity, kernels, and the induced map · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="fixed" data-labels="Polynomials pₙ|Take the slope at 1|Output stays at 1">
+      <h4>The input curves shrink and the output stays at 1</h4>
+      <p>As n increases, pₙ(t) = tⁿ/n approaches the zero polynomial in the sup norm. Each of the moving tokens represents a smaller input. The slope at t = 1 stays equal to 1, while the slope of the zero polynomial is 0.</p>
+      <p class="isomorphism-rule">‖pₙ‖∞ = 1/n → 0;  T(pₙ) = pₙ′(1) = 1</p>
+      <p><a href="#polynomial-continuity">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="x, y in the kernel|Add and scale|Output 0">
+      <h4>The kernel is a subspace</h4>
+      <p>Take x and y from the kernel. Under T, each gives zero. Combining them with arbitrary scalars gives another input that also maps to zero.</p>
+      <p class="isomorphism-rule">T(ax + by) = aT(x) + bT(y) = 0 for x, y ∈ ker T</p>
+      <p><a href="#kernel-and-closedness">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="qₙ in the kernel|Sup-norm limit|q lies outside">
+      <h4>The kernel can lose a limit</h4>
+      <p>Each qₙ(t) = t − tⁿ/n has slope zero at 1. Its distance from q(t) = t is 1/n. The sequence of curves stays in the kernel, while its limiting curve has slope 1 and lies outside. A continuous T would carry the limit of the inputs to the limit of their outputs.</p>
+      <p class="isomorphism-rule">qₙ → q,  T(qₙ) = 0,  T(q) = 1</p>
+      <p><a href="#kernel-and-closedness">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Representatives x + m|One coset|Common output T(x)">
+      <h4>First theorem · collapse a coset to its common output</h4>
+      <p>The tokens x + m give the same output because T(m) = 0 for each m ∈ ker T. Group them as one coset, then send the coset to that common output. The map is a linear bijection onto im T.</p>
+      <p class="isomorphism-rule">T′(x + ker T) = T(x)</p>
+      <p><a href="#first-isomorphism">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="a + b in A + B|Quotient by B|Coset a + B">
+      <h4>Second theorem · quotient a sum</h4>
+      <p>Start with a + b in A + B and quotient by B. Adding b leaves the coset equal to a + B. The map a ↦ a + B has kernel A ∩ B, giving the isomorphism.</p>
+      <p class="isomorphism-rule">A/(A ∩ B) ≅ (A + B)/B</p>
+      <p><a href="#second-isomorphism">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Vector x in V|First quotient V/A|Final quotient V/B">
+      <h4>Third theorem · two stages reach the same quotient</h4>
+      <p>Take a coset x + A and send it to x + B. Since A ⊆ B, the choice of representative has no effect on the output. The kernel is B/A, so quotienting by it gives V/B.</p>
+      <p class="isomorphism-rule">(V/A)/(B/A) ≅ V/B</p>
+      <p><a href="#third-isomorphism">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="outside" data-labels="Representatives x + m|Lengths approach 1|Boundary at 1">
+      <h4>When the infimum is exactly 1</h4>
+      <p>Representatives can have lengths arbitrarily close to 1 from above. The quotient norm can therefore equal 1 even when every representative has norm above 1. In that case, the first line of the slide includes the coset and the second line excludes those representatives.</p>
+      <p class="isomorphism-rule">inf { ‖x + m‖ : m ∈ M } = 1 may hold with ‖x + m‖ &gt; 1 for every m</p>
+      <p><a href="#infimum-to-supremum">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="normalize" data-labels="w just above 1|Divide by 1 + ε|z inside the unit ball">
+      <h4>Rescale to compare the two suprema</h4>
+      <p>Choose w = x + m with ‖w‖ &lt; 1 + ε. Divide by 1 + ε to get z inside the unit ball. Its output norm is ‖T(x)‖/(1 + ε), because m lies in the kernel. Letting ε decrease to zero gives the reverse inequality between the suprema.</p>
+      <p class="isomorphism-rule">z = w/(1 + ε),  ‖z‖ &lt; 1,  ‖T(z)‖ → ‖T(x)‖</p>
+      <p><a href="#infimum-to-supremum">Follow the full proof</a></p>
+    </div>
+  </div>
+</section>
 <div id="polynomial-continuity">
   <h3>Why a linear map can fail to be continuous</h3>
   <div id="fa15-continuity">
@@ -664,7 +1112,383 @@
 <section class="panel chapter-section" id="week-4"><h2>Week 4 · Operator spaces and duality</h2>
 <section id="animate-week-4" class="functional-week-demo"><h3>Build a dual basis</h3><div aria-live="polite"><p data-week-step>Start with a finite basis eⱼ.</p><p data-week-step hidden>Define eᵢ* by extracting coefficient i.</p><p data-week-step hidden>Then eᵢ*(eⱼ) = δᵢⱼ, so each functional picks one coordinate.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="16">
-<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"></span></li>
+<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"></span> · <a href="#bounded-operator-space">Lecture 16 bounded maps and norms</a> · <a href="#lecture-16-cinematic">3D walkthrough</a>
+<section id="lecture-16-cinematic" class="functional-week-demo fa-cinema" data-lecture="16">
+  <h3>Bounded maps, operator norms, and completeness · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="merge" data-labels="Same input x|S(x) and T(x)|Their sum">
+      <h4>Add whole transformations at one input</h4>
+      <p>Give S and T the same input x and add the two outputs. The result is linear. The triangle inequality in N′ gives a bound Kₛ + Kₜ if Kₛ and Kₜ bound the individual maps.</p>
+      <p class="isomorphism-rule">(S + T)(x) = S(x) + T(x)</p>
+      <p><a href="#bounded-maps-vector-space">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="zero" data-labels="Any nonzero x|Normalize to u|Zero output">
+      <h4>Nonnegativity and the zero map</h4>
+      <p>The supremum of nonnegative output lengths is nonnegative. If ‖T‖ = 0, then every unit input maps to zero. For any nonzero x, normalize it to u = x/‖x‖ and scale back by linearity. This gives T(x) = ‖x‖T(u) = 0 for every x.</p>
+      <p class="isomorphism-rule">‖T‖ = 0 ⇔ T is the zero transformation</p>
+      <p><a href="#four-norm-conditions">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Inputs in the unit ball|Output lengths|One upper bound ‖S‖ + ‖T‖">
+      <h4>Bound a sum before taking the supremum</h4>
+      <p>For every input x of length at most 1, the output length of S + T is bounded by ‖S‖ + ‖T‖. The beam shows the same upper bound for every such output, so it also bounds the supremum.</p>
+      <p class="isomorphism-rule">‖S + T‖ ≤ ‖S‖ + ‖T‖</p>
+      <p><a href="#four-norm-conditions">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="scale" data-labels="Outputs T(x)|Multiply by a|Lengths scale by |a|">
+      <h4>A scalar multiplies all output lengths</h4>
+      <p>Multiplying T by a changes every output length by |a|, including when the field is complex. The supremum scales by |a| as well. For a = 0, the resulting map is zero.</p>
+      <p class="isomorphism-rule">‖aT‖ = |a|‖T‖</p>
+      <p><a href="#four-norm-conditions">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Fixed x in N|Apply successive Tₙ|Limit T(x) in N′">
+      <h4>Fix x and let the outputs converge</h4>
+      <p>The maps Tₙ change while x stays fixed. The output sequence is Cauchy in N′, so completeness of N′ gives a limit T(x). The domain N only needs to be normed.</p>
+      <p class="isomorphism-rule">T(x) = limₙ Tₙ(x) ∈ N′</p>
+      <p><a href="#operator-space-completeness">Follow the full proof</a></p>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="All unit-ball inputs|Output differences|Common bound ε">
+      <h4>A single cutoff controls the whole unit ball</h4>
+      <p>After taking the limit for each x, one Cauchy cutoff n₀ still works for all x. For n ≥ n₀, every unit-ball output difference is at most ε. The operator norm is their supremum, so ‖Tₙ − T‖ ≤ ε.</p>
+      <p class="isomorphism-rule">‖(Tₙ − T)(x)‖ ≤ ε‖x‖ ≤ ε for ‖x‖ ≤ 1</p>
+      <p><a href="#operator-space-completeness">Follow the full proof</a></p>
+    </div>
+  </div>
+</section>
+<section id="bounded-operator-space">
+  <nav aria-label="Lecture 16 walkthroughs"><a href="#bounded-maps-vector-space">Bounded maps as vectors</a> · <a href="#four-norm-conditions">Four norm conditions</a> · <a href="#operator-space-completeness">Completeness proof</a></nav>
+  <section id="bounded-maps-vector-space" class="functional-week-demo">
+    <h3>Why bounded linear maps form a vector space</h3>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h4>The vectors are transformations</h4>
+        <p>Fix normed vector spaces N and N′ over the same field. The space ℬ(N, N′) collects all bounded linear maps from N to N′. In this new space, T is a vector. The input x still belongs to N.</p>
+        <p class="isomorphism-rule">T ∈ ℬ(N, N′), &nbsp; x ∈ N, &nbsp; T(x) ∈ N′</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Add the two outputs at the same input</h4>
+        <p>Take S and T in ℬ(N, N′). Feed the same x into both maps. Then add S(x) and T(x) using the vector addition in N′. Doing this for every x defines the new map S + T.</p>
+        <p class="isomorphism-rule">x → S(x) and T(x) → S(x) + T(x) = (S + T)(x)</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Check that the sum is linear</h4>
+        <p>Set U = S + T. Feed ax + by into U. Expand using the linearity of S and T, then group the outputs that come from x and those that come from y.</p>
+        <p class="isomorphism-rule">U(ax + by) = S(ax + by) + T(ax + by)<br>= a[S(x) + T(x)] + b[S(y) + T(y)]<br>= aU(x) + bU(y)</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Check that the sum is bounded</h4>
+        <p>Choose bounds K<sub>S</sub> and K<sub>T</sub> that work for S and T over every input. The triangle inequality in N′ bounds the length of the sum of the outputs. The single constant K<sub>S</sub> + K<sub>T</sub> works for every x, so S + T belongs to ℬ(N, N′).</p>
+        <p class="isomorphism-rule">‖(S + T)(x)‖ ≤ ‖S(x)‖ + ‖T(x)‖ ≤ (K<sub>S</sub> + K<sub>T</sub>)‖x‖</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Scale the output at each input</h4>
+        <p>Define (aT)(x) = aT(x). It is linear because we apply a linear map and then multiply its output by a fixed scalar. Homogeneity in N′ gives a bound of |a|K<sub>T</sub>, so aT also belongs to ℬ(N, N′).</p>
+        <p class="isomorphism-rule">‖(aT)(x)‖ = |a|‖T(x)‖ ≤ |a|K<sub>T</sub>‖x‖</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Identify the zero map and the additive inverse</h4>
+        <p>The zero vector in ℬ(N, N′) is the entire map Z sending every x to the zero vector of N′. The map −T sends each input to the negative of its output under T. Both are bounded linear maps.</p>
+        <p class="isomorphism-rule">Z(x) = 0 for all x ∈ N<br>(T + Z)(x) = T(x), &nbsp; (T + (−T))(x) = 0</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>The remaining vector-space laws hold at every input</h4>
+        <p>Evaluate each side of a law at an arbitrary x. The law then reduces to the same law for vectors in N′. For example, associativity of addition in N′ makes the two displayed outputs equal for every x, so the two maps are equal.</p>
+        <p class="isomorphism-rule">((R + S) + T)(x) = (R(x) + S(x)) + T(x)<br>(R + (S + T))(x) = R(x) + (S(x) + T(x))</p>
+      </div>
+    </div>
+  </section>
+  <section id="four-norm-conditions" class="functional-week-demo">
+    <h3>The four norm conditions</h3>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h4>Recall all four conditions</h4>
+        <p>A norm assigns a real number to each vector. Here x and y are any vectors and a is any real or complex scalar.</p>
+        <p class="isomorphism-rule"><b>Nonnegativity</b> &nbsp; ‖x‖ ≥ 0<br><b>Definiteness</b> &nbsp; ‖x‖ = 0 ⇔ x = 0<br><b>Triangle inequality</b> &nbsp; ‖x + y‖ ≤ ‖x‖ + ‖y‖<br><b>Absolute homogeneity</b> &nbsp; ‖ax‖ = |a|‖x‖</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Nonnegativity · Look at what the supremum measures</h4>
+        <p>Now the vector is a whole map T. Its operator norm is the supremum of the nonnegative output lengths over the input unit ball, which includes the zero input. Boundedness makes this supremum finite.</p>
+        <p class="isomorphism-rule">‖T‖ = sup { ‖T(x)‖ : x ∈ N, ‖x‖ ≤ 1 } ≥ 0</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Definiteness · Zero norm means the whole map is zero</h4>
+        <p>If T is the zero map, all output lengths are zero, so its norm is zero. Conversely, if ‖T‖ = 0, the operator bound forces T(x) = 0 for every x. So T is the zero map.</p>
+        <p class="isomorphism-rule">0 ≤ ‖T(x)‖ ≤ ‖T‖‖x‖ = 0 for every x ∈ N</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Triangle inequality · Bound the sum before taking the supremum</h4>
+        <p>Take any input x with ‖x‖ ≤ 1. The length of S(x) + T(x) is at most ‖S(x)‖ + ‖T(x)‖, which is at most ‖S‖ + ‖T‖. Since this same upper bound works for every x in the unit ball, it bounds the supremum.</p>
+        <p class="isomorphism-rule">‖S + T‖ ≤ ‖S‖ + ‖T‖</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Absolute homogeneity · The scalar comes out as |a|</h4>
+        <p>For each unit-ball input, the output length of aT is |a| times the output length of T. For |a| &gt; 0, every length and its supremum scale by that same factor. When a = 0, both sides are zero. Thus ℬ(N, N′), with the operator norm, is a normed vector space.</p>
+        <p class="isomorphism-rule">‖aT‖ = sup { |a|‖T(x)‖ : x ∈ N, ‖x‖ ≤ 1 } = |a|‖T‖</p>
+      </div>
+    </div>
+  </section>
+
+<section id="operator-space-completeness" class="functional-week-demo">
+  <h3>Why the space of bounded linear maps is complete</h3>
+  <p>Assume the target space N′ is complete. Follow a Cauchy sequence of maps as it gives a limit at each input, then use one bound across the whole unit ball.</p>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div class="fa-completeness-steps" aria-live="polite" aria-atomic="true">
+    <div data-week-step>
+      <h4>Start with a Cauchy sequence of transformations</h4>
+      <figure class="fa-domain-scene" data-domain-scene="preview">
+        <div class="fa-flight-stage" aria-hidden="true">
+          <div class="fa-flight-stars"></div>
+          <div class="fa-flight-floor"></div>
+          <div class="fa-flight-rail"></div>
+          <div class="fa-flight-station fa-flight-input">
+            <span class="fa-flight-location">Input space N</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-anchor"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <strong>x</strong>
+          </div>
+          <div class="fa-flight-station fa-flight-gate">
+            <span class="fa-flight-location">Transformation</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-gate-ring"></div>
+            <div class="fa-flight-operators"><b>T₁</b><b>T₂</b><b>T₃</b><b>Tₙ</b></div>
+          </div>
+          <div class="fa-flight-station fa-flight-output">
+            <span class="fa-flight-location">Output space N′</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-orbit"></div>
+            <strong class="fa-flight-target">T(x)</strong>
+          </div>
+          <div class="fa-flight-track" style="--flight-color:#ff77c6"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#ffd477"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#a795ff"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#72fde2"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        </div>
+        <figcaption><span>Preview the proof. Pink input x stays fixed. The flying cubes trace successive evaluations.</span><button type="button" data-flight-replay>Replay flight</button></figcaption>
+      </figure>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Choose a tolerance</span><strong>ε &gt; 0</strong></div>
+        <div class="fa-completeness-node"><span>Find a cutoff</span><strong>n₀</strong></div>
+        <div class="fa-completeness-node"><span>Compare any two later maps</span><strong>Tₙ and Tₘ</strong></div>
+      </div>
+      <p>Fix ε &gt; 0. Because (Tₙ) is Cauchy in operator norm, there is one index n₀ such that any two maps beyond that index differ by less than ε in operator norm. We choose n₀ before choosing any input x.</p>
+      <p class="isomorphism-rule">‖Tₙ − Tₘ‖ &lt; ε for every n, m ≥ n₀</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Give both transformations the same input</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>One input</span><strong>x</strong></div>
+        <div class="fa-completeness-node"><span>Two outputs</span><strong>Tₙ(x), Tₘ(x)</strong></div>
+        <div class="fa-completeness-node"><span>Their distance</span><strong>≤ ε‖x‖</strong></div>
+      </div>
+      <p>Fix x ∈ N. The output difference is (Tₙ − Tₘ)(x). Applying the operator bound gives the estimate below. For x ≠ 0 and a desired output tolerance δ, choose ε = δ/‖x‖. For x = 0, all the outputs are zero. Thus (Tₙ(x)) is Cauchy in N′.</p>
+      <p class="isomorphism-rule">‖Tₙ(x) − Tₘ(x)‖ ≤ ‖Tₙ − Tₘ‖‖x‖ ≤ ε‖x‖</p>
+    </div>
+
+    <div data-week-step hidden>
+      <h4>Pin one input x. Change only the transformation.</h4>
+      <figure class="fa-domain-scene" data-domain-scene="fixed">
+        <div class="fa-flight-stage" aria-hidden="true">
+          <div class="fa-flight-stars"></div>
+          <div class="fa-flight-floor"></div>
+          <div class="fa-flight-rail"></div>
+          <div class="fa-flight-station fa-flight-input">
+            <span class="fa-flight-location">Input space N</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-anchor"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <strong>x</strong>
+          </div>
+          <div class="fa-flight-station fa-flight-gate">
+            <span class="fa-flight-location">Transformation</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-gate-ring"></div>
+            <div class="fa-flight-operators"><b>T₁</b><b>T₂</b><b>T₃</b><b>Tₙ</b></div>
+          </div>
+          <div class="fa-flight-station fa-flight-output">
+            <span class="fa-flight-location">Output space N′</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-orbit"></div>
+            <strong class="fa-flight-target">T(x)</strong>
+          </div>
+          <div class="fa-flight-track" style="--flight-color:#ff77c6"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#ffd477"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#a795ff"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#72fde2"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        </div>
+        <figcaption><span>The flying cubes trace T₁(x), T₂(x), and later outputs. The original x stays on its pedestal.</span><button type="button" data-flight-replay>Replay flight</button></figcaption>
+      </figure>
+      <p>Choose one x ∈ N and keep it fixed. Apply T₁ to that x, then T₂ to that x, then T₃ to that x. The index n picks a map. All the resulting vectors Tₙ(x) live in N′.</p>
+      <p class="isomorphism-rule">x ↦ T₁(x), &nbsp; x ↦ T₂(x), &nbsp; x ↦ T₃(x), &nbsp; …</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Use completeness of N′ to define T(x)</h4>
+      <figure class="fa-domain-scene" data-domain-scene="limit">
+        <div class="fa-flight-stage" aria-hidden="true">
+          <div class="fa-flight-stars"></div>
+          <div class="fa-flight-floor"></div>
+          <div class="fa-flight-rail"></div>
+          <div class="fa-flight-station fa-flight-input">
+            <span class="fa-flight-location">Input space N</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-anchor"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <strong>x</strong>
+          </div>
+          <div class="fa-flight-station fa-flight-gate">
+            <span class="fa-flight-location">Transformation</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-gate-ring"></div>
+            <div class="fa-flight-operators"><b>T₁</b><b>T₂</b><b>T₃</b><b>Tₙ</b></div>
+          </div>
+          <div class="fa-flight-station fa-flight-output">
+            <span class="fa-flight-location">Output space N′</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-orbit"></div>
+            <strong class="fa-flight-target">T(x)</strong>
+          </div>
+          <div class="fa-flight-track" style="--flight-color:#ff77c6"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#ffd477"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#a795ff"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#72fde2"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        </div>
+        <figcaption><span>This schematic shows later outputs closing in on T(x). Completeness gives the limit a home in N′.</span><button type="button" data-flight-replay>Replay flight</button></figcaption>
+      </figure>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Same input throughout</span><strong>x</strong></div>
+        <div class="fa-completeness-node"><span>A sequence in N′</span><strong>T₁(x), T₂(x), …</strong></div>
+        <div class="fa-completeness-node"><span>Its limit in N′</span><strong>T(x)</strong></div>
+      </div>
+      <p>For this fixed x, the Cauchy sequence of outputs converges inside N′ because N′ is complete. Call its limit T(x). This works for each x and defines a map T from N to N′.</p>
+      <p class="isomorphism-rule">T(x) = lim<sub>n→∞</sub> Tₙ(x)</p>
+    </div>
+
+    <div data-week-step hidden>
+      <h4>Why N can be incomplete</h4>
+      <figure class="fa-domain-scene" data-domain-scene="incomplete">
+        <div class="fa-flight-stage" aria-hidden="true">
+          <div class="fa-flight-stars"></div>
+          <div class="fa-flight-floor"></div>
+          <div class="fa-flight-rail"></div>
+          <div class="fa-flight-station fa-flight-input">
+            <span class="fa-flight-location">Input space N</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-anchor"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <strong>x</strong>
+          </div>
+          <div class="fa-flight-station fa-flight-gate">
+            <span class="fa-flight-location">Transformation</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-gate-ring"></div>
+            <div class="fa-flight-operators"><b>T₁</b><b>T₂</b><b>T₃</b><b>Tₙ</b></div>
+          </div>
+          <div class="fa-flight-station fa-flight-output">
+            <span class="fa-flight-location">Output space N′</span>
+            <div class="fa-flight-aura"></div>
+            <div class="fa-flight-orbit"></div>
+            <strong class="fa-flight-target">T(x)</strong>
+          </div>
+          <div class="fa-flight-track" style="--flight-color:#ff77c6"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#ffd477"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#a795ff"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="fa-flight-track" style="--flight-color:#72fde2"><div class="fa-flight-crate"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        </div>
+        <figcaption><span>The left pedestal only needs a vector x already in N. The flight ends at a limit in N′.</span><button type="button" data-flight-replay>Replay flight</button></figcaption>
+      </figure>
+      <p>Suppose N is incomplete. That means some Cauchy sequence of vectors in N has no limit in N. Here x is already in N. The sequence whose limit we use is (Tₙ(x)), in N′. To finish the proof, we use vector addition and scalar multiplication in N for ax + by, and the norm of N for ‖x‖ and the unit ball. Every one of these operations is available in an incomplete normed space.</p>
+      <p class="isomorphism-rule">N normed, N′ complete &nbsp; ⇒ &nbsp; the construction of T(x) works for every x ∈ N</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Bring linearity through the limit</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Combined input</span><strong>ax + by</strong></div>
+        <div class="fa-completeness-node"><span>Expand before taking the limit</span><strong>aTₙ(x) + bTₙ(y)</strong></div>
+        <div class="fa-completeness-node"><span>Limit of the two terms</span><strong>aT(x) + bT(y)</strong></div>
+      </div>
+      <p>For each n, the map Tₙ is linear. We can take the limits of the two output sequences separately because addition and multiplication by fixed scalars preserve limits in a normed space.</p>
+      <p class="isomorphism-rule">T(ax + by) = lim<sub>n→∞</sub> Tₙ(ax + by)<br>= lim<sub>n→∞</sub> [aTₙ(x) + bTₙ(y)]<br>= aT(x) + bT(y)</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Hold n and x fixed. Let only m go to infinity.</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Hold fixed</span><strong>n, x</strong></div>
+        <div class="fa-completeness-node"><span>Move one index</span><strong>m → ∞</strong></div>
+        <div class="fa-completeness-node"><span>Replace one output by its limit</span><strong>Tₘ(x) → T(x)</strong></div>
+      </div>
+      <p>We already have ‖Tₙ(x) − Tₘ(x)‖ ≤ ε‖x‖ for n, m ≥ n₀. Keep n ≥ n₀ and x fixed. As m grows, Tₘ(x) tends to T(x). Continuity of the norm lets us take the limit of the distance. The right side stays fixed.</p>
+      <p class="isomorphism-rule">‖Tₙ(x) − T(x)‖ ≤ ε‖x‖</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>The same cutoff works for every input</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>All inputs share one cutoff</span><strong>n₀</strong></div>
+        <div class="fa-completeness-node"><span>Any input</span><strong>x, y, …</strong></div>
+        <div class="fa-completeness-node"><span>Respective distance bounds</span><strong>ε‖x‖, ε‖y‖, …</strong></div>
+      </div>
+      <p>The choice of n₀ came from the operator-norm Cauchy condition. We could repeat the previous step for any x using that same cutoff. This is how a pointwise limit inherits a bound that holds for all inputs at once.</p>
+      <p class="isomorphism-rule">n ≥ n₀ &nbsp; ⇒ &nbsp; ‖Tₙ(x) − T(x)‖ ≤ ε‖x‖ for every x ∈ N</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Show that T is bounded using one known map</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Distance to the known output</span><strong>≤ ‖x‖</strong></div>
+        <div class="fa-completeness-node"><span>Size of the known output</span><strong>≤ ‖Tₙ₀‖‖x‖</strong></div>
+        <div class="fa-completeness-node"><span>Single bound for T</span><strong>1 + ‖Tₙ₀‖</strong></div>
+      </div>
+      <p>Use ε = 1 and take the corresponding n₀. The distance from T(x) to Tₙ₀(x) is at most ‖x‖. The length of Tₙ₀(x) is at most ‖Tₙ₀‖‖x‖ because Tₙ₀ is bounded. Add these bounds using the triangle inequality. One finite constant works for all x.</p>
+      <p class="isomorphism-rule">‖T(x)‖ ≤ ‖T(x) − Tₙ₀(x)‖ + ‖Tₙ₀(x)‖<br>≤ (1 + ‖Tₙ₀‖)‖x‖</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Now restrict the input to the unit ball</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Input restriction</span><strong>‖x‖ ≤ 1</strong></div>
+        <div class="fa-completeness-node"><span>Bound for each output distance</span><strong>ε‖x‖</strong></div>
+        <div class="fa-completeness-node"><span>Common bound for all those distances</span><strong>ε</strong></div>
+      </div>
+      <p>T is bounded and linear, so Tₙ − T has an operator norm. Choose an arbitrary ε &gt; 0 and use its Cauchy cutoff. When ‖x‖ ≤ 1, the bound ε‖x‖ is at most ε. This holds for every input in the unit ball.</p>
+      <p class="isomorphism-rule">‖(Tₙ − T)(x)‖ ≤ ε‖x‖ ≤ ε when ‖x‖ ≤ 1 and n ≥ n₀</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Take the supremum across the unit ball</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Take all unit-ball inputs</span><strong>‖x‖ ≤ 1</strong></div>
+        <div class="fa-completeness-node"><span>One upper bound for all</span><strong>ε</strong></div>
+        <div class="fa-completeness-node"><span>The supremum stays below or at ε</span><strong>‖Tₙ − T‖ ≤ ε</strong></div>
+      </div>
+      <p>The operator norm is the least upper bound of these output distances. Since ε bounds every one of them, it bounds their supremum. We took the limit for each fixed input earlier. Here we use the common bound to control the whole operator.</p>
+      <p class="isomorphism-rule">‖Tₙ − T‖ = sup { ‖(Tₙ − T)(x)‖ : ‖x‖ ≤ 1 } ≤ ε</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Finish the completeness proof</h4>
+      <div class="fa-completeness-flow">
+        <div class="fa-completeness-node"><span>Started with</span><strong>(Tₙ) Cauchy</strong></div>
+        <div class="fa-completeness-node"><span>Built a bounded linear map</span><strong>T ∈ ℬ(N, N′)</strong></div>
+        <div class="fa-completeness-node"><span>Converged in operator norm</span><strong>‖Tₙ − T‖ → 0</strong></div>
+      </div>
+      <p>Given any target tolerance δ &gt; 0, use ε = δ/2 to get ‖Tₙ − T‖ &lt; δ for all n at or beyond the corresponding cutoff. We have found a limit T inside ℬ(N, N′) for every operator-norm Cauchy sequence. That is completeness.</p>
+      <p class="isomorphism-rule">N′ complete &nbsp; ⇒ &nbsp; ℬ(N, N′) complete in the operator norm</p>
+    </div>
+  </div>
+</section>
+</section>
+</li>
 <li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span></li>
 <li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span></li>
 <li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span></li>
@@ -796,7 +1620,44 @@
 <script>
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  document.getElementById("operator-space-completeness").addEventListener("click", (event) => {
+    const replay = event.target.closest("[data-flight-replay]");
+    if (!replay) return;
+    const scene = replay.closest(".fa-domain-scene");
+    scene.classList.add("fa-flight-reset");
+    void scene.offsetWidth;
+    scene.classList.remove("fa-flight-reset");
+  });
+
+
+  const cinemaTemplate = document.getElementById("fa-cinema-stage");
+
+  function playCinema(stage) {
+    stage.removeAttribute("data-playing");
+    void stage.offsetWidth;
+    stage.setAttribute("data-playing", "");
+  }
+
+  function showCinemaStep(stage, step) {
+    stage.dataset.mode = step.dataset.scene;
+    stage.dataset.k = step.dataset.k || "";
+    const labels = step.dataset.labels.split("|");
+    stage.querySelectorAll(".fa-cine-labels span").forEach((label, i) => {
+      label.textContent = labels[i];
+    });
+    stage.querySelectorAll(".fa-cine-piece span").forEach((label, i) => {
+      label.textContent = step.dataset.k ? String(100+i) : "";
+    });
+    playCinema(stage);
+  }
+
   for (const demo of document.querySelectorAll(".functional-week-demo")) {
+    const mount = demo.querySelector("[data-cinema-mount]");
+    const cinema = mount ? cinemaTemplate.content.firstElementChild.cloneNode(true) : null;
+    if (cinema) {
+      mount.replaceChildren(cinema);
+      demo.querySelector("[data-flight-replay]").addEventListener("click", () => playCinema(cinema));
+    }
     const steps = [...demo.querySelectorAll("[data-week-step]")];
     const previous = demo.querySelector("[data-week-prev]");
     const next = demo.querySelector("[data-week-next]");
@@ -805,6 +1666,7 @@
     let motion;
     function render(animate = false) {
       steps.forEach((step,i) => { step.hidden = i !== index; });
+      if (cinema) showCinemaStep(cinema, steps[index]);
       progress.textContent = "Step " + (index + 1) + " of " + steps.length;
       previous.disabled = index === 0;
       next.textContent = index === steps.length - 1 ? "Replay" : "Next step";

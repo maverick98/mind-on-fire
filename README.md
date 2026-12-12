@@ -72,6 +72,10 @@ After signing in, open [Career plan](http://127.0.0.1:8792/career-plan.html). Ad
 
 The plan distinguishes résumé signals and goals from practice evidence. Take a diagnostic, inspect the cited lessons and PDF pages, and let the local tutor prioritize the next checkpoint. Your saved résumé text, goal, and coaching notes stay with your account in the ignored SQLite database. The source PDF and local database are excluded from Git.
 
+## Lesson design
+
+Mindfire uses colorful, replayable visuals to walk through proofs and system behavior. See [project instructions](AGENTS.md#lesson-visuals) for the default style.
+
 ## Add learning material
 
 Place a private PDF in your study library. Add a stable ID and its relative path to [study-pdfs.json](content/study-pdfs.json). Link to the checked viewer page from a lesson with `study-pdf/<id>.pdf#page=<number>`. Ask Codex to author the lesson, lab, rubric, and corrective links together. Existing tutor guides discover references from their sections. When adding a new standalone guide, register it in [tutor-contexts.mjs](app/tutor-contexts.mjs) and add its page to the course server allowlist.
