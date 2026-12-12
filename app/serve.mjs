@@ -195,6 +195,21 @@ createServer(async (request, response) => {
   if (name === "api/career-profile") return void career.handle(request, response);
   if (name.startsWith("api/tutor/")) return void tutorApi(name, request, response);
   if (name === "api/chat-feed") return void chatFeed.handle(request, response);
+  if (name === "api/codex-activity") {
+    if (!localRequest(request)) return fail(403);
+    if (request.method !== "GET") return fail(405);
+    try {
+      const learner = studyStore.current(request);
+      if (!learner) return fail(401);
+      const params = new URL(request.url, "http://localhost").searchParams;
+      const today = Number(params.get("today"));
+      const week = Number(params.get("week"));
+      const now = Date.now();
+      if (![today, week].every(Number.isSafeInteger) || week < now - 8 * 86_400_000 ||
+          today < week || today > now) return fail(400);
+      return respondJson(response, 200, await codex.activity(learner, { today, week, now }));
+    } catch { return fail(503); }
+  }
   if (name === "api/codex-review") {
     if (!localRequest(request)) return fail(403);
     if (request.method !== "GET") return fail(405);

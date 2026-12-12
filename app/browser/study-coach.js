@@ -233,6 +233,14 @@
     set("week",duration(week));
     set("due",String(due.length));
     set("signed-in",extras.signins ? duration(signedInTime(start.getTime(),Date.now())) : "—");
+    const codex = extras.codex;
+    set("codex-today",codex?.chats ? duration(codex.todayMs) : "—");
+    set("codex-week",codex?.chats ? duration(codex.weekMs) : "—");
+    const codexNote = document.getElementById("codex-time-note");
+    codexNote.textContent = codex === undefined ? "Checking connected Codex chats…" :
+      !codex ? "Codex time is currently unavailable." : !codex.chats ? "No local Codex transcript is connected for this learner." :
+      plural(codex.todayPrompts, "Codex message today", "Codex messages today") +
+        ". The estimate counts gaps of up to five minutes ending in one of your messages, using the connected transcripts. Longer gaps and gaps ending in an assistant reply are excluded.";
     set("attempts",String(attempts));
     set("results",attempts ? Math.max(0,attempts-misses)+" / "+attempts : "No checks yet");
     const gaps = due.filter(item=>item.rank===0).slice(0,3);
@@ -279,10 +287,18 @@
       if (!response.ok) throw new Error("Unavailable");
       return await response.json();
     };
-    const [sessions,materials] = await Promise.allSettled([get("/api/study-session?report=1"),get("/api/material-library?order=recent")]);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const week = new Date(today);
+    week.setDate(week.getDate()-6);
+    const query = new URLSearchParams({ today: today.getTime(), week: week.getTime() });
+    const [sessions,materials,codex] = await Promise.allSettled([
+      get("/api/study-session?report=1"), get("/api/material-library?order=recent"), get("/api/codex-activity?" + query)
+    ]);
     extras={
       signins:sessions.status==="fulfilled" ? sessions.value.signins : null,
-      items:materials.status==="fulfilled" ? materials.value.items : []
+      items:materials.status==="fulfilled" ? materials.value.items : [],
+      codex:codex.status==="fulfilled" ? codex.value : null
     };
     render();
   }
