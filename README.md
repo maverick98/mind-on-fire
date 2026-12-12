@@ -52,9 +52,9 @@ The launcher opens [Study account](http://127.0.0.1:8792/study-account.html?star
 
 Open [Study journal](http://127.0.0.1:8792/study-journal.html) to see course sessions, sign-in and sign-out times, daily active study time, discussion recaps, mistakes, and reviews due. Open a topic and use **Recap this topic**, then **Test me on this topic**. A missed answer is due immediately. Successful checks schedule reviews after 1, 3, 7, 14, and 30 days. Tutor grading is provisional. The journal lives in `.study-data/progress.sqlite` and can be exported as JSON. Existing standalone assessment drafts have their own export.
 
-To connect a Codex chat, add a `codexTranscript` property to your ignored `mind-on-fire.local.json`. Set it to the absolute path of that chat’s local `rollout-*.jsonl` file. Use forward slashes or escape Windows backslashes in JSON. Add a `codexTranscripts` array of absolute rollout paths to connect additional chats. The course reads the selected files as they change. By default it is available to the first registered account. Set `codexAccount` to a local username to select a different owner. It selects relevant learner messages and available final replies for local inference. Remove a path from the settings to disconnect that chat. The Study journal syncs recognized technical doubts on open and offers **Sync chat study topics** and **Quiz me**. Imported doubts are due for a first quiz. Graded practice drives review spacing and progress. Every local account has its own journal. A new clone starts without accounts, study history, models, or private PDFs.
+To connect a Codex chat, add a `codexTranscript` property to your ignored `mind-on-fire.local.json`. Set it to the absolute path of that chat’s local `rollout-*.jsonl` file. Use forward slashes or escape Windows backslashes in JSON. Add a `codexTranscripts` array of absolute rollout paths to connect additional chats. The course reads the selected files as they change. By default it is available to the first registered account. Set `codexAccount` to a local username to select a different owner. It keeps short questions with recognizable study topics and rejects work markers, including Oracle terms, internal links, and credentials. Assistant replies are not kept by the feed. Set `codexPrimaryOnly` to `true` to restrict the feed to the primary transcript and disable other imports for that learner. Remove a path from the settings to disconnect that chat. The Study journal syncs recognized technical doubts on open and offers **Sync chat study topics** and **Quiz me**. Imported doubts are due for a first quiz. Graded practice drives review spacing and progress. Every local account has its own journal. A new clone starts without accounts, study history, models, or private PDFs.
 
-The Learning report card separates Mindfire’s focused study estimate from Codex chat engagement. The Codex numbers use only timestamps in connected local transcripts. They sum gaps of up to five minutes that end in your message, deduplicate overlapping intervals, and exclude gaps ending in an assistant reply and gaps longer than five minutes. Unconnected chats and time spent silently reading are outside this estimate.
+The Learning report card separates Mindfire’s focused study estimate from Codex chat engagement. The Codex numbers use only timestamps in connected local transcripts. They sum gaps of up to five minutes that end in a recognized learning question, deduplicate overlapping intervals, and exclude gaps ending in an assistant reply and gaps longer than five minutes. Unconnected chats and time spent silently reading are outside this estimate.
 
 ## Bring in other conversations
 
@@ -79,6 +79,8 @@ The plan distinguishes résumé signals and goals from practice evidence. Take a
 ## Lesson design
 
 Mindfire uses colorful, replayable visuals to walk through proofs and system behavior. See [project instructions](AGENTS.md#lesson-visuals) for the default style.
+
+Study the application’s own data layer in [SQLite Internals](http://127.0.0.1:8792/sqlite-internals.html), including three walkthroughs and a disposable Match 80 lab.
 
 ## Use Mindfire on another computer
 

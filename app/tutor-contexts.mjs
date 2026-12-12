@@ -111,11 +111,25 @@ export function buildTutorContexts(directory, studyPdfs) {
     "two-three-java-stack.html": [page("d", 102, "B-tree page indexes")],
     "tree-fundamentals.html": [page("d", 102, "B-tree page indexes")],
     "database-engines.html": [page("d", 49, "Data models and query languages")],
+    "sqlite-internals.html": [page("d", 102, "B-tree page indexes")],
     "technology-choices.html": [page("2", 97, "Distributed message queues"), page("d", 468, "Redelivery and ordering")],
     "production-design.html": [page("s", 82, "Monitoring distributed systems")],
     "tls-handshake.html": [page("p2", 363, "Information security")],
     "sse-websocket.html": [page("1", 183, "WebSocket in chat"), page("d", 468, "Delivery and ordering background")]
   };
+
+  const functionalAnalysis = [
+    ["operator-space-completeness", "Operator-space completeness", 16, 3, "Fix x and take the output limit in the complete target space. The operator-norm Cauchy condition supplies one cutoff for every unit-ball input, allowing the limit map to be bounded and the difference controlled in operator norm."],
+    ["infimum-to-supremum", "Quotient norms and rescaling", 15, 4, "The quotient norm is the infimum over representative norms. A unit coset may have no representative of norm at most one. Choose a representative below one plus epsilon and divide by one plus epsilon to compare the suprema."],
+    ["kernel-and-closedness", "Linearity, continuity, and kernels", 15, 2, "The kernel is closed under linear combinations. If the map is continuous, taking the limit of a sequence of kernel elements preserves output zero. For the derivative-at-one example the polynomial can converge uniformly while its slope stays fixed."],
+    ["functional-analysis-lecture-14", "Operator norm and equivalent formulas", 14, 2, "For a bounded linear map the operator norm is the supremum of relative stretch. Normalizing nonzero inputs reduces this to unit inputs. The least uniform bound equals that supremum."]
+  ];
+  for (const [anchor, title, lecture, pdfPage, notes] of functionalAnalysis) {
+    const file = "functional-analysis.html";
+    const pdfs = [{ title: "NPTEL Functional Analysis · lecture " + lecture, page: pdfPage,
+      href: "/study-pdf/functional-analysis-" + lecture + ".pdf#page=" + pdfPage }];
+    add(file + "#" + anchor, title, notes, [pair(title, "/" + file + "#" + anchor, pdfs)], [guideRoutes, file]);
+  }
 
   function plain(html) {
     return html.replace(/<annotation\b[^>]*>[^]*?<\/annotation>/g, "")

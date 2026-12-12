@@ -21,6 +21,21 @@
 
 
   const checkpoints = new Map([
+    ["sqlite", {
+      title: "SQLite snapshots and application concurrency",
+      lesson: "sqlite-internals.html#wal",
+      category: "software",
+      pattern: /sqlite-internals/,
+      pdf: "",
+      questions: [
+        ["A started reading before the WAL commit. B starts after it. What can they see?",
+          ["Both must see the old value", "A can see the old value while B sees the new one", "B waits for A to disconnect"],
+          1, "A keeps its older snapshot. B can read from the newer committed WAL frame."],
+        ["Why does Mindfire also check a revision number before writing a journal?",
+          ["It detects an application write based on a stale read", "It makes SQLite hold two writer locks", "It forces checkpointing"],
+          0, "SQLite serializes writes, while the revision check detects when an earlier read is stale."]
+      ]
+    }],
     ["griffiths", {
       title: "Wave function and probability",
       lesson: "quantum-griffiths.html#griffiths-wave-function",
@@ -128,6 +143,7 @@
     }]
   ]);
   const recentLessons = [
+    { key: "sqlite", url: "sqlite-internals.html", label: "SQLite internals · Mindfire and Match 80" },
     { key: "griffiths", url: "quantum-griffiths.html#griffiths-wave-function", label: "Griffiths · The wave function" },
     { key: "operators", url: "functional-analysis.html#lecture-1-cinematic", label: "Functional Analysis · 3D foundations" }
   ];

@@ -1,10 +1,16 @@
 import { createHash } from "node:crypto";
 import { relevantQuestions } from "./codex-tutor-memory.mjs";
+import { isWorkDiscussion, learningQuestion } from "./codex-review.mjs";
 import { localRequest, readJson, respondJson, sameOriginJson } from "./study-accounts.mjs";
 
 const importLimit = 8 * 1024 * 1024;
 const identity = value => createHash("sha256").update(value).digest("hex").slice(0, 32);
 const roles = new Set(["user", "assistant"]);
+const keepLearning = messages => messages.flatMap(item => {
+  const text = item.role === "user" && learningQuestion(item.text);
+  return text ? [{ role: "user", day: item.day, text }] : [];
+});
+const learningTitle = title => isWorkDiscussion(title) ? "Imported learning questions" : title;
 const compactTitle = value => typeof value === "string" ? value.trim().slice(0, 160) : "";
 const defaultTitle = records => compactTitle(records.find(item => item.role === "user")?.text.replace(/\s+/g, " ")) || "Imported chat";
 
@@ -163,21 +169,15 @@ export function createChatFeed(store, codex) {
   }
 
   function imported(learner) {
-    return queries().list.all(learner.id).map(({ id, title, payload }) => ({ id, title, messages: JSON.parse(payload) }));
+    return queries().list.all(learner.id).map(({ id, title, payload }) => ({ id, title: learningTitle(title), messages: keepLearning(JSON.parse(payload)) })).filter(chat => chat.messages.length);
   }
 
   async function discussions(learner) {
     if (!learner) return { chats: 0, messages: [] };
     const live = await codex.discussions(learner);
-    const stored = imported(learner);
-    return { chats: live.chats + stored.length, messages: [...live.messages, ...stored.flatMap(chat => {
-      const paired = [];
-      for (const item of chat.messages) {
-        if (item.role === "user") paired.push({ day: item.day, question: item.text, answer: "" });
-        else if (paired.length && !paired.at(-1).answer) paired.at(-1).answer = item.text;
-      }
-      return paired;
-    })] };
+    const stored = live.primaryOnly ? [] : imported(learner);
+    return { chats: live.chats + stored.length, primaryOnly: live.primaryOnly, messages: [...live.messages, ...stored.flatMap(chat =>
+      chat.messages.map(item => ({ day: item.day, question: item.text, answer: "" })))] };
   }
 
   async function handle(request, response) {
@@ -185,17 +185,18 @@ export function createChatFeed(store, codex) {
     try {
       const learner = store.current(request);
       if (!learner) return respondJson(response, 401, { error: "Sign in to use Chat feed." });
+      const live = await codex.discussions(learner);
       if (request.method === "GET") {
         const id = new URL(request.url, "http://localhost").searchParams.get("id");
-        const live = await codex.discussions(learner);
-        const chats = [...(live.conversations || []), ...imported(learner)];
+        const chats = [...(live.conversations || []), ...(live.primaryOnly ? [] : imported(learner))];
         if (id) {
           const chat = chats.find(item => item.id === id);
           return chat ? respondJson(response, 200, chat) : respondJson(response, 404, { error: "Chat unavailable." });
         }
-        return respondJson(response, 200, { chats: chats.map(({ id, title, messages }) => ({ id, title, count: messages.length })) });
+        return respondJson(response, 200, { chats: chats.map(({ id, title, messages }) => ({ id, title, count: messages.length })), ...(live.primaryOnly ? { primaryOnly: true } : {}) });
       }
       if (request.method !== "POST") return respondJson(response, 405, { error: "Unsupported action." });
+      if (live.primaryOnly) return respondJson(response, 403, { error: "This feed is limited to the connected Misc transcript." });
       if (!sameOriginJson(request)) return respondJson(response, 403, { error: "Import through the local app." });
       let payload;
       try { payload = await readJson(request, importLimit); }
@@ -206,6 +207,8 @@ export function createChatFeed(store, codex) {
         if (typeof payload?.share === "string" && payload.share.trim()) chats = [await sharedSnapshot(payload.share.trim(), title)];
         else chats = importedTranscript(typeof payload?.transcript === "string" ? payload.transcript : "", title);
       } catch (error) { return respondJson(response, 422, { error: error.message }); }
+      chats = chats.map(chat => ({ ...chat, title: learningTitle(chat.title), messages: keepLearning(chat.messages) })).filter(chat => chat.messages.length);
+      if (!chats.length) return respondJson(response, 422, { error: "The import contains no recognized learning questions." });
       if (store.current(request)?.login !== learner.login) return respondJson(response, 409, { error: "Your account changed during import." });
       const { db, put } = queries();
       db.exec("BEGIN IMMEDIATE");

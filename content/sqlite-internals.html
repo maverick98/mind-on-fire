@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQLite Internals · Mindfire</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="study-journal.js"></script>
+<script defer src="course-tutor.js"></script>
+<style>
+.sqlite-hero { background:radial-gradient(ellipse at 86% 5%,#50357c,transparent 65%),linear-gradient(120deg,#101129,#182e4b); color:#e3dbfb; border-radius:1rem; padding:clamp(1.1rem,5vw,3rem); }
+.sqlite-hero h1 { color:#fff0e9; } .sqlite-hero a { color:#ffc890; }
+.sqlite-nav { display:flex; flex-wrap:wrap; gap:.35rem .95rem; margin-block:.85rem; }
+.sqlite-diagram { margin-block:1rem; border:1px solid #57457a; border-radius:.85rem; overflow:hidden; background:#191631; color:#f4ebff; }
+.sqlite-stage { position:relative; isolation:isolate; min-height:clamp(12rem,30vw,19rem); overflow:hidden; perspective:720px;
+  background:radial-gradient(ellipse at 12% 13%,#77285c,transparent 55%),radial-gradient(ellipse at 86% 55%,#176a78,transparent 50%),#171635; }
+.sqlite-stage::before { content:""; position:absolute; inset:57% -35% -42%; transform-origin:50% 10%; transform:rotateX(65deg);
+  background:repeating-linear-gradient(0deg,#967cd879 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,#87b3ef75 0 1px,transparent 1px 26px);
+  mask-image:radial-gradient(ellipse at center,#000c,transparent 74%); }
+.sqlite-deck { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; padding:clamp(.55rem,3vw,1.7rem); padding-top:clamp(1.7rem,6vw,4.4rem); }
+.sqlite-station { color:#ffe0fe; background:#362140; border:1px solid #d481cb; border-radius:.65rem; padding:.58rem .48rem; min-width:0; box-shadow:0 .35rem 0 #201432,0 0 20px #a961a24d;
+  min-height:5.25rem; display:grid; align-content:center; text-align:center; gap:.3rem; overflow-wrap:anywhere; }
+.sqlite-station:nth-child(2) { color:#ffedc0; background:#3a2942; border-color:#cd9c75; }
+.sqlite-station:nth-child(3) { color:#c2ffec; background:#17394e; border-color:#62b6c1; }
+.sqlite-station span { font-size:clamp(.69rem,1.7vw,.95rem); } .sqlite-station b { font-size:clamp(.77rem,1.9vw,1.1rem); }
+.sqlite-stage[data-layout="tree"] .sqlite-station:first-child { grid-column:2; }
+.sqlite-stage[data-layout="tree"] .sqlite-station:nth-child(2) { grid-column:1; grid-row:2; }
+.sqlite-stage[data-layout="tree"] .sqlite-station:nth-child(3) { grid-column:3; grid-row:2; }
+.sqlite-stage[data-layout="tree"] .sqlite-deck { padding-top:1.15rem; padding-bottom:1.25rem; gap:.5rem; }
+.sqlite-token { --edge:clamp(13px,3vw,30px); position:absolute; top:28%; left:var(--sql-end,81%); width:var(--edge); height:var(--edge);
+  transform-style:preserve-3d; transform:rotateX(-21deg) rotateY(34deg); pointer-events:none; }
+.sqlite-token i { position:absolute; inset:0; background:linear-gradient(135deg,#ffe9b3,#e28ab6 42%,#997bff);
+  border:1px solid #fff8; box-shadow:0 0 12px #f9afefb0; backface-visibility:hidden; }
+.sqlite-token i:nth-child(1) { transform:translateZ(calc(var(--edge)/2)); }
+.sqlite-token i:nth-child(2) { transform:rotateY(180deg) translateZ(calc(var(--edge)/2)); }
+.sqlite-token i:nth-child(3) { transform:rotateY(90deg) translateZ(calc(var(--edge)/2)); }
+.sqlite-token i:nth-child(4) { transform:rotateY(-90deg) translateZ(calc(var(--edge)/2)); }
+.sqlite-token i:nth-child(5) { transform:rotateX(90deg) translateZ(calc(var(--edge)/2)); }
+.sqlite-token i:nth-child(6) { transform:rotateX(-90deg) translateZ(calc(var(--edge)/2)); }
+.sqlite-stage[data-layout="tree"] .sqlite-token { top:72%; }
+.sqlite-diagram figcaption { padding:.75rem clamp(.7rem,2vw,1.3rem); }
+.sqlite-diagram .stage-controls { display:flex; flex-wrap:wrap; gap:.42rem; align-items:center; }
+.sqlite-diagram button { background:#36234f; border-color:#ad8be1; color:#fef1ff; padding:.34rem .63rem; }
+.sqlite-diagram button:hover { background:#54386e; }
+.sqlite-diagram h3 { color:#fff3e5; margin:.65rem 0 .35rem; }
+.sqlite-diagram p { color:#f1e4fc; margin:.35rem 0 .65rem; }
+.sqlite-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.7rem; }
+.sqlite-compare > div { background:#f3eef9; border:1px solid #ded1ee; border-radius:.55rem; padding:.5rem .85rem; }
+.sqlite-compare h3 { margin-top:.5rem; }
+.sqlite-flow { border-inline-start:3px solid #6e4e94; background:#f4effb; padding:.55rem .75rem; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:no-preference) {
+  .sqlite-stage[data-playing] .sqlite-token { animation:sqlite-flight 1.15s cubic-bezier(.3,.16,.2,1) both; }
+  .sqlite-stage[data-layout="tree"][data-playing] .sqlite-token { animation-name:sqlite-descend; }
+  @keyframes sqlite-flight {
+    from { left:11%; transform:translateZ(0) rotateY(-65deg); opacity:.25; }
+    52% { top:16%; transform:translateZ(80px) rotateY(170deg); opacity:1; }
+    to { left:var(--sql-end,81%); transform:translateZ(24px) rotateX(-21deg) rotateY(394deg); opacity:1; }
+  }
+  @keyframes sqlite-descend {
+    from { left:48%; top:12%; transform:translateZ(0) rotateY(-45deg); }
+    57% { top:43%; transform:translateZ(56px) rotateY(185deg); }
+    to { left:var(--sql-end,81%); top:72%; transform:translateZ(24px) rotateX(-21deg) rotateY(394deg); }
+  }
+}
+@media (prefers-reduced-motion:reduce) { [data-replay-sqlite] { display:none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><nav aria-label="Course navigation"><a href="database-engines.html">Database engines</a><a href="tree-fundamentals.html">Trees</a><a href="#mindfire-sqlite">Mindfire’s database</a><a href="#sqlite-lab">Lab</a></nav></div></header>
+<main class="frame" id="main"><article class="textbook-chapter">
+<header class="sqlite-hero">
+<h1>SQLite Internals</h1>
+<p>Follow a Match 80 score correction through the SQL compiler, virtual machine, B-tree pages, and write-ahead log. Then trace how Mindfire uses the same engine to save your study progress.</p>
+<a href="#why-sqlite">Start with why SQLite</a> · <a href="#sql-engine">Watch a query run</a>
+</header>
+<nav class="sqlite-nav" aria-label="Lesson contents"><a href="#why-sqlite">Why SQLite</a><a href="#mindfire-sqlite">Mindfire</a><a href="#sql-engine">SQL execution</a><a href="#page-layout">Pages and B-trees</a><a href="#query-planner">Indexes and planning</a><a href="#wal">WAL and concurrency</a><a href="#durability">Durability</a><a href="#sqlite-lab">Lab and interviews</a></nav>
+<section class="panel chapter-section" id="why-sqlite">
+<h2>1. Why SQLite exists</h2>
+<p>Imagine one laptop running Mindfire. It needs to find a learner by username, update a study journal without losing another tab’s changes, and recover after a crash. A plain JSON file can hold the data, but the app would have to provide indexing, transactions, locking, and recovery. SQLite supplies those capabilities as a library running inside the application process.</p>
+<div class="sqlite-compare"><div><h3>JSON file</h3><p>Useful for settings or a small export read as a whole. The application owns safe concurrent writes and indexing.</p></div><div><h3>SQLite</h3><p>Good fit for data and programs on one machine. It offers SQL, indexes, transactions, and crash recovery without a separate database service. It serializes writes to a database.</p></div><div><h3>Client/server SQL</h3><p>A better fit for many networked clients or sustained concurrent writers. The server owns authentication, remote access, and coordination across those clients.</p></div></div>
+<p>In Mindfire the browser sends an HTTP request to Node. Node calls its embedded SQLite library. The SQLite layer itself does not listen on a socket. A database in WAL mode can also have <code>-wal</code> and <code>-shm</code> sidecars during use.</p>
+<p><a href="https://www.sqlite.org/whentouse.html">SQLite’s guidance on when to use it</a> · <a href="https://www.sqlite.org/arch.html">SQLite architecture</a></p>
+</section>
+<section class="panel chapter-section" id="mindfire-sqlite">
+<h2>2. What Mindfire actually does with SQLite</h2>
+<p class="sqlite-flow">Browser → Node’s local HTTP endpoint → prepared SQLite statement → local database</p>
+<p>The schema stores learners, sign-ins, and study sessions in relational tables. A learner’s journal is one row keyed by learner ID. The row contains a revision number and a JSON state document with study days, topics, attempts, and preferences. Putting the state in one row makes the unit of synchronization clear. An update rewrites that JSON value, and SQL queries across individual topics would be easier if those topics had their own rows and indexes.</p>
+<p>Mindfire enables <code>WAL</code>, <code>synchronous=FULL</code>, and foreign keys on the study connection. It uses a 3,000 ms busy timeout for lock contention. A timeout can give another transaction time to finish. It cannot decide how to combine two application-level edits.</p>
+<pre><code>UPDATE learner_journal
+SET revision = revision + 1, state = ?
+WHERE learner_id = ? AND revision = ?;</code></pre>
+<p>Suppose tabs A and B both read revision 11. A writes with <code>revision = 11</code> and changes it to 12. B’s stale update matches zero rows. Mindfire replies with a conflict, and the browser reloads the latest journal and reapplies its change. SQLite’s writer lock keeps database operations safe. The revision check keeps the application from silently replacing A’s update with B’s older copy.</p>
+<p>To move progress to another computer, Mindfire’s backup command uses <code>VACUUM INTO</code> to produce a consistent standalone database. Moving a live main file by itself can miss committed pages still in the WAL. The schema belongs in Git. The live study database, credentials and backup stay private.</p>
+<p><a href="https://github.com/maverick98/mind-on-fire/blob/main/app/study-schema.sql">Mindfire’s SQLite schema</a> · <a href="https://github.com/maverick98/mind-on-fire/blob/main/app/study-journal-server.mjs">Journal store and revision checks</a> · <a href="https://www.sqlite.org/lang_vacuum.html#vacuuminto">SQLite VACUUM INTO</a></p>
+</section>
+<section class="panel chapter-section" id="sql-engine">
+<h2>3. Follow a query through the engine</h2>
+<p>Find the runs from over 10 of Match 80. The SQL front end tokenizes and parses the statement, resolves table and column names, and chooses an access plan. Preparation emits a program for the Virtual Database Engine (VDBE). The application binds values and steps the statement. The virtual machine opens cursors, seeks keys, advances, and emits rows.</p>
+<pre><code>SELECT ball_no, runs
+FROM score_events
+WHERE match_id = 80 AND over_no = 10
+ORDER BY ball_no;</code></pre>
+<div data-sqlite-diagram="engine"></div>
+<p>The B-tree layer asks the pager for numbered pages. The pager coordinates page caching, locking, and journaling. The VFS is the operating-system boundary for file reads and writes, synchronization, and locks. A cache hit may avoid VFS I/O. An OS cache hit may defer physical device access even when SQLite issues a file read.</p>
+<p><code>EXPLAIN QUERY PLAN</code> summarizes operations such as scans, searches, and sorts. <code>EXPLAIN</code> shows the lower-level virtual machine program. Names and exact plan text vary by SQLite release. Inspect them while learning, and keep application logic independent of debug-format text.</p>
+<p><a href="https://www.sqlite.org/arch.html">Engine layers</a> · <a href="https://www.sqlite.org/opcode.html">VDBE opcodes</a> · <a href="https://www.sqlite.org/lang_explain.html">EXPLAIN</a></p>
+</section>
+<section class="panel chapter-section" id="page-layout">
+<h2>4. Pages, cells, and B-tree navigation</h2>
+<p>A database file is a sequence of fixed-size pages. Page numbers start at 1. The first 100 bytes of page 1 are the database header; its B-tree header follows. A B-tree page has a page header, an array of cell offsets in logical key order, and cell bodies packed into the page. The key order lives in the offset array even when the bodies are scattered. SQLite can reuse free space and defragment a page when it needs to.</p>
+<div class="sqlite-compare"><div><h3>Table B-tree</h3><p>For an ordinary rowid table, interior cells guide the search by integer key. Leaf cells store rowid and record payload. <code>INTEGER PRIMARY KEY</code> normally aliases the rowid.</p></div><div><h3>Index B-tree</h3><p>Index keys are encoded records. Index B-tree entries can live on interior pages as well as leaves. Secondary indexes of ordinary rowid tables carry the rowid so the engine can fetch the base row.</p></div><div><h3>Page overflow</h3><p>Records use variable-length integers and serial type codes. When a cell’s payload exceeds the local storage threshold, SQLite places the excess on chained overflow pages. Overflow for a large value is distinct from splitting an overfull B-tree page.</p></div></div>
+<div data-sqlite-diagram="tree"></div>
+<p>To seek a key, the cursor compares keys inside a page and descends through the appropriate child pointer. SQLite can rebalance by redistributing cells across neighboring pages and by allocating pages when necessary. If the root must grow, the tree gains a level. For a range scan, SQLite can advance with its cursor’s position in the tree. Its on-disk B-tree page format has no linked-leaf pointers of the sort used in textbook B+ tree diagrams.</p>
+<h3>How a record gets decoded</h3>
+<p>Each record starts with a header length followed by serial type codes for its fields. The codes describe storage classes and byte lengths, so SQLite can step through the payload and decode the requested columns. SQLite ordinarily applies a column’s affinity when storing values, while the record encodes each value’s actual storage class. <code>STRICT</code> tables enforce tighter type rules. Key comparison can also depend on numeric ordering and text collation, so one cannot treat every index key as a byte string and compare it blindly.</p>
+<p><strong>Height intuition.</strong> If an internal page can direct you to 100 children and a leaf can store 100 rows, a root, one interior level, and a leaf level could cover about 100³ rows under those simplifying assumptions. Real capacities depend on page size, usable bytes, key width, and occupancy. Tree navigation takes roughly logarithmically many page levels, and cached upper pages often need no disk read.</p>
+<p><a href="https://www.sqlite.org/fileformat2.html#b_tree_pages">Page and cell layout</a> · <a href="https://www.sqlite.org/fileformat2.html#record_format">Record header and serial types</a> · <a href="study-pdf/ddia-clocks.pdf#page=102">DDIA · B-tree page indexes · PDF p. 102</a> · <a href="tree-fundamentals.html#b-plus-tree">Compare the textbook B+ tree</a></p>
+</section>
+<section class="panel chapter-section" id="query-planner">
+<h2>5. Search, scan, and sort</h2>
+<p>With no suitable index, SQLite may scan the table and sort the matching rows. With an index on <code>(match_id, over_no, ball_no)</code>, it can seek to the Match 80, over 10 key range and advance in ball order. Fetching <code>runs</code> still needs the table row. Add <code>runs</code> at the end of the index and the same query can use a covering index and return both requested values without fetching the base row.</p>
+<p class="sqlite-flow">Scan → seek by key prefix → seek plus table lookup → covering seek</p>
+<p>The optimizer weighs alternatives using available indexes and statistics. <code>ANALYZE</code> can improve estimates. SQLite generally implements joins as nested loops and can choose loop order and access path. Indexing every column increases space and write work, so check your plan against representative data and the workload.</p>
+<p>A <code>WITHOUT ROWID</code> table uses its declared primary key as the table key in an index B-tree. A natural composite key can avoid the separate primary-key index used by an ordinary rowid table. A wide primary key can instead make secondary indexes bigger because those indexes need the primary key to locate the row.</p>
+<p><a href="https://www.sqlite.org/queryplanner.html#_covering_indexes">Covering indexes</a> · <a href="https://www.sqlite.org/optoverview.html">Optimizer overview</a> · <a href="https://www.sqlite.org/withoutrowid.html">WITHOUT ROWID</a></p>
+</section>
+<section class="panel chapter-section" id="wal">
+<h2>6. WAL, snapshots, and checkpoints</h2>
+<p>Match 80 originally records four runs on ball 10.4. A scorer corrects it to two. In WAL mode, the writer appends new database page images as frames to the WAL. A commit is recorded by a frame with a commit marker. The main database file can still contain the old page after the commit.</p>
+<div data-sqlite-diagram="wal"></div>
+<p>Reader A began reading before the correction. Its snapshot keeps an earlier WAL end mark. Reader B begins after the commit and can use the newer version. The WAL-index helps find the latest applicable frame for a page without scanning the log from the beginning. SQLite allows concurrent readers under WAL, but only one writer at a time per database.</p>
+<p>A checkpoint moves committed changes from the WAL back into the main database. An old reader can limit how far a checkpoint advances. Long-running reads can therefore prevent the WAL from being fully checkpointed or reused and can let it grow. Committing the correction does not require every changed page to have reached the main file.</p>
+<p><strong>Reader and writer lifetime.</strong> A read snapshot starts when the first relevant read establishes it. A deferred <code>BEGIN</code> alone does not necessarily pin one. Check which statements the connection has actually executed. Rollback journal mode uses file-lock transitions to coordinate readers and writers with changes to the main file. WAL shifts that overlap to an appended log and a shared-memory index.</p>
+<p><strong>Read-to-write upgrades.</strong> A connection that has established an older WAL snapshot can get <code>SQLITE_BUSY_SNAPSHOT</code> if it tries to become the writer after another connection has committed. It needs to end that transaction and start again. When you know you’ll write, <code>BEGIN IMMEDIATE</code> can acquire the writer reservation up front or report contention early. Keep write transactions short.</p>
+<p><a href="https://www.sqlite.org/wal.html">WAL readers, writers, and checkpointing</a> · <a href="https://www.sqlite.org/isolation.html">Snapshots and isolation</a> · <a href="https://www.sqlite.org/lang_transaction.html">Transaction modes</a></p>
+</section>
+<section class="panel chapter-section" id="durability">
+<h2>7. Rollback journaling and crash boundaries</h2>
+<p>In rollback journal mode, SQLite records the old contents of pages before overwriting them in the database. If a crash leaves a hot journal, the engine can restore the old page versions. In the delete-journal mode, deleting the journal is the commit boundary once the new database contents have been synced.</p>
+<p>In WAL mode, SQLite writes the new page versions into the log. Recovery uses committed frames and ignores incomplete transactions. <code>synchronous=FULL</code> adds a synchronization step at WAL commit. With <code>NORMAL</code> in WAL mode, a power failure can lose recent acknowledged commits, while SQLite still preserves database consistency under its stated filesystem and hardware assumptions.</p>
+<p>Keep crash recovery and backup separate. A checkpoint changes where the page images live. A backup gives you another consistent copy. Mindfire’s private backup uses <code>VACUUM INTO</code>; keep your live database and backup away from source control.</p>
+<p><a href="https://www.sqlite.org/atomiccommit.html">Rollback journal and atomic commit</a> · <a href="https://www.sqlite.org/pragma.html#pragma_synchronous">Synchronous modes</a> · <a href="https://www.sqlite.org/backup.html">Backup API</a></p>
+</section>
+<section class="panel chapter-section" id="sqlite-lab">
+<h2>8. Run the Match 80 lab</h2>
+<p>Download <a href="examples/sqlite/match80.py" download>match80.py</a> and run it with Python 3. It creates a disposable database in a temporary directory. It prints the plan before indexing, after adding an index, and after switching to a covering index. It then opens two connections and checks that the earlier reader still sees four while the current reader sees two.</p>
+<pre><code>python match80.py</code></pre>
+<details><summary>Prediction 1 · Will the base table still be read?</summary><p>With the three-column index, the filter and sort can be supported by the index, but <code>runs</code> must be fetched from the table. With the four-column covering index, both output columns are available in the index. Check your plan for <code>COVERING INDEX</code>.</p><p><a href="#query-planner">Review covering indexes</a></p></details>
+<details><summary>Prediction 2 · Why are there two different scores?</summary><p>Reader A has a pre-commit snapshot. Reader B starts after the writer commits. End A’s transaction and issue another query. It now sees two. The differing scores reflect snapshot boundaries.</p><p><a href="#wal">Replay the WAL animation</a></p></details>
+<details><summary>Prediction 3 · Would one-writer locking protect Mindfire from stale tab saves?</summary><p>Serial writes can still commit stale application state. The revision predicate detects that tab B’s update was based on an older value even though its database transaction runs after A’s. B must reload and reapply the intended change.</p><p><a href="#mindfire-sqlite">Revisit the revision check</a></p></details>
+<h3>Explain it to the tutor</h3>
+<p data-guide-prompt>Reader A starts before ball 10.4 is corrected from four to two. The writer commits in WAL mode, then Reader B starts. What does each reader see, and why might a checkpoint be unable to fully recycle the WAL?</p>
+<label for="sqlite-wal-answer">Your written answer</label>
+<textarea id="sqlite-wal-answer" rows="4" maxlength="5000"></textarea>
+<p><button type="button" data-tutor-context="sqlite-internals.html#sqlite-lab" data-tutor-answer="sqlite-wal-answer">Review with tutor</button></p>
+<details><summary>Reveal the rubric</summary><ul>
+<li data-guide-criterion>State that Reader A sees four and Reader B sees two because their committed snapshots have different end marks.</li>
+<li data-guide-criterion>Distinguish WAL commit from checkpointing into the main database.</li>
+<li data-guide-criterion>Explain why an open reader can limit checkpoint progress and how ending its transaction allows progress.</li>
+</ul></details>
+</section>
+</article></main>
+<footer class="frame footer">Mind on Fire</footer>
+
+<script>
+(() => {
+  const scenes = {
+  "engine": [
+    [
+      "Prepare the SQL",
+      "The SQL text enters SQLite. Tokenizing and parsing produce an internal expression tree. Name resolution attaches match_id, over_no and ball_no to the table.",
+      "Query text",
+      "SELECT …",
+      "SQL front end",
+      "Parse and resolve",
+      "Prepared program",
+      "Plan still to choose",
+      48
+    ],
+    [
+      "Choose a plan",
+      "The planner seeks a usable equality prefix and considers the ordering. A covering index can answer this query without fetching the table row.",
+      "Filter",
+      "Match 80, over 10",
+      "Planner",
+      "Choose access path",
+      "Covering index",
+      "Seek and walk in order",
+      80
+    ],
+    [
+      "Run the VDBE",
+      "Stepping the prepared statement runs instructions to open the cursor, seek the lower bound, read columns and return each row.",
+      "VDBE",
+      "Execute opcodes",
+      "B-tree cursor",
+      "Seek → read → advance",
+      "Result row",
+      "ball_no and runs",
+      78
+    ],
+    [
+      "Resolve a page request",
+      "The B-tree asks for a page. The pager can return a cached page or cross the VFS boundary to fetch it from the appropriate file.",
+      "B-tree",
+      "Request page p",
+      "Pager",
+      "Lookup page p",
+      "VFS",
+      "Read on cache miss",
+      78
+    ]
+  ],
+  "tree": [
+    [
+      "Read the root separator",
+      "This is a teaching sketch of a table page tree. Row keys 81–96 live below the right branch of this root. The pager gets the root by its page number.",
+      "Leaf page 18",
+      "Keys 65–80",
+      "Root page 2",
+      "Separator 80",
+      "Leaf page 19",
+      "Keys 81–96",
+      14
+    ],
+    [
+      "Descend to the right",
+      "For rowid 84, use the separator to pick the right child. The cursor asks the pager for page 19, then finds rowid 84 among the leaf keys.",
+      "Leaf page 18",
+      "Leave this branch alone",
+      "Root page 2",
+      "84 > 80",
+      "Leaf page 19",
+      "Find key 84",
+      82
+    ],
+    [
+      "Walk the range",
+      "A query for rowids 84–87 can seek once and advance. If a range crosses page boundaries, the cursor uses its position in the tree to find the next entries.",
+      "Lower bound",
+      "Seek to 84",
+      "Cursor",
+      "Advance within range",
+      "Stop bound",
+      "Finish after 87",
+      83
+    ],
+    [
+      "A growing page can rebalance",
+      "A full page may redistribute cells with neighbors. When a new page is needed, the parent gains a separator or adjusts existing separators. This diagram shows the lookup layout, not a literal on-disk split trace.",
+      "Existing child",
+      "Some cells stay",
+      "Parent",
+      "Update separator",
+      "New or adjacent child",
+      "Move cells if needed",
+      81
+    ]
+  ],
+  "wal": [
+    [
+      "A takes its snapshot",
+      "Reader A performs its first read before the correction, so it records a snapshot in which ball 10.4 is worth four runs.",
+      "Reader A",
+      "Snapshot: 4 runs",
+      "WAL",
+      "Before correction",
+      "Main DB",
+      "Old page: 4 runs",
+      15
+    ],
+    [
+      "The scorer commits two runs",
+      "The new image of the changed page is appended to the WAL and the transaction commits there. The database file may still hold four.",
+      "Reader A",
+      "Still sees 4",
+      "WAL",
+      "New committed frame: 2",
+      "Main DB",
+      "Old page: 4",
+      46
+    ],
+    [
+      "B starts after commit",
+      "Reader B’s snapshot includes the new committed frame and returns two. A keeps seeing four in its older snapshot.",
+      "Reader A",
+      "Older snapshot: 4",
+      "WAL",
+      "Committed correction",
+      "Reader B",
+      "Newer snapshot: 2",
+      82
+    ],
+    [
+      "An old snapshot delays a full checkpoint",
+      "A checkpoint can copy eligible pages back, but the open reader can limit progress. The WAL may grow as subsequent transactions append frames.",
+      "Reader A",
+      "Still open",
+      "Checkpoint",
+      "May only advance partway",
+      "WAL",
+      "New frames retained",
+      46
+    ],
+    [
+      "A ends its read transaction",
+      "Once the old snapshot is released, a checkpoint can make further progress. A new read sees two. Reuse or truncation also depends on active readers and the checkpoint mode.",
+      "Reader A",
+      "Snapshot released",
+      "Checkpoint",
+      "Can advance",
+      "Main DB",
+      "Correction copied back",
+      82
+    ]
+  ]
+};
+  for (const mount of document.querySelectorAll("[data-sqlite-diagram]")) {
+    const layout = mount.dataset.sqliteDiagram;
+    const steps = scenes[layout];
+    const box = document.createElement("figure");
+    box.className = "sqlite-diagram";
+    box.innerHTML = `<div class="sqlite-stage"><div class="sqlite-deck">
+      <div class="sqlite-station"><span></span><b></b></div><div class="sqlite-station"><span></span><b></b></div>
+      <div class="sqlite-station"><span></span><b></b></div></div>
+      <div class="sqlite-token" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <figcaption><div class="stage-controls">
+      <button type="button" data-prev>Previous</button><button type="button" data-next>Next step</button>
+      <button type="button" data-replay-sqlite>Replay motion</button><span data-count role="status"></span></div>
+      <div aria-live="polite"><h3></h3><p></p></div></figcaption>`;
+    mount.append(box);
+    const stage = box.querySelector(".sqlite-stage");
+    stage.dataset.layout = layout;
+    const words = [...stage.querySelectorAll(".sqlite-station > *")];
+    const prev = box.querySelector("[data-prev]");
+    const next = box.querySelector("[data-next]");
+    const count = box.querySelector("[data-count]");
+    const heading = box.querySelector("h3");
+    const body = box.querySelector("figcaption p");
+    let index = 0;
+    function play() {
+      stage.removeAttribute("data-playing");
+      void stage.offsetWidth;
+      stage.setAttribute("data-playing", "");
+    }
+    function render() {
+      const [title, detail, ...values] = steps[index];
+      heading.textContent = title;
+      body.textContent = detail;
+      words.forEach((item, i) => { item.textContent = values[i]; });
+      stage.style.setProperty("--sql-end", values[6] + "%");
+      count.textContent = "Step " + (index+1) + " of " + steps.length;
+      prev.disabled = index === 0;
+      next.textContent = index === steps.length-1 ? "Replay" : "Next step";
+      stage.removeAttribute("data-playing");
+      const rect = stage.getBoundingClientRect();
+      if (rect.top < innerHeight && rect.bottom > 0) play();
+    }
+    prev.addEventListener("click", () => { index = Math.max(0,index-1); render(); });
+    next.addEventListener("click", () => { index = (index+1)%steps.length; render(); });
+    box.querySelector("[data-replay-sqlite]").addEventListener("click", play);
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !stage.hasAttribute("data-playing")) play();
+    }, { threshold:.3 });
+    observer.observe(stage);
+    render();
+  }
+})();
+</script>
+</body></html>

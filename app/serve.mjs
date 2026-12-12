@@ -36,7 +36,7 @@ const courseFiles = [
   "realtime-interview.js", "realtime-interview-advanced.js", "track-load-balancing.js",
   "load-balancing-interview.js", "load-balancing-interview-advanced.js",
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
-  "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
+  "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "sqlite-internals.html", "examples/sqlite/match80.py", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
   "engineering-math.html", "functional-analysis.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
   "quantum-physics.html", "quantum-griffiths.html", "quantum-practice.js",
   "codex-study-path.html",
@@ -65,7 +65,7 @@ const books = [
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".pdf": "application/pdf",
-  ".java": "text/plain; charset=utf-8", ".xml": "text/plain; charset=utf-8",
+  ".java": "text/plain; charset=utf-8", ".py": "text/plain; charset=utf-8", ".xml": "text/plain; charset=utf-8",
   ".mjs": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8",
   ".txt": "text/plain; charset=utf-8", ".rs": "text/plain; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
@@ -216,10 +216,10 @@ createServer(async (request, response) => {
     try {
       const learner = studyStore.current(request);
       if (!learner) return fail(401);
-      const { chats, messages } = await chatFeed.discussions(learner);
+      const { chats, messages, primaryOnly } = await chatFeed.discussions(learner);
       if (!chats) return respondJson(response, 200, { chats: 0, topics: [] });
       codexLessons ??= buildTutorContexts(directory, studyPdfs);
-      return respondJson(response, 200, { chats, topics: codexReviewTopics(messages, codexLessons) });
+      return respondJson(response, 200, { chats, topics: codexReviewTopics(messages, codexLessons), ...(primaryOnly ? { primaryOnly: true } : {}) });
     } catch { return fail(503); }
   }
   if (name === "api/material-library/index") {

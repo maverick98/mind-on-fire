@@ -35,12 +35,12 @@
   }
 
   async function refresh() {
-    const { chats } = await request(endpoint);
-    get("import").hidden = false;
+    const { chats, primaryOnly } = await request(endpoint);
+    get("import").hidden = Boolean(primaryOnly);
     get("collection").hidden = !chats.length;
     get("list").replaceChildren(...chats.map(chat => {
       const item = element("li", "");
-      const button = element("button", chat.title + " · " + chat.count + " messages");
+      const button = element("button", chat.title + " · " + chat.count + (chat.count === 1 ? " learning question" : " learning questions"));
       button.type = "button";
       button.onclick = () => void open(chat.id);
       item.append(button);

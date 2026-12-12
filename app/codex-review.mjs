@@ -1,7 +1,21 @@
 import { createHash } from "node:crypto";
-import { studyTerms } from "./codex-tutor-memory.mjs";
+const ignored = new Set("about after also and are can could details did does explain for from give had has have here how into just last like more only our should show shall than that the them then there these those under use want was were what when where which who will with would you your".split(" "));
+export function studyTerms(text) {
+  return new Set((text.toLowerCase().match(/[a-z][a-z0-9_-]{2,}/g) || [])
+    .map(word => word.replace(/s$/, "")).filter(word => !ignored.has(word)));
+}
+
 
 const subjects = [
+  ["sqlite-internals.html#wal", "SQLite internals", /\bsqlite\b[\s\S]*\b(?:work|checkpoint|rollback|wal|pager|btree|internal|snapshot)\w*\b/i],
+  ["functional-analysis.html#functional-analysis-lecture-14", "Operator norms", /\boperator[- ]norms?\b/i],
+  ["functional-analysis.html#operator-space-completeness", "Functional Analysis · completeness", /\b(?:banach|cauchy|operator[- ]norm|bounded linear (?:maps?|transformations?)|completeness)\b/i],
+  ["functional-analysis.html#infimum-to-supremum", "Functional Analysis · norms and quotients", /\b(?:quotient (?:space|norm)|isomorphism theorem|infimum|supremum|normed (?:linear|vector) space)\b/i],
+  ["functional-analysis.html#kernel-and-closedness", "Functional Analysis · continuity and kernel", /\b(?:functional analysis|kernel of|zero polynomial|linear transformation|continuity)\b/i],
+  ["quantum-griffiths.html#griffiths-wave-function", "Quantum mechanics · wave function", /\b(?:quantum|wave function|schr[oö]dinger|griffiths|shankar)\b/i],
+  ["database-engines.html#bloom-filter", "Bloom filters", /\b(?:bloom filters?|false positives?)\b/i],
+  ["database-engines.html#segments", "Storage engines and compaction", /\b(?:ssta?bles?|lsm[- ]?trees?|memtables?|compaction|storage engine|segment files?)\b/i],
+  ["tree-fundamentals.html", "Search trees", /\b(?:avl|b\+?[- ]tree|red[- ]black|splay tree|2[–-]3 tree|radix tree|segment tree|call stack)\b/i],
   ["sse-websocket.html#replay", "SSE reconnect and replay", /\blast[- ]event[- ]id\b|\bSSE\b[\s\S]*\b(?:replay|reconnect|failover|crash)\b/i],
   ["sse-websocket.html#websocket", "WebSocket", /\bweb\s*sockets?\b/i],
   ["sse-websocket.html#sse-framing", "Server-Sent Events", /\bSSE\b|server[- ]sent events|eventsource|text\/event-stream/i],
@@ -30,15 +44,25 @@ const subjects = [
   ["engineering-math.html#queueing", "Queueing and latency", /\b(?:queueing theory|little.s law|utilization|tail latency)\b/i]
 ];
 
-const requests = /(?:\b(?:how|why|what|when|where|which|whether|difference|explain|compare|understand|teach|show me|what happens)\b|\?|(?:\bright|\bcorrect)[.?\s]*$)/i;
-const administration = /\b(?:mindfire|mind on fire|rescan|study journal|study plan|please delete|my password|my token)\b|https?:\/\/|[a-z]:\\|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i;
+const requests = /(?:\b(?:how|why|what|when|where|which|whether|difference|explain|compare|understand|teach|show me|prove|derive)\b|\?|(?:\bright|\bcorrect)[.?\s]*$)/i;
+const administration = /\b(?:mindfire|mind on fire|rescan|study journal|study plan|report card|chat feed|github project|push to github|please delete|my password|my token|all materials you used)\b/i;
+const work = /\b(?:oracle(?:cloud)?|epm|epbcs|pbcs|essbase|smart view|askoracle|wrike|confluence|jira|customer|tenant|internal (?:repo|service|tool|ticket)|work project|our (?:team|company|client|production)|release\d{4}|api key|bearer token|credential|password|recovery code)\b|https?:\/\/|[a-z]:[\\/]|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i;
+
+export const isWorkDiscussion = text => typeof text === "string" && work.test(text);
+
+export function learningQuestion(raw) {
+  if (typeof raw !== "string" || raw.length > 1400 || work.test(raw) || administration.test(raw)) return "";
+  const question = raw.replace(/\s+/g, " ").trim();
+  return question.length >= 15 && question.length <= 1200 && requests.test(question) &&
+    subjects.some(([, , pattern]) => pattern.test(question)) ? question : "";
+}
 
 export function codexReviewTopics(messages, registry) {
   const result = new Map();
   const lessons = [...registry.contexts.values()].filter(item => item.id.includes(".html#") && item.references[0]);
   for (const { question: raw, day } of messages) {
-    const question = raw.replace(/\s+/g, " ").trim();
-    if (question.length < 15 || question.length > 1200 || !requests.test(question) || administration.test(question)) continue;
+    const question = learningQuestion(raw);
+    if (!question) continue;
     const clue = subjects.find(([id, , pattern]) => pattern.test(question) && registry.contexts.has(id));
     const tokens = studyTerms(question);
     const match = clue ? registry.contexts.get(clue[0]) : lessons.map(lesson => ({

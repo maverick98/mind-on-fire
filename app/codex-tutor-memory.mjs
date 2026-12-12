@@ -4,11 +4,7 @@ import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { createInterface } from "node:readline";
 
-const ignored = new Set("about after also and are can could details did does explain for from give had has have here how into just last like more only our should show shall than that the them then there these those under use want was were what when where which who will with would you your".split(" "));
-export function studyTerms(text) {
-  return new Set((text.toLowerCase().match(/[a-z][a-z0-9_-]{2,}/g) || [])
-    .map(word => word.replace(/s$/, "")).filter(word => !ignored.has(word)));
-}
+import { learningQuestion, studyTerms } from "./codex-review.mjs";
 
 export function relevantQuestions(messages, title, input) {
   const query = studyTerms(title + " " + input);
@@ -31,6 +27,7 @@ export function summarizeCodexActivity(chats, { today, week, now }) {
     let previous;
     const turns = timeline.filter(turn => turn.at <= now).sort((a,b) => a.at-b.at);
     for (const turn of turns) {
+      if (turn.role === "excluded") { previous = undefined; continue; }
       if (turn.role === "user" && turn.at >= week) {
         weekPrompts.add(turn.at);
         if (turn.at >= today) todayPrompts.add(turn.at);
@@ -63,8 +60,8 @@ export function createCodexMemory(root) {
     const previous = cached.get(file);
     if (previous?.size === info.size && previous.modified === info.mtimeMs) return previous;
     const messages = [];
-    const visible = [];
     const timeline = [];
+    let learningTurn = false;
     if (info.size) {
       const lines = createInterface({
         input: createReadStream(file, { encoding: "utf8", end: info.size - 1 }), crlfDelay: Infinity
@@ -74,49 +71,54 @@ export function createCodexMemory(root) {
         try { event = JSON.parse(line); } catch { continue; }
         const message = event.payload;
         if (event.type !== "response_item" || message?.type !== "message") continue;
-        const learner = message.role === "user";
-        if (!learner && (message.role !== "assistant" || message.phase !== "final_answer")) continue;
-        const type = learner ? "input_text" : "output_text";
-        const content = Array.isArray(message.content) ? message.content
-          .filter(part => part?.type === type && typeof part.text === "string").map(part => part.text).join("\n").trim() : "";
-        if (!content || content.startsWith("# AGENTS.md instructions") ||
-            /<(?:environment_context|permissions instructions|system-reminder|collaboration_message)>/i.test(content)) continue;
-        const day = typeof event.timestamp === "string" ? event.timestamp.slice(0, 10) : "";
-        visible.push({ day, role: message.role, text: content });
         const at = Date.parse(event.timestamp);
-        if (Number.isFinite(at)) timeline.push({ at, role: message.role });
-        if (learner) messages.push({ day, question: content.slice(0, 2400), answer: "" });
-        else if (messages.length && !messages.at(-1).answer) messages.at(-1).answer = content.slice(0, 900);
+        if (message.role === "assistant" && message.phase === "final_answer") {
+          if (learningTurn && Number.isFinite(at)) timeline.push({ at, role: "assistant" });
+          continue;
+        }
+        if (message.role !== "user") continue;
+        const content = Array.isArray(message.content) ? message.content
+          .filter(part => part?.type === "input_text" && typeof part.text === "string").map(part => part.text).join("\n").trim() : "";
+        if (content.startsWith("# AGENTS.md instructions") ||
+            /<(?:environment_context|permissions instructions|system-reminder|collaboration_message)>/i.test(content)) continue;
+        const question = learningQuestion(content);
+        learningTurn = Boolean(question);
+        if (Number.isFinite(at)) timeline.push({ at, role: learningTurn ? "user" : "excluded" });
+        if (question) messages.push({ day: Number.isFinite(at) ? new Date(at).toISOString().slice(0,10) : "", question, answer: "" });
       }
     }
-    const result = { size: info.size, modified: info.mtimeMs, messages, visible, timeline,
+    const result = { size: info.size, modified: info.mtimeMs, messages, timeline,
       id: "codex:" + createHash("sha256").update(file).digest("hex").slice(0, 32) };
     cached.set(file, result);
     return result;
   }
 
   async function accessibleChats(learner) {
-    if (!learner) return [];
+    if (!learner) return { sources: [], primaryOnly: false };
     try {
       const config = process.env.MIND_ON_FIRE_CODEX_CONFIG || resolve(root, "mind-on-fire.local.json");
       const settings = JSON.parse((await readFile(config, "utf8")).replace(/^\uFEFF/, ""));
       const owner = typeof settings.codexAccount === "string" ? settings.codexAccount.trim().toLowerCase() : "";
-      if (owner ? owner !== learner.username : learner.id !== 1) return [];
-      const extra = Array.isArray(settings.codexTranscripts) ? settings.codexTranscripts : [];
+      if (owner ? owner !== learner.username : learner.id !== 1) return { sources: [], primaryOnly: false };
+      const primaryOnly = settings.codexPrimaryOnly === true;
+      const extra = !primaryOnly && Array.isArray(settings.codexTranscripts) ? settings.codexTranscripts : [];
       const files = [...new Set([settings.codexTranscript, ...extra].filter(file =>
         typeof file === "string" && isAbsolute(file) && /[\\/]rollout-[^\\/]+\.jsonl$/i.test(file)))];
-      return (await Promise.all(files.map(file => {
+      const sources = (await Promise.all(files.map(file => {
         if (!loading.has(file)) loading.set(file, readChat(file).catch(() => null).finally(() => loading.delete(file)));
         return loading.get(file);
       }))).filter(Boolean);
-    } catch { return []; }
+      return { sources, primaryOnly };
+    } catch { return { sources: [], primaryOnly: false }; }
   }
 
   async function discussions(learner) {
-    const sources = await accessibleChats(learner);
-    return { chats: sources.length, messages: sources.flatMap(source => source.messages),
-      conversations: sources.map((source, i) => ({ id: source.id, title: "Connected Codex chat " + (i + 1), messages: source.visible })) };
+    const { sources, primaryOnly } = await accessibleChats(learner);
+    return { chats: sources.length, primaryOnly, messages: sources.flatMap(source => source.messages),
+      conversations: sources.map((source, i) => ({ id: source.id,
+        title: primaryOnly ? "Misc · learning questions" : "Connected Codex chat " + (i + 1),
+        messages: source.messages.map(({ day, question }) => ({ day, role: "user", text: question })) })) };
   }
 
-  return { discussions, activity: async (learner, window) => summarizeCodexActivity(await accessibleChats(learner), window) };
+  return { discussions, activity: async (learner, window) => summarizeCodexActivity((await accessibleChats(learner)).sources, window) };
 }

@@ -35,7 +35,9 @@ const row = (role, text) => JSON.stringify({ type: "response_item", timestamp: "
   type: "message", role, ...(role === "assistant" ? { phase: "final_answer" } : {}),
   content: [{ type: role === "user" ? "input_text" : "output_text", text }]
 } });
-writeFileSync(firstChat, [row("user", sseDoubt), row("assistant", "The reconnect carries a cursor for retained event history.")].join("\n"));
+const excludedDoubt = "How does Kafka work in an Oracle EPM customer escalation?";
+writeFileSync(firstChat, [row("user", sseDoubt), row("assistant", "The reconnect carries a cursor for retained event history."),
+  row("user", excludedDoubt), row("assistant", "Internal work reply")].join("\n"));
 writeFileSync(secondChat, [row("user", sseDoubt), row("user", kafkaDoubt), row("user", "Please create a GitHub repo.")].join("\n"));
 writeFileSync(config, JSON.stringify({ codexAccount: "student-one", codexTranscript: firstChat, codexTranscripts: [secondChat] }));
 assert.deepEqual(sharedMessages('<div data-message-author-role="user"><div>A &amp; B</div></div><article data-message-author-role="assistant"><p>Answer</p></article>')
@@ -149,13 +151,16 @@ try {
   await page.evaluate(() => window.StudyJournal.ready);
 
   await page.goto(base + "/chat-feed.html");
-  await page.getByRole("button", { name: "Connected Codex chat 1 · 2 messages" }).click();
-  await page.getByText("The reconnect carries a cursor for retained event history.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Connected Codex chat 1 · 1 learning question" }).click();
+  await page.locator("#chat-messages").getByText(sseDoubt, { exact: true }).waitFor();
+  assert.equal(await page.locator("#chat-messages").getByText(excludedDoubt, { exact: true }).count(), 0);
+  assert.equal(await page.locator("#chat-messages > li").count(), 1);
   await page.getByLabel("Title (optional)").fill("Isolation discussion");
   const importedDoubt = "How does snapshot isolation allow write skew across concurrent transactions?";
   await page.getByLabel("Transcript", { exact: true }).fill("User: " + importedDoubt + "\nAssistant: Different rows can hide a shared invariant.");
   await page.getByRole("button", { name: "Import transcript", exact: true }).click();
-  await page.getByText("Different rows can hide a shared invariant.", { exact: true }).waitFor();
+  await page.locator("#chat-messages").getByText(importedDoubt, { exact: true }).waitFor();
+  assert.equal(await page.locator("#chat-messages > li").count(), 1);
   await page.goto(base + "/study-journal.html");
   await page.getByText("3 study doubts from 3 chats.", { exact: true }).waitFor();
   assert.equal(await page.locator('#journal-topics li[data-source="codex"]').count(), 3);

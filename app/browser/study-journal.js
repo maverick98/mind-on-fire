@@ -168,13 +168,24 @@
     chatSync ??= (async () => {
       const response = await fetch("/api/codex-review");
       if (!response.ok) throw new Error("Could not sync Codex study topics.");
-      const { chats, topics } = await response.json();
+      const { chats, topics, primaryOnly } = await response.json();
       if (!chats) return { chats: 0, count: 0 };
       const known = read().topics;
       const additions = topics.filter(item => !Object.hasOwn(known, item.id));
-      if (additions.length) {
+      const allowed = new Set(topics.map(item => item.id));
+      const cleanup = primaryOnly && topics.length && Object.entries(known).some(([id, topic]) => topic.source === "codex" && !allowed.has(id));
+      if (additions.length || cleanup) {
         const today = localDay(Date.now());
         const saved = await update(journal => {
+          if (cleanup) for (const [id, topic] of Object.entries(journal.topics)) {
+            if (topic.source !== "codex" || allowed.has(id)) continue;
+            if (!topic.attempts) delete journal.topics[id];
+            else {
+              topic.source = "practice";
+              topic.discussions = [];
+              topic.notes = topic.notes.map(({ day, outcome }) => ({ day, outcome, question: "", detail: "" }));
+            }
+          }
           for (const item of additions) {
             if (Object.hasOwn(journal.topics, item.id)) continue;
             journal.topics[item.id] = {
