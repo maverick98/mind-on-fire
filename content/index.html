@@ -70,6 +70,7 @@
         <a href="#topics">Topic guide</a>
         <a href="#materials">Course readings</a>
         <a href="codex-study-path.html">Codex Internals</a>
+        <a href="#learning-report">Report card</a>
         <a href="#study-workspace">Study workspace</a>
       </nav>
     </div>
@@ -80,6 +81,35 @@
       <h2 id="study-next-title">Study next</h2>
       <p id="study-next-status" role="status">Checking your progress…</p>
       <ol id="study-next-list" class="study-next-list"></ol>
+    </section>
+  </template>
+
+  <template id="study-teacher-template">
+    <section class="panel teacher-quiz" id="teacher-quiz" aria-labelledby="teacher-quiz-title">
+      <h2 id="teacher-quiz-title">Quick recall</h2>
+      <div id="teacher-question"></div>
+    </section>
+    <section class="panel teacher-report" id="learning-report" aria-labelledby="learning-report-title">
+      <h2 id="learning-report-title">Learning report card</h2>
+      <dl class="teacher-metrics">
+        <div><dt>Active study · today</dt><dd data-report-today>—</dd></div>
+        <div><dt>Active study · last 7 days</dt><dd data-report-week>—</dd></div>
+        <div><dt>Signed-in time · last 7 days</dt><dd data-report-signed-in>—</dd></div>
+        <div><dt>Practice attempts · all time</dt><dd data-report-attempts>—</dd></div>
+        <div><dt>Successful checks · all time</dt><dd data-report-results>—</dd></div>
+        <div><dt>Reviews due</dt><dd data-report-due>—</dd></div>
+      </dl>
+      <p>Active study counts focused study time and stops after five minutes without interaction. Signed-in time includes idle time. Tutor ratings are provisional.</p>
+      <h3>Topics to strengthen</h3>
+      <ul id="teacher-gaps"></ul>
+      <p><a href="study-journal.html">Open full study journal</a></p>
+    </section>
+    <section class="panel teacher-materials" id="teacher-materials" aria-labelledby="teacher-materials-title">
+      <h2 id="teacher-materials-title">Recently updated study materials</h2>
+      <p id="teacher-course-feature" hidden></p>
+      <p id="teacher-materials-status" role="status">Checking your local library…</p>
+      <ul id="teacher-materials-list" class="study-next-list"></ul>
+      <p><a href="material-library.html">Browse or rescan your library</a></p>
     </section>
   </template>
   <template id="learning-paths-template">
@@ -95,8 +125,12 @@
           <p>Build mathematical intuition through derivations, functional analysis, and interactive models.</p>
         </a>
         <a class="mindfire-path mindfire-path-physics" href="quantum-physics.html" data-symbol="ψ">
-          <h3>Quantum physics</h3>
+          <h3>Quantum physics · Shankar</h3>
           <p>Follow Shankar chapter by chapter with worked problems and Python labs.</p>
+        </a>
+        <a class="mindfire-path mindfire-path-griffiths" href="quantum-griffiths.html" data-symbol="|ψ⟩">
+          <h3>Quantum mechanics · Griffiths</h3>
+          <p>Start with the wave function, then follow the first edition from stationary states to scattering.</p>
         </a>
       </div>
     </section>
@@ -141,7 +175,7 @@
           <h3>Mathematics and physical limits</h3>
           <p>Derive capacity and latency models, quantify uncertainty, and calculate the floors imposed by distance, data movement, and hardware.</p>
           <p><a href="physical-limits.html#practice">Clock and causality labs and interviews</a></p>
-          <ul><li><a href="engineering-math.html">Mathematics</a> · <a href="functional-analysis.html">Functional Analysis</a></li><li><a href="physical-limits.html">Propagation, bandwidth, memory, energy, and heat</a></li><li><a href="quantum-physics.html">Quantum Physics · Shankar’s 21-chapter course</a></li><li><a href="quantum-mechanics.html">Quantum mechanics, computing, and cryptography</a></li><li><a href="engineering-math.html#queueing">Queueing calculator</a></li><li><a href="physical-limits.html#bandwidth">Link-budget calculator</a></li></ul>
+          <ul><li><a href="engineering-math.html">Mathematics</a> · <a href="functional-analysis.html">Functional Analysis</a></li><li><a href="physical-limits.html">Propagation, bandwidth, memory, energy, and heat</a></li><li><a href="quantum-physics.html">Quantum Physics · Shankar’s 21-chapter course</a></li><li><a href="quantum-griffiths.html">Quantum Mechanics · Griffiths</a></li><li><a href="quantum-mechanics.html">Quantum mechanics, computing, and cryptography</a></li><li><a href="engineering-math.html#queueing">Queueing calculator</a></li><li><a href="physical-limits.html#bandwidth">Link-budget calculator</a></li></ul>
         </li>
         <li data-study-practice="compilers-and-graphs.html#practice">
           <h3>Languages, compilers, and operating systems</h3>

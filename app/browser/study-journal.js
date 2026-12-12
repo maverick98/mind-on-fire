@@ -213,7 +213,7 @@
   const onJournal = location.pathname.endsWith("/study-journal.html");
   const onAccount = location.pathname.endsWith("/study-account.html");
   const focus = () => document.visibilityState === "visible" && document.hasFocus() && !onJournal && !onAccount;
-  const rootHash = ["", "#home", "#materials", "#topics", "#cases", "#systems-tracks", "#data-tracks"];
+  const rootHash = ["", "#home", "#materials", "#topics", "#cases", "#systems-tracks", "#data-tracks", "#learning-report", "#teacher-materials"];
   const studyPlace = () => {
     const path = location.pathname === "/" ? "/index.html" : location.pathname;
     if (path === "/index.html" && rootHash.includes(location.hash)) return null;
@@ -229,7 +229,7 @@
   function noteVisit() {
     if (!learner || onAccount || document.hidden) return;
     const path = location.pathname === "/" ? "/index.html" : location.pathname;
-    if (path === "/index.html" && ["", "#home", "#study-next", "#study-workspace"].includes(location.hash)) return;
+    if (path === "/index.html" && ["", "#home", "#study-next", "#study-workspace", "#teacher-quiz", "#teacher-materials", "#learning-report"].includes(location.hash)) return;
     const href = cleanLink(path + location.hash);
     const today = localDay(Date.now());
     if (!href || visitsPending.has(href) || read().visits?.[href] === today) return;
@@ -474,7 +474,12 @@
       if (topic.lesson) {
         const url = new URL(topic.lesson, location.origin);
         url.searchParams.set("revise", id);
-        li.append(go(url.href, "Revise with tutor"));
+        if (topic.context === "local-checkpoint" && /^home-quiz-[a-z]+$/.test(id)) {
+          li.append(go("/index.html?checkpoint=" + id.slice("home-quiz-".length) + "#teacher-quiz", "Try another recall question"),
+            document.createTextNode(" · "), go(topic.lesson, "Review the lesson"));
+        } else {
+          li.append(go(url.href, "Revise with tutor"));
+        }
         if (topic.source === "codex") {
           url.searchParams.set("quiz", "1");
           li.append(document.createTextNode(" · "), go(url.href, "Quiz me"));

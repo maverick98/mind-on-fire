@@ -566,7 +566,8 @@ th { background: #e5eef5; }
 
 .mindfire-paths { margin-top: clamp(1.6rem, 4vw, 2.8rem); }
 .mindfire-paths h2 { margin-bottom: .85rem; }
-.mindfire-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.mindfire-path-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+@media (max-width: 66rem) { .mindfire-path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mindfire-path {
   position: relative;
   isolation: isolate;
@@ -597,6 +598,7 @@ th { background: #e5eef5; }
 .mindfire-path-systems { --path-glow: #76402a55; --path-accent: #ffaf82; }
 .mindfire-path-math { --path-glow: #395d5655; --path-accent: #9cd6bb; }
 .mindfire-path-physics { --path-glow: #5b439455; --path-accent: #cdb3ff; }
+.mindfire-path-griffiths { --path-glow: #315d9355; --path-accent: #a8d8ff; }
 
 .mindfire-home .workspace-groups > section { padding: .7rem 0; border-top: 1px solid var(--line); }
 .mindfire-home .workspace-groups li::marker,
@@ -626,3 +628,15 @@ th { background: #e5eef5; }
   .mindfire-path { transition: none; }
   .mindfire-path:hover { transform: none; }
 }
+
+.teacher-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.7rem; margin:1rem 0; }
+.teacher-metrics > div { border:1px solid var(--line); border-radius:.55rem; padding:.7rem; background:#231e1d; }
+.teacher-metrics dt { color:var(--muted); font-size:.86rem; }
+.teacher-metrics dd { margin:.25rem 0 0; color:#ffc29c; font-size:1.25rem; font-weight:700; }
+#teacher-question fieldset { border:0; padding:0; margin:0 0 .65rem; }
+#teacher-question legend { font-weight:700; margin-bottom:.45rem; }
+#teacher-question label { display:flex; gap:.55rem; align-items:baseline; padding:.2rem 0; }
+#teacher-question button { border-color:#c78a6d; background:#36241e; color:#ffe3d4; margin-right:.5rem; }
+#teacher-question button:hover { background:#57362b; }
+#teacher-question button:disabled { opacity:.55; }
+#teacher-question [data-quiz-feedback] { color:#e8c6a8; }

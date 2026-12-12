@@ -60,6 +60,7 @@ function home() {
     </div>
     </section>
     ${document.getElementById("study-next-template").innerHTML}
+    ${document.getElementById("study-teacher-template").innerHTML}
     ${document.getElementById("learning-paths-template").innerHTML}
     ${document.getElementById("study-workspace-template").innerHTML}
     ${document.getElementById("master-curriculum").innerHTML}
@@ -433,7 +434,7 @@ function route() {
   const id = match ? Number(match[1]) : 0;
   const chapterMatch = /^(chapter-(\d+))(?:-section-(\d+))?$/.exec(hash);
   const chapterId = chapterMatch ? Number(chapterMatch[2]) : 0;
-  const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace", "learning-paths", "curriculum"].includes(hash);
+  const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace", "learning-paths", "curriculum", "teacher-quiz", "teacher-materials", "learning-report"].includes(hash);
   const trackMatch = /^(kafka|redis|load-balancing|rabbitmq|jms|mdb|memcached)(?:-(\d+)(?:-(section-\d+|lab|flow|architecture|offset|coordinator-failover|resize|cutover))?)?$/.exec(hash);
   const interviewRoute = /^([a-z-]+)-interview(-design)?$/.exec(hash);
   const interview = interviewRoute && Object.hasOwn(interviews, interviewRoute[1]) ? interviewRoute : null;

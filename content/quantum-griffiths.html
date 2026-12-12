@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Mechanics with Griffiths · Mindfire</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="study-journal.js"></script>
+<script defer src="course-tutor.js"></script>
+<style>
+.griff-hero { padding:clamp(1.1rem, 5vw, 3rem); border-radius:1rem; color:#e1ddfa;
+  background:radial-gradient(ellipse at top right,#3c427a,transparent 63%),linear-gradient(125deg,#1c142e,#0c1631); }
+.griff-hero h1 { color:#fff4f2; max-width:24ch; }
+.griff-hero a { color:#ffe4ba; }
+.griff-hero .button { background:#ffd18e; border-color:#ffd18e; color:#231830; }
+.griff-lab { border:1px solid #584a79; background:#15162e; color:#f1eaff; border-radius:.9rem; overflow:hidden; }
+.griff-lab h3 { color:#fff0fa; margin-top:0; }
+.griff-lab-body { padding:clamp(.65rem,2.5vw,1.25rem); }
+.griff-lab svg { width:100%; display:block; height:auto; background:linear-gradient(120deg,#311945,#151a3d 55%,#13384c); }
+.griff-dial { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.6rem 1rem; }
+.griff-dial label { display:grid; gap:.35rem; }
+.griff-dial input { accent-color:#80eddd; width:100%; min-width:0; margin-inline:0; }
+.griff-lab-values { display:flex; flex-wrap:wrap; gap:.45rem 1.4rem; padding-block:.7rem; }
+.griff-lab-values strong { color:#9af4e4; font-variant-numeric:tabular-nums; }
+.griff-lab button { color:#271d33; background:#ffce84; border-color:#ffce84; }
+.griff-lab button:hover { background:#ffe0aa; }
+.griff-reading p { margin:.2rem 0 .7rem; }
+.griff-equation { border-inline-start:3px solid #5e4a8e; padding:.45rem .75rem; background:#f1eefb; overflow-wrap:anywhere; }
+textarea { width:min(100%,42rem); display:block; font:inherit; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner">
+  <a class="wordmark" href="index.html#home">Mind on Fire</a>
+  <nav aria-label="Course navigation"><a href="#griffiths-wave-function">Start Lecture 1</a><a href="#chapters">Chapter map</a><a href="quantum-physics.html">Shankar path</a><a href="study-journal.html">Study journal</a></nav>
+</div></header>
+<main class="frame" id="main">
+<header class="griff-hero">
+  <h1>Quantum Mechanics with Griffiths</h1>
+  <p>A companion lecture series for David J. Griffiths’s <cite>Introduction to Quantum Mechanics</cite>, first edition, 1995. Start with a wave function and work toward scattering one model at a time.</p>
+  <a class="button" href="#griffiths-wave-function">Start the wave-function lesson</a> · <a href="#chapters">See all 11 chapters</a>
+</header>
+<article class="textbook-chapter">
+<section class="panel chapter-section" id="griffiths-wave-function">
+  <h2>1. The wave function</h2>
+  <p>Start with one question. If a particle is prepared in a given state, what is the probability that a position measurement lands in a region you choose?</p>
+  <h3>The state, its evolution, and a measurement</h3>
+  <p>The wave function Ψ(x,t) is a complex probability amplitude. The Schrödinger equation gives the time evolution of that amplitude for a specified potential V. For a normalized state, integrating the density |Ψ(x,t)|² over a region gives the probability of finding the particle there at time t.</p>
+  <p class="griff-equation">iℏ ∂Ψ/∂t = [−(ℏ²/2m) ∂²/∂x² + V]Ψ<br>P(a ≤ X ≤ b) = ∫ₐᵇ |Ψ(x,t)|² dx</p>
+  <p>At a fixed time, write ψ(x)=Ψ(x,t). Its density may be larger than 1 in a narrow region. It has units of inverse length, and the area over any region lies between 0 and 1.</p>
+
+  <h3 id="griffiths-normalization">Work through normalization</h3>
+  <p>Take ψ(x)=A e<sup>−λ|x|</sup> for λ&gt;0. The density is even, so integrate from 0 to ∞ and double it. Choose A to make the total area equal to 1. A global phase has no effect on that area, so we take A to be positive real.</p>
+  <p class="griff-equation">1 = 2A² ∫₀∞ e<sup>−2λx</sup> dx = A²/λ<br>A = √λ and ρ(x) = λ e<sup>−2λ|x|</sup></p>
+  <p>Predict what happens when you double λ and keep the measurement window [−a,a] fixed. The peak gets taller and the tails shorten. Does the shaded area grow or shrink?</p>
+  <figure class="griff-lab" id="griffiths-wave-lab">
+    <svg viewBox="0 0 600 280" role="img" aria-labelledby="griff-plot-title griff-plot-desc">
+      <title id="griff-plot-title">Normalized position density on a perspective grid</title>
+      <desc id="griff-plot-desc">A glowing density curve and a shaded measurement window between minus a and a.</desc>
+      <defs>
+        <linearGradient id="griff-probability" x2="0" y2="1"><stop stop-color="#9aeadd" stop-opacity=".8"/><stop offset="1" stop-color="#4f90cc" stop-opacity=".2"/></linearGradient>
+      </defs>
+      <path d="M40 222 H560 L595 271 H6 Z M34 232 H567 M26 244 H576 M15 259 H587 M105 222 L81 271 M170 222 L156 271 M236 222 L228 271 M300 222 V271 M364 222 L372 271 M429 222 L444 271 M495 222 L519 271" fill="none" stroke="#8eb4eb" stroke-opacity=".38"/>
+      <path d="M40 222 H560 M300 222 V35" fill="none" stroke="#e4d6ef" stroke-opacity=".64"/>
+      <path data-griff-area fill="url(#griff-probability)"/>
+      <path data-griff-ray-left fill="none" stroke="#ffd288" stroke-width="2" stroke-dasharray="5 5"/>
+      <path data-griff-ray-right fill="none" stroke="#ffd288" stroke-width="2" stroke-dasharray="5 5"/>
+      <path data-griff-curve fill="none" stroke="#88ffe1" stroke-width="3"/>
+      <text x="312" y="32" fill="#ecf9ff" font-size="19">|ψ(x)|²</text>
+      <text x="566" y="231" fill="#ecf9ff" font-size="18">x</text>
+      <text data-griff-left x="0" y="244" fill="#fff0c7" text-anchor="middle" font-size="18">−a</text>
+      <text data-griff-right x="0" y="244" fill="#fff0c7" text-anchor="middle" font-size="18">a</text>
+    </svg>
+    <figcaption class="griff-lab-body">
+      <h3>Watch probability move into the window</h3>
+      <div class="griff-dial">
+        <label for="griff-lambda">Localization λ <input id="griff-lambda" type="range" min=".5" max="3" step=".05" value="1"></label>
+        <label for="griff-window">Window half-width a <input id="griff-window" type="range" min=".1" max="2.5" step=".05" value=".5"></label>
+      </div>
+      <div class="griff-lab-values"><span>λ <strong data-griff-lambda></strong></span><span>a <strong data-griff-window></strong></span><span>P(−a ≤ X ≤ a) <strong data-griff-result></strong></span><span>Δx <strong data-griff-spread></strong></span></div>
+      <button type="button" data-griff-play>Replay narrowing</button>
+      <p>The plot shows x from −4 to 4. The formula uses the full normalized state on ℝ.</p>
+    </figcaption>
+  </figure>
+  <details><summary>Reveal the interval calculation</summary>
+    <p>Evenness gives P(−a ≤ X ≤ a)=2λ∫₀ᵃ e<sup>−2λx</sup> dx=1−e<sup>−2λa</sup>. At a=0.5, changing λ from 1 to 2 takes the probability from about 63.2% to 86.5%.</p>
+    <p>Odd symmetry of xρ(x) gives ⟨x⟩=0. For ⟨x²⟩, use ∫₀∞ x²e<sup>−kx</sup> dx=2/k³, obtained by integrating by parts twice, with k=2λ. This gives Δx=1/(√2λ).</p>
+  </details>
+
+  <h3 id="griffiths-momentum">Can two states have the same position density and different momenta?</h3>
+  <p>Yes. Multiply ψ(x) by e<sup>ikx</sup>. The phase has modulus 1, so the position density is unchanged. The phase varies linearly with x, shifting the momentum distribution by ℏk. You can see the shift directly by applying −iℏ∂/∂x: the derivative of the phase adds ℏkψ after factoring the phase back out.</p>
+  <p>As λ increases in the example above, the spread in position decreases. The uncertainty inequality then raises the lower bound on the momentum spread. It is a bound on the spreads of measurement outcomes in a state.</p>
+  <p class="griff-equation">Δx Δp ≥ ℏ/2</p>
+
+  <h3>Hands-on check</h3>
+  <p>Integrate the density numerically with the midpoint rule. Change the window or λ, then compare the result with the exact area.</p>
+  <pre><code class="language-python">from math import exp, isclose
+
+lam, a, cells = 2.0, 0.5, 2000
+dx = 2 * a / cells
+mass = dx * sum(lam * exp(-2 * lam * abs(-a + (i + 0.5) * dx))
+                for i in range(cells))
+exact = 1 - exp(-2 * lam * a)
+assert isclose(mass, exact, abs_tol=1e-6)
+print(f"Numerical {mass:.6f}, exact {exact:.6f}")</code></pre>
+
+  <h3>Written defense</h3>
+  <p data-guide-prompt>Two normalized wave functions differ by the factor e^(ikx). Explain why they give the same probability in every position interval and how their momentum distributions are related.</p>
+  <label for="griffiths-wave-answer">Your written answer</label>
+  <textarea id="griffiths-wave-answer" rows="4" maxlength="5000"></textarea>
+  <p><button type="button" data-tutor-context="quantum-griffiths.html#griffiths-wave-function" data-tutor-answer="griffiths-wave-answer">Review with tutor</button></p>
+  <details><summary>Reveal the rubric</summary><ul>
+    <li data-guide-criterion>Show that the position densities are identical because the phase factor has unit modulus.</li>
+    <li data-guide-criterion>Explain why equal densities give equal probabilities over any position interval.</li>
+    <li data-guide-criterion>Derive the momentum shift +ℏk using the Fourier transform or product rule, including its sign.</li>
+  </ul></details>
+  <h3>Deep dive in your local first-edition PDF</h3>
+  <ul class="readings">
+    <li><a href="study-pdf/griffiths-quantum.pdf#page=16" target="_blank" rel="noopener">Schrödinger equation · print p. 1 · PDF p. 16</a></li>
+    <li><a href="study-pdf/griffiths-quantum.pdf#page=26" target="_blank" rel="noopener">Normalization · print p. 11 · PDF p. 26</a></li>
+    <li><a href="study-pdf/griffiths-quantum.pdf#page=32" target="_blank" rel="noopener">Uncertainty principle · print p. 17 · PDF p. 32</a></li>
+  </ul>
+</section>
+<div class="panel griff-reading" id="chapters">
+  <h2>Chapter map</h2>
+  <ol>
+    <li><strong><a href="#griffiths-wave-function">The wave function</a></strong> <a href="study-pdf/griffiths-quantum.pdf#page=16" target="_blank" rel="noopener">Print p. 1 · PDF p. 16</a><p>Normalize a state, compute interval probabilities, and connect the spread of position and momentum.</p></li>
+    <li><strong>The time-independent Schrödinger equation</strong> <a href="study-pdf/griffiths-quantum.pdf#page=35" target="_blank" rel="noopener">Print p. 20 · PDF p. 35</a><p>Separate time and space, then compare stationary states in wells, oscillators, and scattering potentials.</p></li>
+    <li><strong>Formalism</strong> <a href="study-pdf/griffiths-quantum.pdf#page=90" target="_blank" rel="noopener">Print p. 75 · PDF p. 90</a><p>Translate between wave functions and Hilbert-space vectors, and express measurements with operators and projectors.</p></li>
+    <li><strong>Quantum mechanics in three dimensions</strong> <a href="study-pdf/griffiths-quantum.pdf#page=136" target="_blank" rel="noopener">Print p. 121 · PDF p. 136</a><p>Separate radial and angular motion, solve the hydrogen problem, and work with angular momentum and spin.</p></li>
+    <li><strong>Identical particles</strong> <a href="study-pdf/griffiths-quantum.pdf#page=192" target="_blank" rel="noopener">Print p. 177 · PDF p. 192</a><p>Build symmetric and antisymmetric states and examine the consequences for atoms and solids.</p></li>
+    <li><strong>Time-independent perturbation theory</strong> <a href="study-pdf/griffiths-quantum.pdf#page=236" target="_blank" rel="noopener">Print p. 221 · PDF p. 236</a><p>Calculate energy shifts and learn when a perturbation must first be diagonalized inside a degenerate subspace.</p></li>
+    <li><strong>The variational principle</strong> <a href="study-pdf/griffiths-quantum.pdf#page=271" target="_blank" rel="noopener">Print p. 256 · PDF p. 271</a><p>Choose a trial state, compute its Rayleigh quotient, and use it as an upper bound on ground-state energy.</p></li>
+    <li><strong>The WKB approximation</strong> <a href="study-pdf/griffiths-quantum.pdf#page=289" target="_blank" rel="noopener">Print p. 274 · PDF p. 289</a><p>Follow oscillation, exponential decay, and matching near a turning point; estimate tunneling probabilities.</p></li>
+    <li><strong>Time-dependent perturbation theory</strong> <a href="study-pdf/griffiths-quantum.pdf#page=313" target="_blank" rel="noopener">Print p. 298 · PDF p. 313</a><p>Track transition amplitudes in driven systems and identify the role of resonance.</p></li>
+    <li><strong>The adiabatic approximation</strong> <a href="study-pdf/griffiths-quantum.pdf#page=338" target="_blank" rel="noopener">Print p. 323 · PDF p. 338</a><p>Follow a slowly driven eigenstate and separate the dynamical phase from Berry’s geometric phase.</p></li>
+    <li><strong>Scattering</strong> <a href="study-pdf/griffiths-quantum.pdf#page=367" target="_blank" rel="noopener">Print p. 352 · PDF p. 367</a><p>Connect incoming waves to scattering amplitudes, partial waves, and the Born approximation.</p></li>
+  </ol>
+  <p><a href="study-pdf/griffiths-quantum.pdf#page=389" target="_blank" rel="noopener">Afterword · print p. 374 · PDF p. 389</a></p>
+</div>
+</article>
+</main>
+<footer class="frame footer">Mind on Fire</footer>
+<script>
+(() => {
+  const lab = document.getElementById("griffiths-wave-lab");
+  const lambdaInput = lab.querySelector("#griff-lambda");
+  const windowInput = lab.querySelector("#griff-window");
+  const curve = lab.querySelector("[data-griff-curve]");
+  const area = lab.querySelector("[data-griff-area]");
+  const leftRay = lab.querySelector("[data-griff-ray-left]");
+  const rightRay = lab.querySelector("[data-griff-ray-right]");
+  const leftText = lab.querySelector("[data-griff-left]");
+  const rightText = lab.querySelector("[data-griff-right]");
+  const lambdaText = lab.querySelector("[data-griff-lambda]");
+  const windowText = lab.querySelector("[data-griff-window]");
+  const probability = lab.querySelector("[data-griff-result]");
+  const spread = lab.querySelector("[data-griff-spread]");
+  const replay = lab.querySelector("[data-griff-play]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const xPixel = x => 300 + 65*x;
+  const yPixel = density => 222 - 53*density;
+  let frame;
+
+  function draw() {
+    const lambda = Number(lambdaInput.value);
+    const width = Number(windowInput.value);
+    const height = x => yPixel(lambda * Math.exp(-2*lambda*Math.abs(x)));
+    const path = (a,b,count) => Array.from({length: count+1}, (_,i) => {
+      const x = a + (b-a)*i/count;
+      return (i ? "L" : "M") + xPixel(x).toFixed(2) + " " + height(x).toFixed(2);
+    }).join(" ");
+    curve.setAttribute("d", path(-4,4,240));
+    area.setAttribute("d", path(-width,width,100) + " L" + xPixel(width) + " 222 L" + xPixel(-width) + " 222 Z");
+    leftRay.setAttribute("d", "M" + xPixel(-width) + " 222 V" + height(-width));
+    rightRay.setAttribute("d", "M" + xPixel(width) + " 222 V" + height(width));
+    leftText.setAttribute("x", xPixel(-width) - 7);
+    rightText.setAttribute("x", xPixel(width) + 7);
+    lambdaText.textContent = lambda.toFixed(2);
+    windowText.textContent = width.toFixed(2);
+    probability.textContent = (100 * -Math.expm1(-2*lambda*width)).toFixed(1) + "%";
+    spread.textContent = (1/(Math.SQRT2*lambda)).toFixed(3);
+  }
+
+  for (const input of [lambdaInput, windowInput]) {
+    input.addEventListener("input", () => { cancelAnimationFrame(frame); draw(); });
+  }
+  replay.addEventListener("click", () => {
+    cancelAnimationFrame(frame);
+    windowInput.value = "0.5";
+    if (reduced.matches) { lambdaInput.value = "2"; draw(); return; }
+    const start = performance.now();
+    const tick = time => {
+      const progress = Math.min(1, (time-start)/2100);
+      lambdaInput.value = String(1 + progress * progress * (3 - 2*progress));
+      draw();
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    lambdaInput.value = "1";
+    draw();
+    frame = requestAnimationFrame(tick);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

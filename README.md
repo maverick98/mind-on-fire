@@ -62,9 +62,11 @@ Open [Chat feed](http://127.0.0.1:8792/chat-feed.html) to read your connected Co
 
 Open [Quantum Physics](http://127.0.0.1:8792/quantum-physics.html) for 21 lectures following R. Shankar’s *Principles of Quantum Mechanics*, second edition. Each lecture has a worked example, a Python lab, a written defense with tutor review, adaptive practice, and targeted reading. Put the local scan at `Library/Physics/Quantum Mechanics/qm_shankar.pdf` if it is not already in the library. The scan in this setup ends its main text at chapter 15. Chapters 16–21 include Shankar’s printed page references through the publisher and exact pages in open supplementary PDFs.
 
+A separate [Griffiths path](http://127.0.0.1:8792/quantum-griffiths.html) starts with the wave function, an interactive probability lab, and a tutor exercise. Its chapter map follows the 1995 first edition and links to the exact chapter openings in the configured local PDF.
+
 ## Choose what to study next
 
-After sign-in, **Study next** promotes links to the relevant lesson, tutor review, or lab. Missed practice and due reviews rise to the top. One spot is reserved for curriculum coverage when there is a unit to revisit or practice. The home page flags a visited unit as neglected after 14 days without recorded activity. Opening a page records a visit. Results from practice drive review spacing and provide evidence of understanding. **Study workspace** groups the journal, assessment, career plan, chat feed, library, and account and shows relevant activity where available.
+After sign-in, **Study next** promotes links to the relevant lesson, tutor review, or lab. Missed practice and due reviews rise to the top. One spot is reserved for curriculum coverage when there is a unit to revisit or practice. The home page flags a visited unit as neglected after 14 days without recorded activity. **Quick recall** chooses a question from the review queue or your recent lessons and adds the result to the same spaced-review schedule. The **Learning report card** distinguishes signed-in time from estimated active study and shows practice outcomes and unresolved gaps. **Recently updated study materials** highlights recent local files, with relevant subjects first when available. Opening a page records a visit. Results from practice drive review spacing and provide evidence of understanding. **Study workspace** groups the journal, assessment, career plan, chat feed, library, and account and shows relevant activity where available.
 
 ## Build a career study plan
 
@@ -75,6 +77,18 @@ The plan distinguishes résumé signals and goals from practice evidence. Take a
 ## Lesson design
 
 Mindfire uses colorful, replayable visuals to walk through proofs and system behavior. See [project instructions](AGENTS.md#lesson-visuals) for the default style.
+
+## Use Mindfire on another computer
+
+Clone the project, install Node.js, then follow **Run locally** and point the new clone at your private Google Drive library. The repository includes the [SQLite schema](app/study-schema.sql). The app creates a local study database on first use.
+
+For a one-time move of your existing progress and account, create a consistent backup on the original computer:
+
+```sh
+node app/backup-study.mjs "/path/to/private/mindfire-backup.sqlite"
+```
+
+Transfer the backup privately. With Mindfire stopped on the new computer, place the backup at `.study-data/progress.sqlite` in the fresh clone before starting it. Use a fresh clone for this restore so an existing learner database stays intact. The backup contains credentials in hashed form and personal study history. Keep it out of Git and use one working database per computer. Changes do not sync automatically.
 
 ## Add learning material
 

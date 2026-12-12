@@ -1,8 +1,9 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createStudyAccounts, localRequest, readJson, respondJson, sameOriginJson } from "./study-accounts.mjs";
 
+const studySchema = readFileSync(new URL("./study-schema.sql", import.meta.url), "utf8");
 const journalLimit = 8 * 1024 * 1024;
 const object = value => value && typeof value === "object" && !Array.isArray(value);
 const validState = state => state?.version === 1 && object(state.days) && object(state.topics) && object(state.preferences);
@@ -22,24 +23,13 @@ export function createStudyStore(workspace) {
     const db = new DatabaseSync(file);
     try {
       db.exec("PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
-      db.exec("CREATE TABLE IF NOT EXISTS learners (" +
-        "id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, salt TEXT NOT NULL, " +
-        "password_hash TEXT NOT NULL, recovery_hash TEXT NOT NULL)");
-      db.exec("CREATE TABLE IF NOT EXISTS learner_logins (" +
-        "token_hash TEXT PRIMARY KEY, learner_id INTEGER NOT NULL REFERENCES learners(id), expires INTEGER NOT NULL)");
-      db.exec("CREATE TABLE IF NOT EXISTS learner_signins (" +
-        "login TEXT PRIMARY KEY, learner_id INTEGER NOT NULL REFERENCES learners(id), started INTEGER NOT NULL, ended INTEGER)");
-      db.exec("CREATE TABLE IF NOT EXISTS learner_journal (" +
-        "learner_id INTEGER PRIMARY KEY REFERENCES learners(id), revision INTEGER NOT NULL, state TEXT NOT NULL)");
-      db.exec("CREATE TABLE IF NOT EXISTS learner_study_sessions (" +
-        "learner_id INTEGER NOT NULL REFERENCES learners(id), login TEXT NOT NULL, session_id TEXT NOT NULL," +
-        "started INTEGER NOT NULL, last_seen INTEGER NOT NULL, ended INTEGER, active_ms INTEGER NOT NULL," +
-        "PRIMARY KEY (learner_id, login, session_id))");
+      db.exec(studySchema);
       operations = {
         read: db.prepare("SELECT revision, state FROM learner_journal WHERE learner_id=?"),
         create: db.prepare("INSERT OR IGNORE INTO learner_journal VALUES (?, 1, ?)"),
         write: db.prepare("UPDATE learner_journal SET revision=revision+1, state=? WHERE learner_id=? AND revision=?"),
         signins: db.prepare("SELECT started, ended FROM learner_signins WHERE learner_id=? ORDER BY started DESC LIMIT 31"),
+        reportSignins: db.prepare("SELECT started, ended FROM learner_signins WHERE learner_id=? AND (ended >= ? OR ended IS NULL)"),
         sessions: db.prepare("SELECT started, last_seen AS lastSeen, ended, active_ms AS activeMs " +
           "FROM learner_study_sessions WHERE learner_id=? ORDER BY started DESC LIMIT 31"),
         session: db.prepare("INSERT INTO learner_study_sessions VALUES (?, ?, ?, ?, ?, ?, ?) " +
@@ -80,7 +70,14 @@ export function createStudyStore(workspace) {
     if (!learner) return respondJson(response, 401, { error: "Sign in to save or view your study history." });
     if (update && update.learner !== learner.username) return respondJson(response, 409, { error: "This tab belongs to a different study account. Reload it." });
     if (sessionRoute) {
-      if (!update) return respondJson(response, 200, { sessions: operations.sessions.all(learner.id), signins: operations.signins.all(learner.id) });
+      if (!update) {
+        const report = new URL(request.url, "http://localhost").searchParams.get("report") === "1";
+        if (report) {
+          const from = Date.now() - 8 * 86_400_000;
+          return respondJson(response, 200, { signins: operations.reportSignins.all(learner.id, from) });
+        }
+        return respondJson(response, 200, { sessions: operations.sessions.all(learner.id), signins: operations.signins.all(learner.id) });
+      }
       const now = Date.now();
       const observed = Number.isSafeInteger(update.observed) && Math.abs(now - update.observed) < 60_000 ? update.observed : now;
       operations.session.run(learner.id, learner.login, update.id, observed, observed, update.ended ? observed : null, update.activeMs);

@@ -172,6 +172,7 @@ export function createMaterialLibrary(onScan = () => {}) {
         counts.set(item.category, (counts.get(item.category) || 0) + 1);
         if (!selected || item.category === selected) matches.push(item);
       }
+      if (query.get("order") === "recent") matches.sort((a, b) => b.modified - a.modified);
       const pageSize = 60;
       const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
       const page = Math.min(pageCount, Math.max(1, Number.parseInt(query.get("page"), 10) || 1));

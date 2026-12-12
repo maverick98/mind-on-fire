@@ -370,6 +370,37 @@
     to { transform:rotateX(28deg) rotateY(400deg); }
   }
 }
+
+.fa-cine-stage[data-mode="coordinates"] .fa-cine-lane:nth-child(1) { --cine-end-x:72%; --cine-end-y:57%; }
+.fa-cine-stage[data-mode="coordinates"] .fa-cine-lane:nth-child(2) { --cine-end-x:83%; --cine-end-y:48%; }
+.fa-cine-stage[data-mode="coordinates"] .fa-cine-lane:nth-child(3) { --cine-end-x:91%; --cine-end-y:38%; }
+.fa-cine-stage[data-mode="limit"] .fa-cine-lane:nth-child(1) { --cine-end-x:76%; --cine-end-y:42%; }
+.fa-cine-stage[data-mode="limit"] .fa-cine-lane:nth-child(2) { --cine-end-x:81%; --cine-end-y:55%; --cine-scale:.89; }
+.fa-cine-stage[data-mode="limit"] .fa-cine-lane:nth-child(3) { --cine-end-x:83%; --cine-end-y:50%; --cine-scale:.75; }
+.fa-cine-stage[data-mode="path"] .fa-cine-lane:nth-child(1) { --cine-end-x:17%; --cine-end-y:53%; }
+.fa-cine-stage[data-mode="path"] .fa-cine-lane:nth-child(2) { --cine-end-x:50%; --cine-end-y:36%; }
+.fa-cine-stage[data-mode="path"] .fa-cine-lane:nth-child(3) { --cine-end-x:83%; --cine-end-y:53%; }
+.fa-cine-stage[data-mode="path"] .fa-cine-sites::after {
+  content:""; position:absolute; inset:52% 17% auto; height:2px;
+  background:linear-gradient(90deg,#f089e2,#66ffde); box-shadow:0 0 16px #9b89da;
+}
+.fa-cine-stage[data-mode="path"] .fa-cine-lanes::before, .fa-cine-stage[data-mode="path"] .fa-cine-lanes::after {
+  content:""; position:absolute; width:calc(33% + .15rem); height:2px; background:#ffd293;
+  box-shadow:0 0 12px #ffcf82;
+}
+.fa-cine-stage[data-mode="path"] .fa-cine-lanes::before { top:52%; left:17%; transform:rotate(-8deg); transform-origin:left; }
+.fa-cine-stage[data-mode="path"] .fa-cine-lanes::after { top:52%; right:17%; transform:rotate(8deg); transform-origin:right; }
+.fa-cine-index { display:grid; gap:.55rem; margin:.9rem 0; }
+.fa-cine-index p { margin:0; max-width:none; }
+.fa-cine-index a { margin-inline:.2rem; display:inline-block; }
+.fa-cinema[data-lecture="1"] .fa-cine-stage, .fa-cinema[data-lecture="5"] .fa-cine-stage,
+.fa-cinema[data-lecture="9"] .fa-cine-stage, .fa-cinema[data-lecture="13"] .fa-cine-stage {
+  --cine-glow:#7b355b; --cine-target:#215f7c;
+}
+.fa-cinema[data-lecture="2"] .fa-cine-stage, .fa-cinema[data-lecture="6"] .fa-cine-stage,
+.fa-cinema[data-lecture="10"] .fa-cine-stage { --cine-glow:#715329; --cine-target:#345393; }
+.fa-cinema[data-lecture="3"] .fa-cine-stage, .fa-cinema[data-lecture="7"] .fa-cine-stage,
+.fa-cinema[data-lecture="11"] .fa-cine-stage { --cine-glow:#35599c; --cine-target:#136554; }
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -417,7 +448,11 @@
 <li><a href="#week-11">Hahn–Banach and uniform boundedness</a> · <a href="#animate-week-11">Animation</a></li>
 <li><a href="#week-12">Open mapping and closed graph theorems</a> · <a href="#animate-week-12">Animation</a></li></ol>
 <p><a href="#functional-analysis-lecture-14">Lecture 14 operator-norm animation</a> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="#bounded-operator-space">Lecture 16 bounded maps and norms</a> · <a href="#operator-space-completeness">Lecture 16 completeness animation</a> · <a href="https://nptel.ac.in/courses/111105610?tab=lessons">NPTEL video lectures</a></p>
-<p><strong>3D walkthroughs</strong> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a></p>
+<div class="fa-cine-index"><strong>3D walkthroughs</strong>
+<p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
+<p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a></p>
+</div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
   <template id="fa-cinema-stage">
@@ -437,27 +472,455 @@
 <section class="panel chapter-section" id="week-1"><h2>Week 1 · Metric spaces and linear maps</h2>
 <section id="animate-week-1" class="functional-week-demo"><h3>Check a Cauchy sequence</h3><div aria-live="polite"><p data-week-step>Choose ε &gt; 0.</p><p data-week-step hidden>Find an index after which every pair of terms is within ε.</p><p data-week-step hidden>Completeness guarantees a limit in the same space.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="1">
-<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"></span></li>
-<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"></span></li>
-<li class="lecture" id="lecture-3"><a data-nptel-video href="https://www.youtube.com/watch?v=jzOCgtxuqpA">Complete Metric Spaces with Examples</a><span data-pdf-lecture="3"></span></li>
-<li class="lecture" id="lecture-4"><a data-nptel-video href="https://www.youtube.com/watch?v=ajfVjmHZdwg">Vector Spaces and Subspaces with Examples</a><span data-pdf-lecture="4"></span></li>
-<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"></span></li>
+<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"></span> · <a href="#lecture-1-cinematic">3D walkthrough</a>
+<section id="lecture-1-cinematic" class="functional-week-demo fa-cinema" data-lecture="1">
+  <h3>Metric spaces and distance · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="direct" data-labels="Point x|Measure d|Point y">
+      <h4>Start with a pair of points</h4>
+      <p>A metric d assigns a nonnegative distance to each pair of points in a set X. Zero distance characterizes equality, and swapping the points preserves distance.</p>
+      <p class="isomorphism-rule">d(x,y) ≥ 0;  d(x,y) = 0 ⇔ x = y;  d(x,y) = d(y,x)</p>
+    </div>
+    <div data-week-step hidden data-scene="path" data-labels="Start x|Detour z|Finish y">
+      <h4>Compare direct travel with a detour</h4>
+      <p>Introduce a third point z. The triangle inequality says that going straight from x to y costs at most going via z. It works for every choice of the three points.</p>
+      <p class="isomorphism-rule">d(x,y) ≤ d(x,z) + d(z,y)</p>
+    </div>
+    <div data-week-step hidden data-scene="coordinates" data-labels="Same two points|Three distance rules|Three values" data-tokens="5|7|4">
+      <h4>Keep the points and change the metric</h4>
+      <p>For x = (0,0) and y = (3,4), Euclidean distance is 5, the sum of coordinate gaps is 7, and the maximum coordinate gap is 4. The set of points stayed the same. The rule for measuring distance changed.</p>
+      <p class="isomorphism-rule">d₂(x,y) = 5,  d₁(x,y) = 7,  d∞(x,y) = 4</p>
+    </div>
+    <div data-week-step hidden data-scene="fixed" data-labels="Labels in X|Equality test|Distance 0 or 1">
+      <h4>A set of labels can have a metric too</h4>
+      <p>In the discrete metric, each point is distance 0 from itself and distance 1 from any other point. If x ≠ y, at least one leg of any detour from x to y has length 1, so the triangle inequality holds.</p>
+      <p class="isomorphism-rule">d(x,y) = 0 if x = y, and 1 otherwise</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"></span> · <a href="#lecture-2-cinematic">3D walkthrough</a>
+<section id="lecture-2-cinematic" class="functional-week-demo fa-cinema" data-lecture="2">
+  <h3>Young, Hölder, and Minkowski inequalities · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="ceiling" data-labels="Weights α and 1−α|Weighted geometric mean|Arithmetic mean bounds it">
+      <h4>Young compares weighted means</h4>
+      <p>For nonnegative a and b and 0 &lt; α &lt; 1, their weighted geometric mean lies below their weighted arithmetic mean. For a,b &gt; 0, apply concavity of log and exponentiate. A zero entry follows directly. Equal inputs give equality.</p>
+      <p class="isomorphism-rule">aᵅb¹⁻ᵅ ≤ αa + (1−α)b</p>
+      <span data-fa-reading="2" data-fa-page="1"></span>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Inputs u and v|Use conjugate p and q|Bound their product">
+      <h4>Choose conjugate exponents</h4>
+      <p>Put α = 1/p, with p &gt; 1 and 1/p + 1/q = 1. Apply the first formula to uᵖ and v<sup>q</sup>. The product becomes uv, which is the form used to prove Hölder.</p>
+      <p class="isomorphism-rule">uv ≤ uᵖ/p + v<sup>q</sup>/q</p>
+      <span data-fa-reading="2" data-fa-page="2"></span>
+    </div>
+    <div data-week-step hidden data-scene="coordinates" data-labels="Normalize x and y|Young at each coordinate|Sum the bounds">
+      <h4>Normalize, apply Young, and add</h4>
+      <p>Divide the absolute coordinates of x and y by their p- and q-norms. Their respective power sums become 1. Apply Young to each coordinate pair and add. The normalized product sum is at most 1/p + 1/q = 1. Multiply the norms back in. A zero vector gives the result directly.</p>
+      <p class="isomorphism-rule">Σ |xᵢyᵢ| ≤ ‖x‖ₚ‖y‖<sub>q</sub></p>
+      <span data-fa-reading="2" data-fa-page="3"></span>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Split a sum|Apply Hölder twice|Triangle inequality">
+      <h4>Use Hölder to prove Minkowski</h4>
+      <p>Write |xᵢ+yᵢ|ᵖ as |xᵢ+yᵢ|ᵖ⁻¹|xᵢ+yᵢ| and bound the last factor by |xᵢ|+|yᵢ|. Hölder bounds the two sums by (‖x‖ₚ+‖y‖ₚ)‖x+y‖ₚᵖ⁻¹ because (p−1)q=p. Divide if ‖x+y‖ₚ is positive. For p=1, use the scalar triangle inequality directly.</p>
+      <p class="isomorphism-rule">‖x+y‖ₚ ≤ ‖x‖ₚ + ‖y‖ₚ</p>
+      <span data-fa-reading="2" data-fa-page="6"></span>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-3"><a data-nptel-video href="https://www.youtube.com/watch?v=jzOCgtxuqpA">Complete Metric Spaces with Examples</a><span data-pdf-lecture="3"></span> · <a href="#lecture-3-cinematic">3D walkthrough</a>
+<section id="lecture-3-cinematic" class="functional-week-demo fa-cinema" data-lecture="3">
+  <h3>Cauchy sequences and complete metrics · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="limit" data-labels="Pick ε|Choose a cutoff|Compare pairs in the tail">
+      <h4>A Cauchy tail fits inside one tolerance</h4>
+      <p>Pick ε &gt; 0. Try to find a cutoff after which any two terms are within ε of each other. That cutoff may change when ε changes.</p>
+      <p class="isomorphism-rule">∀ε&gt;0 ∃N ∀m,n≥N: d(xₘ,xₙ)&lt;ε</p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="Rational truncations|Cauchy tail|Limit √2 outside ℚ" data-tokens="1.4|1.41|1.414">
+      <h4>Watch a sequence head for a missing point</h4>
+      <p>Take rational decimal truncations 1, 1.4, 1.41, 1.414, … of √2. They converge in ℝ, so their tails are Cauchy under the same distance on ℚ. No rational point is their limit, by uniqueness of limits in ℝ.</p>
+      <p class="isomorphism-rule">xₙ ∈ ℚ,  xₙ → √2 in ℝ,  √2 ∉ ℚ</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Cauchy sequence|Ambient limit exists|Closedness keeps it inside">
+      <h4>Completeness puts every Cauchy limit inside the space</h4>
+      <p>A metric space is complete if every Cauchy sequence in it has a limit in it. A closed subset of a complete metric space inherits completeness because the ambient limit belongs to the closed subset.</p>
+      <p class="isomorphism-rule">Cauchy in a closed subset → ambient limit → limit in the subset</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-4"><a data-nptel-video href="https://www.youtube.com/watch?v=ajfVjmHZdwg">Vector Spaces and Subspaces with Examples</a><span data-pdf-lecture="4"></span> · <a href="#lecture-4-cinematic">3D walkthrough</a>
+<section id="lecture-4-cinematic" class="functional-week-demo fa-cinema" data-lecture="4">
+  <h3>Vector spaces, subspaces, and span · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="merge" data-labels="Functions f and g|Add and scale pointwise|A continuous function">
+      <h4>The vectors can be functions</h4>
+      <p>In C[0,1], addition and scalar multiplication are defined pointwise. If f and g are continuous, af+bg is continuous. The zero vector is the zero function and −f is the pointwise opposite of f.</p>
+      <p class="isomorphism-rule">(af+bg)(t) = af(t)+bg(t)</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Two points on the line|Form a linear combination|Same line">
+      <h4>Test a candidate subspace</h4>
+      <p>In ℝ², the set of points (t,2t) contains zero. Any linear combination of two such points still has its second coordinate equal to twice its first. This proves closure under both operations.</p>
+      <p class="isomorphism-rule">a(s,2s)+b(t,2t) = (as+bt,2(as+bt))</p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="Translated line|Multiply by zero|Origin lies outside">
+      <h4>A translated line fails the zero test</h4>
+      <p>The line y=2x+1 misses (0,0). Multiplying any vector on it by zero leaves the line, so the set is not a linear subspace.</p>
+      <p class="isomorphism-rule">(0,0) ∉ {(t,2t+1): t∈ℝ}</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Generators v₁, v₂|Vary the scalars|The smallest containing subspace">
+      <h4>Build the span from all finite combinations</h4>
+      <p>Start with v₁ and v₂. Their span is the set of all av₁+bv₂. It contains the original vectors, is itself a subspace, and is contained in every subspace containing v₁ and v₂.</p>
+      <p class="isomorphism-rule">span{v₁,v₂} = {av₁+bv₂: a,b∈𝔽}</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"></span> · <a href="#lecture-5-cinematic">3D walkthrough</a>
+<section id="lecture-5-cinematic" class="functional-week-demo fa-cinema" data-lecture="5">
+  <h3>Linear transformations, kernel, and image · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="merge" data-labels="Inputs x and y|Apply T|Combine the outputs">
+      <h4>Apply a map before or after combining inputs</h4>
+      <p>For a linear T, combining inputs and then applying T gives the same result as applying T to each input and combining the outputs. Linearity forces T(0)=0.</p>
+      <p class="isomorphism-rule">T(ax+by) = aT(x)+bT(y)</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Inputs (2,0) and (2,5)|Keep the first coordinate|Common output 2">
+      <h4>Follow the projection onto the first coordinate</h4>
+      <p>Let T:ℝ²→ℝ be T(x,y)=x. It preserves linear combinations. The second coordinate can vary while the output stays fixed, so distinct inputs can give the same output.</p>
+      <p class="isomorphism-rule">T(2,0)=T(2,5)=2</p>
+    </div>
+    <div data-week-step hidden data-scene="direct" data-labels="Domain ℝ²|Projection|Codomain ℝ">
+      <h4>Locate the kernel and the image</h4>
+      <p>The kernel consists of points whose first coordinate is zero, so it is the y-axis. The image is all of ℝ because T(r,0)=r. The kernel lies in the input space, and the image lies in the output space.</p>
+      <p class="isomorphism-rule">ker T = {(0,y): y∈ℝ};  im T = ℝ</p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="Zero input|Add 1|Nonzero output">
+      <h4>A shift fails a necessary test</h4>
+      <p>For the rule A(x)=x+1, the input 0 gives the output 1. A linear transformation sends 0 to 0, so this shift is affine rather than linear.</p>
+      <p class="isomorphism-rule">A(0)=1≠0</p>
+    </div>
+  </div>
+</section>
+</li>
 </ol></section>
 <section class="panel chapter-section" id="week-2"><h2>Week 2 · Norms and Banach spaces</h2>
 <section id="animate-week-2" class="functional-week-demo"><h3>Build a metric from a norm</h3><div aria-live="polite"><p data-week-step>Measure two vectors by d(x,y) = ‖x−y‖.</p><p data-week-step hidden>Write x−z = (x−y) + (y−z).</p><p data-week-step hidden>The norm triangle inequality gives the metric triangle inequality.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="6">
-<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"></span></li>
-<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"></span></li>
-<li class="lecture" id="lecture-8"><a data-nptel-video href="https://www.youtube.com/watch?v=EUmFDFqi3LA">Further examples of Banach Spaces</a><span data-pdf-lecture="8"></span></li>
-<li class="lecture" id="lecture-9"><a data-nptel-video href="https://www.youtube.com/watch?v=NLKjqiJMgAg">The Linear Space C[a, b] as Normed Linear Space but not Banachspace</a><span data-pdf-lecture="9"></span></li>
-<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"></span></li>
+<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"></span> · <a href="#lecture-6-cinematic">3D walkthrough</a>
+<section id="lecture-6-cinematic" class="functional-week-demo fa-cinema" data-lecture="6">
+  <h3>Norms, seminorms, and their metrics · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="scale" data-labels="Vector x|Scale or add|Measure the length">
+      <h4>A norm gives every vector a length</h4>
+      <p>A norm is nonnegative, vanishes only at zero, obeys the triangle inequality and scales by the modulus of the scalar. For x=(3,4), its Euclidean norm is 5.</p>
+      <p class="isomorphism-rule">‖ax‖ = |a|‖x‖;  ‖x+y‖ ≤ ‖x‖+‖y‖</p>
+    </div>
+    <div data-week-step hidden data-scene="zero" data-labels="Nonzero vector (0,1)|Measure first coordinate|Seminorm 0">
+      <h4>A seminorm can miss a direction</h4>
+      <p>On ℝ² let p(x,y)=|x|. It is absolutely homogeneous and subadditive. It assigns length 0 to (0,1), so it is a seminorm, also called a pseudo-norm in this setting.</p>
+      <p class="isomorphism-rule">p(0,1)=0,  (0,1)≠(0,0)</p>
+    </div>
+    <div data-week-step hidden data-scene="path" data-labels="x−z|Split the displacement|Apply the norm bound">
+      <h4>Turn a norm into a metric</h4>
+      <p>Subtract the two points and take the norm. For the triangle inequality, split x−z into (x−y)+(y−z) and apply the norm triangle inequality. For a seminorm, distinct points can have distance zero, giving a pseudometric.</p>
+      <p class="isomorphism-rule">d(x,z)=‖x−z‖ ≤ ‖x−y‖+‖y−z‖</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"></span> · <a href="#lecture-7-cinematic">3D walkthrough</a>
+<section id="lecture-7-cinematic" class="functional-week-demo fa-cinema" data-lecture="7">
+  <h3>Norm convergence, Cauchy tails, and Banach spaces · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="limit" data-labels="Sequence xₙ|Shrink the distance|Limit x">
+      <h4>Convergence measures distance to a specified limit</h4>
+      <p>To say xₙ→x in norm is to say ‖xₙ−x‖→0. For every positive radius, all sufficiently late terms lie in the norm ball around x of that radius.</p>
+      <p class="isomorphism-rule">∀ε&gt;0 ∃N ∀n≥N: ‖xₙ−x‖&lt;ε</p>
+    </div>
+    <div data-week-step hidden data-scene="path" data-labels="Late term xₙ|Limit x|Late term xₘ">
+      <h4>Split ε into two halves</h4>
+      <p>If xₙ→x, choose the cutoff so each late term is within ε/2 of x. The triangle inequality then puts any two late terms within ε of each other. This proves every convergent sequence is Cauchy.</p>
+      <p class="isomorphism-rule">‖xₙ−xₘ‖ ≤ ‖xₙ−x‖+‖x−xₘ‖ &lt; ε</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Pairwise Cauchy tail|Completeness|A limit in the space">
+      <h4>Completeness supplies the reverse implication</h4>
+      <p>A Banach space is a normed vector space complete for d(x,y)=‖x−y‖. In a Banach space, the pairwise Cauchy condition guarantees a norm limit inside the space.</p>
+      <p class="isomorphism-rule">Cauchy in a Banach space ⇒ convergent in norm</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-8"><a data-nptel-video href="https://www.youtube.com/watch?v=EUmFDFqi3LA">Further examples of Banach Spaces</a><span data-pdf-lecture="8"></span> · <a href="#lecture-8-cinematic">3D walkthrough</a>
+<section id="lecture-8-cinematic" class="functional-week-demo fa-cinema" data-lecture="8">
+  <h3>Examples and counterexamples of Banach spaces · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="coordinates" data-labels="Cauchy vectors|Each coordinate is Cauchy|Take coordinate limits">
+      <h4>Completeness of finite-dimensional Euclidean space</h4>
+      <p>If (x⁽ⁿ⁾) is Cauchy in ℝᵈ with the Euclidean norm, every coordinate is Cauchy because its absolute difference is at most the Euclidean difference. Each coordinate converges in ℝ.</p>
+      <p class="isomorphism-rule">|xᵢ⁽ⁿ⁾−xᵢ⁽ᵐ⁾| ≤ ‖x⁽ⁿ⁾−x⁽ᵐ⁾‖₂</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Finitely many limits|One common cutoff|Norm limit in ℝᵈ">
+      <h4>Reassemble finitely many coordinates</h4>
+      <p>There are only d coordinates. Choose one cutoff after which each coordinate gap is less than ε/√d. The sum of their squares is then less than ε². The vector of coordinate limits is the norm limit.</p>
+      <p class="isomorphism-rule">Σᵢ |xᵢ⁽ⁿ⁾−xᵢ|² &lt; ε²</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Terms in subspace M|Ambient Banach space|Limit in closed M">
+      <h4>A closed subspace of a Banach space is Banach</h4>
+      <p>A sequence Cauchy in the subspace is Cauchy in the ambient norm. The ambient Banach space supplies the limit. Closedness keeps that limit inside the subspace.</p>
+      <p class="isomorphism-rule">Cauchy in M ⇒ limit exists in X ⇒ limit belongs to M if M is closed</p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="Finite truncations|Sup-norm limit|Infinite support">
+      <h4>Finite support can disappear in the limit</h4>
+      <p>In the space of finitely supported sequences with the sup norm, truncate (1,1/2,1/3,…) after the nth coordinate. The truncations are Cauchy and converge in ℓ∞. The limit has infinitely many nonzero coordinates, so the finitely supported subspace is incomplete.</p>
+      <p class="isomorphism-rule">‖x−x⁽ⁿ⁾‖∞=1/(n+1)→0</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-9"><a data-nptel-video href="https://www.youtube.com/watch?v=NLKjqiJMgAg">The Linear Space C[a, b] as Normed Linear Space but not Banachspace</a><span data-pdf-lecture="9"></span> · <a href="#lecture-9-cinematic">3D walkthrough</a>
+<section id="lecture-9-cinematic" class="functional-week-demo fa-cinema" data-lecture="9">
+  <h3>When C[a,b] is complete · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="coordinates" data-labels="Same function f|Two ways to measure it|Peak versus area">
+      <h4>The same continuous functions can have different norms</h4>
+      <p>On C[0,1], the sup norm measures maximum height and the integral norm measures area in absolute value. Both are genuine norms on continuous functions, since a continuous function nonzero at a point has positive absolute area nearby.</p>
+      <p class="isomorphism-rule">‖f‖∞ = max |f(t)|;  ‖f‖₁ = ∫₀¹ |f(t)| dt</p>
+    </div>
+    <div data-week-step hidden data-scene="limit" data-labels="One uniform cutoff|Pointwise limits|Uniform convergence to continuous f">
+      <h4>The sup norm controls every point</h4>
+      <p>If (fₙ) is sup-norm Cauchy, then for each fixed t, fₙ(t) is Cauchy in the scalar field. Let f(t) be its limit. Passing one index to infinity in the uniform Cauchy bound gives ‖fₙ−f‖∞→0. A uniform limit of continuous functions is continuous.</p>
+      <p class="isomorphism-rule">‖fₙ−fₘ‖∞ ≤ ε ⇒ |fₙ(t)−f(t)| ≤ ε for all t</p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="Continuous ramps|Area error shrinks|Discontinuous step" data-tokens="1/4|1/8|1/16">
+      <h4>A narrowing ramp defeats completeness in the area norm</h4>
+      <p>Use fₙ(t)=max(0,min(1,n(t−1/2))) for n≥2. It is continuous. Its area error against the step g=1 on (1/2,1] and 0 on [0,1/2] is a triangle of width 1/n and height 1. So fₙ is Cauchy for the integral norm.</p>
+      <p class="isomorphism-rule">∫₀¹ |fₙ−g| dt = 1/(2n) → 0</p>
+    </div>
+    <div data-week-step hidden data-scene="cross" data-labels="Integral error goes to zero|Forces the two sides|No continuous limit">
+      <h4>Why no continuous function can be that limit</h4>
+      <p>If a continuous f were an integral-norm limit, the triangle inequality would give ∫|f−g|=0. Continuity would force f=0 on the open left half and f=1 on the open right half, because any mismatch there persists over a positive-length interval. The two sides cannot meet continuously.</p>
+      <p class="isomorphism-rule">(C[0,1],‖·‖∞) is Banach; (C[0,1],‖·‖₁) is incomplete</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"></span> · <a href="#lecture-10-cinematic">3D walkthrough</a>
+<section id="lecture-10-cinematic" class="functional-week-demo fa-cinema" data-lecture="10">
+  <h3>Completeness of ℓᵖ and ℓ∞ · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="coordinates" data-labels="Infinite coordinates|Sum powers or take supremum|A sequence norm">
+      <h4>Choose the sequence norm</h4>
+      <p>For 1≤p&lt;∞, ℓᵖ consists of sequences with a finite sum of pth powers of their absolute values. ℓ∞ consists of bounded sequences. In either norm, a single coordinate difference is bounded by the whole norm difference.</p>
+      <p class="isomorphism-rule">‖x‖ₚ = (Σ|xᵢ|ᵖ)¹⁄ᵖ;  ‖x‖∞ = supᵢ |xᵢ|</p>
+    </div>
+    <div data-week-step hidden data-scene="limit" data-labels="Sequence of sequences|Fix one coordinate i|Coordinate limit xᵢ">
+      <h4>Take one limit for each coordinate</h4>
+      <p>Let (x⁽ⁿ⁾) be Cauchy in the sequence norm. For each fixed i, the coordinate sequence xᵢ⁽ⁿ⁾ is Cauchy in the scalar field, so define xᵢ as its limit. We still need a bound for the whole candidate sequence.</p>
+      <p class="isomorphism-rule">xᵢ = limₙ xᵢ⁽ⁿ⁾</p>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Finite block|Bound independent of k|Control the entire sum">
+      <h4>For finite p, pass to the limit in finite sums first</h4>
+      <p>Fix n above the Cauchy cutoff. For any finite k, the sum of the first k coordinate differences to the pth power is at most εᵖ when m is also above the cutoff. Let m→∞ for that finite sum, then take the supremum over k. Thus the difference x⁽ⁿ⁾−x belongs to ℓᵖ and has norm at most ε, so x also belongs to ℓᵖ.</p>
+      <p class="isomorphism-rule">Σᵢ₌₁ᵏ |xᵢ⁽ⁿ⁾−xᵢ|ᵖ ≤ εᵖ for every k ⇒ ‖x⁽ⁿ⁾−x‖ₚ ≤ ε</p>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="One Cauchy cutoff|All coordinate differences|Same bound after the limit">
+      <h4>For ℓ∞, carry one bound to every coordinate</h4>
+      <p>When n,m are past the cutoff, every coordinate difference is at most ε. Hold n and i fixed and let m→∞. The bound survives at every i, so taking the supremum proves convergence in ℓ∞. The candidate is bounded because it is within ε of a bounded sequence.</p>
+      <p class="isomorphism-rule">|xᵢ⁽ⁿ⁾−xᵢ| ≤ ε for every i ⇒ ‖x⁽ⁿ⁾−x‖∞ ≤ ε</p>
+    </div>
+  </div>
+</section>
+</li>
 </ol></section>
 <section class="panel chapter-section" id="week-3"><h2>Week 3 · Quotients and bounded operators</h2>
 
 <ol start="11">
-<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span> · <a href="#quotient-norm-walkthrough">Quotient-norm animation</a></li>
-<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span></li>
-<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span></li>
+<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span> · <a href="#quotient-norm-walkthrough">Quotient-norm animation</a> · <a href="#lecture-11-cinematic">3D walkthrough</a>
+<section id="lecture-11-cinematic" class="functional-week-demo fa-cinema" data-lecture="11">
+  <h3>Completeness of quotient spaces · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="merge" data-labels="Representatives x+m|One coset x+M|Infimum of lengths">
+      <h4>A quotient space treats a whole coset as one point</h4>
+      <p>Let X be Banach and M a closed linear subspace. All x+m for m∈M form one coset. The quotient norm is the infimum of their lengths. Closedness ensures that a coset has norm zero only when it equals M.</p>
+      <p class="isomorphism-rule">‖x+M‖ = inf {‖x+m‖: m∈M}</p>
+    </div>
+    <div data-week-step hidden data-scene="limit" data-labels="Cauchy cosets|Pick a subsequence|Summably small jumps">
+      <h4>Choose a subsequence with very small jumps</h4>
+      <p>Given a Cauchy sequence of cosets (uₙ), choose increasing indices nₖ so that successive cosets have distance less than 2⁻ᵏ. This is possible by choosing nₖ beyond the Cauchy cutoff for that tolerance.</p>
+      <p class="isomorphism-rule">‖uₙₖ₊₁−uₙₖ‖ &lt; 2⁻ᵏ</p>
+    </div>
+    <div data-week-step hidden data-scene="normalize" data-labels="Coset jump|Choose a short lift|Build a Cauchy sequence in X">
+      <h4>Lift each small jump to X</h4>
+      <p>For each successive coset difference, choose a representative vₖ∈X with ‖vₖ‖&lt;2⁻ᵏ. The strict bound on the infimum guarantees such a representative. Start with a lift y₁ of uₙ₁ and set yₖ₊₁=yₖ+vₖ. These yₖ lift the successive cosets.</p>
+      <p class="isomorphism-rule">yₖ+M = uₙₖ;  ‖yₖ₊₁−yₖ‖ &lt; 2⁻ᵏ</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Lift limit y in X|Project modulo M|Coset limit y+M">
+      <h4>Project the limit back to the quotient</h4>
+      <p>The sum of lift lengths is finite, so (yₖ) is Cauchy in X and converges to y. The quotient map has norm at most 1, so uₙₖ→y+M. A Cauchy sequence with a convergent subsequence converges to the same point, by the triangle inequality.</p>
+      <p class="isomorphism-rule">‖(yₖ+M)−(y+M)‖ ≤ ‖yₖ−y‖ → 0</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span> · <a href="#lecture-12-cinematic">3D walkthrough</a>
+<section id="lecture-12-cinematic" class="functional-week-demo fa-cinema" data-lecture="12">
+  <h3>Lᵖ spaces and completeness · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="merge" data-labels="Measurable functions|Identify equality almost everywhere|One Lᵖ element">
+      <h4>The norm measures size up to equality almost everywhere</h4>
+      <p>Lᵖ contains classes of measurable functions whose pth absolute powers have finite integral. Values on a set of measure zero change neither the class nor the norm. This is how norm zero implies the zero element of Lᵖ.</p>
+      <p class="isomorphism-rule">‖f‖ₚ = (∫ |f|ᵖ)¹⁄ᵖ,  1≤p&lt;∞</p>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Functions f and g|Integrate the estimates|Control products and sums">
+      <h4>Carry Hölder and Minkowski from sums to integrals</h4>
+      <p>Hölder bounds the integral of |fg| by the product of the p- and q-norms for conjugate exponents. Minkowski bounds the norm of f+g by the sum of their norms. The integral norm thus defines a metric on the equivalence classes.</p>
+      <p class="isomorphism-rule">∫|fg| ≤ ‖f‖ₚ‖g‖<sub>q</sub>;  ‖f+g‖ₚ ≤ ‖f‖ₚ+‖g‖ₚ</p>
+    </div>
+    <div data-week-step hidden data-scene="limit" data-labels="Cauchy subsequence|Sum the absolute jumps|Finite sum almost everywhere">
+      <h4>Select a subsequence with summable norm differences</h4>
+      <p>From an Lᵖ-Cauchy sequence choose a subsequence (gₖ) with ‖gₖ₊₁−gₖ‖ₚ≤2⁻ᵏ. Finite sums of the absolute differences have p-norm bounded by Σ2⁻ᵏ. Monotone convergence applied to their pth powers shows the infinite sum is in Lᵖ, so it is finite almost everywhere.</p>
+      <p class="isomorphism-rule">Σ |gₖ₊₁−gₖ| &lt; ∞ almost everywhere</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Almost-everywhere limit|Bound the tail in Lᵖ|Norm convergence">
+      <h4>Build the limit and bound the remaining tail</h4>
+      <p>The subsequence telescopes to a function f almost everywhere. Its pointwise error from gₖ is bounded by the tail of the absolute jumps. Applying Minkowski to finite tails and monotone convergence gives ‖f−gₖ‖ₚ≤Σⱼ≥ₖ2⁻ʲ→0. Thus f is in Lᵖ, and the original Cauchy sequence has the same limit.</p>
+      <p class="isomorphism-rule">‖f−gₖ‖ₚ ≤ Σⱼ≥ₖ 2⁻ʲ → 0</p>
+    </div>
+  </div>
+</section>
+</li>
+<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span> · <a href="#lecture-13-cinematic">3D walkthrough</a>
+<section id="lecture-13-cinematic" class="functional-week-demo fa-cinema" data-lecture="13">
+  <h3>Bounded transformations and equivalent norms · 3D walkthrough</h3>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="ceiling" data-labels="Inputs of all sizes|Apply the same T|One stretch bound K">
+      <h4>One constant must work for every input</h4>
+      <p>A linear map T:X→Y is bounded if a single K≥0 gives ‖T(x)‖≤K‖x‖ for all x. The bound measures stretching relative to the input size.</p>
+      <p class="isomorphism-rule">‖T(x)‖ ≤ K‖x‖ for every x∈X</p>
+      <span data-fa-reading="13" data-fa-page="1"></span>
+    </div>
+    <div data-week-step hidden data-scene="normalize" data-labels="Bounded sequence|Divide coordinate n by n|Sup norm cannot grow" data-tokens="÷1|÷2|÷3">
+      <h4>Shrink each coordinate in ℓ∞</h4>
+      <p>For T(x)=(xₙ/n), linearity holds coordinate by coordinate. Since n≥1, dividing by n makes each absolute coordinate no larger. Take the supremum to get a bound of 1.</p>
+      <p class="isomorphism-rule">supₙ |xₙ/n| ≤ supₙ |xₙ|</p>
+      <span data-fa-reading="13" data-fa-page="2"></span>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Coordinates xₙ|Multiply by αₙ|Same bound M for all">
+      <h4>Bound a diagonal map on ℓ²</h4>
+      <p>If |αₙ|≤M for every n, then T(x)=(αₙxₙ) obeys |αₙxₙ|²≤M²|xₙ|² term by term. Summing and taking square roots gives the bound. This proof only requires the multiplier sequence to be bounded.</p>
+      <p class="isomorphism-rule">Σ|αₙxₙ|² ≤ M²Σ|xₙ|² ⇒ ‖T(x)‖₂ ≤ M‖x‖₂</p>
+      <span data-fa-reading="13" data-fa-page="3"></span>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Continuous input x|Integrate against K|Uniform output bound">
+      <h4>Bound an integral operator on C[0,1]</h4>
+      <p>If K is continuous on the unit square, then |K(t,s)|≤M. Define (Tx)(t)=∫₀¹K(t,s)x(s) ds. Uniform continuity of K on the square gives continuity of Tx in t. Taking absolute values inside the integral gives |(Tx)(t)|≤M‖x‖∞ for each t.</p>
+      <p class="isomorphism-rule">‖Tx‖∞ ≤ M‖x‖∞</p>
+      <span data-fa-reading="13" data-fa-page="4"></span>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Measure with ‖·‖₁|Same underlying vectors|Measure with ‖·‖₂">
+      <h4>Equivalent norms squeeze each other</h4>
+      <p>Two norms on the same vector space are equivalent if there are m,M&gt;0 with m‖x‖₁≤‖x‖₂≤M‖x‖₁ for every x. The two bounds say the identity map is bounded in both directions. They give the same convergent sequences because the norms of the error xₙ−x bound each other.</p>
+      <p class="isomorphism-rule">m‖x‖₁ ≤ ‖x‖₂ ≤ M‖x‖₁</p>
+      <span data-fa-reading="13" data-fa-page="6"></span>
+    </div>
+  </div>
+</section>
+</li>
 <li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span> · <a href="#lecture-14-cinematic">3D walkthrough</a>
 <section id="lecture-14-cinematic" class="functional-week-demo fa-cinema" data-lecture="14">
   <h3>Operator norms and quotient norms · 3D walkthrough</h3>
@@ -1611,6 +2074,16 @@
         slot.append(link);
         linked++;
       });
+      document.querySelectorAll("[data-fa-reading]").forEach(slot => {
+        const lecture = Number(slot.dataset.faReading);
+        const page = Number(slot.dataset.faPage);
+        const id = pdfs.get(lecture);
+        if (!id) return;
+        const link = document.createElement("a");
+        link.href = "/library-file/" + encodeURIComponent(id) + "#page=" + page;
+        link.textContent = "Lecture " + lecture + " PDF · page " + page;
+        slot.replaceChildren(link);
+      });
       status.textContent = linked + " of 60 lectures have a local PDF.";
     }
 
@@ -1631,6 +2104,14 @@
 
 
   const cinemaTemplate = document.getElementById("fa-cinema-stage");
+  const cinemaObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && !entry.target.hasAttribute("data-playing")) {
+        playCinema(entry.target);
+      }
+    }
+  }, { threshold: 0.25 });
+
 
   function playCinema(stage) {
     stage.removeAttribute("data-playing");
@@ -1645,10 +2126,13 @@
     stage.querySelectorAll(".fa-cine-labels span").forEach((label, i) => {
       label.textContent = labels[i];
     });
+    const tokens = step.dataset.tokens?.split("|") || [];
     stage.querySelectorAll(".fa-cine-piece span").forEach((label, i) => {
-      label.textContent = step.dataset.k ? String(100+i) : "";
+      label.textContent = step.dataset.k ? String(100+i) : tokens[i] || "";
     });
-    playCinema(stage);
+    stage.removeAttribute("data-playing");
+    const bounds = stage.getBoundingClientRect();
+    if (bounds.top < innerHeight && bounds.bottom > 0) playCinema(stage);
   }
 
   for (const demo of document.querySelectorAll(".functional-week-demo")) {
@@ -1656,6 +2140,7 @@
     const cinema = mount ? cinemaTemplate.content.firstElementChild.cloneNode(true) : null;
     if (cinema) {
       mount.replaceChildren(cinema);
+      cinemaObserver.observe(cinema);
       demo.querySelector("[data-flight-replay]").addEventListener("click", () => playCinema(cinema));
     }
     const steps = [...demo.querySelectorAll("[data-week-step]")];

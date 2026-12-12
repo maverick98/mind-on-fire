@@ -102,6 +102,7 @@ export function buildTutorContexts(directory, studyPdfs) {
     "physical-limits.html": [page("p2", 31, "Networking")],
     "engineering-math.html": [page("p", 316, "Performance and queueing")],
     "quantum-physics.html": [],
+    "quantum-griffiths.html": [],
     "quantum-mechanics.html": [{ title: "Shankar · quantum postulates, print p. 115", page: 127, href: "/study-pdf/shankar-quantum.pdf#page=127" }],
     "runtime-networking.html": [page("p2", 31, "Networking"), page("p", 166, "Clients and services")],
     "frameworks-persistence.html": [page("d", 243, "Transactions")],
@@ -156,7 +157,11 @@ export function buildTutorContexts(directory, studyPdfs) {
       const route = "/" + file + "#" + id;
       const pdfs = coursePdfs(block);
       const readings = pdfs.length ? pdfs : fallback.map(ref => ({ ...ref, title: "Background · " + ref.title }));
-      add(file + "#" + id, title, plain(block), [pair(title, route, readings)], [guideRoutes, file]);
+      const prompt = /<p\b[^>]*\bdata-guide-prompt\b[^>]*>([^]*?)<\/p>/.exec(block)?.[1];
+      const rubric = [...block.matchAll(/<li\b[^>]*\bdata-guide-criterion\b[^>]*>([^]*?)<\/li>/g)]
+        .map(([, criterion]) => plain(criterion));
+      const assessment = prompt && rubric.length ? { prompt: plain(prompt), rubric } : undefined;
+      add(file + "#" + id, title, plain(block), [pair(title, route, readings)], [guideRoutes, file], assessment);
     }
   }
 
