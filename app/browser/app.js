@@ -26,6 +26,17 @@ const e = escapeHtml;
 const idOf = (item) => lessons.findIndex((candidate) => candidate.title === item.title) + 1;
 const linkOf = (id) => "#lesson-" + String(id).padStart(2, "0");
 const chapterLink = (id) => "#chapter-" + String(id).padStart(2, "0");
+const traceLink = (id) => linkOf(id) + "-trace";
+const chapterVisuals = {
+  2: ["engineering-math.html#queue-budget", "Explore queue buildup"],
+  3: ["database-engines.html#storage-walkthrough", "Animate SSTable writes and compaction"],
+  6: ["#kafka-01-flow", "Animate a record through Kafka"],
+  7: ["sse-websocket.html#load-balancer-crash", "Animate an SSE crash and reconnect"]
+};
+function chapterVisual(id, chapter) {
+  const lessonId = chapter.relatedLessons[0];
+  return chapterVisuals[id] ?? [traceLink(lessonId), "Animate " + lessons[lessonId - 1].title];
+}
 const record = (id) => progress[id] ?? {};
 const ready = (id) => {
   const item = record(id);
@@ -42,8 +53,11 @@ function home() {
     <progress aria-label="Chapters read" value="${completed}" max="${textbook.length}"></progress></aside></section>
     ${document.getElementById("study-workspace-template").innerHTML}
     ${document.getElementById("master-curriculum").innerHTML}
-    <section class="panel"><h2>All textbook chapters</h2><ol class="lesson-list textbook-list">${textbook.map((chapter, i) =>
-      `<li><a href="${chapterLink(i + 1)}">${e(chapter.title)}</a><p>${e(chapter.summary)}</p></li>`).join("")}</ol></section>`;
+    <section class="panel"><h2>All textbook chapters</h2><ol class="lesson-list textbook-list">${textbook.map((chapter, i) => {
+      const [visualHref, visualLabel] = chapterVisual(i + 1, chapter);
+      return `<li><a href="${chapterLink(i + 1)}">${e(chapter.title)}</a><p>${e(chapter.summary)}</p>
+        <p><a href="${e(visualHref)}">${e(visualLabel)}</a></p></li>`;
+    }).join("")}</ol></section>`;
 }
 
 function caseStudies() {
@@ -68,7 +82,8 @@ function caseStudies() {
         <ol class="lesson-list" start="${idOf(module.lessons[0])}">
           ${module.lessons.map((item) => {
             const id = idOf(item);
-            return `<li><a href="${linkOf(id)}">${e(item.title)}</a>${ready(id) ? "<small>Complete</small>" : ""}</li>`;
+            return `<li><a href="${linkOf(id)}">${e(item.title)}</a>${ready(id) ? "<small>Complete</small>" : ""}
+              · <a href="${traceLink(id)}" aria-label="Animation: ${e(item.title)}">Animation</a></li>`;
           }).join("")}
         </ol>
       </section>`).join("")}`;
@@ -87,6 +102,7 @@ function showChapter(id) {
   const chapter = textbook[id - 1];
   const key = "chapter-" + id;
   const sectionLink = (index) => chapterLink(id) + "-section-" + (index + 1);
+  const [visualHref, visualLabel] = chapterVisual(id, chapter);
   const references = textbookReferences[id - 1];
   const notebook = textbookNotebooks[id - 1];
   const codexCases = {
@@ -101,7 +117,8 @@ function showChapter(id) {
   }[id];
   main.innerHTML = `<div class="breadcrumbs"><a href="#home">All textbook chapters</a><a href="#cases">Case studies</a></div>
     <article class="textbook-chapter"><header class="lesson-heading"><p class="lesson-number">Chapter ${id} of ${textbook.length}</p>
-    <h1>${e(chapter.title)}</h1><p>${e(chapter.summary)}</p></header>
+    <h1>${e(chapter.title)}</h1><p>${e(chapter.summary)}</p>
+    <p><a href="${e(visualHref)}">${e(visualLabel)}</a></p></header>
     ${id === 3 ? '<p><a href="database-engines.html#segments">Follow match 80 through segment files, Linux I/O, and SSTables</a></p>' : ""}
     <nav class="panel" aria-label="In this chapter"><h2>In this chapter</h2><ol>${chapter.sections.map((entry, index) =>
       `<li><a href="${sectionLink(index)}">${e(entry.title)}</a></li>`).join("")}</ol></nav>
@@ -238,7 +255,7 @@ function showLesson(id) {
       <section class="panel"><h2>From the request to the mechanism</h2>
         <p>${e(item.mechanism)}</p><p>${e(item.failure)}</p><p>${e(item.design)}</p>
       </section>
-      <section class="panel model-panel"><h2>Trace the design</h2>
+      <section class="panel model-panel" id="lesson-trace"><h2>Trace the design</h2>
         <ol class="stages">
           ${item.stages.map((stage, i) => `<li><span>${i + 1}</span>${e(stage)}</li>`).join("")}
         </ol>
@@ -402,7 +419,7 @@ function route() {
   const hash = location.hash.slice(1);
   if (hash === "main") return;
   const topic = /^topic-\d+$/.test(hash);
-  const match = /^lesson-(\d+)$/.exec(hash);
+  const match = /^lesson-(\d+)(-trace)?$/.exec(hash);
   const id = match ? Number(match[1]) : 0;
   const chapterMatch = /^(chapter-(\d+))(?:-section-(\d+))?$/.exec(hash);
   const chapterId = chapterMatch ? Number(chapterMatch[2]) : 0;
@@ -442,7 +459,9 @@ function route() {
     if (link.getAttribute("href") === "#" + current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-  if (trackMatch?.[3]) {
+  if (match?.[2]) {
+    document.getElementById("lesson-trace")?.scrollIntoView();
+  } else if (trackMatch?.[3]) {
     document.getElementById("track-" + trackMatch[3])?.scrollIntoView();
   } else if (topic || directSection) {
     document.getElementById(hash)?.scrollIntoView();

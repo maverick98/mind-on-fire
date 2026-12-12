@@ -7,7 +7,11 @@
 /.env
 /.env.*
 *.gguf
-*.pdf
+*.[pP][dD][fF]
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
 /content/codex-internals/my_resources/
 /content/codex-internals/materials/previews/
 /content/codex-internals/materials/a2a-review/
@@ -19,3 +23,4 @@ node_modules/
 target/
 __pycache__/
 *.log
+*.class

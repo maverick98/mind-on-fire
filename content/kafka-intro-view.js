@@ -304,7 +304,7 @@ function renderKafkaHardwareFlow() {
     <text x="11" y="26">${title}</text>
     <text class="kafka-offset-small" x="11" y="47">${detail}</text></g>`;
 
-  return `<section class="panel kafka-hardware-demo" aria-labelledby="kafka-hardware-title">
+  return `<section id="track-flow" class="panel kafka-hardware-demo" aria-labelledby="kafka-hardware-title">
     <h2 id="kafka-hardware-title">Match 80 · The path through Broker A</h2>
     <svg class="kafka-scene-diagram kafka-offset-diagram" viewBox="0 0 620 258" aria-hidden="true" focusable="false">
       <defs><marker id="kafka-hardware-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">

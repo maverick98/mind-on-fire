@@ -112,6 +112,7 @@ export function buildTutorContexts(directory, studyPdfs) {
     "database-engines.html": [page("d", 49, "Data models and query languages")],
     "technology-choices.html": [page("2", 97, "Distributed message queues"), page("d", 468, "Redelivery and ordering")],
     "production-design.html": [page("s", 82, "Monitoring distributed systems")],
+    "tls-handshake.html": [page("p2", 363, "Information security")],
     "sse-websocket.html": [page("1", 183, "WebSocket in chat"), page("d", 468, "Delivery and ordering background")]
   };
 

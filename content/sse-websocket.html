@@ -6,13 +6,28 @@
   <title>SSE and WebSocket · Protocol lab</title>
   <link rel="stylesheet" href="course.css">
 <script defer src="study-journal.js"></script>
-  <script defer src="course-tutor.js"></script></head>
+  <script defer src="course-tutor.js"></script>
+<style>
+#sse-crash-demo { display:grid; gap:.7rem; }
+#sse-crash-demo .crash-controls { display:flex; flex-wrap:wrap; gap:.5rem; }
+#sse-crash-demo [data-case][aria-pressed="false"], #sse-crash-demo [data-previous] { color:var(--blue); background:var(--paper); }
+#sse-crash-demo .crash-route, #sse-crash-demo .crash-lanes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
+#sse-crash-demo .crash-hop { display:grid; justify-items:center; align-content:center; }
+#sse-crash-demo .crash-backends { gap:.15rem; }
+#sse-crash-demo [data-actor] { padding-inline:.18rem; overflow-wrap:anywhere; }
+#sse-crash-demo [data-active="true"] { color:var(--blue); box-shadow:inset 0 -2px currentColor; font-weight:600; }
+#sse-crash-demo [data-failed="true"] { text-decoration:line-through; text-decoration-thickness:2px; }
+#sse-crash-demo [data-packet] { justify-self:center; padding:.1rem .35rem; background:var(--blue); color:var(--paper); }
+#sse-crash-demo [data-wire] { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+#sse-crash-demo [data-progress] { margin:0; }
+</style>
+</head>
 <body>
 <header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><a href="index.html#lesson-15">Return to lecture 15</a></div></header>
 <main class="frame">
   <h1>Server-Sent Events and WebSocket</h1>
   <p>A progress panel receives updates from a backend. A collaborative editor also sends operations upstream throughout the session. Follow each message from browser API to wire format, then recover after a disconnect.</p>
-  <p><a href="index.html#realtime-interview">Adaptive interview practice</a> · <a href="index.html#realtime-interview-design">Design interviews</a></p>
+  <p><a href="index.html#realtime-interview">Adaptive interview practice</a> · <a href="index.html#realtime-interview-design">Design interviews</a> · <a href="#load-balancer-crash">Load balancer crash lab</a></p>
 
   <section class="panel" id="http-exchange"><h2>1. Follow the HTTP exchange</h2>
     <p>Ordinary polling repeats a request. Long polling holds a request until an update or timeout, then starts another request. SSE holds an HTTP response open and writes a series of events to it. WebSocket begins with a handshake and carries application messages independently in both directions.</p>
@@ -68,6 +83,140 @@ source.addEventListener("done", (event) =&gt; {
       <li>If the system can repeat a delivery, the client applies only versions newer than the version it already rendered.</li>
     </ol>
   </section>
+
+  <section class="panel" id="load-balancer-crash">
+    <h2>Crash lab · Nalam, Animesh, Aditya, and Mano</h2>
+    <p>Nalam uses an L7 HTTP proxy with Animesh, Aditya, and Mano behind it. The proxy has a client-side connection and a separate upstream connection. Follow the original request and see what changes once Nalam has received a response.</p>
+    <div id="sse-crash-demo">
+      <div class="crash-controls" role="group" aria-label="Crash timing">
+        <button type="button" data-case="before" aria-pressed="true">Before the response</button>
+        <button type="button" data-case="after" aria-pressed="false">During SSE streaming</button>
+        <button type="button" data-case="partial" id="partial-event-crash" aria-pressed="false">Crash halfway through event 104</button>
+      </div>
+      <div class="crash-route" aria-label="Nalam through the load balancer to the three backend servers">
+        <div class="crash-hop"><span data-actor="Nalam">Nalam</span></div>
+        <div class="crash-hop"><span data-actor="Load balancer">Load balancer</span></div>
+        <div class="crash-hop crash-backends">
+          <span data-actor="Animesh">Animesh</span>
+          <span data-actor="Aditya">Aditya</span>
+          <span data-actor="Mano">Mano</span>
+        </div>
+      </div>
+      <div class="crash-lanes" aria-hidden="true"><span data-packet></span></div>
+      <pre data-wire aria-label="Current HTTP request or SSE event"></pre>
+      <p data-progress role="status" aria-live="polite"></p>
+      <div class="crash-controls">
+        <button type="button" data-previous>Previous</button>
+        <button type="button" data-next>Next step</button>
+      </div>
+    </div>
+    <h3>Before Nalam receives the final response</h3>
+    <p>An L7 proxy can retry an eligible request on another upstream while it can still choose the response sent to Nalam. For a read such as <code>GET /jobs/42</code>, Aditya or Mano can handle the retry if policy and the remaining time allow. When the proxy gives up before sending a final response, it can send an HTTP error. NGINX documents this boundary under <code>proxy_next_upstream</code>. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream">NGINX · proxy_next_upstream</a></p>
+    <p>A <code>POST /jobs</code> may have created the job before Animesh crashed. An error leaves the outcome unknown. Retrying a non-idempotent write can duplicate it even when the browser owns the retry. A shared idempotency key can make repeated submissions of that operation safe if the application enforces it across backends. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">RFC 9110 §9.2.2 · Idempotent methods</a> · <a href="https://www.cs.cmu.edu/afs/cs/academic/class/15712-f08/www/readings/birrell842.pdf#page=11">Birrell and Nelson · Implementing Remote Procedure Calls · §3.1, PDF page 11 (printed page 49)</a></p>
+    <h3>After Nalam receives an SSE event</h3>
+    <p>Once Nalam has received the response and event <code>103</code>, an upstream failure ends that stream. The same <code>EventSource</code> can issue a new GET with <code>Last-Event-ID: 103</code>. Aditya can send <code>104</code> onward if it has access to job 42’s retained event history. The cursor comes from the browser. Replay comes from the application’s event store. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header">WHATWG HTML · Last-Event-ID</a></p>
+    <h3>What if Animesh crashes halfway through event 104?</h3>
+    <p>The browser decoded event 103, including its terminating blank line. For 104, the browser receives the <code>id:</code>, <code>event:</code>, and <code>data:</code> lines, but the stream ends before it receives the empty line that completes the event. The browser discards the unfinished event. It reconnects with <code>Last-Event-ID: 103</code>, and Aditya can replay all of 104 from the retained log.</p>
+    <p>If Nalam parsed the blank line for 104 before the stream ended, the reconnect carries <code>Last-Event-ID: 104</code>. The browser updates its cursor when it parses the completed event, before the JavaScript handler necessarily runs. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream">WHATWG HTML · Parsing and dispatching SSE events</a></p>
+
+    <script>
+      (() => {
+        const demo = document.getElementById("sse-crash-demo");
+        const cases = [...demo.querySelectorAll("[data-case]")];
+        const actors = [...demo.querySelectorAll("[data-actor]")];
+        const packet = demo.querySelector("[data-packet]");
+        const wire = demo.querySelector("[data-wire]");
+        const progress = demo.querySelector("[data-progress]");
+        const previous = demo.querySelector("[data-previous]");
+        const next = demo.querySelector("[data-next]");
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const nalam = "Nalam";
+        const proxy = "Load balancer";
+        const animesh = "Animesh";
+        const aditya = "Aditya";
+        const lane = {Nalam:1,"Load balancer":2,Animesh:3,Aditya:3,Mano:3};
+        const request = "GET /jobs/42/events";
+        const resume = request + "\nLast-Event-ID: 103";
+        const traces = {
+          before: [
+            [nalam,proxy,"GET","Nalam asks to open job 42’s event stream.",request],
+            [proxy,animesh,"GET","The balancer chooses Animesh for the first attempt.",request],
+            [animesh,proxy,"Crash","Animesh crashes before the balancer sends Nalam any response.","Upstream closes before response headers"],
+            [proxy,aditya,"Retry","The retry policy permits another attempt. Aditya takes it here. Mano is another eligible backend.",request],
+            [aditya,nalam,"200 OK","Aditya sends a fresh response through the balancer. Nalam receives one final HTTP response.","HTTP 200 OK\nContent-Type: text/event-stream"]
+          ],
+          after: [
+            [nalam,proxy,"GET","Nalam opens the original SSE request.",request],
+            [proxy,animesh,"GET","The balancer routes the original request to Animesh.",request],
+            [animesh,nalam,"Event 103","Animesh streams event 103 through the balancer. Nalam’s EventSource now remembers 103.","id:103\nevent:progress\ndata:{\"percent\":60}\n\n"],
+            [animesh,proxy,"Crash","Animesh crashes. Event 104 was committed to the shared log before it could reach Nalam.","Shared event log for job 42: … 102, 103, 104"],
+            [proxy,nalam,"Stream ends","The response already started, so the failed stream ends. The browser can reopen it.","Original HTTP response interrupted"],
+            [nalam,proxy,"Reconnect","The same EventSource starts a new request with its cursor.",resume],
+            [proxy,aditya,"New GET","The balancer forwards the reconnect to Aditya. Mano could also resume from the shared log.",resume],
+            [aditya,nalam,"Replay 104","Aditya reads retained job 42 events strictly after 103 and sends 104 through the balancer.","id:104\nevent:progress\ndata:{\"percent\":80}\n\n"]
+          ]
+        };
+        traces.partial = [
+          ...traces.after.slice(0,3),
+          [animesh,nalam,"Partial 104","Nalam gets the ID and data line for 104. The blank line that completes the event has yet to arrive.","id:104\\nevent:progress\\ndata:{\"percent\":80}\\n"],
+          [proxy,nalam,"Stream ends","Animesh crashes before the blank line reaches Nalam. The browser discards the incomplete event. Its reconnect cursor stays 103.","No blank line · event 104 discarded"],
+          ...traces.after.slice(5)
+        ];
+        const crashStep = {before:2,after:3,partial:4};
+        let mode = location.hash === "#partial-event-crash" ? "partial" : "before";
+        let index = 0;
+        let animation;
+
+        function render(animate = false) {
+          const trace = traces[mode];
+          const [from,to,label,detail,bytes] = trace[index];
+          packet.textContent = label;
+          packet.style.gridColumn = String(lane[to]);
+          wire.textContent = bytes;
+          progress.textContent = "Step " + (index + 1) + " of " + trace.length + " · " + from + " → " + to + " · " + detail;
+          actors.forEach(actor => {
+            const name = actor.dataset.actor;
+            actor.dataset.active = String(name === from || name === to);
+            actor.dataset.failed = String(name === animesh && index >= crashStep[mode]);
+          });
+          cases.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.case === mode)));
+          previous.disabled = index === 0;
+          next.textContent = index === trace.length - 1 ? "Replay" : "Next step";
+          animation?.cancel();
+          if (animate && !reducedMotion.matches) {
+            const gap = demo.querySelector(".crash-lanes").clientWidth / 3;
+            const offset = (lane[from] - lane[to]) * gap;
+            animation = packet.animate(
+              [{transform:"translateX(" + offset + "px)"},{transform:"translateX(0)"}],
+              {duration:420,easing:"ease-out"});
+          }
+        }
+
+        cases.forEach(button => button.addEventListener("click", () => {
+          mode = button.dataset.case;
+          index = 0;
+          render();
+        }));
+        previous.addEventListener("click", () => {
+          index = Math.max(0,index - 1);
+          render();
+        });
+        next.addEventListener("click", () => {
+          index = (index + 1) % traces[mode].length;
+          render(index > 0);
+        });
+        window.addEventListener("hashchange", () => {
+          if (location.hash === "#partial-event-crash") {
+            mode = "partial";
+            index = 0;
+            render();
+          }
+        });
+        render();
+      })();
+    </script>
+  </section>
+
 
   <section class="panel" id="websocket"><h2>4. Open and use a WebSocket</h2>
     <pre><code>GET /ws HTTP/1.1

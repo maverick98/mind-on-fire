@@ -499,7 +499,7 @@ try {
   assert.match(await partial.text(), /^%PDF-/);
   await page.setViewportSize({ width: 1250, height: 860 });
   await page.goto(base);
-  const chapters = await page.locator(".textbook-list a").evaluateAll((links) => links.map((link) => link.href));
+  const chapters = await page.locator(".textbook-list > li > a").evaluateAll((links) => links.map((link) => link.href));
   assert.equal(chapters.length, 12);
   for (const width of [1250, 360]) {
     await page.setViewportSize({ width, height: 860 });
@@ -521,7 +521,7 @@ try {
   assert.equal(await page.locator(".progress-card strong").textContent(), "1 / 12");
   await page.getByRole("link", { name: "Case studies", exact: true }).click();
   await page.getByRole("heading", { name: "System Design Case Studies", exact: true }).waitFor();
-  const hrefs = await page.locator(".lesson-list a").evaluateAll((links) => links.map((link) => link.href));
+  const hrefs = await page.locator(".lesson-list a[href^=\"#lesson-\"]:not([href$=\"-trace\"])").evaluateAll((links) => links.map((link) => link.href));
   assert.equal(hrefs.length, 34);
   for (const width of [1250, 360]) {
     await page.setViewportSize({ width, height: 860 });
@@ -624,7 +624,7 @@ try {
   ]) {
     await page.goto(base + "/#" + key);
     await page.getByRole("heading", {name, exact: true}).waitFor();
-    const urls = await page.locator(".track-list a").evaluateAll((links) => links.map((link) => link.href));
+    const urls = await page.locator(".track-list > li > a").evaluateAll((links) => links.map((link) => link.href));
     assert.equal(urls.length, count + Number(hasIntro));
     for (const width of [1250, 360]) {
       await page.setViewportSize({ width, height: 860 });
@@ -682,7 +682,7 @@ try {
   await page.getByRole("heading", { name: "Why Kafka in one minute" }).waitFor();
   assert.equal(await page.locator(".kafka-faq summary").count(), 13);
   assert.equal(await page.locator(".kafka-faq details[open]").count(), 0);
-  await page.getByText("When is a RabbitMQ queue enough?", {exact:true}).click();
+  await page.locator(".kafka-faq").getByText("When is a RabbitMQ queue enough?", {exact:true}).click();
   assert.match(await page.locator("#track-section-3[open]").textContent(), /match 80/);
   const flow = page.locator(".kafka-flow");
   await flow.getByRole("heading", { name: "Record · what happened?" }).waitFor();

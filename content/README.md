@@ -83,3 +83,7 @@ The course has a lesson mapping for Volume 1 chapters 1–15 and Volume 2 chapte
 Run `node app/check.mjs` from the repository root for the browser verification. The check uses locally installed Playwright and Microsoft Edge, or the bundled Codex Playwright runtime if present. Use `SYSTEM_DESIGN_PLAYWRIGHT` for an alternate Playwright package path or `SYSTEM_DESIGN_BROWSER` for an alternate installed Chromium channel. The application itself uses static HTML, CSS, and JavaScript with no package installation.
 
 The browser check covers all 12 textbook chapters and all 34 worked case studies at 1,250 px and 360 px, chapter progress, PDF deep dives, topic guide links, interactive models, saved work, all nine PDF routes, and assessment export. The Java examples were reviewed as part of the lecture and were not executed against a Spring application.
+
+## Chapter summaries
+
+Link each chapter or lecture title on the course page to its full explanation. Put a separate link beside the summary when an animation or guided lab shows the idea in action. Link directly to the relevant section. Use “Animation” for a moving or step-by-step visual, “Lab” for hands-on practice, and identify external videos by their source. Keep PDF page links next to the lesson they support.

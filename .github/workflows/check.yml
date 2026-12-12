@@ -1,0 +1,58 @@
+name: Mindfire checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check tracked JavaScript syntax
+        run: git ls-files -z -- '*.js' '*.mjs' | xargs -0 -r -n 1 node --check
+      - name: Smoke-test the local app without a private library
+        shell: bash
+        env:
+          COURSE_STUDY_DB: ':memory:'
+          COURSE_PDF_INDEX: 'off'
+        run: |
+          export MIND_ON_FIRE_MATERIALS="$RUNNER_TEMP/mindfire-empty-library"
+          mkdir -p "$MIND_ON_FIRE_MATERIALS"
+          node app/serve.mjs 18792 > "$RUNNER_TEMP/mindfire.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          if ! curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18792/__course_health; then
+            cat "$RUNNER_TEMP/mindfire.log"
+            exit 1
+          fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+
+          const base = 'http://127.0.0.1:18792';
+          const get = (path, options) => fetch(base + path, options);
+          const health = await get('/__course_health');
+          assert.deepEqual(await health.json(), { course: 'mind-on-fire' });
+          const entry = await get('/', { redirect: 'manual' });
+          assert.equal(entry.status, 302);
+          assert.equal(entry.headers.get('location'), '/study-account.html?start=1');
+          assert.equal((await get('/api/study-journal')).status, 401);
+
+          for (const [path, marker] of [
+            ['/study-account.html', 'Sign in'],
+            ['/functional-analysis.html', 'id="lecture-16"'],
+            ['/functional-analysis.html', 'id="infimum-to-supremum"'],
+            ['/tree-fundamentals.html', 'B+ tree'],
+          ]) {
+            const response = await get(path);
+            assert.equal(response.status, 200, path);
+            assert.ok((await response.text()).includes(marker), path + ' is missing ' + marker);
+          }
+          JS

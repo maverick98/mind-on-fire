@@ -1,12 +1,45 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trees Inside Data Systems · Mind on Fire</title><link rel="stylesheet" href="course.css">
-<script defer src="tree-fundamentals.js"></script><script defer src="study-journal.js"></script><script defer src="course-tutor.js"></script></head>
+<script defer src="tree-fundamentals.js"></script><script defer src="study-journal.js"></script><script defer src="course-tutor.js"></script>
+<style>
+#match80-avl-four-cases { --font-size-base:1rem; --border:var(--line); --foreground:var(--navy); --muted-foreground:var(--muted); --accent:#e1edf6; --viz-series-1:var(--blue); --primary:var(--blue); }
+#match80-avl-four-cases h3 { margin:0; }
+#match80-avl-four-cases .viz-controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+#match80-avl-four-cases [data-case][aria-pressed="false"], #match80-avl-four-cases [data-previous] { color:var(--blue); background:var(--paper); }
+#match80-avl-delete, #match80-splay { --font-size-base:1rem; --border:var(--line); --foreground:var(--navy); --muted-foreground:var(--muted); --accent:#e1edf6; --viz-series-1:var(--blue); --primary:var(--blue); }
+#match80-avl-delete h3 { margin:0; }
+#match80-avl-delete [data-previous], #match80-splay [data-previous], #match80-splay [data-case][aria-pressed="false"] { color:var(--blue); background:var(--paper); }
+#match80-avl-delete svg text { font-size:.75rem; }
+#match80-splay { display:grid; gap:1rem; }
+#match80-splay .splay-controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+#match80-splay svg { display:block; width:100%; max-width:32rem; height:11rem; }
+#match80-splay line { stroke:var(--muted); stroke-width:1.5; }
+#match80-splay [data-key] { transition:transform 430ms cubic-bezier(.2,.7,.2,1); }
+#match80-splay circle { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+#match80-splay [data-active="true"] circle { fill:var(--accent); stroke:var(--blue); stroke-width:2.5; }
+#match80-splay text { fill:var(--navy); text-anchor:middle; dominant-baseline:middle; }
+@media (prefers-reduced-motion:reduce) { #match80-splay [data-key] { transition:none; } }
+#match80-hot-key { --font-size-base:1rem; --border:var(--line); --foreground:var(--navy); --muted-foreground:var(--muted); --accent:#e1edf6; --viz-series-1:var(--blue); --primary:var(--blue); }
+#match80-hot-key h3, #match80-hot-key h4 { margin:0; }
+#match80-hot-key [data-prev] { color:var(--blue); background:var(--paper); }
+#match80-hot-key [data-counts] { font-variant-numeric:tabular-nums; }
+#match80-btree-stack { --font-size-base:1rem; --border:var(--line); --foreground:var(--navy); --background:var(--paper); --accent:#e1edf6; --viz-series-1:var(--blue); --primary:var(--blue); }
+#match80-btree-stack h3, #match80-btree-stack h4 { margin:0; }
+#match80-btree-stack [data-prev], #match80-btree-stack [data-key][aria-pressed="false"] { color:var(--blue); background:var(--paper); }
+#b-tree-java-stack pre { max-width:100%; overflow-x:auto; }
+#match80-b-vs-bplus { --font-size-base:1rem; --border:var(--line); --foreground:var(--navy); --muted-foreground:var(--muted); --accent:#e1edf6; --viz-series-1:var(--blue); --primary:var(--blue); }
+#match80-b-vs-bplus h3, #match80-b-vs-bplus h4 { margin:0; }
+#match80-b-vs-bplus [data-prev] { color:var(--blue); background:var(--paper); }
+#b-plus-tree pre { max-width:100%; overflow-x:auto; }
+</style>
+</head>
 <body><a class="skip" href="#main">Skip to content</a><header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><nav aria-label="Course navigation"><a href="index.html#home">Curriculum</a><a href="database-engines.html#sstables">Storage engines</a></nav></div></header>
 <main class="frame" id="main"><article class="textbook-chapter">
 <header class="lesson-heading"><h1>Trees Inside Data Systems</h1><p>Follow match 80 through ordered maps, disk indexes, and range aggregates. The diagrams use delivery numbers as ordered keys and runs as values.</p></header>
-<nav class="panel" aria-label="On this page"><h2>Lessons</h2><ul><li><a href="#two-three">2–3 tree</a></li><li><a href="#avl">AVL tree</a></li><li><a href="#red-black">Red-black tree</a></li><li><a href="#segment-tree">Segment tree</a></li><li><a href="#inside-systems">B-trees, B+ trees, and real engines</a></li></ul></nav>
+<nav class="panel" aria-label="On this page"><h2>Lessons</h2><ul><li><a href="#two-three">2–3 tree</a></li><li><a href="#avl">AVL tree</a></li><li><a href="#avl-deletion">AVL deletion</a></li><li><a href="#splay">Splay tree</a></li><li><a href="#red-black">Red-black tree</a></li><li><a href="#segment-tree">Segment tree</a></li><li><a href="#b-tree">B-tree theory and Java call stack</a></li><li><a href="#b-plus-tree">B+ tree and linked leaves</a></li><li><a href="#inside-systems">B-trees, B+ trees, and real engines</a></li></ul></nav>
 <section class="panel chapter-section" id="two-three"><h2>2–3 tree · Split a full node</h2>
+<p><a href="examples/tree-java/TwoThreeTree.java">Open TwoThreeTree.java</a></p>
 <p>A 2-node holds one key and has two child ranges. A 3-node holds two ordered keys and has three child ranges. With keys 10.3 and 10.5, search goes left for smaller keys, through the middle for keys between them, and right for larger keys. All leaves sit at the same depth. Search compares at most two keys per node before going down one level.</p>
 <div class="tree-demo" data-tree="two-three"></div>
 <p><a href="two-three-java-stack.html#java-insertion">Step through the Java call stack from the empty tree</a></p>
@@ -18,7 +51,605 @@
 <p>AVL is a binary search tree. Each node stores one key, and each node’s left and right subtree heights differ by at most one. Use height −1 for an empty subtree and 0 for a leaf. The balance factor is left height minus right height.</p>
 <div class="tree-demo" data-tree="avl"></div>
 <p>Insert 10.4 into a tree with 10.5 above 10.3. The new key goes right of 10.3 and makes 10.5 left-heavy with a right-heavy left child. Rotate left at 10.3, then right at 10.5. These are the left-right rotations. The right-left case is its mirror. A left-left or right-right imbalance needs a single rotation. Rotations preserve inorder traversal. Repair heights after changing pointers, starting at the node that moved down.</p>
+<div id="avl-rotations">
+<p>After each insertion, walk back up to the first ancestor with a balance factor of +2 or −2. Its sign gives the first direction. The sign of its taller child gives the second. Select a case to follow both factors and each rotation.</p>
+<section id="match80-avl-four-cases">
+  <style>
+    #match80-avl-four-cases { display:grid; gap:var(--font-size-base,14px); }
+    #match80-avl-four-cases svg { display:block; width:100%; max-width:34rem; height:12.7rem; overflow:hidden; }
+    #match80-avl-four-cases line { stroke:var(--muted-foreground); stroke-opacity:.6; stroke-width:1.5; }
+    #match80-avl-four-cases [data-key] { transition:transform 430ms cubic-bezier(.2,.7,.2,1); }
+    #match80-avl-four-cases circle { fill:var(--paper); stroke:var(--border); stroke-width:1.5; }
+    #match80-avl-four-cases [data-role="pivot"] circle { fill:var(--accent); stroke:var(--viz-series-1,var(--primary)); stroke-width:2.5; }
+    #match80-avl-four-cases [data-role="child"] circle { stroke:var(--viz-series-1,var(--primary)); stroke-width:2; stroke-dasharray:3 2; }
+    #match80-avl-four-cases text { fill:var(--foreground); text-anchor:middle; dominant-baseline:middle; }
+    #match80-avl-four-cases .case-actions { display:flex; flex-wrap:wrap; gap:.55em; align-items:center; }
+    @media(prefers-reduced-motion:reduce) { #match80-avl-four-cases [data-key] { transition:none; } }
+</style>
+  <h3>Match 80 · Four AVL rotation cases</h3>
+  <div class="viz-controls" role="group" aria-label="Rotation case">
+    <button type="button" class="btn" data-case="LL" aria-pressed="true">Left–left</button>
+    <button type="button" class="btn" data-case="RR" aria-pressed="false">Right–right</button>
+    <button type="button" class="btn" data-case="LR" aria-pressed="false">Left–right</button>
+    <button type="button" class="btn" data-case="RL" aria-pressed="false">Right–left</button>
+  </div>
+  <svg viewBox="0 0 320 198" role="img" aria-labelledby="avl-four-title avl-four-summary">
+    <title id="avl-four-title">AVL nodes and balance factors</title>
+    <desc id="avl-four-summary"></desc>
+    <g aria-hidden="true"><line/><line/></g>
+    <g data-key="104" aria-hidden="true"><circle r="20"/><text>104</text><text data-bf y="32"></text></g>
+    <g data-key="105" aria-hidden="true"><circle r="20"/><text>105</text><text data-bf y="32"></text></g>
+    <g data-key="106" aria-hidden="true"><circle r="20"/><text>106</text><text data-bf y="32"></text></g>
+  </svg>
+  <div class="case-actions">
+    <button type="button" class="btn" data-previous>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Insert 106</button>
+    <span class="text-small text-muted" data-status aria-live="polite"></span>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById("match80-avl-four-cases");
+      const buttons = [...root.querySelectorAll("[data-case]")];
+      const markers = [...root.querySelectorAll("[data-key]")];
+      const branches = [...root.querySelectorAll("line")];
+      const summary = root.querySelector("desc");
+      const previous = root.querySelector("[data-previous]");
+      const next = root.querySelector("[data-next]");
+      const status = root.querySelector("[data-status]");
+      const sequences = {
+        LL: [106,105,104],
+        RR: [104,105,106],
+        LR: [106,104,105],
+        RL: [104,106,105]
+      };
+
+      function insert(node, key) {
+        if (!node) return {key,left:null,right:null};
+        const side = key < node.key ? "left" : "right";
+        return {...node,[side]:insert(node[side],key)};
+      }
+
+      function height(node) {
+        return node ? 1 + Math.max(height(node.left),height(node.right)) : -1;
+      }
+
+      function balance(node) {
+        return height(node.left) - height(node.right);
+      }
+
+      function rotate(node, direction) {
+        const risingSide = direction === "left" ? "right" : "left";
+        const fallingSide = direction === "left" ? "left" : "right";
+        const rising = node[risingSide];
+        const falling = {...node,[risingSide]:rising[fallingSide]};
+        return {...rising,[fallingSide]:falling};
+      }
+
+      function stepList(keys) {
+        const states = [{tree:null,action:"Insert " + keys[0],detail:"Empty tree"}];
+        let tree = null;
+        keys.forEach((key,i) => {
+          tree = insert(tree,key);
+          if (i < keys.length - 1) states.push({tree,action:"Insert " + keys[i+1],detail:key + " inserted"});
+        });
+        const side = balance(tree) > 0 ? "left" : "right";
+        const outerRotation = side === "left" ? "right" : "left";
+        const child = tree[side];
+        const childSide = balance(child) > 0 ? "left" : "right";
+        const label = side === childSide ? side + "–" + side : side + "–" + childSide;
+        const double = side !== childSide;
+        states.push({
+          tree,pivot:tree.key,child:child.key,
+          detail:"BF(" + tree.key + ") = " + signed(balance(tree)) + " · BF(" + child.key + ") = " + signed(balance(child)) + " · " + label,
+          action:"Rotate " + (double ? side + " at " + child.key : outerRotation + " at " + tree.key)
+        });
+        if (double) {
+          tree = {...tree,[side]:rotate(child,side)};
+          states.push({
+            tree,pivot:tree.key,child:tree[side].key,
+            detail:"Inner rotation done · now " + side + "–" + side,
+            action:"Rotate " + outerRotation + " at " + tree.key
+          });
+        }
+        tree = rotate(tree,outerRotation);
+        states.push({tree,pivot:tree.key,action:"Replay",detail:tree.key + " is the root · every balance factor is 0"});
+        return states;
+      }
+
+      function signed(value) {
+        return value > 0 ? "+" + value : value < 0 ? "−" + Math.abs(value) : "0";
+      }
+
+      const cases = Object.fromEntries(Object.entries(sequences).map(([name,keys]) => [name,stepList(keys)]));
+      let mode = "LL";
+      let index = 0;
+
+      function render() {
+        const {tree,pivot,child,action,detail} = cases[mode][index];
+        const points = new Map();
+        const links = [];
+        function layout(node, x, y, shift, parent) {
+          if (!node) return;
+          const point = {x,y,factor:balance(node)};
+          points.set(node.key,point);
+          if (parent) links.push([parent,point]);
+          layout(node.left,x-shift,y+62,shift/2,point);
+          layout(node.right,x+shift,y+62,shift/2,point);
+        }
+        layout(tree,160,24,65,null);
+        markers.forEach(marker => {
+          const key = Number(marker.dataset.key);
+          const point = points.get(key);
+          marker.style.visibility = point ? "visible" : "hidden";
+          marker.dataset.role = key === pivot ? "pivot" : key === child ? "child" : "";
+          if (!point) return;
+          marker.style.transform = "translate(" + point.x + "px," + point.y + "px)";
+          marker.querySelector("[data-bf]").textContent = "BF " + signed(point.factor);
+        });
+        branches.forEach((branch,i) => {
+          branch.style.visibility = links[i] ? "visible" : "hidden";
+          if (!links[i]) return;
+          const [from,to] = links[i];
+          branch.setAttribute("x1",from.x);
+          branch.setAttribute("y1",from.y);
+          branch.setAttribute("x2",to.x);
+          branch.setAttribute("y2",to.y);
+        });
+        buttons.forEach(button => button.setAttribute("aria-pressed",String(button.dataset.case === mode)));
+        const nodeSummary = [...points].map(([key,point]) => key + ", balance " + signed(point.factor)).join(". ");
+        summary.textContent = detail + (nodeSummary ? ". " + nodeSummary : "");
+        status.textContent = detail;
+        previous.disabled = index === 0;
+        next.textContent = action;
+      }
+
+      buttons.forEach(button => button.addEventListener("click",() => {
+        mode = button.dataset.case;
+        index = 0;
+        render();
+      }));
+      previous.addEventListener("click",() => {
+        index = Math.max(0,index - 1);
+        render();
+      });
+      next.addEventListener("click",() => {
+        index = (index + 1) % cases[mode].length;
+        render();
+      });
+      render();
+    })();
+  </script>
+</section>
+</div>
+<div id="avl-deletion">
+<p>Delete a leaf and work back up toward the root. If the repaired subtree is shorter than it was before deletion, its parent may need a rotation too. Here the same deletion triggers repairs at 106 and 110.</p>
+<section id="match80-avl-delete">
+  <style>
+    #match80-avl-delete { display:grid; gap:var(--font-size-base,14px); }
+    #match80-avl-delete svg { display:block; width:100%; height:250px; }
+    #match80-avl-delete line { stroke:var(--muted-foreground); stroke-opacity:.65; stroke-width:1.5; }
+    #match80-avl-delete [data-key] { transition:transform 450ms cubic-bezier(.2,.7,.2,1); }
+    #match80-avl-delete circle { fill:var(--paper); stroke:var(--border); stroke-width:1.5; }
+    #match80-avl-delete [data-focus="pivot"] circle { fill:var(--accent); stroke:var(--viz-series-1,var(--primary)); stroke-width:2.5; }
+    #match80-avl-delete [data-focus="child"] circle { stroke:var(--viz-series-1,var(--primary)); stroke-width:2; stroke-dasharray:3 2; }
+    #match80-avl-delete text { fill:var(--foreground); text-anchor:middle; dominant-baseline:middle; }
+    #match80-avl-delete .delete-actions { display:flex; flex-wrap:wrap; gap:.55em; align-items:center; }
+    @media(prefers-reduced-motion:reduce) { #match80-avl-delete [data-key] { transition:none; } }
+  </style>
+  <h3>Match 80 · Delete key 104</h3>
+  <svg viewBox="0 0 320 250" role="img" aria-labelledby="avl-delete-title avl-delete-desc">
+    <title id="avl-delete-title">AVL deletion and rotations at two ancestors</title>
+    <desc id="avl-delete-desc"></desc>
+    <g data-edges aria-hidden="true"></g>
+    <g data-nodes aria-hidden="true"></g>
+  </svg>
+  <div class="delete-actions">
+    <button type="button" class="btn" data-previous>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Delete 104</button>
+  </div>
+  <p class="text-small" data-status role="status" aria-live="polite"></p>
+  <script>
+    (() => {
+      const root = document.getElementById("match80-avl-delete");
+      const svg = root.querySelector("svg");
+      const description = svg.querySelector("desc");
+      const status = root.querySelector("[data-status]");
+      const previous = root.querySelector("[data-previous]");
+      const next = root.querySelector("[data-next]");
+      const namespace = "http://www.w3.org/2000/svg";
+      const keys = [104,106,108,109,110,111,112,115,117,118,120,121];
+      const node = (key,left=null,right=null) => ({key,left,right});
+      const height = tree => tree ? 1 + Math.max(height(tree.left),height(tree.right)) : -1;
+      const balance = tree => height(tree.left) - height(tree.right);
+      const signed = value => value === 0 ? "0" : value > 0 ? "+" + value : "−" + Math.abs(value);
+      function rotateLeft(pivot) {
+        const rising = pivot.right;
+        return node(rising.key,node(pivot.key,pivot.left,rising.left),rising.right);
+      }
+
+      const before = node(110,
+        node(106,node(104),node(108,null,node(109))),
+        node(115,node(112,node(111)),node(118,node(117),node(120,null,node(121)))));
+      const removed = {...before,left:{...before.left,left:null}};
+      const repairedBelow = {...removed,left:rotateLeft(removed.left)};
+      const repairedAbove = rotateLeft(repairedBelow);
+      const steps = [
+        {tree:before,pivot:104,action:"Delete 104",detail:"Before deletion · BF(106) = −1 and BF(110) = −1."},
+        {tree:removed,pivot:106,action:"Check the taller child",detail:"106 loses its left leaf · left height 0 → −1 · BF(106) goes from −1 to −2."},
+        {tree:removed,pivot:106,child:108,action:"Rotate left at 106",detail:"BF(106) = −2 and BF(108) = −1 · right–right."},
+        {tree:repairedBelow,pivot:108,action:"Move up to 110",detail:"108 now roots the repaired subtree · its height fell from 2 to 1."},
+        {tree:repairedBelow,pivot:110,child:115,action:"Rotate left at 110",detail:"110 now has left height 1 and right height 3 · BF(110) = −2 and BF(115) = −1."},
+        {tree:repairedAbove,pivot:115,action:"Replay",detail:"115 becomes the root · both child subtrees have height 2 · whole-tree height 4 → 3."}
+      ];
+
+      const marks = keys.map(key => {
+        const group = document.createElementNS(namespace,"g");
+        group.dataset.key = key;
+        const circle = document.createElementNS(namespace,"circle");
+        circle.setAttribute("r","11.5");
+        const label = document.createElementNS(namespace,"text");
+        label.classList.add("text-small");
+        label.textContent = key;
+        group.append(circle,label);
+        svg.querySelector("[data-nodes]").append(group);
+        return group;
+      });
+      const edges = keys.slice(1).map(() => {
+        const line = document.createElementNS(namespace,"line");
+        svg.querySelector("[data-edges]").append(line);
+        return line;
+      });
+      let index = 0;
+
+      function render() {
+        const {tree,pivot,child,detail,action} = steps[index];
+        const width = Math.max(1,svg.clientWidth);
+        const span = Math.min(width,700);
+        svg.setAttribute("viewBox","0 0 " + width + " 250");
+        const points = new Map();
+        const links = [];
+        function layout(branch,depth,parent) {
+          if (!branch) return;
+          const slot = keys.indexOf(branch.key);
+          const point = {x:(width-span)/2 + 14 + slot*(span-28)/(keys.length-1),y:17+depth*54,bf:balance(branch)};
+          points.set(branch.key,point);
+          if (parent) links.push([parent,point]);
+          layout(branch.left,depth+1,point);
+          layout(branch.right,depth+1,point);
+        }
+        layout(tree,0);
+        marks.forEach(mark => {
+          const key = Number(mark.dataset.key);
+          const point = points.get(key);
+          mark.style.visibility = point ? "visible" : "hidden";
+          mark.dataset.focus = key === pivot ? "pivot" : key === child ? "child" : "";
+          if (!point) return;
+          mark.style.transform = "translate(" + point.x + "px," + point.y + "px)";
+          mark.dataset.balance = point.bf;
+        });
+        edges.forEach((edge,i) => {
+          const link = links[i];
+          edge.style.visibility = link ? "visible" : "hidden";
+          if (!link) return;
+          const [from,to] = link;
+          edge.setAttribute("x1",from.x); edge.setAttribute("y1",from.y);
+          edge.setAttribute("x2",to.x); edge.setAttribute("y2",to.y);
+        });
+        description.textContent = detail + " Root " + tree.key + ". " +
+          [...points].map(([key,point]) => key + " balance " + signed(point.bf)).join(", ") + ".";
+        status.textContent = detail;
+        previous.disabled = index === 0;
+        next.textContent = action;
+      }
+
+      function move(delta) {
+        index = (index+delta+steps.length)%steps.length;
+        render();
+      }
+      previous.addEventListener("click",() => move(-1));
+      next.addEventListener("click",() => move(1));
+      new ResizeObserver(render).observe(svg);
+      render();
+    })();
+  </script>
+</section>
+</div>
 <p><strong>Height proof.</strong> Let <var>N</var>(<var>h</var>) be the fewest nodes an AVL tree of height <var>h</var> can have. A smallest tree of height <var>h</var> has child heights <var>h</var> − 1 and <var>h</var> − 2. Thus <var>N</var>(<var>h</var>) = 1 + <var>N</var>(<var>h</var> − 1) + <var>N</var>(<var>h</var> − 2), with <var>N</var>(−1) = 0 and <var>N</var>(0) = 1. This gives <var>N</var>(<var>h</var>) = <var>F</var><sub><var>h</var>+3</sub> − 1. Fibonacci numbers grow exponentially, roughly as φ<sup><var>h</var></sup>, so <var>h</var> = O(log <var>n</var>). Search and updates take O(log <var>n</var>). An insertion needs at most one single or double repair at the lowest unbalanced ancestor. Deletion can decrease subtree height and require repairs farther up.</p></section>
+<section class="panel chapter-section" id="splay"><h2>Splay tree · Move the accessed key to the root</h2>
+<p>Match 80 stores delivery keys in a binary search tree. Search for a key in the usual way, then <strong>splay</strong> the found node by rotating it up to the root. Accessing that same key again finds it at the root.</p>
+<p>Call the accessed node <var>x</var>, its parent <var>p</var>, and its grandparent <var>g</var>. Each example isolates one splay step:</p>
+<ul>
+<li><strong>Zig.</strong> The parent is the root. Rotate at <var>p</var> to bring <var>x</var> up one level.</li>
+<li><strong>Zig-zig.</strong> The links from <var>g</var> to <var>p</var> and from <var>p</var> to <var>x</var> point in the same direction. Rotate at <var>g</var> first, then at <var>p</var>, both in the same direction.</li>
+<li><strong>Zig-zag.</strong> The two links point in opposite directions. Rotate at <var>p</var> first, then at <var>g</var>, in opposite directions.</li>
+</ul>
+<div id="match80-splay">
+  <div class="splay-controls" role="group" aria-label="Splay case">
+    <button type="button" data-case="zig" aria-pressed="true">Zig</button>
+    <button type="button" data-case="zig-zig" aria-pressed="false">Zig-zig</button>
+    <button type="button" data-case="zig-zag" aria-pressed="false">Zig-zag</button>
+  </div>
+  <svg viewBox="0 0 280 170" role="img" aria-labelledby="splay-title splay-description">
+    <title id="splay-title">Match 80 · Search and rotate a delivery key to the root</title>
+    <desc id="splay-description"></desc>
+    <g aria-hidden="true"><line/><line/></g>
+    <g data-key="104" aria-hidden="true"><circle r="21"/><text>104</text></g>
+    <g data-key="105" aria-hidden="true"><circle r="21"/><text>105</text></g>
+    <g data-key="106" aria-hidden="true"><circle r="21"/><text>106</text></g>
+  </svg>
+  <div class="splay-controls">
+    <button type="button" data-previous>Previous</button>
+    <button type="button" data-next>Start search</button>
+    <span data-status role="status" aria-live="polite"></span>
+  </div>
+</div>
+<p>In a larger tree, keep applying the appropriate step until <var>x</var> reaches the root. A rotation preserves the sorted order of every key, including keys in the subtrees that move between nodes.</p>
+<p><strong>How this differs from AVL.</strong> A splay tree uses the shape of the access path to decide its rotations. It keeps no height or balance-factor field. One operation can take O(<var>n</var>) in a tall tree, while search, insert, and delete take O(log <var>n</var>) amortized. The amortized bound spreads the cost over a sequence of operations.</p>
+<script>
+(() => {
+  const root = document.getElementById("match80-splay");
+  const modes = [...root.querySelectorAll("[data-case]")];
+  const nodes = [...root.querySelectorAll("[data-key]")];
+  const edges = [...root.querySelectorAll("line")];
+  const summary = root.querySelector("desc");
+  const status = root.querySelector("[data-status]");
+  const previous = root.querySelector("[data-previous]");
+  const next = root.querySelector("[data-next]");
+  const node = (key,left=null,right=null) => ({key,left,right});
+  const examples = {
+    zig: {tree:node(105,node(104),node(106)),target:104},
+    "zig-zig": {tree:node(106,node(105,node(104))),target:104},
+    "zig-zag": {tree:node(106,node(104,null,node(105))),target:105}
+  };
+
+  function rotate(pivot,risingSide) {
+    const fallingSide = risingSide === "left" ? "right" : "left";
+    const rising = pivot[risingSide];
+    return {...rising,[fallingSide]:{...pivot,[risingSide]:rising[fallingSide]}};
+  }
+
+  function rotationLabel(pivot,side) {
+    const direction = side === "left" ? "right" : "left";
+    return "Rotate " + direction + " at " + pivot.key;
+  }
+
+  function stepsFor({tree,target}) {
+    const steps = [{tree,next:"Start search",detail:"Find delivery key " + target + "."}];
+    const path = [];
+    let cursor = tree;
+    while (cursor.key !== target) {
+      const side = target < cursor.key ? "left" : "right";
+      path.push({pivot:cursor,side});
+      steps.push({tree,focus:cursor.key,next:"Go " + side,
+        detail:"Compare " + target + " with " + cursor.key + " · go " + side + "."});
+      cursor = cursor[side];
+    }
+    const parent = path.at(-1);
+    const grandparent = path.at(-2);
+    if (!grandparent) {
+      steps.push({tree,focus:target,next:rotationLabel(parent.pivot,parent.side),
+        detail:target + " is a child of the root · zig."});
+      tree = rotate(tree,parent.side);
+    } else if (grandparent.side === parent.side) {
+      steps.push({tree,focus:target,next:rotationLabel(grandparent.pivot,grandparent.side),
+        detail:"Both links go " + parent.side + " · zig-zig starts at grandparent " + grandparent.pivot.key + "."});
+      tree = rotate(tree,grandparent.side);
+      steps.push({tree,focus:target,next:rotationLabel(tree,parent.side),
+        detail:parent.pivot.key + " rose first · now rotate at the parent to raise " + target + "."});
+      tree = rotate(tree,parent.side);
+    } else {
+      steps.push({tree,focus:target,next:rotationLabel(parent.pivot,parent.side),
+        detail:"The links go " + grandparent.side + " then " + parent.side + " · zig-zag starts at parent " + parent.pivot.key + "."});
+      tree = {...tree,[grandparent.side]:rotate(parent.pivot,parent.side)};
+      steps.push({tree,focus:target,next:rotationLabel(tree,grandparent.side),
+        detail:target + " rose above its parent · now rotate at the grandparent."});
+      tree = rotate(tree,grandparent.side);
+    }
+    steps.push({tree,focus:target,next:"Replay",detail:"Delivery key " + target + " is now the root."});
+    return steps;
+  }
+
+  const cases = Object.fromEntries(Object.entries(examples).map(([name,example]) => [name,stepsFor(example)]));
+  let mode = "zig";
+  let index = 0;
+
+  function render() {
+    const frame = cases[mode][index];
+    const positions = new Map();
+    const links = [];
+    function layout(branch,x,y,offset,parent) {
+      if (!branch) return;
+      const point = {x,y};
+      positions.set(branch.key,point);
+      if (parent) links.push([parent,point]);
+      layout(branch.left,x-offset,y+56,offset/2,point);
+      layout(branch.right,x+offset,y+56,offset/2,point);
+    }
+    layout(frame.tree,140,25,55);
+    nodes.forEach(mark => {
+      const key = Number(mark.dataset.key);
+      const {x,y} = positions.get(key);
+      mark.style.transform = "translate(" + x + "px," + y + "px)";
+      mark.dataset.active = String(key === frame.focus);
+    });
+    edges.forEach((line,i) => {
+      const [parent,child] = links[i];
+      line.setAttribute("x1",parent.x);
+      line.setAttribute("y1",parent.y);
+      line.setAttribute("x2",child.x);
+      line.setAttribute("y2",child.y);
+    });
+    modes.forEach(button => button.setAttribute("aria-pressed",String(button.dataset.case === mode)));
+    const connections = [];
+    function describe(branch) {
+      if (branch.left) { connections.push(branch.left.key + " is left of " + branch.key); describe(branch.left); }
+      if (branch.right) { connections.push(branch.right.key + " is right of " + branch.key); describe(branch.right); }
+    }
+    describe(frame.tree);
+    summary.textContent = frame.detail + " Root " + frame.tree.key + ". " + connections.join(". ") + ".";
+    status.textContent = frame.detail;
+    previous.disabled = index === 0;
+    next.textContent = frame.next;
+  }
+
+  modes.forEach(button => button.addEventListener("click",() => {
+    mode = button.dataset.case;
+    index = 0;
+    render();
+  }));
+  previous.addEventListener("click",() => {
+    index = Math.max(0,index - 1);
+    render();
+  });
+  next.addEventListener("click",() => {
+    index = (index + 1) % cases[mode].length;
+    render();
+  });
+  render();
+})();
+</script>
+<div id="avl-vs-splay">
+<section id="match80-hot-key">
+  <style>
+    #match80-hot-key { display:grid; gap:var(--font-size-base,14px); }
+    #match80-hot-key .comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--font-size-base,14px); }
+    #match80-hot-key figure { margin:0; display:grid; gap:.4em; min-width:0; }
+    #match80-hot-key svg { display:block; width:100%; height:11.1rem; }
+    #match80-hot-key line { stroke:var(--muted-foreground); stroke-opacity:.65; stroke-width:1.5; }
+    #match80-hot-key [data-key] { transition:transform 420ms cubic-bezier(.2,.7,.2,1); }
+    #match80-hot-key circle { fill:var(--paper); stroke:var(--border); stroke-width:1.5; }
+    #match80-hot-key [data-focus="true"] circle { fill:var(--accent); stroke:var(--viz-series-1,var(--primary)); stroke-width:2.5; }
+    #match80-hot-key text { fill:var(--foreground); text-anchor:middle; dominant-baseline:middle; }
+    #match80-hot-key .steps { display:flex; flex-wrap:wrap; gap:.55em; align-items:center; }
+    @media(prefers-reduced-motion:reduce) { #match80-hot-key [data-key] { transition:none; } }
+  </style>
+  <h3>Match 80 · Look up delivery 109 three times</h3>
+  <div class="comparison">
+    <figure data-tree="avl">
+      <h4>AVL</h4>
+      <svg viewBox="0 0 280 174" role="img" aria-labelledby="hot-avl-title hot-avl-desc">
+        <title id="hot-avl-title">AVL search tree</title><desc id="hot-avl-desc"></desc>
+        <g data-edges aria-hidden="true"></g><g data-nodes aria-hidden="true"></g>
+      </svg>
+      <figcaption data-counts></figcaption>
+    </figure>
+    <figure data-tree="splay">
+      <h4>Splay</h4>
+      <svg viewBox="0 0 280 174" role="img" aria-labelledby="hot-splay-title hot-splay-desc">
+        <title id="hot-splay-title">Splay search tree</title><desc id="hot-splay-desc"></desc>
+        <g data-edges aria-hidden="true"></g><g data-nodes aria-hidden="true"></g>
+      </svg>
+      <figcaption data-counts></figcaption>
+    </figure>
+  </div>
+  <div class="steps">
+    <button type="button" class="btn" data-prev>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Start first lookup</button>
+    <span class="text-small text-muted" data-status role="status" aria-live="polite"></span>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById("match80-hot-key");
+      const namespace = "http://www.w3.org/2000/svg";
+      const keys = [103,104,105,106,107,108,109];
+      const node = (key,left=null,right=null) => ({key,left,right});
+      const start = node(106,node(104,node(103),node(105)),node(108,node(107),node(109)));
+      function rotateLeft(pivot) {
+        const rising = pivot.right;
+        return node(rising.key,node(pivot.key,pivot.left,rising.left),rising.right);
+      }
+      const firstRotation = rotateLeft(start);
+      const splayed = rotateLeft(firstRotation);
+      const steps = [
+        {tree:start,focus:[null,null],counts:[0,0,0],next:"Start first lookup",detail:"Same initial tree · both roots are 106"},
+        {tree:start,focus:[106,106],counts:[1,1,0],next:"Follow right links",detail:"Lookup 1 · 109 > 106"},
+        {tree:start,focus:[108,108],counts:[2,2,0],next:"Follow right links",detail:"Lookup 1 · 109 > 108"},
+        {tree:start,focus:[109,109],counts:[3,3,0],next:"Rotate left at 106",detail:"Lookup 1 · both find 109 at depth 2"},
+        {tree:firstRotation,focus:[null,109],counts:[3,3,1],next:"Rotate left at 108",detail:"Splay zig-zig · 108 rises after the first rotation"},
+        {tree:splayed,focus:[null,109],counts:[3,3,2],next:"Look up 109 again",detail:"Splay zig-zig · 109 becomes the root"},
+        {tree:splayed,focus:[106,109],counts:[4,4,2],next:"Continue AVL search",detail:"Lookup 2 · splay finds 109 at its root"},
+        {tree:splayed,focus:[108,109],counts:[5,4,2],next:"Continue AVL search",detail:"Lookup 2 · AVL continues down the right branch"},
+        {tree:splayed,focus:[109,109],counts:[6,4,2],next:"Look up 109 a third time",detail:"Lookup 2 · AVL finds 109"},
+        {tree:splayed,focus:[106,109],counts:[7,5,2],next:"Continue AVL search",detail:"Lookup 3 · splay finds 109 at its root again"},
+        {tree:splayed,focus:[108,109],counts:[8,5,2],next:"Continue AVL search",detail:"Lookup 3 · AVL continues down the right branch"},
+        {tree:splayed,focus:[109,109],counts:[9,5,2],next:"Replay",detail:"Lookup 3 complete · counts include all three lookups"}
+      ];
+      const previous = root.querySelector("[data-prev]");
+      const next = root.querySelector("[data-next]");
+      const status = root.querySelector("[data-status]");
+      let index = 0;
+
+      const diagrams = [...root.querySelectorAll("[data-tree]")].map(panel => {
+        const svg = panel.querySelector("svg");
+        const edges = keys.slice(1).map(() => {
+          const line = document.createElementNS(namespace,"line");
+          svg.querySelector("[data-edges]").append(line);
+          return line;
+        });
+        const nodes = keys.map(key => {
+          const mark = document.createElementNS(namespace,"g");
+          mark.dataset.key = key;
+          const circle = document.createElementNS(namespace,"circle");
+          circle.setAttribute("r","15");
+          const label = document.createElementNS(namespace,"text");
+          label.textContent = key;
+          mark.append(circle,label);
+          svg.querySelector("[data-nodes]").append(mark);
+          return mark;
+        });
+        return {nodes,edges,summary:svg.querySelector("desc"),caption:panel.querySelector("[data-counts]")};
+      });
+
+      function draw(diagram,tree,focus,comparisons,rotations) {
+        const points = new Map();
+        const links = [];
+        function layout(branch,depth,parent) {
+          if (!branch) return;
+          const point = {x:20+keys.indexOf(branch.key)*40,y:18+depth*34};
+          points.set(branch.key,point);
+          if (parent) links.push([parent,point]);
+          layout(branch.left,depth+1,point);
+          layout(branch.right,depth+1,point);
+        }
+        layout(tree,0);
+        diagram.nodes.forEach(mark => {
+          const key = Number(mark.dataset.key);
+          const {x,y} = points.get(key);
+          mark.style.transform = "translate(" + x + "px," + y + "px)";
+          mark.dataset.focus = String(focus === key);
+        });
+        diagram.edges.forEach((line,i) => {
+          const [parent,child] = links[i];
+          line.setAttribute("x1",parent.x); line.setAttribute("y1",parent.y);
+          line.setAttribute("x2",child.x); line.setAttribute("y2",child.y);
+        });
+        diagram.caption.textContent = comparisons + (comparisons === 1 ? " key comparison" : " key comparisons") +
+          " · " + rotations + (rotations === 1 ? " rotation" : " rotations");
+        diagram.summary.textContent = "Root " + tree.key + ". " + (focus ? "Highlighted key " + focus + ". " : "") + diagram.caption.textContent;
+      }
+
+      function render() {
+        const {tree,focus,counts,detail,next:action} = steps[index];
+        draw(diagrams[0],start,focus[0],counts[0],0);
+        draw(diagrams[1],tree,focus[1],counts[1],counts[2]);
+        status.textContent = detail;
+        next.textContent = action;
+        previous.disabled = index === 0;
+      }
+
+      function move(delta) {
+        index = (index + delta + steps.length)%steps.length;
+        render();
+      }
+      previous.addEventListener("click",() => move(-1));
+      next.addEventListener("click",() => move(1));
+      render();
+    })();
+  </script>
+</section>
+<p>Both trees start with the same shape. The first splay lookup pays for two rotations to move 109 to the root. The counters count one key comparison per visited node and count rotations separately.</p>
+</div>
+</section>
 <section class="panel chapter-section" id="red-black"><h2>Red-black tree · Encode a 2–3 tree with links</h2>
 <p>In Sedgewick and Wayne’s left-leaning 2–3 variant, a 3-node [10.3, 10.4] appears as a binary node 10.4 with a red left link to 10.3. Contract that red link and the two keys live in one conceptual node. At rest, red links lean left, consecutive reds are forbidden, and all root-to-null paths have the same black height.</p>
 <div class="tree-demo" data-tree="red-black"></div>
@@ -31,6 +662,619 @@
 <p>For a query, return the identity (0 for sum) for a disjoint node, the stored aggregate for a fully covered node, and the combination of child answers for partial overlap. Addition is associative, so grouping intervals does not affect the answer. Min, max, and other associative operations can use the same structure with the right identity.</p>
 <p><strong>Complexity proof.</strong> A binary tree with <var>n</var> leaves and two children per internal node has <var>n</var> − 1 internal nodes, so bottom-up construction takes O(<var>n</var>) time and space. A point correction updates one leaf and recomputes one ancestor per level, taking O(log <var>n</var>). In an interval query, at most two nodes per level partially overlap the range because there are two boundaries. Only those nodes recur, so at most four of their children are visited at the next level and total work is O(log <var>n</var>).</p>
 <p>For repeated range additions, lazy propagation stores a pending increment on a fully covered node. For a node spanning <var>L</var> positions, adding <var>d</var> to each changes its sum by <var>dL</var>. Push the tag down before a partial query or update so child values agree with the parent. Range updates and range queries remain O(log <var>n</var>) with compatible operations. The array interval here is a logical range of positions.</p></section>
+<section class="panel chapter-section" id="b-tree">
+<h2>B-tree · Search, split, and merge index pages</h2>
+<p><a href="examples/tree-java/BTree.java">Open BTree.java</a></p>
+<p>Match 80 indexes delivery keys in order. A B-tree packs several sorted keys into each node. The keys separate child ranges, so an internal node with <var>k</var> keys has <var>k</var> + 1 children. All leaves are at the same depth.</p>
+<h3>Minimum degree and search</h3>
+<p>In the minimum-degree convention, a non-root node holds between <var>t</var> − 1 and 2<var>t</var> − 1 keys, for <var>t</var> ≥ 2. A nonempty root has at least one key, and an internal root has at least two children. This Java example uses <var>t</var> = 2, so it is a 2–3–4 tree with at most three keys per node.</p>
+<p>Within a node, <code>findSlot</code> returns the first index <var>i</var> whose key is at least the target. If every key is smaller, <var>i</var> equals the key count. Search returns on equality or follows child <var>i</var> if the node is internal. Insertion into a leaf uses that same <var>i</var> as the insertion index.</p>
+<h3>Top-down insertion</h3>
+<p><code>insertNonFull</code> always receives a node with space for another key. Split a full root before starting. For an internal node, split a full child before recursing into it. The median moves into the parent and divides the two child ranges. Compare the new key with that median to decide which child to enter. The parent has space because it was passed to <code>insertNonFull</code> as a non-full node.</p>
+<div id="b-tree-java-stack">
+<p>Start from empty and insert <code>104</code>, <code>106</code>, <code>108</code>, then <code>107</code>. Follow the major Java frames and watch their local <var>i</var> values. In the fourth insertion, <code>splitChild</code> promotes <code>106</code> into <code>newRoot</code>. The root assignment happens before the recursive call inserts <code>107</code> in the right leaf.</p>
+<section id="match80-btree-stack">
+  <style>
+    #match80-btree-stack { display:grid; gap:var(--font-size-base,14px); }
+    #match80-btree-stack .controls { display:flex; align-items:center; flex-wrap:wrap; gap:.55em; }
+    #match80-btree-stack .tree { display:grid; justify-items:center; gap:.55em; min-height:5em; }
+    #match80-btree-stack .keys { background:var(--line); color:var(--foreground); padding:.25em .5em; text-align:center; }
+    #match80-btree-stack .keys[data-root] { border-block-end:2px solid var(--viz-series-1,var(--primary)); }
+    #match80-btree-stack .branches { display:flex; gap:1em; }
+    #match80-btree-stack .stack { padding:0; margin:0; list-style:none; }
+    #match80-btree-stack .frame {
+      display:flex; justify-content:space-between; flex-wrap:wrap; gap:.35em .8em;
+      border-block-start:1px solid var(--border); padding:.45em .3em; overflow-wrap:anywhere;
+    }
+    #match80-btree-stack .frame:first-child {
+      border-inline-start:3px solid var(--viz-series-1,var(--primary));
+      background:color-mix(in srgb,var(--viz-series-1,var(--accent)) 12%,var(--background));
+    }
+    #match80-btree-stack .trace { min-height:3em; }
+  </style>
+  <h3>Match 80 · B-tree Java call stack</h3>
+  <div class="controls" aria-label="Insertion checkpoints" role="group">
+    <button type="button" class="btn" data-key="104" aria-pressed="true">104</button>
+    <button type="button" class="btn" data-key="106" aria-pressed="false">106</button>
+    <button type="button" class="btn" data-key="108" aria-pressed="false">108</button>
+    <button type="button" class="btn" data-key="107" aria-pressed="false">107</button>
+  </div>
+  <div class="tree" data-tree aria-label="Current B-tree"></div>
+  <div aria-label="Java frames, newest first">
+    <h4>Call stack · top first</h4>
+    <ol class="stack" data-stack></ol>
+  </div>
+  <p class="trace" data-event role="status" aria-live="polite"></p>
+  <div class="controls">
+    <button type="button" class="btn" data-prev>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Next step</button>
+    <span class="text-small text-muted tabular-nums" data-count></span>
+  </div>
+  <script>
+    (() => {
+      const view = document.getElementById("match80-btree-stack");
+      const tree = view.querySelector("[data-tree]");
+      const stackView = view.querySelector("[data-stack]");
+      const eventView = view.querySelector("[data-event]");
+      const countView = view.querySelector("[data-count]");
+      const previous = view.querySelector("[data-prev]");
+      const next = view.querySelector("[data-next]");
+      const checkpoints = [...view.querySelectorAll("[data-key]")];
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const makeNode = () => ({keys:[],children:[]});
+      const values = node => "[" + node.keys.join(", ") + "]";
+      const snapshots = [];
+      const starts = {};
+      const stack = [];
+      const degree = 2;
+      const maxKeys = 2 * degree - 1;
+      let root = makeNode();
+      let pendingRoot = null;
+      let activeKey;
+
+      function capture(message) {
+        const displayedRoot = pendingRoot ?? root;
+        snapshots.push({
+          activeKey,message,
+          root:values(displayedRoot),
+          assignedRoot:pendingRoot ? values(root) : null,
+          children:displayedRoot.children.map(values),
+          stack:stack.map(({method,i,hasI,node,local}) => ({method,i,hasI,keys:node && values(node),local})).reverse()
+        });
+      }
+
+      function call(method, {i,hasI=false,node} = {}) {
+        const frame = {method,i,hasI,node};
+        stack.push(frame);
+        capture("Push " + method);
+        return frame;
+      }
+
+      function returns(value = "void") {
+        const frame = stack.pop();
+        capture("Pop " + frame.method + " → " + value + (frame.hasI ? " · final i = " + frame.i : ""));
+        return value;
+      }
+
+      function findSlot(node,key) {
+        const frame = call("findSlot(" + key + ")",{i:0,hasI:true,node});
+        while (frame.i < node.keys.length && node.keys[frame.i] < key) {
+          const smaller = node.keys[frame.i];
+          frame.i++;
+          capture(smaller + " < " + key + " · increment i to " + frame.i);
+        }
+        return returns(frame.i);
+      }
+
+      function contains(key) {
+        const frame = call("contains(" + key + ")",{hasI:true,node:root});
+        let node = root;
+        while (true) {
+          frame.node = node;
+          frame.i = findSlot(node,key);
+          capture("Store i = " + frame.i + " in contains");
+          if (node.keys[frame.i] === key) return returns(true);
+          if (!node.children.length) return returns(false);
+          node = node.children[frame.i];
+        }
+      }
+
+      function splitChild(parent,i) {
+        const frame = call("splitChild(parent, " + i + ")",{i,hasI:true,node:parent});
+        const left = parent.children[i];
+        const right = makeNode();
+        const median = left.keys[degree-1];
+        frame.local = "median = " + median;
+        capture("Save " + median + " before changing the full child " + values(left));
+        right.keys = left.keys.slice(degree);
+        left.keys.splice(degree-1);
+        if (left.children.length) right.children = left.children.splice(degree);
+        parent.keys.splice(i,0,median);
+        parent.children.splice(i+1,0,right);
+        capture("Promote " + median + " to parent · children become " + values(left) + " and " + values(right));
+        returns();
+      }
+
+      function insertNonFull(node,key) {
+        const frame = call("insertNonFull(" + key + ")",{hasI:true,node});
+        frame.i = findSlot(node,key);
+        capture("Store i = " + frame.i + " in insertNonFull");
+        if (!node.children.length) {
+          node.keys.splice(frame.i,0,key);
+          capture("Leaf inserts " + key + " at index " + frame.i + " · " + values(node));
+        } else {
+          if (node.children[frame.i].keys.length === maxKeys) {
+            splitChild(node,frame.i);
+            if (key > node.keys[frame.i]) frame.i++;
+          }
+          capture("Descend into child " + frame.i + " · " + values(node.children[frame.i]));
+          insertNonFull(node.children[frame.i],key);
+        }
+        returns();
+      }
+
+      for (const key of [104,106,108,107]) {
+        activeKey = key;
+        starts[key] = snapshots.length;
+        capture(key === 104 ? "Empty tree · ready to insert 104" : "Ready to insert " + key);
+        call("insert(" + key + ")");
+        contains(key);
+        if (root.keys.length === maxKeys) {
+          pendingRoot = makeNode();
+          pendingRoot.children.push(root);
+          capture("Root is full · create newRoot and attach the old root as child 0");
+          splitChild(pendingRoot,0);
+          root = pendingRoot;
+          pendingRoot = null;
+          capture("Assign root = newRoot · " + values(root) + " is now the root");
+        }
+        insertNonFull(root,key);
+        returns(true);
+      }
+
+      let index = 0;
+      let animation;
+      function render(animate=false) {
+        const current = snapshots[index];
+        const rootMark = document.createElement("code");
+        rootMark.className = "keys";
+        rootMark.dataset.root = "";
+        rootMark.textContent = (current.assignedRoot ? "newRoot " : "root ") + current.root;
+        const branches = document.createElement("div");
+        branches.className = "branches";
+        current.children.forEach((keys,i) => {
+          const mark = document.createElement("code");
+          mark.className = "keys";
+          mark.textContent = "↳ " + i + " " + keys;
+          branches.append(mark);
+        });
+        tree.replaceChildren(rootMark,branches);
+        if (current.assignedRoot) {
+          const reference = document.createElement("code");
+          reference.textContent = "root field still points to " + current.assignedRoot;
+          tree.append(reference);
+        }
+        stackView.replaceChildren(...current.stack.map(frame => {
+          const row = document.createElement("li");
+          row.className = "frame";
+          const label = document.createElement("code");
+          label.textContent = frame.method + (frame.keys ? " · " + frame.keys : "");
+          const local = document.createElement("code");
+          local.textContent = (frame.hasI ? "i = " + (frame.i ?? "pending") : "i —") + (frame.local ? " · " + frame.local : "");
+          row.append(label,local);
+          return row;
+        }));
+        if (!current.stack.length) {
+          const empty = document.createElement("li");
+          empty.textContent = "Empty";
+          stackView.append(empty);
+        }
+        checkpoints.forEach(button => button.setAttribute("aria-pressed",String(Number(button.dataset.key) === current.activeKey)));
+        eventView.textContent = current.message;
+        countView.textContent = (index+1) + " / " + snapshots.length;
+        previous.disabled = index === 0;
+        next.textContent = index === snapshots.length-1 ? "Replay" : "Next step";
+        animation?.cancel();
+        if (animate && !reduce.matches) {
+          const target = current.message.startsWith("Push") ? stackView.firstElementChild : current.message.startsWith("Assign") ? rootMark : eventView;
+          animation = target.animate([{transform:"translateY(-5px)"},{transform:"translateY(0)"}],{duration:240,easing:"ease-out"});
+        }
+      }
+
+      function move(position) {
+        index = position;
+        render(true);
+      }
+      checkpoints.forEach(button => button.addEventListener("click",() => move(starts[button.dataset.key])));
+      previous.addEventListener("click",() => move(Math.max(0,index-1)));
+      next.addEventListener("click",() => move((index+1)%snapshots.length));
+      render();
+    })();
+  </script>
+</section>
+<details><summary>Show the complete Java example</summary><pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+public final class BTree {
+    private static final int T = 2;
+    private static final int MAX_KEYS = 2 * T - 1;
+
+    private static final class Node {
+        final List&lt;Integer&gt; keys = new ArrayList&lt;&gt;();
+        final List&lt;Node&gt; children = new ArrayList&lt;&gt;();
+
+        boolean isLeaf() {
+            return children.isEmpty();
+        }
+
+        boolean isFull() {
+            return keys.size() == MAX_KEYS;
+        }
+    }
+
+    private Node root = new Node();
+
+    public boolean insert(int key) {
+        if (contains(key)) {
+            return false;
+        }
+        if (root.isFull()) {
+            Node newRoot = new Node();
+            newRoot.children.add(root);
+            splitChild(newRoot, 0);
+            root = newRoot;
+        }
+        insertNonFull(root, key);
+        return true;
+    }
+
+    public boolean contains(int key) {
+        Node node = root;
+        while (true) {
+            int i = findSlot(node, key);
+            if (i &lt; node.keys.size() &amp;&amp; node.keys.get(i) == key) {
+                return true;
+            }
+            if (node.isLeaf()) {
+                return false;
+            }
+            node = node.children.get(i);
+        }
+    }
+
+    private void insertNonFull(Node node, int key) {
+        int i = findSlot(node, key);
+        if (node.isLeaf()) {
+            node.keys.add(i, key);
+            return;
+        }
+        if (node.children.get(i).isFull()) {
+            splitChild(node, i);
+            if (key &gt; node.keys.get(i)) {
+                i++;
+            }
+        }
+        insertNonFull(node.children.get(i), key);
+    }
+
+    private void splitChild(Node parent, int i) {
+        Node left = parent.children.get(i);
+        Node right = new Node();
+
+        int median = left.keys.get(T - 1);
+        right.keys.addAll(left.keys.subList(T, left.keys.size()));
+        left.keys.subList(T - 1, left.keys.size()).clear();
+
+        if (!left.isLeaf()) {
+            right.children.addAll(left.children.subList(T, left.children.size()));
+            left.children.subList(T, left.children.size()).clear();
+        }
+
+        parent.keys.add(i, median);
+        parent.children.add(i + 1, right);
+    }
+
+    private static int findSlot(Node node, int key) {
+        int i = 0;
+        while (i &lt; node.keys.size() &amp;&amp; node.keys.get(i) &lt; key) {
+            i++;
+        }
+        return i;
+    }
+
+    public static void main(String[] args) {
+        BTree tree = new BTree();
+        for (int key : new int[] {104, 106, 108, 107}) {
+            tree.insert(key);
+        }
+        System.out.println("Root:  " + tree.root.keys);
+        System.out.println("Left:  " + tree.root.children.get(0).keys);
+        System.out.println("Right: " + tree.root.children.get(1).keys);
+    }
+}</code></pre></details>
+</div>
+<h3>Top-down deletion</h3>
+<p>Before descending, ensure the child has at least <var>t</var> keys so it can lose one and still meet the minimum. Borrow through the parent from a sibling with a spare key, or merge the child with a minimum-size sibling and the separator between them. A merge holds (<var>t</var> − 1) + 1 + (<var>t</var> − 1) = 2<var>t</var> − 1 keys. To delete an internal key, replace it with its predecessor or successor if the corresponding child has a spare key. If both adjacent children are at minimum, merge them and continue deleting the key from the merged node. An empty internal root gives way to its only child, shrinking the tree by one level.</p>
+<h3>Why it reduces page reads</h3>
+<p>If <var>h</var> is the number of edges from the root to a leaf, depth <var>d</var> ≥ 1 contains at least 2<var>t</var><sup><var>d</var>−1</sup> nodes. Each non-root node has at least <var>t</var> − 1 keys. Summing gives <var>n</var> ≥ 2<var>t</var><sup><var>h</var></sup> − 1 for a nonempty tree, hence <var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1)/2). Lookup visits one node per level. Packing many separators into a page reduces the number of page visits.</p>
+<p><a href="https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BTree.html">OpenDSA · B-tree and B+ tree algorithms</a></p>
+</section>
+<section class="panel chapter-section" id="b-plus-tree">
+<h2>B+ tree · Separators, linked leaves, and range scans</h2>
+<p><a href="examples/tree-java/BPlusTree.java">Open BPlusTree.java</a></p>
+<p>In the Match 80 index, every delivery entry is stored in a leaf. An internal page stores separator keys and child references. Here a separator is the smallest key in its right subtree, so equality follows the right child. A separator can repeat a leaf key while the delivery still has a single entry.</p>
+<section id="match80-b-vs-bplus">
+  <style>
+    #match80-b-vs-bplus { display:grid; gap:var(--font-size-base,14px); }
+    #match80-b-vs-bplus .trees { display:grid; gap:1em; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+    #match80-b-vs-bplus figure { margin:0; display:grid; gap:.45em; min-width:0; }
+    #match80-b-vs-bplus svg { width:100%; height:9rem; display:block; }
+    #match80-b-vs-bplus .edge { fill:none; stroke:var(--muted-foreground); stroke-width:1.5; }
+    #match80-b-vs-bplus .leaf-link { fill:none; stroke:var(--viz-series-1,var(--primary)); stroke-width:2; }
+    #match80-b-vs-bplus .page { fill:var(--paper); stroke:var(--border); stroke-width:1.5; }
+    #match80-b-vs-bplus .marked .page { fill:var(--accent); stroke:var(--viz-series-1,var(--primary)); stroke-width:2; }
+    #match80-b-vs-bplus text { fill:var(--foreground); text-anchor:middle; dominant-baseline:middle; }
+    #match80-b-vs-bplus figcaption { min-height:2.4em; }
+    #match80-b-vs-bplus .actions { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; }
+  </style>
+  <h3>Match 80 · B-tree and B+ tree</h3>
+  <div class="trees">
+    <figure data-model="b">
+      <h4>B-tree</h4>
+      <svg viewBox="0 0 270 132" role="img" aria-labelledby="match80-b-title match80-b-desc">
+        <title id="match80-b-title">B-tree pages</title><desc id="match80-b-desc"></desc>
+        <g data-drawing aria-hidden="true"></g>
+      </svg>
+      <figcaption data-caption></figcaption>
+    </figure>
+    <figure data-model="plus">
+      <h4>B+ tree</h4>
+      <svg viewBox="0 0 270 132" role="img" aria-labelledby="match80-bplus-title match80-bplus-desc">
+        <title id="match80-bplus-title">B+ tree pages and leaf links</title><desc id="match80-bplus-desc"></desc>
+        <g data-drawing aria-hidden="true"></g>
+      </svg>
+      <figcaption data-caption></figcaption>
+    </figure>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn" data-prev>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Insert 107</button>
+    <span class="text-small text-muted" data-status role="status" aria-live="polite"></span>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById("match80-b-vs-bplus");
+      const ns = "http://www.w3.org/2000/svg";
+      const previous = root.querySelector("[data-prev]");
+      const next = root.querySelector("[data-next]");
+      const status = root.querySelector("[data-status]");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const panels = [...root.querySelectorAll("[data-model]")];
+      const stages = [
+        {title:"Both start with a full leaf",action:"Insert 107",
+          b:[[104,106,108],null,null,"Three entries in the root leaf",[]],
+          plus:[[104,106,108],null,null,"Three entries in the root leaf",[]]},
+        {title:"Split before descent or allow temporary overflow",action:"Complete both insertions",
+          b:[[106],[104],[108],"Move the existing median 106 up",["root"]],
+          plus:[[104,106,107,108],null,null,"107 goes into the leaf first",["root"]]},
+        {title:"Both trees now contain 107",action:"Look up 106",
+          b:[[106],[104],[107,108],"106 lives in the root; 107 is in the right leaf",["right"]],
+          plus:[[107],[104,106],[107,108],"Copy 107 up; keep its entry in the right leaf",["root","right"]]},
+        {title:"Point lookup · key 106",action:"Scan 106 through 108",
+          b:[[106],[104],[107,108],"106 found in the root",["root"]],
+          plus:[[107],[104,106],[107,108],"107 guides us left; 106 is found in the leaf",["left"]]},
+        {title:"Range lookup · keys 106 through 108",action:"Replay",
+          b:[[106],[104],[107,108],"Yield 106 from the root, then 107 and 108 from the right child",["root","right"]],
+          plus:[[107],[104,106],[107,108],"Yield 106 on the left, then follow the leaf link for 107 and 108",["left","right"]]}
+      ];
+      let index = 0;
+
+      function element(name,attributes={}) {
+        const result = document.createElementNS(ns,name);
+        for (const [key,value] of Object.entries(attributes)) result.setAttribute(key,value);
+        return result;
+      }
+
+      function page(keys,x,y,marked) {
+        const width = Math.max(42,keys.length*32+12);
+        const node = element("g",{transform:"translate("+x+" "+y+")",class:marked ? "marked" : ""});
+        node.append(element("rect",{x:-width/2,y:-15,width,height:30,rx:4,class:"page"}));
+        const label = element("text");
+        label.textContent = keys.join("  |  ");
+        node.append(label);
+        return node;
+      }
+
+      function draw(panel,state,animate) {
+        const [rootKeys,left,right,caption,marked] = state;
+        const isPlus = panel.dataset.model === "plus";
+        const drawing = panel.querySelector("[data-drawing]");
+        drawing.replaceChildren();
+        const rootPage = page(rootKeys,135,left ? 26 : 55,marked.includes("root"));
+        if (left) {
+          drawing.append(
+            element("path",{d:"M135 42 L67 81 M135 42 L203 81",class:"edge"}),
+            page(left,67,98,marked.includes("left")),
+            page(right,203,98,marked.includes("right"))
+          );
+          if (isPlus) drawing.append(element("path",{d:"M111 98 H157 M151 93 L157 98 L151 103",class:"leaf-link"}));
+        }
+        drawing.append(rootPage);
+        panel.querySelector("[data-caption]").textContent = caption;
+        panel.querySelector("desc").textContent = "Root " + rootKeys.join(", ") +
+          (left ? ". Left leaf " + left.join(", ") + ". Right leaf " + right.join(", ") + (isPlus ? ". Left leaf links to right leaf." : ".") : ". Single leaf.") + " " + caption;
+        if (animate && !reduce.matches) {
+          const moving = [...drawing.querySelectorAll(".marked")];
+          for (const mark of moving) mark.animate([{translate:"0 7px"},{translate:"0 0"}],{duration:330,easing:"ease-out"});
+        }
+      }
+
+      function render(animate=false) {
+        const stage = stages[index];
+        panels.forEach(panel => draw(panel,stage[panel.dataset.model],animate));
+        status.textContent = stage.title + " · " + (index+1) + " / " + stages.length;
+        previous.disabled = index === 0;
+        next.textContent = stage.action;
+      }
+
+      function move(delta) {
+        index = (index+delta+stages.length)%stages.length;
+        render(true);
+      }
+      previous.addEventListener("click",() => move(-1));
+      next.addEventListener("click",() => move(1));
+      render();
+    })();
+  </script>
+</section>
+<h3>Follow the first leaf split</h3>
+<ol>
+<li>Start with the full root leaf <code>[104, 106, 108]</code>. In <code>put(107, 2)</code>, the leaf’s <var>i</var> goes from 0 to 2, and the insertion produces <code>[104, 106, 107, 108]</code>.</li>
+<li><code>splitLeaf</code> gets <code>mid = 4 / 2 = 2</code>. The existing leaf keeps <code>[104, 106]</code>. The new right leaf receives <code>[107, 108]</code>.</li>
+<li><code>right.next = left.next</code> saves the old successor in the new right leaf. Then <code>left.next = right</code> points the existing leaf at the new leaf.</li>
+<li><code>splitLeaf</code> returns a <code>Split</code> containing the key <code>107</code> and the right leaf. The caller creates a root with separator <code>107</code>. The entry <code>(107, 2)</code> stays in the right leaf.</li>
+</ol>
+<pre>Before: [104, 106, 108] → null
+After:  [104, 106] → [107, 108] → null</pre>
+<p>To see why the order of the two assignments matters, continue with <code>105</code> and then <code>103</code>. The left leaf splits again. The existing <code>[107, 108]</code> leaf is the old successor, so preserve the link to it before redirecting the left leaf.</p>
+<pre>Before: [104, 105, 106] → [107, 108] → null
+After:  [103, 104] → [105, 106] → [107, 108] → null</pre>
+<p>The new right leaf begins with <code>105</code>, so the parent separators become <code>[105, 107]</code>. When a branch itself splits, its median separator moves up to the parent and its child pointers are redistributed. The leaf chain stays intact.</p>
+<h3>Why link the leaves?</h3>
+<p>For deliveries <code>106</code> through <code>108</code> in the first split, descend once to the leaf holding <code>106</code>. Read that entry, follow <code>next</code> to the neighboring leaf, and read <code>107</code> and <code>108</code>. Each link takes the scan to the next page in key order without climbing back through the internal pages. An index of height <var>h</var> that scans <var>L</var> leaf pages visits <var>h</var> internal pages plus those <var>L</var> leaves. Actual disk reads depend on what is cached. A single-key lookup still uses an ordinary descent.</p>
+<details><summary>Show the complete Java example</summary><pre><code class="language-java" data-b-plus-source>import java.util.ArrayList;
+import java.util.List;
+
+public final class BPlusTree {
+    private static final int CAPACITY = 3;
+
+    public record Entry(int delivery, int runs) {}
+
+    private interface Node {}
+
+    private static final class Leaf implements Node {
+        final List&lt;Entry&gt; entries = new ArrayList&lt;&gt;();
+        Leaf next;
+    }
+
+    private static final class Branch implements Node {
+        final List&lt;Integer&gt; separators = new ArrayList&lt;&gt;();
+        final List&lt;Node&gt; children = new ArrayList&lt;&gt;();
+    }
+
+    private record Split(int separator, Node right) {}
+
+    private Node root = new Leaf();
+
+    public void put(int delivery, int runs) {
+        Split split = put(root, new Entry(delivery, runs));
+        if (split != null) {
+            Branch newRoot = new Branch();
+            newRoot.separators.add(split.separator());
+            newRoot.children.add(root);
+            newRoot.children.add(split.right());
+            root = newRoot;
+        }
+    }
+
+    private Split put(Node node, Entry entry) {
+        if (node instanceof Leaf leaf) {
+            int i = entryIndex(leaf, entry.delivery());
+            if (i &lt; leaf.entries.size()
+                    &amp;&amp; leaf.entries.get(i).delivery() == entry.delivery()) {
+                leaf.entries.set(i, entry);
+                return null;
+            }
+            leaf.entries.add(i, entry);
+            return leaf.entries.size() &gt; CAPACITY ? splitLeaf(leaf) : null;
+        }
+
+        Branch branch = (Branch) node;
+        int i = childIndex(branch, entry.delivery());
+        Split split = put(branch.children.get(i), entry);
+        if (split == null) {
+            return null;
+        }
+        branch.separators.add(i, split.separator());
+        branch.children.add(i + 1, split.right());
+        return branch.separators.size() &gt; CAPACITY ? splitBranch(branch) : null;
+    }
+
+    private Split splitLeaf(Leaf left) {
+        int mid = left.entries.size() / 2;
+        Leaf right = new Leaf();
+        right.entries.addAll(left.entries.subList(mid, left.entries.size()));
+        left.entries.subList(mid, left.entries.size()).clear();
+
+        right.next = left.next;
+        left.next = right;
+
+        return new Split(right.entries.get(0).delivery(), right);
+    }
+
+    private Split splitBranch(Branch left) {
+        int mid = left.separators.size() / 2;
+        int promoted = left.separators.get(mid);
+        Branch right = new Branch();
+
+        right.separators.addAll(left.separators.subList(mid + 1, left.separators.size()));
+        right.children.addAll(left.children.subList(mid + 1, left.children.size()));
+        left.separators.subList(mid, left.separators.size()).clear();
+        left.children.subList(mid + 1, left.children.size()).clear();
+
+        return new Split(promoted, right);
+    }
+
+    private static int entryIndex(Leaf leaf, int key) {
+        int i = 0;
+        while (i &lt; leaf.entries.size() &amp;&amp; leaf.entries.get(i).delivery() &lt; key) {
+            i++;
+        }
+        return i;
+    }
+
+    private static int childIndex(Branch branch, int key) {
+        int i = 0;
+        while (i &lt; branch.separators.size() &amp;&amp; key &gt;= branch.separators.get(i)) {
+            i++;
+        }
+        return i;
+    }
+
+    public List&lt;Entry&gt; range(int from, int to) {
+        Node node = root;
+        while (node instanceof Branch branch) {
+            node = branch.children.get(childIndex(branch, from));
+        }
+
+        Leaf leaf = (Leaf) node;
+        int i = entryIndex(leaf, from);
+        List&lt;Entry&gt; result = new ArrayList&lt;&gt;();
+        while (leaf != null) {
+            while (i &lt; leaf.entries.size()) {
+                Entry entry = leaf.entries.get(i++);
+                if (entry.delivery() &gt; to) {
+                    return result;
+                }
+                result.add(entry);
+            }
+            leaf = leaf.next;
+            i = 0;
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        BPlusTree tree = new BPlusTree();
+        tree.put(104, 1);
+        tree.put(106, 4);
+        tree.put(108, 0);
+        tree.put(107, 2);
+        System.out.println(tree.range(106, 108));
+    }
+}</code></pre></details>
+<p><a href="https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/BTree.html">OpenDSA · B-tree and B+ tree algorithms</a></p>
+</section>
 <section class="panel chapter-section" id="inside-systems"><h2>Which structures do real data systems use?</h2>
 <p><strong>B-tree and B+ tree.</strong> Widen the 2–3 node to a page with many separator keys and child pointers. With fan-out roughly <var>B</var>, lookup takes O(log<sub><var>B</var></sub> <var>n</var>) page visits under standard occupancy bounds. In a B+ tree, internal pages guide the search and leaves hold the entries. Linked leaves serve range scans. A full leaf splits and its separator is propagated upward. RocksDB and Cassandra use a different disk layout: immutable sorted runs merged by compaction.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Storage engine structures"><table><thead><tr><th scope="col">System or operation</th><th scope="col">Typical structure and job</th></tr></thead><tbody>

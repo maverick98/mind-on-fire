@@ -7,6 +7,14 @@
   <link rel="stylesheet" href="course.css">
   <script defer src="study-journal.js"></script>
   <script defer src="course-tutor.js"></script>
+<style>
+.quantum-walkthrough { margin-block:1rem; }
+.quantum-walkthrough h3 { margin-bottom:.45rem; }
+.quantum-checkpoints { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); list-style:none; padding:0; gap:.4rem; }
+.quantum-checkpoints li { padding:.25rem 0; border-bottom:2px solid var(--line); }
+.quantum-checkpoints [aria-current="step"] { border-color:var(--blue); color:var(--blue); font-weight:650; }
+.quantum-walkthrough .stage-controls { margin-block:.5rem; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,38 +48,39 @@
   <p><a href="study-pdf/shankar-quantum.pdf#page=11">Local Shankar contents · PDF p. 11</a>. The local viewer numbers differ from the printed pages. The scan jumps from printed p. 427 to the appendix. For lectures 16–21, use the publisher chapter references and the supplementary PDFs linked in each lecture.</p>
   <h3>States, mechanics, and dynamics</h3>
   <ol start="1">
-    <li><a href="#mathematical-tools">The mathematics of quantum states</a></li>
-    <li><a href="#classical-mechanics">Actions, Hamiltonians, and canonical variables</a></li>
-    <li><a href="#interference">Why classical probabilities fail</a></li>
-    <li><a href="#postulates">Preparation, measurement, and time evolution</a></li>
-    <li><a href="#one-dimensional-models">Bound states, probability current, and scattering</a></li>
-    <li><a href="#classical-limit">From Ehrenfest dynamics to classical trajectories</a></li>
-    <li><a href="#oscillator">The harmonic oscillator and quantized modes</a></li>
+    <li><a href="#mathematical-tools">The mathematics of quantum states</a> · <a href="#animate-mathematical-tools">Animation</a></li>
+    <li><a href="#classical-mechanics">Actions, Hamiltonians, and canonical variables</a> · <a href="#animate-classical-mechanics">Animation</a></li>
+    <li><a href="#interference">Why classical probabilities fail</a> · <a href="#animate-interference">Animation</a></li>
+    <li><a href="#postulates">Preparation, measurement, and time evolution</a> · <a href="#animate-postulates">Animation</a></li>
+    <li><a href="#one-dimensional-models">Bound states, probability current, and scattering</a> · <a href="#animate-one-dimensional-models">Animation</a></li>
+    <li><a href="#classical-limit">From Ehrenfest dynamics to classical trajectories</a> · <a href="#animate-classical-limit">Animation</a></li>
+    <li><a href="#oscillator">The harmonic oscillator and quantized modes</a> · <a href="#animate-oscillator">Animation</a></li>
   </ol>
   <h3>Propagators, symmetry, and atoms</h3>
   <ol start="8">
-    <li><a href="#real-time-paths">Real-time path integrals and propagators</a></li>
-    <li><a href="#uncertainty">Uncertainty as geometry in Hilbert space</a></li>
-    <li><a href="#many-particle-systems">Composite systems and identical particles</a></li>
-    <li><a href="#symmetries">Symmetry, generators, parity, and time reversal</a></li>
-    <li><a href="#angular-momentum">Rotations, angular momentum, and central forces</a></li>
-    <li><a href="#hydrogen">The Coulomb spectrum and atomic structure</a></li>
-    <li><a href="#spin">Spin, Stern–Gerlach measurements, and precession</a></li>
-    <li><a href="#coupled-angular-momenta">Angular-momentum addition and transition rules</a></li>
+    <li><a href="#real-time-paths">Real-time path integrals and propagators</a> · <a href="#animate-real-time-paths">Animation</a></li>
+    <li><a href="#uncertainty">Uncertainty as geometry in Hilbert space</a> · <a href="#animate-uncertainty">Animation</a></li>
+    <li><a href="#many-particle-systems">Composite systems and identical particles</a> · <a href="#animate-many-particle-systems">Animation</a></li>
+    <li><a href="#symmetries">Symmetry, generators, parity, and time reversal</a> · <a href="#animate-symmetries">Animation</a></li>
+    <li><a href="#angular-momentum">Rotations, angular momentum, and central forces</a> · <a href="#animate-angular-momentum">Animation</a></li>
+    <li><a href="#hydrogen">The Coulomb spectrum and atomic structure</a> · <a href="#animate-hydrogen">Animation</a></li>
+    <li><a href="#spin">Spin, Stern–Gerlach measurements, and precession</a> · <a href="#animate-spin">Animation</a></li>
+    <li><a href="#coupled-angular-momenta">Angular-momentum addition and transition rules</a> · <a href="#animate-coupled-angular-momenta">Animation</a></li>
   </ol>
   <h3>Approximation, scattering, and relativistic theory</h3>
   <ol start="16">
-    <li><a href="#variational-wkb">Variational bounds and semiclassical tunneling</a></li>
-    <li><a href="#stationary-perturbation">Energy shifts, mixing, and degeneracy</a></li>
-    <li><a href="#driven-transitions">Driven transitions and finite-time resonance</a></li>
-    <li><a href="#scattering">Cross sections, the Born approximation, and partial waves</a></li>
-    <li><a href="#dirac-equation">Relativistic spinors and the Dirac equation</a></li>
-    <li><a href="#euclidean-paths">Imaginary time, instantons, and path-integral extensions</a></li>
+    <li><a href="#variational-wkb">Variational bounds and semiclassical tunneling</a> · <a href="#animate-variational-wkb">Animation</a></li>
+    <li><a href="#stationary-perturbation">Energy shifts, mixing, and degeneracy</a> · <a href="#animate-stationary-perturbation">Animation</a></li>
+    <li><a href="#driven-transitions">Driven transitions and finite-time resonance</a> · <a href="#animate-driven-transitions">Animation</a></li>
+    <li><a href="#scattering">Cross sections, the Born approximation, and partial waves</a> · <a href="#animate-scattering">Animation</a></li>
+    <li><a href="#dirac-equation">Relativistic spinors and the Dirac equation</a> · <a href="#animate-dirac-equation">Animation</a></li>
+    <li><a href="#euclidean-paths">Imaginary time, instantons, and path-integral extensions</a> · <a href="#animate-euclidean-paths">Animation</a></li>
   </ol>
 </nav>
 
 <section class="panel chapter-section" id="mathematical-tools">
   <h2>1. The mathematics of quantum states</h2>
+  <div class="quantum-walkthrough" id="animate-mathematical-tools" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · ψ = (1,i)/√2</p><p data-quantum-stage hidden><strong>Operation</strong> · ⟨+|ψ⟩ = (1+i)/2</p><p data-quantum-stage hidden><strong>Result</strong> · P(+) = &#189;. Replacing i with 1 makes P(+) = 1.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Start with a two-dimensional complex vector space. A physical pure state is a normalized ray: multiplying the entire ket by a phase leaves every probability unchanged. A bra uses complex conjugation. The components of a ket depend on the orthonormal basis, while its norm and physical transition probabilities do not. A projector onto a normalized vector u acts by taking the overlap with u and multiplying that scalar by u.</p>
   <p>A Hermitian matrix has real eigenvalues and an orthonormal eigenbasis, with arbitrary basis choices inside degenerate eigenspaces. To see why different eigenvalues imply orthogonality, evaluate ⟨u|Av⟩ first by acting on v and then by moving A to the bra. The difference of the eigenvalues times the overlap vanishes. In finite dimensions, exponentiating a Hermitian matrix with a purely imaginary coefficient gives a unitary operator. Diagonalize it, exponentiate the eigenvalues, and transform back.</p>
   <p>In L², square-integrable functions are compared by an integral inner product. Plane waves and position delta kets are generalized eigenvectors, so use integrals and wave packets when computing normalizable state probabilities. For differential operators, Hermiticity as an algebraic formula is insufficient. The allowed boundary conditions and domain are part of the operator.</p>
@@ -108,6 +117,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="classical-mechanics">
   <h2>2. Actions, Hamiltonians, and canonical variables</h2>
+  <div class="quantum-walkthrough" id="animate-classical-mechanics" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · L = m q̇&#178;/2 − kq&#178;/2</p><p data-quantum-stage hidden><strong>Operation</strong> · p = m q̇, H = p&#178;/(2m) + kq&#178;/2</p><p data-quantum-stage hidden><strong>Result</strong> · Hamilton’s equations give q̈ = −kq/m.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>A trajectory is stationary when every small variation with fixed endpoints leaves the action unchanged to first order. Vary the coordinates in the integral of L, integrate the velocity variation by parts, and discard the endpoint term only because your trial variations vanish there. The remaining arbitrary variation gives the Euler–Lagrange equations. Stationary includes saddle points.</p>
   <p>Switch descriptions using p = ∂L/∂q̇ and H = p q̇ − L when the velocity–momentum relation can be inverted. In phase space a state needs both q and p. Differentiating H gives Hamilton’s equations and the time evolution of any observable via its Poisson bracket with H plus its explicit time derivative. Canonical transformations preserve those brackets.</p>
   <p>The absence of a coordinate from L implies conservation of its canonical momentum. For two interacting particles with V depending only on separation, the center of mass is free and relative dynamics uses the reduced mass. In an electromagnetic vector potential A the canonical momentum contains qA, while the kinetic momentum is m v. A gauge change can shift the canonical coordinates while the observed motion stays unchanged.</p>
@@ -146,6 +156,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="interference">
   <h2>3. Why classical probabilities fail</h2>
+  <div class="quantum-walkthrough" id="animate-interference" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Two paths have relative phase ϕ.</p><p data-quantum-stage hidden><strong>Operation</strong> · The output amplitude is (1 + eⁱᵠ)/2 when the paths are indistinguishable.</p><p data-quantum-stage hidden><strong>Result</strong> · At ϕ = π the two amplitudes cancel.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>A particle counter registers localized hits. Across many trials the spatial histogram can exhibit wave interference. Separate what the detector observes from the rule that combines alternatives. For indistinguishable coherent routes, add complex amplitudes before squaring. For exclusive routes accompanied by perfectly distinguishable records, tracing over the record yields a mixture of the corresponding detector probabilities.</p>
   <p>For paths with amplitudes a and b, the observed intensity includes a cross term. Put a path marker into state A for one alternative and B for the other. The cross term is weighted by ⟨A|B⟩. Orthogonal marker states suppress interference in unconditioned measurements even if nobody checks the marker. Overlap between the marker states allows partial visibility. The path weights and marker overlaps must describe the state arriving at the detector.</p>
   <p>Photons have E = ℏω and p = ℏk in vacuum. De Broglie associated wave number with matter momentum through p = ℏk. Doubling particle momentum halves its wavelength. The phase from path geometry then changes, which shifts interference fringes. A very broad energy distribution can wash out fringes through averaging even in a model without a path marker.</p>
@@ -181,6 +192,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="postulates">
   <h2>4. Preparation, measurement, and time evolution</h2>
+  <div class="quantum-walkthrough" id="animate-postulates" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · |ψ(0)⟩ = (|0⟩ + |1⟩)/√2</p><p data-quantum-stage hidden><strong>Operation</strong> · |1⟩ acquires phase e⁻ⁱωᵗ.</p><p data-quantum-stage hidden><strong>Result</strong> · The + basis gives P(+) = cos&#178;(ωt/2).</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Use the postulates as a prediction recipe. Start with the preparation, identify the observable and its spectral projectors, compute Born probabilities, and condition the state if a readout is actually selected. For an ideal projective measurement with outcome a, the conditional state is Pₐψ divided by its norm. Summing over unknown outcomes instead yields an ensemble with coherences between the measured blocks removed. Degenerate measurements require specifying the physical instrument if it resolves anything inside a block.</p>
   <p>Closed-system time evolution satisfies the Schrödinger equation. A self-adjoint Hamiltonian makes the norm derivative vanish: the bra and ket derivatives contribute opposite terms. With a time-independent H, expand the initial state in its eigenbasis, multiply each component by its own phase, and recombine in the basis of the next measurement. If Hamiltonians at different times fail to commute, the ordering of time evolution matters.</p>
   <p>Position wave functions are state components in a continuous basis. A position interval has probability ∫|ψ|²dx. A measurement of exactly one real point for a smooth normalizable density has zero probability. For momentum, use the Fourier transform with the corresponding ℏ and normalization convention. Distinguish a state that is stationary as a ray from an evolving superposition whose time-dependent expectations reveal relative phase.</p>
@@ -218,6 +230,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="one-dimensional-models">
   <h2>5. Bound states, probability current, and scattering</h2>
+  <div class="quantum-walkthrough" id="animate-one-dimensional-models" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · The step changes the wave number from k to k/2.</p><p data-quantum-stage hidden><strong>Operation</strong> · Match amplitude and derivative to get r = 1/3 and t = 4/3.</p><p data-quantum-stage hidden><strong>Result</strong> · The flux fractions are R = 1/9 and T = 8/9.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>For V constant the stationary Schrödinger equation has sinusoidal or exponential solutions according to the sign of E−V. Determine the allowed energies from boundary conditions and normalizability. In an infinite well on 0&lt;x&lt;L the endpoints force kL to be a positive integer multiple of π. In a finite well the external tails decay and the amplitudes and derivatives match across finite steps for constant mass. One-dimensional bound levels are nondegenerate under the usual regular potential assumptions: their constant Wronskian vanishes at infinity, leaving proportional solutions.</p>
   <p>Subtract the complex conjugate Schrödinger equation multiplied by ψ from the original equation multiplied by ψ*. The real potential terms cancel. The product derivative becomes a continuity equation. For a plane wave A eⁱᵏˣ, its current is ℏk|A|²/m. At a step, compare transmitted current to incident current. Comparing amplitudes alone misses the velocity ratio. Reflection can occur even for E above a discontinuous step.</p>
   <p>For E below a semi-infinite upward step, the acceptable transmitted-region wave is evanescent and has zero net stationary flux. A finite barrier instead allows a transmitted propagating wave past its second boundary. Decay inside the barrier reduces the transmission exponentially when the barrier is thick.</p>
@@ -255,6 +268,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="classical-limit">
   <h2>6. From Ehrenfest dynamics to classical trajectories</h2>
+  <div class="quantum-walkthrough" id="animate-classical-limit" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · V = λx⁴. The symmetric packet has mean μ and variance s&#178;.</p><p data-quantum-stage hidden><strong>Operation</strong> · ⟨V′⟩ = 4λ(μ&#179; + 3μs&#178;).</p><p data-quantum-stage hidden><strong>Result</strong> · At μ = 1, s = 1/2, λ = 1, the mean force is −7.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Ehrenfest relates the motion of quantum means to the Hamiltonian. Use the Heisenberg equation for x and p in a Hamiltonian p²/(2m)+V(x). The commutators give d⟨x⟩/dt=⟨p⟩/m and d⟨p⟩/dt=−⟨V′(x)⟩. A classical point obeys force evaluated at its position. Replacing the expectation of the force by the force at the mean is an approximation for a nonlinear force.</p>
   <p>Expand V′ around μ=⟨x⟩. The linear correction averages to zero and the leading correction is V‴(μ) times the variance divided by two. For a harmonic potential the force is linear, so the means follow the classical equations even for broad or strongly nonclassical states. For a free Gaussian the center moves uniformly while the packet spreads. Agreement of the center alone does not track the full distribution.</p>
   <p>A useful classical approximation needs a localized state on the spatial scale over which forces vary and a duration on which it stays localized. Large typical actions relative to ℏ help suppress many contributions by rapid phase cancellation, as seen in the path-integral treatment. Environmental decoherence can suppress observable interference but is a distinct mechanism with model-dependent timescales.</p>
@@ -290,6 +304,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="oscillator">
   <h2>7. The harmonic oscillator and quantized modes</h2>
+  <div class="quantum-walkthrough" id="animate-oscillator" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start in the ground state.</p><p data-quantum-stage hidden><strong>Operation</strong> · Raise once using |1⟩ = a†|0⟩.</p><p data-quantum-stage hidden><strong>Result</strong> · The mean square displacement rises from ℏ/(2mω) to 3ℏ/(2mω).</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Near a stable equilibrium expand V about its minimum. The first derivative vanishes and positive curvature gives mω². This is why oscillator modes appear in vibration, light, circuits, and small lattice displacements. The approximation fails when neglected higher orders become relevant at the populated displacements or when a quadratic minimum does not exist.</p>
   <p>Combine x and p into dimensionless lowering and raising operators. Their commutator is one; the Hamiltonian is ℏω(N+1/2). Acting with the lowering operator changes the energy by −ℏω. Since N=a†a is nonnegative, lowering ends at a ground state killed by a. In position space aψ₀=0 is a first-order equation whose square-integrable solution is Gaussian. Raising repeatedly generates Hermite-polynomial envelopes. The matrix elements of x connect neighbors because x is proportional to a+a†.</p>
   <p>Ground energy is nonzero because a state cannot make both quadratic contributions vanish. Coherent states are eigenstates of a and have Poisson number statistics; their mean tracks the classical oscillator with minimum uncertainty. A number eigenstate has a stationary density and no definite oscillator phase. Real devices acquire anharmonicity from nonlinear terms, useful when you need to distinguish neighboring transition frequencies.</p>
@@ -325,6 +340,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="real-time-paths">
   <h2>8. Real-time path integrals and propagators</h2>
+  <div class="quantum-walkthrough" id="animate-real-time-paths" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · A free particle travels from a to b in time T.</p><p data-quantum-stage hidden><strong>Operation</strong> · The classical action is m(b − a)&#178;/(2T).</p><p data-quantum-stage hidden><strong>Result</strong> · The propagator carries the phase exp(iS₍cl₎/ℏ).</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>The propagator K converts an initial wave function into a later one through integration over its initial position. Insert a position resolution of identity at an intermediate time. Propagation composes by integrating the product of consecutive propagator amplitudes. Inserting more slices makes the intermediate coordinates the variables of an integral over paths. Each slice carries a normalization fixed by the requirement that vanishing time approach the identity.</p>
   <p>For H=p²/(2m)+V(x), the short-time kernel comes from approximating the exponential by separate kinetic and potential factors. Insert momentum states and integrate the Gaussian in momentum. In the position representation it gives an oscillatory factor from the discrete kinetic action and a phase from V. Under suitable conditions the continuum limit is written as an integral weighted by eⁱˢ/ℏ. The formal measure includes the short-time normalizations and convergence prescription.</p>
   <p>For a quadratic action, write the path as a stationary path plus fixed-endpoint fluctuations. The linear term vanishes by the equation of motion. The remaining Gaussian integral gives a prefactor and the classical path supplies the phase. For general actions, paths close to stationary phase dominate in many semiclassical regimes. Several stationary paths may interfere, and caustics or singularities require care.</p>
@@ -360,6 +376,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="uncertainty">
   <h2>9. Uncertainty as geometry in Hilbert space</h2>
+  <div class="quantum-walkthrough" id="animate-uncertainty" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start with a Gaussian of width s and phase bx&#178;.</p><p data-quantum-stage hidden><strong>Operation</strong> · Δp&#178; = ℏ&#178;(1/(4s&#178;) + 4b&#178;s&#178;).</p><p data-quantum-stage hidden><strong>Result</strong> · For b = 0 the product is ΔxΔp = ℏ/2.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>For observable A define the centered operator ΔAₒₚ=A−⟨A⟩. Acting on ψ gives a vector whose squared norm is the variance. Cauchy–Schwarz bounds the product of the centered-vector norms by their inner product magnitude. The imaginary part of that inner product yields the commutator bound. Keeping the real part gives the stronger Schrödinger uncertainty relation with a covariance term. These arguments require the stated products or quadratic forms to be defined.</p>
   <p>For x and p on a suitable domain, their commutator is iℏ. A Gaussian with real width and only a linear spatial phase saturates ΔxΔp ≥ ℏ/2. Adding a quadratic phase can keep |ψ(x)|² unchanged while increasing momentum spread and position–momentum covariance. Equal position histograms therefore do not fix momentum statistics.</p>
   <p>The bound concerns statistical fluctuations across repeated preparations. It does not by itself quantify instrument resolution or disturbance during a specific apparatus interaction. In ordinary quantum mechanics time is a parameter. Energy–time inequalities need operational definitions, such as a timescale for an expectation to change in terms of its standard deviation and time derivative.</p>
@@ -395,6 +412,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="many-particle-systems">
   <h2>10. Composite systems and identical particles</h2>
+  <div class="quantum-walkthrough" id="animate-many-particle-systems" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start with (|00⟩ + |11⟩)/√2.</p><p data-quantum-stage hidden><strong>Operation</strong> · Trace out B. The cross terms vanish by ⟨0|1⟩ = 0.</p><p data-quantum-stage hidden><strong>Result</strong> · A alone has state I/2. The joint outcomes in this basis always match.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>For distinguishable systems, form the tensor-product space. Separate observables act as A⊗I and I⊗B, so those operators commute. Composite states can be coherent sums of product kets. A reduced state formed by tracing out a partner predicts all observations confined to the remaining subsystem. The reduced state can be mixed even when the total state is pure.</p>
   <p>Identical particles require the appropriate exchange sector. With two normalized orthogonal one-particle orbitals a and b, the bosonic and fermionic combinations are (|ab⟩±|ba⟩)/√2. If both fermions are assigned the same complete one-particle state, antisymmetrization annihilates it. Two electrons can share a spatial orbital when their spin state supplies the required antisymmetry. Use all degrees of freedom when checking exclusion.</p>
   <p>For N noninteracting identical particles one can label states by orbital occupation rather than unphysical particle names. Bosonic occupations are any nonnegative integer subject to total N, while a fermionic orbital has occupation zero or one. Interactions may mix configurations without changing the exchange sector. Classical distinguishability can become a good approximation when localized packets have negligible accessible overlap.</p>
@@ -430,6 +448,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="symmetries">
   <h2>11. Symmetry, generators, parity, and time reversal</h2>
+  <div class="quantum-walkthrough" id="animate-symmetries" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Take even and odd states in a symmetric well.</p><p data-quantum-stage hidden><strong>Operation</strong> · The dipole operator x has odd parity.</p><p data-quantum-stage hidden><strong>Result</strong> · The even-to-even integral vanishes. Symmetry allows the even-to-odd integral.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>A unitary U represents a symmetry of a time-independent Hamiltonian when UHU†=H. For U(ε)=exp(−iεG/ℏ), expand around zero. The first-order condition is [G,H]=0. With no explicit time dependence, the Heisenberg equation makes G conserved. Spatial translations are generated by momentum, and time translations by H. A spatially periodic potential can preserve discrete translations while breaking continuous momentum conservation.</p>
   <p>Parity maps x to −x and can split a symmetric Hamiltonian into even and odd sectors. If an operator O changes sign under parity, a transition between states of the same definite parity has zero matrix element. Insert P†P and use the parity eigenvalues to show the matrix element equals its negative. A weak perturbation breaking parity can lift this selection rule.</p>
   <p>Time reversal reverses momenta and angular momenta and reverses i through antiunitarity. For a spinless particle in a suitable position representation it may be implemented by conjugation. For spin half, time reversal squares to −I. If it commutes in the symmetry sense with H, the reversed partner of an eigenstate is orthogonal and at the same energy. A fixed external magnetic field generally breaks this time-reversal symmetry.</p>
@@ -465,6 +484,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="angular-momentum">
   <h2>12. Rotations, angular momentum, and central forces</h2>
+  <div class="quantum-walkthrough" id="animate-angular-momentum" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start at |ℓ,m⟩ = |2,1⟩.</p><p data-quantum-stage hidden><strong>Operation</strong> · L₊ gives 2ℏ|2,2⟩.</p><p data-quantum-stage hidden><strong>Result</strong> · L₊ gives zero at the top of the ladder.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Compare two small rotations in opposite orders. Their order matters and their commutator is a rotation about the third axis. Quantum generators satisfy the matching algebra [Lᵢ,Lⱼ]=iℏ εᵢⱼₖLₖ. The Casimir L² commutes with all components, so diagonalize it with one component, conventionally Lz. The raising and lowering operators shift m by one and keep the value of l.</p>
   <p>The norms of the ladder states come from identities such as L₋L₊=L²−Lz²−ℏLz. Positivity and termination give m=−l,…,l and the L² eigenvalue ℏ²l(l+1). Single-valued orbital wave functions on the sphere have integer l. The algebra also admits half-integer representations, later used for intrinsic spin.</p>
   <p>For a potential V(r), separate the angular dependence into spherical harmonics. Write the radial wave function as u(r)/r. The radial equation for u has an effective centrifugal term ℏ²l(l+1)/(2mr²). The regular boundary condition at the origin and the asymptotic conditions are essential. A central force makes energies independent of m at fixed angular and radial quantum numbers, but additional degeneracy requires a further reason.</p>
@@ -500,6 +520,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="hydrogen">
   <h2>13. The Coulomb spectrum and atomic structure</h2>
+  <div class="quantum-walkthrough" id="animate-hydrogen" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Transition from n = 3 to n = 2.</p><p data-quantum-stage hidden><strong>Operation</strong> · Energy released ≈ 13.6(1/4 − 1/9) eV.</p><p data-quantum-stage hidden><strong>Result</strong> · The photon wavelength is about 656 nm.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>For a nucleus and electron use relative position and reduced mass μ. An attractive Coulomb potential is central, so use the angular solution from the preceding lecture. The radial equation has a centrifugal term and an attractive 1/r term. For E&lt;0 the large-r solution decays exponentially; near the origin the regular reduced wave function behaves as r^(l+1). Factor out those limits and solve for the remaining polynomial.</p>
   <p>With ρ∝r, the radial recurrence must terminate for a solution regular at the origin and square-integrable at infinity. The integer n=nᵣ+l+1 labels the energies. The nonrelativistic energies depend only on n, yielding n² orbital states by summing 2l+1 over l=0,…,n−1. The Coulomb Runge–Lenz symmetry explains degeneracy beyond the m-multiplets. Fine structure, Lamb shifts, and external fields expose limits of the idealized model.</p>
   <p>The Bohr radius depends on μ and Z. The ground-state spatial density is maximal at the origin, while the radial probability for a shell includes the volume factor 4πr². For many-electron atoms the electron–electron interaction changes the independent Coulomb picture, and spin, antisymmetry, and screening shape shell structure.</p>
@@ -536,6 +557,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="spin">
   <h2>14. Spin, Stern–Gerlach measurements, and precession</h2>
+  <div class="quantum-walkthrough" id="animate-spin" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Prepare the spin along +x.</p><p data-quantum-stage hidden><strong>Operation</strong> · Rotate by π/2 about +z for the given Hamiltonian.</p><p data-quantum-stage hidden><strong>Result</strong> · The spin points along +y. A +y measurement is certain.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Intrinsic spin transforms under rotations independently of orbital angular momentum. For a spin-half degree of freedom, Sᵢ=ℏσᵢ/2. In a Stern–Gerlach model a field gradient couples magnetic moment to spatial force and separates possible spin readouts. The individual spin is neither a literal rigid rotating sphere nor a vector with simultaneously sharp projections along three axes.</p>
   <p>The σx eigenvectors are balanced sums and differences of σz eigenvectors; σy uses relative phase ±i. A z-up state gives x-up or x-down with equal probability. Selecting x-up prepares a new state. A subsequent z measurement again has equal probabilities. Keeping both x outcomes without a record produces an ensemble, whose predictions differ from unmeasured coherent evolution.</p>
   <p>If H=(ℏω/2)σz then the relative phase between z components evolves at angular frequency ω. On the Bloch sphere that is precession. The formula U=cos(θ/2)I−i sin(θ/2)n·σ follows by summing the even and odd powers because (n·σ)²=I. A 2π rotation multiplies the spinor by −1. It can affect interference when only one coherent branch undergoes that rotation, though an isolated global phase is unobservable.</p>
@@ -571,6 +593,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="coupled-angular-momenta">
   <h2>15. Angular-momentum addition and transition rules</h2>
+  <div class="quantum-walkthrough" id="animate-coupled-angular-momenta" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start with the triplet |↑↑⟩.</p><p data-quantum-stage hidden><strong>Operation</strong> · Lower m to obtain (|↑↓⟩ + |↓↑⟩)/√2.</p><p data-quantum-stage hidden><strong>Result</strong> · This is still a triplet. Its antisymmetric partner is the singlet.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>A spin j₁ and a spin j₂ can be described in an uncoupled product basis or in a coupled basis of J² and Jz. Both span (2j₁+1)(2j₂+1) states. Start with the maximal m state, which is the highest weight of J=j₁+j₂. Apply J₋=J₁₋+J₂₋ to construct its multiplet. In each remaining m sector, find a normalized state orthogonal to already constructed vectors, and repeat. This produces the Clebsch–Gordan coefficients up to phase conventions.</p>
   <p>Possible J values run from |j₁−j₂| to j₁+j₂ in integer steps. A scalar interaction such as J₁·J₂ is diagonal in the coupled basis. Expand J²=(J₁+J₂)² to get its eigenvalues. With a magnetic field and unequal couplings for the two spins, the total J may cease to be a good label even while total m survives.</p>
   <p>An irreducible tensor operator of rank k transforms like angular momentum k. A component q can connect M to M+q, and the triangle inequality restricts allowable J′. The Wigner–Eckart theorem isolates that angular dependence from a reduced matrix element. Selection rules can prove a matrix element zero; an allowed transition may still vanish for other reasons.</p>
@@ -606,6 +629,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="variational-wkb">
   <h2>16. Variational bounds and semiclassical tunneling</h2>
+  <div class="quantum-walkthrough" id="animate-variational-wkb" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Try ψ ∝ exp(−ax&#178;/2), a &gt; 0.</p><p data-quantum-stage hidden><strong>Operation</strong> · E(a) = a/4 + 1/(4a) in oscillator units.</p><p data-quantum-stage hidden><strong>Result</strong> · The minimum is at a = 1, with E = 1/2.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Expand a normalized trial state in exact eigenstates. Its energy expectation is a weighted average of the spectrum, and therefore at least the ground energy. The Rayleigh quotient enforces normalization even when the trial function is unnormalized. Minimize over a physically sensible family with valid boundary conditions. Enlarging a nested trial subspace cannot raise the best upper bound. An excited-state bound requires a suitable min–max construction or orthogonality constraints; an arbitrary excited-looking function can collapse toward the ground state.</p>
   <p>Insert ψ=A exp(iS/ℏ) into the stationary Schrödinger equation. At leading order S′ is ±p with p²=2m(E−V). At the next order, conservation of current gives A∝p⁻¹ᐟ² in an allowed region. Under a barrier, p is imaginary and the profiles grow or decay. WKB needs a slowly varying local wavelength. At a simple turning point, p vanishes and the formula diverges, so use Airy matching. For two such turning points the quantization condition has a half-integer shift.</p>
   <p>For a smooth opaque barrier, the leading transmission exponent uses twice the integral of √[2m(V−E)]/ℏ across the forbidden region. The factor two converts amplitude suppression to probability suppression. Prefactors and resonant transmission require further care; do not apply the exponent blindly near the barrier top or across a sharp structure.</p>
@@ -640,6 +664,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="stationary-perturbation">
   <h2>17. Energy shifts, mixing, and degeneracy</h2>
+  <div class="quantum-walkthrough" id="animate-stationary-perturbation" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Two levels spaced by Δ couple with strength g.</p><p data-quantum-stage hidden><strong>Operation</strong> · Diagonalize the two-level Hamiltonian.</p><p data-quantum-stage hidden><strong>Result</strong> · For small g and Δ &gt; 0 the lower shift is ≈ −g&#178;/Δ. At Δ = 0 the energies are &#177;|g|.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Let H=H₀+λV. Expand both the eigenvector and eigenvalue in λ. Project the first-order equation onto the original eigenstate to get the diagonal correction. Project onto another state to get its mixing coefficient, proportional to Vₘₙ divided by Eₙ⁰−Eₘ⁰. Substituting the first-order mixing into the next-order projected equation gives the second-order energy sum. Nearby states with sizable matrix elements can make a small absolute perturbation large in relative terms.</p>
   <p>If a level is degenerate, first diagonalize the perturbation within that eigenspace. This finds the combinations having definite leading energy shifts and prevents division by zero. Close to a crossing, keep the nearly degenerate block and diagonalize it before treating distant levels perturbatively. If the projected perturbation is proportional to the identity, first order leaves the degeneracy intact and higher-order effective terms can still split it.</p>
   <p>The assumptions govern the error. Perturbation theory is often useful at low order even when convergence is limited; compare with exact diagonalization in a smaller model, estimate level gaps, and cross-check scaling as λ changes. Degenerate splitting under external fields and leading anharmonic oscillator shifts are standard examples.</p>
@@ -675,6 +700,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="driven-transitions">
   <h2>18. Driven transitions and finite-time resonance</h2>
+  <div class="quantum-walkthrough" id="animate-driven-transitions" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start in one state with resonant coupling g.</p><p data-quantum-stage hidden><strong>Operation</strong> · The exact probability is sin&#178;(gT/ℏ).</p><p data-quantum-stage hidden><strong>Result</strong> · At gT/ℏ = π/2 the transition is certain.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Write the state in the energy basis of H₀ and remove its rapid unperturbed phase. The interaction picture leaves an evolution equation driven by Vᵢ(t). Integrate once with the initial coefficient held fixed to get the first-order transition amplitude. Its oscillating factor means the drive must provide a Fourier component near the energy splitting. A perturbation requires weak redistribution of population over the time window used.</p>
   <p>A rectangular pulse of duration T produces a sinc-shaped resonance in detuning. Near resonance, its first-order amplitude grows proportional to T and probability grows as T². For an isolated resonant two-level system the exact dynamics cycles population through Rabi oscillations, so a first-order probability above one flags failure. At long times, integrating the narrow resonance over a smooth continuum can give a total probability growing linearly with time, yielding Fermi’s golden rule.</p>
   <p>Electric-dipole transitions use the corresponding matrix element and symmetry rules. For classical driving, the terms at opposite frequencies support stimulated absorption or emission according to initial state and frequency. A theory of spontaneous emission also needs the electromagnetic field and its modes. Keep pulse bandwidth, selection rules, and the assumed destination spectrum explicit.</p>
@@ -712,6 +738,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="scattering">
   <h2>19. Cross sections, the Born approximation, and partial waves</h2>
+  <div class="quantum-walkthrough" id="animate-scattering" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Take a single elastic s-wave with δ₀ = π/2.</p><p data-quantum-stage hidden><strong>Operation</strong> · The scattering amplitude is f = i/k.</p><p data-quantum-stage hidden><strong>Result</strong> · The pattern is isotropic and σ = 4π/k&#178;.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>For a localized potential and incident plane wave, far away the stationary wave has an incident piece plus an outgoing spherical wave f(θ,φ)eⁱᵏʳ/r. Divide the scattered flux in a solid angle by the incident flux to get differential cross section. Integrate it to get total elastic cross section. The 1/r amplitude gives the 1/r² flux dilution. Coulomb scattering changes the asymptotic assumptions because the potential is long-ranged.</p>
   <p>The outgoing Green function expresses the scattered wave as radiation from Vψ. Replacing ψ under that integral by the incident plane wave gives first Born order with an amplitude proportional to the Fourier transform of V at momentum transfer. Check weak scattering and resonance conditions. At energies where distorted incoming states, bound-state poles, or multiple scattering matter, the first iteration can fail.</p>
   <p>For a central potential expand in partial waves. Outside the potential, the radial waves carry phase shifts δₗ and Sₗ=e²ⁱᵟˡ for elastic scattering. This yields σₗ=(4π/k²)(2l+1)sin²δₗ and links the optical theorem to flux conservation. Low-energy short-range scattering often favors the s-wave because of the centrifugal barrier, with resonances and selection rules affecting which channels matter. Identical particles require symmetrized or antisymmetrized outgoing amplitudes, with double counting avoided when integrating.</p>
@@ -749,6 +776,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="dirac-equation">
   <h2>20. Relativistic spinors and the Dirac equation</h2>
+  <div class="quantum-walkthrough" id="animate-dirac-equation" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · In units m = c = 1, set p = 3/4.</p><p data-quantum-stage hidden><strong>Operation</strong> · Anticommutation gives H&#178; = (25/16)I.</p><p data-quantum-stage hidden><strong>Result</strong> · The two energies are &#177;5/4.</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Start from E²=c²p²+m²c⁴. A Hamiltonian first order in momentum requires coefficient matrices. Square c α·p+βmc² and require the undesired mixed terms to vanish. The αᵢ anticommute for unequal axes, each squares to I, and β anticommutes with each αᵢ and squares to I. A four-component representation gives two spin states for each energy branch at fixed momentum.</p>
   <p>The covariant equation uses gamma matrices satisfying {γᵘ,γᵛ}=2ηᵘᵛI in the mostly-minus convention. Multiplying by the conjugate differential factor gives the relativistic dispersion relation for each free component. The first-order equation also produces a conserved current with nonnegative density ψ†ψ. Keeping negative-frequency solutions is essential to the full theory. Quantum field theory provides the interpretation in terms of particle and antiparticle modes.</p>
   <p>With electromagnetic minimal coupling use p−qA and add qφ to H. In the nonrelativistic limit separate off the rest energy and eliminate the small spinor components to obtain a Pauli equation. The spin–magnetic interaction arises from the noncommuting kinetic momentum components, which makes (σ·π)² contain both π² and a magnetic term. External-field or free one-particle calculations have a domain of applicability; processes with variable particle number need a field theory.</p>
@@ -784,6 +812,7 @@ print("Checks passed")</code></pre>
 
 <section class="panel chapter-section" id="euclidean-paths">
   <h2>21. Imaginary time, instantons, and path-integral extensions</h2>
+  <div class="quantum-walkthrough" id="animate-euclidean-paths" aria-label="Worked example animation"><h3>Animate the worked example</h3><ol class="quantum-checkpoints"><li>Setup</li><li>Operation</li><li>Result</li></ol><div role="status" aria-live="polite"><p data-quantum-stage><strong>Setup</strong> · Start with equal amplitudes in levels 0 and Δ.</p><p data-quantum-stage hidden><strong>Operation</strong> · Imaginary time multiplies the upper amplitude by exp(−Δτ/ℏ).</p><p data-quantum-stage hidden><strong>Result</strong> · The normalized upper probability is 1/(1 + exp(2Δτ/ℏ)).</p></div><div class="stage-controls"><button data-quantum-prev type="button">Previous</button> <button data-quantum-next type="button">Next step</button></div></div>
   <p>Recover the path integral from the operator construction. Split the Hamiltonian into kinetic and potential operators over short steps, insert position and momentum identities, and take the continuum limit with its normalization. A symmetric split can improve discretization error on suitably controlled operators. The continuum action is a limit of the discrete construction. A naive discretization can drop ordering or measure effects, especially with nontrivial coordinates or momentum-dependent couplings.</p>
   <p>With t=−iτ, the evolution becomes e⁻ᴴᵗᵃᵘ/ℏ and suppresses high-energy components. If a prepared state has nonzero ground-state overlap, normalizing after long imaginary time selects its ground-sector component. Taking a trace and choosing τ=ℏβ gives the thermal partition function; in a position path representation the trace identifies the endpoints. For a standard particle Hamiltonian the Euclidean action is the integral of mẋ²/2+V, and the weights become decaying exponentials under the familiar assumptions.</p>
   <p>In a symmetric double well, instantons are stationary Euclidean paths connecting the minima. Their leading exponential controls tunneling contributions to low-energy splitting; fluctuations, collective-coordinate zero modes, and the range of dilute-event reasoning affect the prefactor and validity. Spin coherent-state paths carry a geometric phase. Fermionic path integrals use anticommuting Grassmann variables and thermal antiperiodic boundary conditions. Positivity of the Euclidean weights is model-dependent.</p>
@@ -819,5 +848,36 @@ print("Checks passed")</code></pre>
 </section>
 </article></main>
 <footer class="frame footer">Mind on Fire</footer>
+<script>
+(() => {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const demo of document.querySelectorAll(".quantum-walkthrough")) {
+    const stages = [...demo.querySelectorAll("[data-quantum-stage]")];
+    const steps = [...demo.querySelectorAll(".quantum-checkpoints li")];
+    const previous = demo.querySelector("[data-quantum-prev]");
+    const next = demo.querySelector("[data-quantum-next]");
+    let current = 0;
+    let motion;
+
+    function render(animate) {
+      stages.forEach((stage, index) => { stage.hidden = index !== current; });
+      steps.forEach((step, index) => {
+        if (index === current) step.setAttribute("aria-current","step");
+        else step.removeAttribute("aria-current");
+      });
+      previous.disabled = current === 0;
+      next.textContent = current === stages.length - 1 ? "Replay" : "Next step";
+      motion?.cancel();
+      if (animate && !reducedMotion.matches) {
+        motion = stages[current].animate([{transform:"translateY(7px)"},{transform:"translateY(0)"}],{duration:260,easing:"ease-out"});
+      }
+    }
+
+    previous.addEventListener("click", () => { current = Math.max(0,current - 1); render(true); });
+    next.addEventListener("click", () => { current = (current + 1) % stages.length; render(true); });
+    render(false);
+  }
+})();
+</script>
 </body>
 </html>

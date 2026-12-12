@@ -25,7 +25,7 @@ const browserFiles = new Set([
   "study-journal.html", "study-journal.js", "study-coach.js", "chat-feed.html", "chat-feed.js"
 ]);
 const courseFiles = [
-  "index.html", "sse-websocket.html", "technology-choices.html", "catalog.js", "foundations.js",
+  "index.html", "sse-websocket.html", "tls-handshake.html", "technology-choices.html", "catalog.js", "foundations.js",
   "models.js", "delivery.js", "media.js", "location.js", "transactions.js", "operations.js",
   "design-foundations.js", "design-services.js", "design-delivery.js", "design-media-location.js",
   "design-money-operations.js", "lab-answers.js", "topic-guide.js", "textbook-foundations.js",
@@ -37,12 +37,13 @@ const courseFiles = [
   "load-balancing-interview.js", "load-balancing-interview-advanced.js",
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
   "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
-  "engineering-math.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
+  "engineering-math.html", "functional-analysis.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
   "quantum-physics.html", "quantum-practice.js",
   "codex-study-path.html",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
   "practice-labs.js", "systems-practice-interview.js", "ai-clock-practice-interview.js",
   "rabbitmq-interview.js", "jms-interview.js", "mdb-interview.js", "memcached-interview.js",
+  "examples/tree-java/TwoThreeTree.java", "examples/tree-java/BTree.java", "examples/tree-java/BPlusTree.java",
   "examples/java-systems/pom.xml",
   ...["RabbitDemo", "JmsDemo", "DataConsistencyDemo", "MemcachedDemo"].map(name =>
     "examples/java-systems/src/main/java/course/labs/" + name + ".java"),

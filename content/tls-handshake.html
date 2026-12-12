@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS, HTTPS, and SSH · Mind on Fire</title><link rel="stylesheet" href="course.css">
+<script defer src="study-journal.js"></script><script defer src="course-tutor.js"></script>
+<style>
+#match80-tls-secret, #match80-handshakes { --font-size-base:1rem; --background:#fff; --foreground:#183244; --muted:#ecf2f5; --muted-foreground:#355368; --viz-series-1:#286e95; }
+#match80-tls-secret .viz-controls, #match80-handshakes .viz-controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+#match80-handshakes select { max-width:100%; font:inherit; padding:.35rem; }
+#match80-protocol-stack { --font-size-base:1rem; --background:var(--paper); --foreground:var(--navy); --muted-foreground:var(--muted); --border:var(--line); --viz-series-1:var(--blue); }
+#match80-protocol-stack h2 { margin:0; }
+#match80-protocol-stack .viz-controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+#match80-protocol-stack [data-protocol][aria-pressed="false"], #match80-protocol-stack [data-back] { color:var(--blue); background:var(--paper); }
+#match80-protocol-stack [data-protocol][aria-pressed="false"]:hover, #match80-protocol-stack [data-back]:hover { background:color-mix(in srgb, var(--blue) 8%, var(--paper)); }
+#match80-lb-visibility { --font-size-base:1rem; --border:var(--line); --primary:var(--blue); --primary-foreground:var(--paper); --viz-series-1:var(--blue); }
+#match80-lb-visibility h2 { margin:0; }
+#match80-lb-visibility .dot { background:var(--line); }
+#match80-lb-visibility .endpoint[data-active="true"] .dot { background:var(--blue); }
+#match80-lb-visibility [data-prev] { color:var(--blue); background:var(--paper); }
+#match80-lb-visibility [data-step] { color:var(--muted); }
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><nav aria-label="Course navigation"><a href="index.html#home">Curriculum</a><a href="index.html#load-balancing-01">L4 and L7</a></nav></div></header>
+<main class="frame" id="main"><article class="textbook-chapter"><header class="lesson-heading"><h1>TLS, HTTPS, and SSH</h1><p>Follow the connection that serves match 80 and the secure terminal session used to operate Server B.</p></header>
+<nav class="panel" aria-label="On this page"><a href="#shared-secret">Shared-secret animation</a> · <a href="#dh-group">Diffie–Hellman group theory</a> · <a href="#dh-secrecy">Public shares and secrecy</a> · <a href="#euler-theorem">Fermat, Euler, and Wilson</a> · <a href="#tcp-ip-stack">TCP/IP stack animation</a> · <a href="#routing">TCP and TLS across load balancers</a> · <a href="#load-balancer-visibility">What L4 and L7 can see</a> · <a href="#https-and-ssh">HTTPS and SSH</a></nav>
+<section class="panel chapter-section" id="shared-secret"><h2>How two peers derive the same secret</h2>
+<p>Match 80’s browser connects over HTTPS. In this example the L7 balancer is the TLS endpoint. The browser and balancer need shared key material even though the network is observable.</p>
+<div id="match80-tls-secret">
+  <h2>Match 80 · Agree on a secret</h2>
+  <p>Public parameters in this toy example · <code>p = 23</code> · <code>g = 5</code></p>
+  <div class="dh-peers">
+    <div class="dh-peer" aria-label="Browser">
+      <strong>Browser</strong>
+      <code data-browser-private></code>
+      <code data-browser-public></code>
+      <code data-browser-peer></code>
+      <code data-browser-shared></code>
+    </div>
+    <div class="dh-peer" aria-label="Load balancer">
+      <strong>Load balancer</strong>
+      <code data-balancer-private></code>
+      <code data-balancer-public></code>
+      <code data-balancer-peer></code>
+      <code data-balancer-shared></code>
+    </div>
+  </div>
+  <div class="dh-wire" aria-label="Messages on the network"><span class="dh-message" hidden></span></div>
+  <div class="dh-status" role="status" aria-live="polite"></div>
+  <div class="viz-controls">
+    <button type="button" class="btn" data-back disabled>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Choose private numbers</button>
+  </div>
+</div>
+<style>
+  #match80-tls-secret { display:grid; gap:calc(var(--font-size-base, 14px) * .65); }
+  #match80-tls-secret .dh-peers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+  #match80-tls-secret .dh-peer { min-width:0; display:grid; align-content:start; gap:.25rem; padding:.6rem; background:var(--muted); color:var(--foreground); border:1px solid var(--border); border-radius:.4rem; box-shadow:.2rem .22rem var(--border); }
+  #match80-tls-secret .dh-peer strong, #match80-tls-secret .dh-status strong { font-weight:500; }
+  #match80-tls-secret code { overflow-wrap:anywhere; }
+  #match80-tls-secret code:empty { display:none; }
+  #match80-tls-secret .dh-wire { position:relative; height:2.25rem; }
+  #match80-tls-secret .dh-wire:before { content:""; position:absolute; left:13%; right:13%; top:50%; border-top:1px solid var(--border); }
+  #match80-tls-secret .dh-message { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); white-space:nowrap; padding:0 .35rem; background:var(--background); color:var(--foreground); }
+  #match80-tls-secret .dh-status { display:grid; gap:.12rem; min-height:4.4em; }
+</style>
+<script>
+(() => {
+  const widget = document.getElementById("match80-tls-secret");
+  const next = widget.querySelector("[data-next]");
+  const back = widget.querySelector("[data-back]");
+  const status = widget.querySelector(".dh-status");
+  const message = widget.querySelector(".dh-message");
+  const stages = [
+    ["Start with public numbers","Anyone can see 23 and 5.","Choose private numbers"],
+    ["Choose private numbers","The browser keeps 6. The balancer keeps 15.","Calculate public shares"],
+    ["Calculate public shares","Raise the public base to the private number and keep the remainder after dividing by 23.","Send ClientHello"],
+    ["Browser sends ClientHello","The browser sends its public share, 8.","Send ServerHello"],
+    ["Balancer sends ServerHello","The balancer sends its public share, 19.","Calculate the shared secret"],
+    ["Both sides get 2","Each side raises the received share to its own private number and takes the remainder.","Authenticate the handshake"],
+    ["TLS verifies the peer and derives traffic keys","Real TLS uses authenticated handshake messages and derives traffic keys from the shared secret and handshake transcript.","Replay"]
+  ];
+  const fields = ["browser-private","balancer-private","browser-public","balancer-public","browser-peer","balancer-peer","browser-shared","balancer-shared"];
+  const values = [
+    "Private a = 6","Private b = 15",
+    "5⁶ mod 23 = 8","5¹⁵ mod 23 = 19",
+    "Received 19","Received 8",
+    "19⁶ mod 23 = 2","8¹⁵ mod 23 = 2"
+  ];
+  const appearsAt = [1,1,2,2,4,3,5,5];
+  let index = 0;
+  let motion;
+  function render(animate) {
+    motion?.cancel();
+    fields.forEach((name,i) => {
+      widget.querySelector("[data-" + name + "]").textContent = index >= appearsAt[i] ? values[i] : "";
+    });
+    message.hidden = index !== 3 && index !== 4;
+    if (!message.hidden) {
+      const goingRight = index === 3;
+      message.textContent = goingRight ? "ClientHello · 8 →" : "← ServerHello · 19";
+      if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        motion = message.animate([{left:goingRight ? "29%" : "71%"},{left:goingRight ? "71%" : "29%"}], {duration:580,easing:"ease-in-out"});
+      }
+    }
+    const [title,detail,action] = stages[index];
+    const heading = document.createElement("strong");
+    heading.textContent = (index + 1) + " / " + stages.length + " · " + title;
+    const line = document.createElement("span");
+    line.textContent = detail;
+    status.replaceChildren(heading,line);
+    next.textContent = action;
+    back.disabled = index === 0;
+  }
+  function change(step) {
+    index = step;
+    render(true);
+    window.openai?.setWidgetState?.({modelContent:{index}})?.catch(()=>{});
+  }
+  function restore(state) {
+    const saved = state?.modelContent?.index;
+    if (Number.isInteger(saved) && saved >= 0 && saved < stages.length) index = saved;
+    render(false);
+  }
+  next.onclick = () => change((index + 1) % stages.length);
+  back.onclick = () => change(index - 1);
+  window.addEventListener("openai:set_globals",event=>restore(event.detail?.globals?.widgetState));
+  restore(window.openai?.widgetState);
+})();
+</script>
+
+<p>In this toy Diffie–Hellman example both sides agree on public parameters 23 and 5. The browser computes 5 to the power 6 modulo 23 and sends 8. The balancer computes 5 to the power 15 modulo 23 and sends 19. Each side raises the other’s public share to its own private exponent. That gives the same power either way: (5<sup>15</sup>)<sup>6</sup> and (5<sup>6</sup>)<sup>15</sup> both equal 5<sup>90</sup> before taking the remainder. The common remainder is 2.</p>
+<p>TLS commonly uses elliptic-curve Diffie–Hellman with large group parameters. The toy values make the calculation visible. In the full handshake, the server’s certificate and CertificateVerify signature authenticate its identity and bind it to the handshake transcript. TLS derives separate traffic keys from the shared secret and the transcript. The browser does not transmit its private key or the shared secret.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-2">RFC 8446 · TLS handshake</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1">RFC 8446 · Key schedule</a></p></section>
+
+<section class="panel chapter-section" id="dh-group">
+<h2>The group behind Diffie–Hellman</h2>
+<p>In this walkthrough the browser and the TLS-terminating load balancer use finite-field Diffie–Hellman. The three public symbols describe the mathematics they share.</p>
+<dl>
+<dt><strong><var>p</var> · Prime modulus</strong></dt>
+<dd>Reduce every product or power modulo <var>p</var>. The nonzero residues form a group under multiplication modulo <var>p</var>.</dd>
+<dt><strong><var>g</var> · Generator</strong></dt>
+<dd>The powers of <var>g</var> form the cyclic subgroup ⟨<var>g</var>⟩. Raising <var>g</var> to a private exponent produces a public share in that subgroup.</dd>
+<dt><strong><var>q</var> · Order of <var>g</var></strong></dt>
+<dd>The smallest positive exponent for which <var>g</var><sup><var>q</var></sup> ≡ 1 (mod <var>p</var>). The subgroup contains exactly <var>q</var> distinct powers, from <var>g</var><sup>0</sup> through <var>g</var><sup><var>q</var> − 1</sup>. Because <var>g</var><sup><var>q</var> + <var>k</var></sup> ≡ <var>g</var><sup><var>k</var></sup> (mod <var>p</var>), the powers repeat every <var>q</var> steps.</dd>
+</dl>
+<p>The subgroup ⟨<var>g</var>⟩ sits inside the group of all <var>p</var> − 1 nonzero residues. Lagrange’s theorem gives <var>q</var> ∣ (<var>p</var> − 1). Fermat’s little theorem gives <var>g</var><sup><var>p</var> − 1</sup> ≡ 1 (mod <var>p</var>), and the order <var>q</var> identifies the first return to 1.</p>
+
+<h3>When are the parameters decided?</h3>
+<p><strong>Before any handshake:</strong> The specification for a TLS named group fixes the public parameters. For the standardized TLS finite-field groups, it publishes a safe prime <var>p</var> and a generator <var>g</var> of order <var>q</var> = (<var>p</var> − 1)/2. A safe prime has the form <var>p</var> = 2<var>q</var> + 1 with <var>q</var> also prime. The group ID tells both implementations which parameters to use. <a href="https://www.rfc-editor.org/rfc/rfc7919.html#appendix-A">RFC 7919 · Finite-field group definitions</a></p>
+<ol>
+<li><strong>ClientHello.</strong> The browser lists supported named groups and can include a public share for some of them. To prepare a share, it generates a private exponent <var>a</var> according to the group’s rules.</li>
+<li><strong>Group selection.</strong> The load balancer selects a group that both peers support. If the browser offered the group but omitted its share for it, the balancer sends a HelloRetryRequest asking for that share.</li>
+<li><strong>ServerHello.</strong> For the selected group the balancer generates its private exponent <var>b</var> independently and sends the group ID with its public share.</li>
+</ol>
+<p>The group parameters are public and fixed for that named group. The private exponents <var>a</var> and <var>b</var> are generated locally for the ephemeral exchange. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.8">RFC 8446 · TLS 1.3 key shares</a></p>
+
+<h3>Derive the shared secret</h3>
+<ol>
+<li><strong>Compute and exchange the public shares.</strong><br>
+<var>A</var> = <var>g</var><sup><var>a</var></sup> mod <var>p</var> (browser → balancer)<br>
+<var>B</var> = <var>g</var><sup><var>b</var></sup> mod <var>p</var> (balancer → browser)</li>
+<li><strong>The browser raises the received <var>B</var> to its own private exponent <var>a</var>.</strong><br>
+<var>K</var><sub>browser</sub> ≡ <var>B</var><sup><var>a</var></sup> ≡ (<var>g</var><sup><var>b</var></sup>)<sup><var>a</var></sup> = <var>g</var><sup><var>ba</var></sup> (mod <var>p</var>).</li>
+<li><strong>The balancer raises the received <var>A</var> to its own private exponent <var>b</var>.</strong><br>
+<var>K</var><sub>balancer</sub> ≡ <var>A</var><sup><var>b</var></sup> ≡ (<var>g</var><sup><var>a</var></sup>)<sup><var>b</var></sup> = <var>g</var><sup><var>ab</var></sup> (mod <var>p</var>).</li>
+<li><strong>Take the same remainder.</strong><br>
+<var>ba</var> = <var>ab</var> ⇒ <var>K</var><sub>browser</sub> = <var>K</var><sub>balancer</sub> = <var>g</var><sup><var>ab</var></sup> mod <var>p</var>.</li>
+</ol>
+<p><var>A</var> and <var>B</var> travel on the wire. Each peer computes <var>K</var> locally. TLS then uses the shared secret in its key schedule. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1">RFC 8446 · TLS 1.3 key schedule</a></p>
+</section>
+<section class="panel chapter-section" id="dh-secrecy">
+<h2>Why a listener cannot easily recover the shared secret</h2>
+<dl>
+<dt><strong>Public group parameters</strong></dt>
+<dd><var>p</var>, <var>g</var>, and <var>q</var> identify the group and can be known to everyone.</dd>
+<dt><strong>Private exponents</strong></dt>
+<dd>The browser independently chooses <var>a</var>. The balancer independently chooses <var>b</var>. Each keeps its own exponent private.</dd>
+<dt><strong>Public shares</strong></dt>
+<dd>The browser sends <var>A</var> = <var>g</var><sup><var>a</var></sup> mod <var>p</var>. The balancer sends <var>B</var> = <var>g</var><sup><var>b</var></sup> mod <var>p</var>. A listener can see both.</dd>
+<dt><strong>Shared secret</strong></dt>
+<dd>The browser computes <var>B</var><sup><var>a</var></sup> mod <var>p</var>. The balancer computes <var>A</var><sup><var>b</var></sup> mod <var>p</var>. Both independently obtain <var>K</var> = <var>g</var><sup><var>ab</var></sup> mod <var>p</var>.</dd>
+</dl>
+
+<h3>Why raising a public share to a power preserves congruence</h3>
+<p>To justify <var>B</var><sup><var>a</var></sup> ≡ (<var>g</var><sup><var>b</var></sup>)<sup><var>a</var></sup> (mod <var>p</var>), write <var>x</var> = <var>B</var> and <var>y</var> = <var>g</var><sup><var>b</var></sup>. Then <var>x</var> − <var>y</var> is a multiple of <var>p</var>.</p>
+<p>For <var>a</var> ≥ 1, let <var>S</var> = ∑<sub><var>j</var>=0</sub><sup><var>a</var>−1</sup> <var>x</var><sup><var>a</var>−1−<var>j</var></sup><var>y</var><sup><var>j</var></sup> and <var>T</var> = ∑<sub><var>j</var>=1</sub><sup><var>a</var>−1</sup> <var>x</var><sup><var>a</var>−<var>j</var></sup><var>y</var><sup><var>j</var></sup>.</p>
+<ol>
+<li><var>xS</var> = <var>x</var><sup><var>a</var></sup> + <var>T</var>.</li>
+<li><var>yS</var> = <var>T</var> + <var>y</var><sup><var>a</var></sup>, by shifting the index by one.</li>
+<li>(<var>x</var> − <var>y</var>)<var>S</var> = <var>xS</var> − <var>yS</var> = <var>x</var><sup><var>a</var></sup> + <var>T</var> − <var>T</var> − <var>y</var><sup><var>a</var></sup> = <var>x</var><sup><var>a</var></sup> − <var>y</var><sup><var>a</var></sup>.</li>
+</ol>
+<p>The left side is a multiple of <var>p</var>, so <var>x</var><sup><var>a</var></sup> ≡ <var>y</var><sup><var>a</var></sup> (mod <var>p</var>).</p>
+
+<h3>Forward direction · Compute a public share</h3>
+<ol>
+<li>Write the known exponent in binary as <var>a</var> = ∑<sub><var>i</var>=0</sub><sup>ℓ−1</sup> ε<sub><var>i</var></sub>2<sup><var>i</var></sup>, with ε<sub><var>i</var></sub> ∈ {0, 1} and ℓ = ⌊log<sub>2</sub> <var>a</var>⌋ + 1.</li>
+<li>Set <var>s</var><sub>0</sub> = <var>g</var> mod <var>p</var> and repeatedly square using <var>s</var><sub><var>i</var>+1</sub> = <var>s</var><sub><var>i</var></sub><sup>2</sup> mod <var>p</var>. Each <var>s</var><sub><var>i</var></sub> is <var>g</var><sup>2<sup><var>i</var></sup></sup> mod <var>p</var>.</li>
+<li>Multiply the <var>s</var><sub><var>i</var></sub> values for which ε<sub><var>i</var></sub> = 1, reducing modulo <var>p</var> after each multiplication. That produces <var>A</var> with at most ℓ − 1 modular squarings and ℓ modular multiplications.</li>
+</ol>
+
+<h3>Reverse direction · Recover a private exponent</h3>
+<p>Given <var>A</var>, the listener knows the equation <var>g</var><sup><var>a</var></sup> = <var>A</var> + <var>kp</var> for an unknown integer <var>k</var>. Taking an ordinary logarithm leaves that unknown in the expression log<sub><var>g</var></sub>(<var>A</var> + <var>kp</var>).</p>
+<p>The discrete logarithm problem is to find <var>x</var> such that <var>g</var><sup><var>x</var></sup> ≡ <var>A</var> (mod <var>p</var>). Within a single cycle of length <var>q</var>, the solution is unique because the powers are distinct. Exhaustive search can test each candidate in turn. This gives a baseline search cost. Faster attacks exist, and security depends on choosing a group and exponent sizes that make the best known classical methods impractical.</p>
+<p>Recovering <var>a</var> would let the listener compute <var>B</var><sup><var>a</var></sup> mod <var>p</var>. Computing <var>g</var><sup><var>ab</var></sup> mod <var>p</var> directly from the two public shares is the <strong>computational Diffie–Hellman problem</strong>.</p>
+
+<h3>Where this fits in TLS 1.3</h3>
+<p>ClientHello and ServerHello carry the key shares. From the shared secret, both peers derive handshake keys. The balancer then authenticates the exchange with its certificate and CertificateVerify signature. The Finished messages confirm the handshake transcript and derived secrets. The browser uses the separately derived application traffic keys to send its Match 80 HTTP request. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-2">RFC 8446 · TLS 1.3 handshake</a></p>
+</section>
+<section class="panel chapter-section" id="euler-theorem">
+<h2>Match 80 · Fermat’s little theorem</h2>
+<p>In the toy key exchange, both sides arrive at 5<sup>90</sup> modulo 23. The exponent rule gives them the same expression. Since 23 is prime, Fermat’s little theorem gives a short way to evaluate it.</p>
+<ol>
+<li><strong>Check the hypotheses.</strong> The modulus 23 is prime, and 23 does not divide the base 5.</li>
+<li><strong>Find a power that leaves remainder 1.</strong> Fermat’s little theorem says that for a prime p and a base a coprime to p, a<sup>p − 1</sup> ≡ 1 (mod p). Here p − 1 = 22, so 5<sup>22</sup> ≡ 1 (mod 23).</li>
+<li><strong>Break 90 into blocks of 22.</strong> Since 90 = 4 × 22 + 2, we have 5<sup>90</sup> = (5<sup>22</sup>)<sup>4</sup> × 5<sup>2</sup>.</li>
+<li><strong>Reduce each block.</strong> Each 5<sup>22</sup> contributes a factor of 1 modulo 23. Thus 5<sup>90</sup> ≡ 1<sup>4</sup> × 5<sup>2</sup> ≡ 25 ≡ <strong>2</strong> (mod 23).</li>
+</ol>
+<h3>Euler’s theorem generalizes Fermat’s</h3>
+<p>Euler’s totient φ(m) counts the residues coprime to m. Euler’s theorem says that when gcd(a, m) = 1, a<sup>φ(m)</sup> ≡ 1 (mod m). For a prime p, every residue from 1 through p − 1 is coprime to p, so φ(p) = p − 1 and the statement becomes Fermat’s little theorem.</p>
+<p>Multiplying each invertible residue by a coprime number a permutes the invertible residues. In Match 80, multiply every number from 1 through 22 by 5 and reduce modulo 23. The product of the results is congruent to 22! because the same residues occur in a different order. It is also congruent to 5<sup>22</sup> × 22!. Every factor of 22! is invertible modulo 23, so canceling 22! gives 5<sup>22</sup> ≡ 1. The same argument with all φ(m) invertible residues proves the general theorem.</p>
+<h3>Wilson’s theorem</h3>
+<p>For an integer p &gt; 1, p is prime exactly when (p − 1)! ≡ −1 (mod p). For p = 23, each factor in 22! has a unique multiplicative inverse. For example, 5 × 14 = 70 ≡ 1 (mod 23).</p>
+<p>A factor is its own inverse only if x<sup>2</sup> ≡ 1 (mod 23), so 23 divides (x − 1)(x + 1). Since 23 is prime, x must be 1 or 22 modulo 23. All other factors pair off with their inverses and contribute 1. The two factors left give 22! ≡ 1 × 22 ≡ −1 (mod 23). Conversely, if p is composite, a proper divisor d with 1 &lt; d &lt; p divides both p and (p − 1)!, making the congruence to −1 impossible modulo d.</p>
+<p>Euler’s theorem uses the invertible residues to simplify a power. Wilson’s theorem uses the inverse pairs to evaluate a factorial. The Match 80 shortcut uses Fermat’s little theorem, the prime-modulus case of Euler’s theorem.</p>
+</section>
+
+<div class="panel chapter-section" id="tcp-ip-stack">
+<section id="match80-protocol-stack">
+  <style>
+    #match80-protocol-stack { display: grid; gap: var(--font-size-base, 14px); }
+    #match80-protocol-stack .stack-map { display: grid; gap: 0; margin: 0; }
+    #match80-protocol-stack .stack-row {
+      display: grid; align-items: center; grid-template-columns: minmax(7em, 0.8fr) minmax(0, 2fr);
+      column-gap: calc(var(--font-size-base, 14px) * .8);
+      padding: calc(var(--font-size-base, 14px) * .65) 0;
+      border-block-start: 1px solid var(--border); min-height: calc(var(--font-size-base, 14px) * 3);
+    }
+    #match80-protocol-stack .stack-row:last-child { border-block-end: 1px solid var(--border); }
+    #match80-protocol-stack dt, #match80-protocol-stack dd { margin: 0; min-width: 0; }
+    #match80-protocol-stack .stack-row[data-stage="idle"] dd { color: var(--muted-foreground); }
+    #match80-protocol-stack .stack-row[data-stage="current"] dd {
+      background: color-mix(in srgb, var(--viz-series-1, var(--accent)) 16%, var(--background));
+      border-inline-start: 3px solid var(--viz-series-1, var(--foreground));
+      padding: calc(var(--font-size-base, 14px) * .45);
+    }
+    #match80-protocol-stack .stack-row[data-stage="current"] dt { font-weight: 500; }
+    #match80-protocol-stack .packet { display: flex; flex-wrap: wrap; gap: .3em; align-items: baseline; min-width: 0; }
+    #match80-protocol-stack .packet code { overflow-wrap: anywhere; }
+    #match80-protocol-stack .stack-flow { display: grid; gap: calc(var(--font-size-base, 14px) * .25); }
+    #match80-protocol-stack .stack-bottom { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+  </style>
+  <h2>Match 80 · TCP/IP protocol stack</h2>
+  <div class="viz-controls" data-protocols role="group" aria-label="Protocol">
+    <button type="button" class="btn" data-protocol="http" aria-pressed="false">HTTP</button>
+    <button type="button" class="btn" data-protocol="https" aria-pressed="true">HTTPS</button>
+    <button type="button" class="btn" data-protocol="tls" aria-pressed="false">TLS</button>
+    <button type="button" class="btn" data-protocol="ssh" aria-pressed="false">SSH</button>
+    <button type="button" class="btn" data-protocol="telnet" aria-pressed="false">Telnet</button>
+    <button type="button" class="btn" data-protocol="ping" aria-pressed="false">ping</button>
+  </div>
+  <div class="stack-flow">
+    <div data-endpoints></div>
+    <dl class="stack-map" aria-label="Layers from application to link">
+      <div class="stack-row" data-layer="app"><dt>Application</dt><dd></dd></div>
+      <div class="stack-row" data-layer="security"><dt>TLS</dt><dd></dd></div>
+      <div class="stack-row" data-layer="transport"><dt>Transport</dt><dd></dd></div>
+      <div class="stack-row" data-layer="internet"><dt>Internet</dt><dd></dd></div>
+      <div class="stack-row" data-layer="link"><dt>Link</dt><dd></dd></div>
+    </dl>
+  </div>
+  <div class="stack-bottom">
+    <button type="button" class="btn" data-back>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Next layer</button>
+    <span class="text-small text-muted" data-status role="status" aria-live="polite"></span>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById("match80-protocol-stack");
+      const endpoint = root.querySelector("[data-endpoints]");
+      const status = root.querySelector("[data-status]");
+      const previous = root.querySelector("[data-back]");
+      const next = root.querySelector("[data-next]");
+      const buttons = [...root.querySelectorAll("[data-protocol]")];
+      const rows = [...root.querySelectorAll("[data-layer]")];
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const browser = "Browser → Load balancer";
+      const tcp = ["transport", "TCP segment", "[TCP header, ports]"];
+      const ip = ["internet", "IP packet", "[IP header, addresses]"];
+      const link = ["link", "Ethernet or Wi-Fi frame", "[Link header]"];
+      const paths = {
+        http: { endpoints: browser, steps: [["app", "HTTP request", "HTTP GET /matches/80/score"], tcp, ip, link] },
+        https: { endpoints: browser, steps: [
+          ["app", "HTTP request", "HTTP GET /matches/80/score"],
+          ["security", "TLS application data", "[TLS record header]", "Encrypted HTTP request"],
+          tcp, ip, link
+        ] },
+        tls: { endpoints: "Load balancer → Browser", steps: [
+          ["security", "TLS handshake", "[TLS record header]", "Encrypted CertificateVerify"],
+          tcp, ip, link
+        ], inactive: { app: "HTTP comes after the handshake" } },
+        ssh: { endpoints: "SSH client → Match 80 server", steps: [
+          ["app", "SSH with its own encryption", "Encrypted SSH channel data"], tcp, ip, link
+        ] },
+        telnet: { endpoints: "Telnet client → Match 80 server", steps: [
+          ["app", "Telnet", "Telnet data"], tcp, ip, link
+        ] },
+        ping: { endpoints: "ping utility → Match 80 host", steps: [
+          ["internet", "IP packet carrying ICMP", "[IP header, addresses]", "ICMP Echo Request"], link
+        ], inactive: { app: "ping starts an ICMP echo", transport: "Bypassed · no TCP or UDP ports" } }
+      };
+      let mode = "https";
+      let index = 0;
+      let lastLayer = null;
+      let motion;
+
+      function render(animate = false) {
+        const { endpoints, steps, inactive = {} } = paths[mode];
+        const [currentLayer, title] = steps[index];
+        endpoint.textContent = endpoints;
+        buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.protocol === mode)));
+        let envelope = [];
+        const packets = new Map();
+        steps.slice(0, index + 1).forEach(([layer, , header, payload]) => {
+          envelope = payload ? [header, payload] : [header, ...envelope];
+          packets.set(layer, envelope);
+        });
+        let activeRow;
+        for (const row of rows) {
+          const layer = row.dataset.layer;
+          const packet = row.querySelector("dd");
+          const stage = layer === currentLayer ? "current" : packets.has(layer) ? "wrapped" : "idle";
+          row.dataset.stage = stage;
+          packet.replaceChildren();
+          if (stage === "current") {
+            activeRow = row;
+            const contents = document.createElement("span");
+            contents.className = "packet";
+            packets.get(layer).forEach(part => {
+              const piece = document.createElement("code");
+              piece.textContent = part;
+              contents.append(piece);
+            });
+            packet.append(contents);
+          } else {
+            packet.textContent = steps.find(step => step[0] === layer)?.[1] ?? inactive[layer] ?? "—";
+          }
+        }
+        motion?.cancel();
+        if (animate && !reduceMotion.matches && lastLayer && lastLayer !== activeRow) {
+          const offset = lastLayer.offsetTop - activeRow.offsetTop;
+          motion = activeRow.querySelector("dd").animate([
+            { transform: "translateY(" + offset + "px) scale(.96)", opacity: .55 },
+            { transform: "translateY(0) scale(1)", opacity: 1 }
+          ], { duration: 430, easing: "cubic-bezier(.2,.7,.2,1)" });
+        }
+        lastLayer = activeRow;
+        previous.disabled = index === 0;
+        next.textContent = index === steps.length - 1 ? "Replay" : "Next layer";
+        status.textContent = title + " · " + (index + 1) + " / " + steps.length;
+      }
+
+      buttons.forEach(button => button.addEventListener("click", () => {
+        mode = button.dataset.protocol;
+        index = 0;
+        render();
+      }));
+      previous.addEventListener("click", () => {
+        index = Math.max(0, index - 1);
+        render(true);
+      });
+      next.addEventListener("click", () => {
+        index = (index + 1) % paths[mode].steps.length;
+        render(index !== 0);
+      });
+      render();
+    })();
+  </script>
+</section>
+</div>
+<section class="panel chapter-section" id="routing"><h2>Who answers TCP and TLS?</h2>
+<div id="match80-handshakes">
+  <h2>Match 80 · TCP and TLS handshakes</h2>
+  <div class="viz-controls">
+    <label class="form-label" for="match80-balancer-mode">Balancer</label>
+    <select class="form-select" id="match80-balancer-mode">
+      <option value="nat">L4 forwarding · NAT</option>
+      <option value="tcp">L4 TCP proxy · TLS passthrough</option>
+      <option value="https">L7 reverse proxy · HTTPS termination</option>
+    </select>
+  </div>
+  <div class="handshake-nodes" aria-hidden="true"><span>Browser</span><span>Load balancer</span><span>Server B</span></div>
+  <div class="handshake-track" role="img" aria-label="Browser, load balancer, and Server B">
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+      <defs><marker id="match80-packet-arrow" viewBox="0 0 7 7" markerUnits="userSpaceOnUse" markerWidth="3.5" markerHeight="5" refX="6" refY="3.5" orient="auto"><path d="M0 0l7 3.5-7 3.5z"/></marker></defs>
+      <line class="handshake-guide" x1="16.67" y1="0" x2="16.67" y2="40"/>
+      <line class="handshake-guide" x1="50" y1="0" x2="50" y2="40"/>
+      <line class="handshake-guide" x1="83.33" y1="0" x2="83.33" y2="40"/>
+      <line class="handshake-arrow" y1="20" y2="20" marker-end="url(#match80-packet-arrow)" hidden/>
+      <circle class="handshake-relay" cx="50" cy="20" r="1.2" hidden/>
+    </svg>
+    <span class="handshake-packet" hidden></span>
+  </div>
+  <div class="handshake-event" role="status" aria-live="polite"></div>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-back disabled>Previous</button>
+    <button class="btn btn-primary" type="button" data-next>Start handshake</button>
+  </div>
+</div>
+<style>
+  #match80-handshakes { display:grid; gap:calc(var(--font-size-base, 14px) * .65); }
+  #match80-handshakes .form-select { max-width:100%; }
+  #match80-handshakes .handshake-nodes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
+  #match80-handshakes .handshake-nodes span { justify-self:center; padding:.35rem .42rem; background:var(--muted); color:var(--muted-foreground); border:1px solid var(--border); border-radius:.32rem; box-shadow:.15rem .18rem var(--border); }
+  #match80-handshakes .handshake-track { position:relative; height:calc(var(--font-size-base, 14px) * 4.3); }
+  #match80-handshakes svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  #match80-handshakes .handshake-guide { stroke:var(--border); stroke-width:1; vector-effect:non-scaling-stroke; }
+  #match80-handshakes .handshake-arrow { stroke:var(--viz-series-1); stroke-width:2; vector-effect:non-scaling-stroke; }
+  #match80-handshakes .handshake-relay, #match80-handshakes marker { fill:var(--viz-series-1); }
+  #match80-handshakes [hidden] { display:none; }
+  #match80-handshakes .handshake-packet { position:absolute; top:calc(var(--font-size-base, 14px) * .45); transform:translateX(-50%); white-space:nowrap; max-width:33%; overflow:hidden; text-overflow:ellipsis; padding:0 .25rem; background:var(--background); color:var(--foreground); }
+  #match80-handshakes .handshake-event { display:grid; gap:.2rem; min-height:4.7em; }
+  #match80-handshakes .handshake-event strong { font-weight:500; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("match80-handshakes");
+  const mode = root.querySelector("select");
+  const prev = root.querySelector("[data-back]");
+  const next = root.querySelector("[data-next]");
+  const track = root.querySelector(".handshake-track");
+  const arrow = root.querySelector(".handshake-arrow");
+  const relay = root.querySelector(".handshake-relay");
+  const packet = root.querySelector(".handshake-packet");
+  const eventBox = root.querySelector(".handshake-event");
+  const nodes = ["Browser","Load balancer","Server B"];
+  const position = [16.67,50,83.33];
+  const diagrams = {
+    nat: [
+      [0,2,"TCP SYN","The balancer rewrites the destination from public 203.0.113.10 to B at 10.0.0.12."],
+      [2,0,"TCP SYN-ACK","B sends from 10.0.0.12. The balancer rewrites the source, so the browser sees 203.0.113.10."],
+      [0,2,"TCP ACK","The ACK reaches B. Browser and B now share one TCP connection."],
+      [0,2,"ClientHello","The balancer forwards the TLS hello. B receives it."],
+      [2,0,"TLS server flight","B sends ServerHello, its certificate, and Finished through the balancer."],
+      [0,2,"TLS Finished","The browser sends its Finished to B. The encrypted session ends at B."]
+    ],
+    tcp: [
+      [0,1,"TCP SYN","The browser opens a TCP connection to the proxy."],
+      [1,0,"TCP SYN-ACK","The proxy answers using its own TCP stack."],
+      [0,1,"TCP ACK","The browser-to-proxy TCP connection is established."],
+      [1,2,"TCP SYN","The proxy opens a second TCP connection to B."],
+      [2,1,"TCP SYN-ACK","B answers the proxy on the separate backend connection."],
+      [1,2,"TCP ACK","The proxy acknowledges B. The two TCP connections are ready."],
+      [0,2,"ClientHello","The proxy relays the TLS bytes from the first connection into the second."],
+      [2,0,"TLS server flight","B supplies ServerHello, its certificate, and Finished. The proxy relays them."],
+      [0,2,"TLS Finished","The browser sends its Finished through the proxy. B terminates TLS."]
+    ],
+    https: [
+      [0,1,"TCP SYN","The browser opens a TCP connection to the HTTPS proxy."],
+      [1,0,"TCP SYN-ACK","The load balancer accepts the connection."],
+      [0,1,"TCP ACK","The browser-to-balancer TCP connection is established."],
+      [0,1,"ClientHello","The browser starts TLS with the load balancer."],
+      [1,0,"TLS server flight","The load balancer sends ServerHello, its certificate, and Finished."],
+      [0,1,"TLS Finished","The browser completes TLS with the balancer."],
+      [0,1,"HTTPS GET","The balancer decrypts GET /matches/80/score and chooses B."],
+      [1,2,"TCP SYN","This example opens a fresh backend connection to B."],
+      [2,1,"TCP SYN-ACK","B accepts that separate backend connection."],
+      [1,2,"TCP ACK","The backend TCP connection is established."],
+      [1,2,"HTTP GET","In this example the backend leg uses HTTP. The proxy forwards the match 80 request."]
+    ]
+  };
+  let current = "nat";
+  let index = -1;
+  let motion;
+
+  function render(animate) {
+    motion?.cancel();
+    const stages = diagrams[current];
+    const info = stages[index];
+    const heading = document.createElement("strong");
+    const detail = document.createElement("span");
+    arrow.toggleAttribute("hidden", !info);
+    packet.hidden = !info;
+    relay.toggleAttribute("hidden", !info || Math.abs(info[0]-info[1]) !== 2);
+    if (info) {
+      const [from,to,name,description] = info;
+      const direction = Math.sign(to-from);
+      arrow.setAttribute("x1",position[from] + direction * 1.5);
+      arrow.setAttribute("x2",position[to] - direction * 1.5);
+      const midway = (position[from]+position[to])/2;
+      packet.textContent = name;
+      packet.style.left = midway + "%";
+      if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        motion = packet.animate([{left:position[from]+"%"},{left:position[to]+"%"}],{duration:630,easing:"ease-in-out"});
+      }
+      const route = nodes[from] + " → " + nodes[to];
+      heading.textContent = (index+1) + " / " + stages.length + " · " + name + " · " + route;
+      detail.textContent = description;
+      track.setAttribute("aria-label",name + " from " + nodes[from] + " to " + nodes[to]);
+    } else {
+      heading.textContent = "Ready · Browser dials the public address";
+      detail.textContent = "Match 80 · score.example.com:443";
+      track.setAttribute("aria-label","Browser, load balancer, and Server B");
+    }
+    eventBox.replaceChildren(heading,detail);
+    mode.value = current;
+    prev.disabled = index < 0;
+    next.textContent = index < 0 ? "Start handshake" : index === stages.length-1 ? "Replay" : "Next step";
+  }
+
+  function change(step) {
+    index = step;
+    render(true);
+    window.openai?.setWidgetState?.({modelContent:{mode:current,index}})?.catch(()=>{});
+  }
+  function restore(state) {
+    const saved = state?.modelContent;
+    if (Object.hasOwn(diagrams,saved?.mode) && Number.isInteger(saved.index) &&
+      saved.index >= -1 && saved.index < diagrams[saved.mode].length) {
+      current = saved.mode;
+      index = saved.index;
+    }
+    render(false);
+  }
+  mode.onchange = () => { current = mode.value; change(-1); };
+  prev.onclick = () => change(index-1);
+  next.onclick = () => change(index === diagrams[current].length-1 ? -1 : index+1);
+  window.addEventListener("openai:set_globals",event=>restore(event.detail?.globals?.widgetState));
+  restore(window.openai?.widgetState);
+})();
+</script>
+
+<p>With L4 NAT, B answers the TCP and TLS handshakes. The balancer rewrites packet addresses, so the browser sees the public address in the reply. An L4 TCP proxy creates a separate backend TCP connection and can relay TLS to B. With HTTPS termination at L7, the balancer completes both the browser-side TCP and TLS handshakes. It then routes the HTTP request and can independently secure its backend connection.</p></section>
+<div class="panel chapter-section" id="load-balancer-visibility">
+<section id="match80-lb-visibility">
+  <style>
+    #match80-lb-visibility { display:grid; gap:var(--font-size-base,14px); }
+    #match80-lb-visibility .route { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; }
+    #match80-lb-visibility .endpoint { position:relative; display:grid; justify-items:center; gap:.35em; min-width:0; text-align:center; }
+    #match80-lb-visibility .endpoint::before { content:""; position:absolute; width:100%; inset-inline-start:-50%; top:.45em; border-top:1px solid var(--border); }
+    #match80-lb-visibility .endpoint:first-child::before { display:none; }
+    #match80-lb-visibility .dot { width:1em; height:1em; border-radius:50%; position:relative; background:var(--muted); border:1px solid var(--border); }
+    #match80-lb-visibility .endpoint[data-active="true"] .dot { background:var(--viz-series-1,var(--primary)); border-color:transparent; }
+    #match80-lb-visibility .envelope { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-height:2.35em; align-items:center; justify-items:center; }
+    #match80-lb-visibility .packet { padding:.2em .45em; min-width:0; text-align:center; color:var(--primary-foreground); background:var(--primary); }
+    #match80-lb-visibility .inspector { margin:0; }
+    #match80-lb-visibility .layer {
+      display:grid; grid-template-columns:minmax(5.5em,1fr) minmax(0,3fr);
+      gap:.65em; padding:.4em 0; border-top:1px solid var(--border); align-items:baseline;
+    }
+    #match80-lb-visibility dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+    #match80-lb-visibility .layer[data-focus="true"] dd {
+      border-inline-start:3px solid var(--viz-series-1,var(--primary)); padding-inline-start:.45em;
+    }
+    #match80-lb-visibility .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.55em; }
+  </style>
+  <h2>Match 80 · Who can read the score request?</h2>
+  <div class="route" aria-label="Browser to load balancer to Server B">
+    <div class="endpoint" data-stop="1"><i class="dot" aria-hidden="true"></i><span>Browser</span></div>
+    <div class="endpoint" data-stop="2"><i class="dot" aria-hidden="true"></i><span data-balancer>L4 balancer</span></div>
+    <div class="endpoint" data-stop="3"><i class="dot" aria-hidden="true"></i><span>Server B</span></div>
+  </div>
+  <div class="envelope" aria-hidden="true"><span class="packet" data-packet></span></div>
+  <dl class="inspector" aria-label="Visible protocol fields">
+    <div class="layer" data-row="ip"><dt>IP · L3</dt><dd></dd></div>
+    <div class="layer" data-row="tcp"><dt>TCP · L4</dt><dd></dd></div>
+    <div class="layer" data-row="tls"><dt>TLS</dt><dd></dd></div>
+    <div class="layer" data-row="http"><dt>HTTP · L7</dt><dd></dd></div>
+  </dl>
+  <div class="actions">
+    <button type="button" class="btn" data-prev>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Next</button>
+    <span class="text-small text-muted" data-step role="status" aria-live="polite"></span>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById("match80-lb-visibility");
+      const marker = root.querySelector("[data-packet]");
+      const balancer = root.querySelector("[data-balancer]");
+      const status = root.querySelector("[data-step]");
+      const previous = root.querySelector("[data-prev]");
+      const next = root.querySelector("[data-next]");
+      const endpoints = [...root.querySelectorAll("[data-stop]")];
+      const rows = [...root.querySelectorAll("[data-row]")];
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const request = "GET /matches/80/score";
+      const ip = "Client IP → balancer’s public IP";
+      const tcp = "Client port 52180 → 443 · flags, sequence and ACK numbers";
+      const cipher = "Encrypted application bytes";
+      const hidden = "Path, HTTP headers and body encrypted";
+      const stages = [
+        ["Browser builds the request", "Encrypt request", "L4 balancer", 1, "HTTP request", "http",
+          ["—", "—", "TLS session already established", request]],
+        ["HTTPS bytes reach the L4 balancer", "Inspect TCP/IP", "L4 balancer", 2, "IP / TCP / TLS", "tls",
+          [ip, tcp, cipher, hidden]],
+        ["L4 can route the TCP flow", "Forward to Server B", "L4 balancer", 2, "TCP flow", "tcp",
+          [ip, tcp, "Ciphertext passed through", hidden]],
+        ["Server B terminates TLS in the L4 setup", "Switch to L7", "L4 balancer", 3, "HTTP request", "http",
+          ["Backend leg", "Stream carrying TLS", "Decrypted at Server B", request]],
+        ["Replay the same request through L7", "Terminate TLS", "L7 balancer", 2, "IP / TCP / TLS", "tls",
+          [ip, tcp, cipher, hidden]],
+        ["L7 decrypts and reads the request", "Route by HTTP path", "L7 balancer", 2, "HTTP request", "http",
+          [ip, tcp, "Decrypted at load balancer", request + " · headers and any body readable"]],
+        ["L7 routes /matches/80/score to Server B", "Replay", "L7 balancer", 3, "Backend request", "http",
+          ["Balancer → Server B", "Separate backend connection", "Backend HTTPS can use its own TLS session", request]]
+      ];
+      let index = 0;
+      let motion;
+      function render(animate = false) {
+        const [title, action, role, stop, packet, focus, fields] = stages[index];
+        motion?.cancel();
+        const old = marker.getBoundingClientRect();
+        marker.style.gridColumn = String(stop);
+        marker.textContent = packet;
+        balancer.textContent = role;
+        endpoints.forEach(node => node.dataset.active = String(Number(node.dataset.stop) === stop));
+        rows.forEach((row, position) => {
+          row.dataset.focus = String(row.dataset.row === focus);
+          row.querySelector("dd").textContent = fields[position];
+        });
+        status.textContent = title + " · " + (index + 1) + " / " + stages.length;
+        previous.disabled = index === 0;
+        next.textContent = action;
+        if (animate && !reduce.matches) {
+          const current = marker.getBoundingClientRect();
+          const delta = old.left + old.width / 2 - current.left - current.width / 2;
+          motion = marker.animate([
+            { transform:"translateX(" + delta + "px) scale(.84)" },
+            { transform:"translateX(0) scale(1)" }
+          ], { duration:430, easing:"cubic-bezier(.2,.7,.2,1)" });
+        }
+      }
+      function move(direction) {
+        index = (index + direction + stages.length) % stages.length;
+        render(true);
+      }
+      previous.addEventListener("click", () => move(-1));
+      next.addEventListener("click", () => move(1));
+      render();
+    })();
+  </script>
+</section>
+</div>
+<section class="panel chapter-section" id="https-and-ssh"><h2>HTTPS carries the score. SSH carries the terminal.</h2>
+<p>HTTPS is HTTP over TLS. After the handshake the browser sends the score request over the encrypted connection. The browser normally verifies the server’s public hostname using its certificate.</p>
+<p>SSH uses its own transport handshake. Server B proves possession of its host key, which the SSH client checks against a trusted identity, often in known_hosts. After setting up the encrypted transport, the server authenticates the engineer as a user. If public-key authentication is used, the SSH client signs session-bound authentication data to prove possession of a private key. SSH can then open a shell session.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc4253.html#section-7">RFC 4253 · SSH key exchange</a> · <a href="https://www.rfc-editor.org/rfc/rfc4252.html#section-7">RFC 4252 · SSH public-key authentication</a></p></section>
+</article></main><footer class="frame footer">Mind on Fire</footer></body></html>

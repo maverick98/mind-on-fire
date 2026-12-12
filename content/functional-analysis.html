@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Analysis · Akhilesh Prasad · Mind on Fire</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="study-journal.js"></script>
+<script defer src="course-tutor.js"></script>
+<style>
+#fa14-norm { display:grid; gap:.7rem; }
+#fa14-norm .fa-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+#fa14-norm [data-prev] { background:var(--paper); color:var(--blue); }
+#fa14-norm h4 { margin:.3rem 0; }
+#fa14-norm .fa-math { overflow-x:auto; padding:.4rem 0; }
+#fa14-norm .fa-math table { width:100%; border-collapse:collapse; }
+#fa14-norm .fa-math th, #fa14-norm .fa-math td { padding:.3rem .4rem; text-align:left; border-bottom:1px solid var(--line,#d2dce2); }
+#fa14-norm .fa-bound-line { display:block; width:100%; max-width:28rem; height:7rem; }
+#fa14-norm .fa-bound-line path { fill:none; stroke:var(--muted); stroke-width:1.5; }
+#fa14-norm .fa-bound-line .fa-ceiling { stroke:var(--blue); stroke-width:2; }
+#fa14-norm .fa-bound-line circle { fill:var(--muted); }
+#fa14-norm .fa-bound-line text { fill:var(--navy); text-anchor:middle; }
+#fa14-norm .fa-bound-line [data-bound-marker] { transition:transform .4s ease; }
+#fa14-norm .fa-bound-line .fa-lower-bound { transform:translateX(-78px); }
+#fa14-norm .fa-bound-line .fa-witness { fill:var(--blue); font-weight:600; }
+#fa14-norm .fa-bound-line .fa-s-label { visibility:hidden; }
+#fa14-norm .fa-bound-line.fa-challenge .fa-s-label { visibility:visible; }
+@media (prefers-reduced-motion:reduce) { #fa14-norm .fa-bound-line [data-bound-marker] { transition:none; } }
+
+#isomorphism-theorems { display:grid; gap:.65rem; margin-top:1rem; }
+#isomorphism-theorems h5 { margin:.55rem 0 .3rem; font-size:1rem; }
+#isomorphism-theorems .isomorphism-rule, #infimum-to-supremum .isomorphism-rule {
+  padding:.45rem .65rem;
+  border-inline-start:3px solid var(--blue);
+  color:var(--navy);
+  overflow-wrap:anywhere;
+}
+
+#infimum-to-supremum svg { display:block; width:100%; max-width:19rem; height:auto; }
+#infimum-to-supremum svg path { fill:none; stroke:var(--muted); stroke-width:1.5px; }
+#infimum-to-supremum svg circle { fill:var(--blue); }
+#infimum-to-supremum svg text { fill:var(--navy); text-anchor:middle; font-size:13px; }
+</style>
+<style>
+#functional-lectures ol { padding-inline-start:2.65rem; }
+#functional-lectures .lecture { margin-block:.6rem; }
+#functional-lectures [data-pdf-lecture] { margin-inline-start:.5rem; white-space:nowrap; }
+.functional-chapters li { margin-block:.2rem; }
+</style>
+<style>
+.functional-week-demo { margin-block:1rem; }
+.functional-week-demo h3 { margin-bottom:.4rem; }
+.functional-week-demo .stage-controls { margin-block:.45rem; }
+</style>
+<style>
+:is(#fa15-continuity, #fa15-kernel) { display:grid; gap:.45rem; }
+:is(#fa15-continuity, #fa15-kernel) h4 { margin:.4rem 0; }
+:is(#fa15-continuity, #fa15-kernel) figure { margin:0; }
+:is(#fa15-continuity, #fa15-kernel) svg { display:block; width:100%; max-width:26rem; height:auto; }
+:is(#fa15-continuity, #fa15-kernel) path { fill:none; stroke-width:1.5px; }
+:is(#fa15-continuity, #fa15-kernel) .continuity-axis { stroke:var(--muted); }
+:is(#fa15-continuity, #fa15-kernel) .continuity-reference { stroke:var(--line); }
+:is(#fa15-continuity, #fa15-kernel) .continuity-curve { stroke:var(--blue); stroke-width:2.5px; }
+:is(#fa15-continuity, #fa15-kernel) .continuity-tangent { stroke:var(--muted); stroke-dasharray:4 3; }
+:is(#fa15-continuity, #fa15-kernel) circle { fill:var(--blue); }
+:is(#fa15-continuity, #fa15-kernel) text { fill:var(--navy); font-size:14px; }
+:is(#fa15-continuity, #fa15-kernel) :is([data-cont-prev], [data-kernel-prev]) { background:var(--paper); color:var(--blue); }
+:is(#fa15-continuity, #fa15-kernel) .continuity-equation { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><nav aria-label="Course navigation"><a href="engineering-math.html">Mathematics</a></nav></div></header>
+<main class="frame" id="main"><article class="textbook-chapter">
+<header class="lesson-heading"><h1>Functional Analysis</h1><p>Prof. Akhilesh Prasad · IIT (ISM) Dhanbad · NPTEL Functional Analysis and its Applications</p></header>
+<nav class="panel" aria-label="Course contents">
+<ol class="functional-chapters"><li><a href="#week-1">Metric spaces and linear maps</a> · <a href="#animate-week-1">Animation</a></li>
+<li><a href="#week-2">Norms and Banach spaces</a> · <a href="#animate-week-2">Animation</a></li>
+<li><a href="#week-3">Quotients and bounded operators</a> · <a href="#functional-analysis-lecture-14">Animation</a></li>
+<li><a href="#week-4">Operator spaces and duality</a> · <a href="#animate-week-4">Animation</a></li>
+<li><a href="#week-5">Finite-dimensional norms and sequence-space duals</a> · <a href="#animate-week-5">Animation</a></li>
+<li><a href="#week-6">Inner products and Hilbert spaces</a> · <a href="#animate-week-6">Animation</a></li>
+<li><a href="#week-7">Weak convergence and orthogonality</a> · <a href="#animate-week-7">Animation</a></li>
+<li><a href="#week-8">Projection and orthonormal bases</a> · <a href="#animate-week-8">Animation</a></li>
+<li><a href="#week-9">Riesz representation and adjoints</a> · <a href="#animate-week-9">Animation</a></li>
+<li><a href="#week-10">Self-adjoint, normal, and unitary operators</a> · <a href="#animate-week-10">Animation</a></li>
+<li><a href="#week-11">Hahn–Banach and uniform boundedness</a> · <a href="#animate-week-11">Animation</a></li>
+<li><a href="#week-12">Open mapping and closed graph theorems</a> · <a href="#animate-week-12">Animation</a></li></ol>
+<p><a href="#functional-analysis-lecture-14">Lecture 14 operator-norm animation</a> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="https://nptel.ac.in/courses/111105610?tab=lessons">NPTEL video lectures</a></p>
+<p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
+</nav>
+<div id="functional-lectures">
+<section class="panel chapter-section" id="week-1"><h2>Week 1 · Metric spaces and linear maps</h2>
+<section id="animate-week-1" class="functional-week-demo"><h3>Check a Cauchy sequence</h3><div aria-live="polite"><p data-week-step>Choose ε &gt; 0.</p><p data-week-step hidden>Find an index after which every pair of terms is within ε.</p><p data-week-step hidden>Completeness guarantees a limit in the same space.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="1">
+<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"></span></li>
+<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"></span></li>
+<li class="lecture" id="lecture-3"><a data-nptel-video href="https://www.youtube.com/watch?v=jzOCgtxuqpA">Complete Metric Spaces with Examples</a><span data-pdf-lecture="3"></span></li>
+<li class="lecture" id="lecture-4"><a data-nptel-video href="https://www.youtube.com/watch?v=ajfVjmHZdwg">Vector Spaces and Subspaces with Examples</a><span data-pdf-lecture="4"></span></li>
+<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-2"><h2>Week 2 · Norms and Banach spaces</h2>
+<section id="animate-week-2" class="functional-week-demo"><h3>Build a metric from a norm</h3><div aria-live="polite"><p data-week-step>Measure two vectors by d(x,y) = ‖x−y‖.</p><p data-week-step hidden>Write x−z = (x−y) + (y−z).</p><p data-week-step hidden>The norm triangle inequality gives the metric triangle inequality.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="6">
+<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"></span></li>
+<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"></span></li>
+<li class="lecture" id="lecture-8"><a data-nptel-video href="https://www.youtube.com/watch?v=EUmFDFqi3LA">Further examples of Banach Spaces</a><span data-pdf-lecture="8"></span></li>
+<li class="lecture" id="lecture-9"><a data-nptel-video href="https://www.youtube.com/watch?v=NLKjqiJMgAg">The Linear Space C[a, b] as Normed Linear Space but not Banachspace</a><span data-pdf-lecture="9"></span></li>
+<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-3"><h2>Week 3 · Quotients and bounded operators</h2>
+
+<ol start="11">
+<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span> · <a href="#quotient-norm-walkthrough">Quotient-norm animation</a></li>
+<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span></li>
+<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span></li>
+<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span>
+<section id="functional-analysis-lecture-14">
+<h3>Norm of a bounded linear transformation</h3>
+<p>Let <var>T</var> map a nonzero normed space <var>N</var> linearly and boundedly into a normed space <var>N′</var>. We use <var>s</var> for the supremum of the stretch factors. Step through why it works as the bound, then connect all four forms of the operator norm.</p>
+<div id="fa14-norm">
+  <div class="fa-controls">
+    <button type="button" data-prev>Previous</button>
+    <button type="button" data-next>Next step</button>
+    <button type="button" id="operator-norm-abc">a, b, c example</button>
+    <button type="button" id="operator-norm-proof">Proof from (a)</button>
+    <button type="button" id="quotient-norm-walkthrough">Why the quotient norm uses an infimum</button>
+    <span data-count role="status" aria-live="polite"></span>
+  </div>
+
+<svg class="fa-bound-line" viewBox="0 0 300 84" role="img" aria-labelledby="fa-bound-title fa-bound-note">
+  <title id="fa-bound-title">Schematic ordering of the bound and stretch factors</title>
+  <desc id="fa-bound-note">Stretch factors lie at or below the supremum.</desc>
+  <path d="M16 43 H282 M276 39 L282 43 L276 47" class="fa-axis"/>
+  <path d="M218 32 V54" class="fa-ceiling"/>
+  <circle cx="64" cy="43" r="4"/><circle cx="106" cy="43" r="4"/>
+  <circle cx="178" cy="43" r="4" data-witness/>
+  <text x="178" y="70" data-witness>r(x)</text><text x="218" y="70" class="fa-s-label">s</text>
+  <g data-bound-marker><path d="M218 32 V54" class="fa-bound"/><text x="218" y="20" data-bound-label>K = s</text></g>
+</svg>
+  <div class="fa-frame" data-frame><h4>(c) Collect the stretch factors</h4><p>For every nonzero input x, divide output size by input size. Boundedness gives a finite upper bound for these ratios.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>r</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac><mo>,</mo><mi>x</mi><mo>≠</mo><mn>0</mn></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>The supremum itself works</h4><p>By definition every stretch factor is at most s. This inequality still holds when all the stretch factors are strictly below s.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>r</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>≤</mo><mi>s</mi><mo>⇒</mo><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo><mo>≤</mo><mi>s</mi><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>Any K below s fails</h4><p>Choose K below s. Some nonzero x has a stretch factor above K. Otherwise K would itself be an upper bound below the least upper bound.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>K</mi><mo>&lt;</mo><mi>r</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>≤</mo><mi>s</mi></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(b) Normalize the input</h4><p>Divide x by its norm. The new input u has norm 1, and linearity makes its output size equal to the original stretch factor.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>u</mi><mo>=</mo><mfrac><mi>x</mi><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac><mo>,</mo><mo>‖</mo><mi>u</mi><mo>‖</mo><mo>=</mo><mn>1</mn></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>=</mo><mfrac><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(a) Include the whole unit ball</h4><p>Every nonzero input of norm at most 1 has output size at most that of its normalized input. Zero maps to zero. The unit ball already includes the unit sphere, so the two suprema agree.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo><mo>=</mo><mo>‖</mo><mi>x</mi><mo>‖</mo><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>≤</mo><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>≤</mo><mi>s</mi></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(d) Take the infimum of admissible K</h4><p>A positive K works exactly when K is at least s. The infimum is s even when s is zero and only positive constants are admitted.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mo>‖</mo><mo>=</mo><mi>s</mi></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo><mo>≤</mo><mo>‖</mo><mi>T</mi><mo>‖</mo><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame data-abc-start hidden><h4>(c) Compare the three stretches</h4><p>For this example, compare only the three given stretch factors. The largest is 102, so the supremum is 102.</p><div class="fa-math"><p><strong>r(a) = 100</strong> · <strong>r(b) = 101</strong> · <strong>r(c) = 102</strong></p><p>sup {100, 101, 102} = <strong>102</strong></p></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(d) Test K = 100</h4><p>A bound must cover all three inputs. This K covers a, but b and c each stretch more than 100.</p><div class="fa-math"><table><thead><tr><th scope="col">Input</th><th scope="col">Compare r(x) with K</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">a</th><td>100 ≤ 100</td><td>Pass</td></tr><tr><th scope="row">b</th><td>101 &gt; 100</td><td>Fails</td></tr><tr><th scope="row">c</th><td>102 &gt; 100</td><td>Fails</td></tr></tbody></table></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(d) Test K = 101</h4><p>Raising K to 101 covers a and b. Input c still stretches by 102, so K = 101 fails.</p><div class="fa-math"><table><thead><tr><th scope="col">Input</th><th scope="col">Compare r(x) with K</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">a</th><td>100 ≤ 101</td><td>Pass</td></tr><tr><th scope="row">b</th><td>101 ≤ 101</td><td>Pass</td></tr><tr><th scope="row">c</th><td>102 &gt; 101</td><td>Fails</td></tr></tbody></table></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(d) Test K = 102</h4><p>Equality is allowed, so K = 102 covers c and also covers a and b. Input c rules out every K below 102.</p><div class="fa-math"><table><thead><tr><th scope="col">Input</th><th scope="col">Compare r(x) with K</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">a</th><td>100 ≤ 102</td><td>Pass</td></tr><tr><th scope="row">b</th><td>101 ≤ 102</td><td>Pass</td></tr><tr><th scope="row">c</th><td>102 ≤ 102</td><td>Pass</td></tr></tbody></table><p>Working bounds are [102, ∞). Their infimum is <strong>102</strong>.</p></div></div>
+  <div class="fa-frame" data-frame data-proof-start hidden><h4>Start from (a) and name the other three</h4><p>Take the supremum over the unit ball as the definition of ‖T‖. Assume N contains a nonzero vector. Name the other three candidates M₂, M₃, and M₄.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mo>‖</mo><mo>=</mo><munder><mo>sup</mo><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo><mo>≤</mo><mn>1</mn></mrow></munder><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo><munder><mo>sup</mo><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo><mo>=</mo><mn>1</mn></mrow></munder><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>3</mn></msub><mo>=</mo><munder><mo>sup</mo><mrow><mi>x</mi><mo>≠</mo><mn>0</mn></mrow></munder><mfrac><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac></mrow></math><p>M₄ is the infimum of positive K satisfying ‖Tx‖ ≤ K‖x‖ for every x in N.</p></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(b) First inequality · the unit sphere is inside the unit ball</h4><p>Every input in (b) is also an input in (a). So the supremum from (a) is an upper bound for every output norm that appears in (b).</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>u</mi><mo>‖</mo><mo>=</mo><mn>1</mn><mo>⇒</mo><mo>‖</mo><mi>u</mi><mo>‖</mo><mo>≤</mo><mn>1</mn></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>≤</mo><mo>‖</mo><mi>T</mi><mo>‖</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(b) Reverse inequality · scale an input to length one</h4><p>Take a nonzero x in the unit ball and set u = x/‖x‖. Then ‖u‖ = 1, so ‖Tu‖ ≤ M₂. Linearity gives Tx = ‖x‖Tu. Since ‖x‖ ≤ 1, its output norm stays at most M₂. At x = 0 the output is zero.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo><mo>=</mo><mo>‖</mo><mi>x</mi><mo>‖</mo><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>≤</mo><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>≤</mo><msub><mi>M</mi><mn>2</mn></msub></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mo>‖</mo><mo>≤</mo><msub><mi>M</mi><mn>2</mn></msub><mo>,</mo><msub><mi>M</mi><mn>2</mn></msub><mo>≤</mo><mo>‖</mo><mi>T</mi><mo>‖</mo><mo>⇒</mo><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo><mo>‖</mo><mi>T</mi><mo>‖</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(c) First inequality · turn every ratio into a unit output</h4><p>Take any nonzero x, of any length. Dividing it by its norm gives a unit vector u. Linearity makes the ratio for x equal to the output norm for u. This bounds every ratio by M₂.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>u</mi><mo>=</mo><mfrac><mrow><mi>x</mi></mrow><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac><mo>,</mo><mfrac><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac><mo>=</mo><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>≤</mo><msub><mi>M</mi><mn>2</mn></msub></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>3</mn></msub><mo>≤</mo><msub><mi>M</mi><mn>2</mn></msub></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(c) Reverse inequality · every unit output is already a ratio</h4><p>For every unit vector u, the denominator ‖u‖ is 1. Its output norm therefore appears among the ratios in (c), so it is at most M₃.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo><mo>=</mo><mfrac><mrow><mo>‖</mo><mi>T</mi><mi>u</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>u</mi><mo>‖</mo></mrow></mfrac><mo>≤</mo><msub><mi>M</mi><mn>3</mn></msub></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>≤</mo><msub><mi>M</mi><mn>3</mn></msub><mo>,</mo><msub><mi>M</mi><mn>3</mn></msub><mo>≤</mo><msub><mi>M</mi><mn>2</mn></msub><mo>⇒</mo><msub><mi>M</mi><mn>3</mn></msub><mo>=</mo><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo><mo>‖</mo><mi>T</mi><mo>‖</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(d) Identify every K that works</h4><p>For nonzero x, divide the bound by ‖x‖. The zero input already satisfies the bound. Therefore K works exactly when it is an upper bound on the ratios in (c). The least such upper bound is M₃. If K is smaller, some ratio exceeds K.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo><mo>≤</mo><mi>K</mi><mo>‖</mo><mi>x</mi><mo>‖</mo><mo>⇔</mo><mfrac><mrow><mo>‖</mo><mi>T</mi><mi>x</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow></mfrac><mo>≤</mo><mi>K</mi></mrow></math><p>The equivalence uses x ≠ 0. Require it for every such x.</p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>K</mi><mo>≥</mo><msub><mi>M</mi><mn>3</mn></msub></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>(d) Take the infimum of the working values</h4><p>If M₃ &gt; 0, the working positive K values form [M₃, ∞). If M₃ = 0, the values form (0, ∞) because the slide requires K &gt; 0. The infimum is M₃ in both cases.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>4</mn></msub><mo>=</mo><msub><mi>M</mi><mn>3</mn></msub><mo>=</mo><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo><mo>‖</mo><mi>T</mi><mo>‖</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame data-quotient-start hidden><h4>Read x + M as a set</h4><p>Hold x fixed and let m range over M. Each x + m is a representative. The entire set is one element of N/M.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>+</mo><mi>M</mi><mo>=</mo><mo>{</mo><mi>x</mi><mo>+</mo><mi>m</mi><mo>|</mo><mi>m</mi><mo>∈</mo><mi>M</mi><mo>}</mo></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>Changing the representative leaves the coset unchanged</h4><p>Choose m₀ ∈ M and start from x′ = x + m₀. As m ranges over M, m₀ + m also ranges over all of M. So both starting points give the same set, although the two starting vectors can have different norms.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x′</mi><mo>=</mo><mi>x</mi><mo>+</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>0</mn></mrow></msub><mo>,</mo><mi>x′</mi><mo>+</mo><mi>M</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>M</mi></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>Take the infimum over all representatives</h4><p>Measure how small a representative’s norm can get. The infimum depends on the coset because it uses all its representatives. Representatives may approach the infimum without attaining it.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mo>‖</mo><mi>x</mi><mo>+</mo><mi>M</mi><mo>‖</mo></mrow><mrow><mi>N</mi><mo>/</mo><mi>M</mi></mrow></msub><mo>=</mo><munder><mo>inf</mo><mrow><mi>m</mi><mo>∈</mo><mi>M</mi></mrow></munder><msub><mrow><mo>‖</mo><mi>x</mi><mo>+</mo><mi>m</mi><mo>‖</mo></mrow><mrow><mi>N</mi></mrow></msub></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>Read the same number as a distance</h4><p>Since M is a subspace, the substitution m ↦ −m runs over the same elements of M. The formula becomes the distance from x to M. The zero element of N/M is the coset M.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><mo>inf</mo><mrow><mi>m</mi><mo>∈</mo><mi>M</mi></mrow></munder><msub><mrow><mo>‖</mo><mi>x</mi><mo>+</mo><mi>m</mi><mo>‖</mo></mrow><mrow><mi>N</mi></mrow></msub><mo>=</mo><munder><mo>inf</mo><mrow><mi>m</mi><mo>∈</mo><mi>M</mi></mrow></munder><msub><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><mi>m</mi><mo>‖</mo></mrow><mrow><mi>N</mi></mrow></msub></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>Closedness tells us when that distance is zero</h4><p>If the distance is zero, there are elements of M arbitrarily close to x. Because M is closed, x belongs to M, so x + M is the zero coset. Conversely, x ∈ M gives the representative x + (−x) = 0.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mo>‖</mo><mi>x</mi><mo>+</mo><mi>M</mi><mo>‖</mo></mrow><mrow><mi>N</mi><mo>/</mo><mi>M</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>⇔</mo><mi>x</mi><mo>∈</mo><mi>M</mi></mrow></math></div></div>
+  <div class="fa-frame" data-frame hidden><h4>Use one representative to bound the natural map</h4><p>For T(x) = x + M, choose m = 0 in the infimum. Since x is one representative, the quotient norm is at most ‖x‖. Thus K = 1 works for every x, and the operator norm is at most 1.</p><div class="fa-math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mo>‖</mo><mi>T</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>‖</mo></mrow><mrow><mi>N</mi><mo>/</mo><mi>M</mi></mrow></msub><mo>=</mo><munder><mo>inf</mo><mrow><mi>m</mi><mo>∈</mo><mi>M</mi></mrow></munder><msub><mrow><mo>‖</mo><mi>x</mi><mo>+</mo><mi>m</mi><mo>‖</mo></mrow><mrow><mi>N</mi></mrow></msub><mo>≤</mo><msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mrow><mi>N</mi></mrow></msub></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi>T</mi><mo>‖</mo><mo>≤</mo><mn>1</mn></mrow></math></div></div>
+</div>
+<h3>The four equivalent forms</h3>
+<ol type="a">
+<li>Unit ball. Take the supremum of <strong>‖Tx‖</strong> for <strong>‖x‖ ≤ 1</strong>.</li>
+<li>Unit sphere. Take the supremum of <strong>‖Tx‖</strong> for <strong>‖x‖ = 1</strong>.</li>
+<li>Stretch factors. Take the supremum of <strong>‖Tx‖/‖x‖</strong> for <strong>x ≠ 0</strong>.</li>
+<li>Admissible bounds. Take the infimum of positive <strong>K</strong> such that <strong>‖Tx‖ ≤ K‖x‖</strong> for every <strong>x ∈ N</strong>.</li>
+</ol>
+<p>The supremum can bound every output ratio even when no input attains it. The bound <strong>‖Tx‖ ≤ ‖T‖‖x‖</strong> also holds at zero.</p>
+<p><a href="https://nptel.ac.in/courses/111105610?tab=lessons">NPTEL · Akhilesh Prasad · Week 3, Lecture 14</a></p>
+<script>
+  (() => {
+    const root = document.getElementById("fa14-norm");
+    const frames = [...root.querySelectorAll("[data-frame]")];
+    const previous = root.querySelector("[data-prev]");
+    const next = root.querySelector("[data-next]");
+    const count = root.querySelector("[data-count]");
+    const line = root.querySelector("svg");
+    const note = line.querySelector("desc");
+    const marker = line.querySelector("[data-bound-marker]");
+    const label = line.querySelector("[data-bound-label]");
+    const witness = line.querySelectorAll("[data-witness]");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const example = root.querySelector("#operator-norm-abc");
+    const exampleIndex = frames.findIndex(frame => frame.hasAttribute("data-abc-start"));
+    const proof = root.querySelector("#operator-norm-proof");
+    const proofIndex = frames.findIndex(frame => frame.hasAttribute("data-proof-start"));
+    const quotient = root.querySelector("#quotient-norm-walkthrough");
+    const quotientIndex = frames.findIndex(frame => frame.hasAttribute("data-quotient-start"));
+    const jumps = new Map([["#" + example.id,exampleIndex],["#" + proof.id,proofIndex],["#" + quotient.id,quotientIndex]]);
+    let index = jumps.get(location.hash) ?? 0;
+    let animation;
+
+    function render(animate = false) {
+      frames.forEach((frame, i) => { frame.hidden = i !== index; });
+      line.toggleAttribute("hidden", index > 2);
+      marker.classList.toggle("fa-lower-bound", index === 2);
+      label.textContent = index === 0 ? "s" : index === 1 ? "K = s" : "K";
+      witness.forEach(mark => mark.classList.toggle("fa-witness", index === 2));
+      line.classList.toggle("fa-challenge", index === 2);
+      note.textContent = index === 2 ? "A stretch factor r(x) is to the right of K and to the left of s." :
+        "The plotted stretch factors are below the supremum s.";
+      previous.disabled = index === 0;
+      next.textContent = index === frames.length - 1 ? "Replay" : "Next step";
+      count.textContent = "Step " + (index + 1) + " of " + frames.length + " · " + frames[index].querySelector("h4").textContent;
+      animation?.cancel();
+      if (animate && index > 2 && !reduceMotion.matches) {
+        animation = frames[index].querySelector(".fa-math").animate(
+          [{transform:"translateY(7px)"},{transform:"translateY(0)"}],
+          {duration:230,easing:"ease-out"});
+      }
+    }
+
+    function jumpTo(position) {
+      index = position;
+      render(true);
+    }
+
+    example.addEventListener("click", () => jumpTo(exampleIndex));
+    proof.addEventListener("click", () => jumpTo(proofIndex));
+    quotient.addEventListener("click", () => jumpTo(quotientIndex));
+    window.addEventListener("hashchange", () => {
+      if (jumps.has(location.hash)) jumpTo(jumps.get(location.hash));
+    });
+    previous.addEventListener("click", () => { index = Math.max(0,index - 1); render(true); });
+    next.addEventListener("click", () => { index = (index + 1) % frames.length; render(true); });
+    render();
+  })();
+</script>
+</section>
+</li>
+<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"></span> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a>
+<div id="polynomial-continuity">
+  <h3>Why a linear map can fail to be continuous</h3>
+  <div id="fa15-continuity">
+    <div class="stage-controls"><button type="button" data-cont-prev>Previous</button> <button type="button" data-cont-next>Next step</button> <span data-cont-count role="status" aria-live="polite"></span></div>
+    <div data-cont-frame><h4>One vector is a whole polynomial</h4><p>The domain N contains real polynomials on [0,1]. The interval restricts t, the location where we look on a curve. The coefficients can be any real numbers. The norm ‖p‖∞ is the greatest absolute height over the entire interval.</p></div>
+    <div data-cont-frame hidden><h4>T returns the slope at t = 1</h4><p>Give T the whole polynomial p. Differentiate it to get p′(t), then evaluate at t = 1. For p(t) = t², the derivative is 2t, so T(p) = 2.</p></div>
+    <div data-cont-frame hidden><h4>Check that T is linear</h4><p>Differentiate a sum term by term, then evaluate at 1. A scalar λ stays in front of the derivative, so it also stays in front of the result.</p><p class="continuity-equation">T(p + q) = p′(1) + q′(1) = T(p) + T(q)<br>T(λp) = λp′(1) = λT(p)</p></div>
+    <div data-cont-frame hidden><h4>What continuity at zero would require</h4><p>Zero here means the zero polynomial, which is zero for every t. Its output is T(0) = 0. If T were continuous there, polynomials whose maximum heights approach zero would have output values approaching zero.</p></div>
+    <div data-cont-frame hidden><h4>Why divide by the original slope?</h4><p>We want outputs that stay a fixed distance from T(0), and choose 1 for convenience. The ordinary polynomial t³ has slope 3 at 1. Dividing its whole value by 3 divides both its height and slope by 3, so the slope becomes 1.</p><p class="continuity-equation">T(t³/3) = T(t³)/3 = 3/3 = 1</p></div>
+    <div data-cont-frame hidden><h4>n picks the curve, t picks a point on it</h4><p>Fix n to choose the polynomial pₙ(t) = tⁿ/n. Then let t vary from 0 to 1 to measure this one curve. Change n only when you want to compare a different polynomial.</p></div>
+    <div data-cont-frame data-degree="2" hidden><h4>First curve · n = 2</h4><p>The largest height of t²/2 is 1/2. Differentiate and the 2 cancels, leaving t. At 1 the slope is 1.</p><p class="continuity-equation">p₂(t) = t²/2 · ‖p₂‖∞ = 1/2 · T(p₂) = 1</p></div>
+    <div data-cont-frame data-degree="3" hidden><h4>Second curve · n = 3</h4><p>The largest height falls to 1/3. The derivative is t². Evaluate it at 1 and the slope is still 1.</p><p class="continuity-equation">p₃(t) = t³/3 · ‖p₃‖∞ = 1/3 · T(p₃) = 1</p></div>
+    <div data-cont-frame data-degree="4" hidden><h4>Third curve · n = 4</h4><p>The largest height falls again to 1/4. The derivative is t³. Its value at 1 is again 1.</p><p class="continuity-equation">p₄(t) = t⁴/4 · ‖p₄‖∞ = 1/4 · T(p₄) = 1</p></div>
+    <div data-cont-frame data-degree="20" hidden><h4>Why the whole curve gets close to zero</h4><p>For a fixed n, every t in [0,1] satisfies 0 ≤ tⁿ ≤ 1. So every height is at most 1/n, and the height at t = 1 reaches that bound. When n grows, the maximum distance of the whole curve from zero goes to zero.</p><p class="continuity-equation">‖pₙ − 0‖∞ = sup |pₙ(t)| = 1/n → 0</p></div>
+    <div data-cont-frame data-degree="20" hidden><h4>Why continuity fails</h4><p>Set ε = 1/2. For any δ &gt; 0, choose n &gt; 1/δ. The entire input curve is within δ of the zero polynomial, yet the output is always 1, one unit away from T(0).</p><p class="continuity-equation">‖pₙ − 0‖∞ &lt; δ, &nbsp; |T(pₙ) − T(0)| = 1</p></div>
+    <div data-cont-frame hidden><h4>The same failure at a nonzero polynomial</h4><p>Choose any nonzero polynomial p and use p + pₙ as the approaching input. Its distance from p is 1/n. By linearity its output differs from T(p) by T(pₙ) = 1, so continuity fails at p as well.</p><p class="continuity-equation">‖(p + pₙ) − p‖∞ = 1/n → 0<br>T(p + pₙ) − T(p) = 1</p></div>
+    <div data-cont-frame hidden><h4>Removing zero leaves the failure at p</h4><p>The remaining polynomials would no longer form a vector space, since multiplying p by 0 must give the zero polynomial. The continuity counterexample still works on the restricted domain. For any nonzero p, the polynomials p + pₙ are themselves nonzero once 1/n is smaller than ‖p‖∞ and still give the same output gap.</p></div>
+    <figure data-cont-plot hidden>
+      <svg viewBox="0 0 314 157" aria-labelledby="fa15-plot-title fa15-plot-description" role="img">
+        <title id="fa15-plot-title">Polynomial height and endpoint slope</title>
+        <desc id="fa15-plot-description"></desc>
+        <path class="continuity-axis" d="M40 18 V124 H298"/>
+        <path class="continuity-reference" d="M40 24 H278 M278 24 V124"/>
+        <text x="30" y="125" text-anchor="end">0</text>
+        <text x="30" y="29" text-anchor="end">½</text>
+        <text x="278" y="146" text-anchor="middle">t = 1</text>
+        <path class="continuity-curve" data-cont-curve/>
+        <path class="continuity-tangent" data-cont-tangent/>
+        <circle r="3.5" cx="278" data-cont-endpoint/>
+      </svg>
+      <figcaption data-cont-caption></figcaption>
+    </figure>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("fa15-continuity");
+  const frames = [...root.querySelectorAll("[data-cont-frame]")];
+  const previous = root.querySelector("[data-cont-prev]");
+  const next = root.querySelector("[data-cont-next]");
+  const count = root.querySelector("[data-cont-count]");
+  const plot = root.querySelector("[data-cont-plot]");
+  const curve = root.querySelector("[data-cont-curve]");
+  const tangent = root.querySelector("[data-cont-tangent]");
+  const endpoint = root.querySelector("[data-cont-endpoint]");
+  const caption = root.querySelector("[data-cont-caption]");
+  const description = plot.querySelector("desc");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const xPixel = t => 40 + 238 * t;
+  const yPixel = height => 124 - 200 * height;
+  let index = 0;
+  let lastDegree = 0;
+  let pendingFrame;
+
+  function draw(from,to,fraction) {
+    const heightAt = t => (1-fraction)*t**from/from + fraction*t**to/to;
+    const points = Array.from({length:65}, (_,i) => {
+      const t = i/64;
+      return (i ? "L" : "M") + xPixel(t).toFixed(2) + " " + yPixel(heightAt(t)).toFixed(2);
+    });
+    curve.setAttribute("d",points.join(" "));
+    const y = heightAt(1);
+    endpoint.setAttribute("cy",yPixel(y));
+    const back = Math.min(.12,y*.8);
+    tangent.setAttribute("d","M"+xPixel(1-back)+" "+yPixel(y-back)+" L"+xPixel(1.07)+" "+yPixel(y+.07));
+  }
+
+  function render(animate = false) {
+    const frame = frames[index];
+    frames.forEach(item => { item.hidden = item !== frame; });
+    previous.disabled = index === 0;
+    next.textContent = index === frames.length-1 ? "Replay" : "Next step";
+    count.textContent = "Step " + (index+1) + " of " + frames.length + " · " + frame.querySelector("h4").textContent;
+    const degree = Number(frame.dataset.degree ?? 0);
+    plot.hidden = degree === 0;
+    cancelAnimationFrame(pendingFrame);
+    if (degree) {
+      caption.textContent = "Solid curve p" + degree + " · height at 1 = 1/" + degree + " · dashed tangent has slope 1";
+      description.textContent = caption.textContent;
+      if (animate && lastDegree && lastDegree !== degree && !reduceMotion.matches) {
+        const before = lastDegree;
+        const start = performance.now();
+        function tick(time) {
+          const progress = Math.min(1,(time-start)/350);
+          draw(before,degree,progress);
+          if (progress < 1) pendingFrame = requestAnimationFrame(tick);
+        }
+        pendingFrame = requestAnimationFrame(tick);
+      } else {
+        draw(degree,degree,1);
+      }
+    }
+    lastDegree = degree;
+  }
+
+  previous.addEventListener("click", () => { index = Math.max(0,index-1); render(true); });
+  next.addEventListener("click", () => { index = (index+1)%frames.length; render(true); });
+  render();
+})();
+</script>
+<section id="kernel-and-closedness">
+  <h3>The kernel of a linear map</h3>
+  <div id="fa15-kernel">
+    <div class="stage-controls">
+      <button type="button" data-kernel-prev>Previous</button>
+      <button type="button" data-kernel-next>Next step</button>
+      <span data-kernel-count role="status" aria-live="polite"></span>
+    </div>
+    <div data-kernel-frame>
+      <h4>Collect the inputs whose output is zero</h4>
+      <p>The kernel is a set of vectors in the input space N. To decide whether x belongs, apply T and check for the zero vector of the output space N′.</p>
+      <p>ker(T) = {x ∈ N : T(x) = 0}.</p>
+    </div>
+    <div data-kernel-frame hidden>
+      <h4>The zero vector belongs</h4>
+      <p>Linearity gives T(0) = 0. So the kernel contains the zero vector of N.</p>
+    </div>
+    <div data-kernel-frame hidden>
+      <h4>Add two inputs in the kernel</h4>
+      <p>Take x and y from the kernel. Their outputs are both zero. By linearity, the output of their sum is also zero.</p>
+      <p>T(x + y) = T(x) + T(y) = 0 + 0 = 0. So x + y ∈ ker(T).</p>
+    </div>
+    <div data-kernel-frame hidden>
+      <h4>Multiply an input by a scalar</h4>
+      <p>Take x from the kernel and any scalar a. Linearity gives T(ax) = aT(x) = a·0 = 0. So ax ∈ ker(T).</p>
+      <p>The kernel contains zero and is closed under addition and scalar multiplication. These are the subspace conditions.</p>
+    </div>
+    <div data-kernel-frame hidden>
+      <h4>Closedness asks whether the limit belongs</h4>
+      <p>Suppose xₙ ∈ ker(T) for every n and xₙ → x in N. The outputs T(xₙ) are all zero. If T is continuous, T(xₙ) → T(x). The zero sequence has limit zero, so T(x) = 0 and x ∈ ker(T).</p>
+    </div>
+    <div data-kernel-frame hidden>
+      <h4>Use our polynomial map T(p) = p′(1)</h4>
+      <p>For this map, belonging to the kernel means having slope zero at t = 1. Write q(t) = t and recall pₙ(t) = tⁿ/n. Both q and pₙ have slope 1 at t = 1, so subtract them.</p>
+      <p>qₙ(t) = q(t) − pₙ(t) = t − tⁿ/n.</p>
+    </div>
+    <div data-kernel-frame data-kernel-degree="2" hidden>
+      <h4>n = 2 · The two slopes cancel</h4>
+      <p>q₂(t) = t − t²/2, so q₂′(t) = 1 − t. At t = 1, the slope is 1 − 1 = 0. The endpoint height is 1/2. Membership depends on the slope.</p>
+      <p>T(q₂) = 0, so q₂ ∈ ker(T).</p>
+    </div>
+    <div data-kernel-frame data-kernel-degree="4" hidden>
+      <h4>n = 4 · The curve moves closer to the line</h4>
+      <p>q₄(t) = t − t⁴/4. It is at most 1/4 below the line q(t) = t anywhere on [0,1]. At t = 1, its slope is still 1 − 1³ = 0.</p>
+      <p>T(q₄) = 0, so q₄ ∈ ker(T).</p>
+    </div>
+    <div data-kernel-frame data-kernel-degree="16" hidden>
+      <h4>n = 16 · The whole curve is within 1/16</h4>
+      <p>For any n, the gap q(t) − qₙ(t) is tⁿ/n, which reaches its largest value 1/n at t = 1. So ‖qₙ − q‖∞ = 1/n → 0. Every finite n still gives qₙ′(1) = 1 − 1 = 0.</p>
+      <p>qₙ → q in the sup norm, and qₙ ∈ ker(T) for every n.</p>
+    </div>
+    <div data-kernel-frame data-kernel-degree="limit" hidden>
+      <h4>The limit has slope 1 and lies outside the kernel</h4>
+      <p>The limiting input is the whole polynomial q(t) = t. Its derivative is 1, so T(q) = 1. The sequence stays inside the kernel and converges to a polynomial outside it. The kernel of this particular map is therefore not closed.</p>
+    </div>
+    <figure data-kernel-plot hidden>
+      <svg viewBox="0 0 314 172" aria-labelledby="fa15-kernel-title fa15-kernel-desc" role="img">
+        <title id="fa15-kernel-title">Polynomial curves and their endpoint tangents</title>
+        <desc id="fa15-kernel-desc"></desc>
+        <path class="continuity-axis" d="M40 19 V134 H298"/>
+        <path class="continuity-reference" d="M40 34 H270 V134"/>
+        <path class="continuity-tangent" d="M40 134 L270 34" data-kernel-reference=""/>
+        <path class="continuity-curve" data-kernel-curve=""/>
+        <path class="continuity-tangent" data-kernel-tangent=""/>
+        <circle r="3.5" cx="270" data-kernel-endpoint=""/>
+        <text x="30" y="138" text-anchor="end">0</text>
+        <text x="30" y="39" text-anchor="end">1</text>
+        <text x="270" y="157" text-anchor="middle">t = 1</text>
+      </svg>
+      <figcaption data-kernel-caption></figcaption>
+    </figure>
+  </div>
+</section>
+<script>
+(() => {
+  const kernel = document.getElementById("fa15-kernel");
+  const frames = [...kernel.querySelectorAll("[data-kernel-frame]")];
+  const previous = kernel.querySelector("[data-kernel-prev]");
+  const next = kernel.querySelector("[data-kernel-next]");
+  const count = kernel.querySelector("[data-kernel-count]");
+  const plot = kernel.querySelector("[data-kernel-plot]");
+  const curve = kernel.querySelector("[data-kernel-curve]");
+  const tangent = kernel.querySelector("[data-kernel-tangent]");
+  const endpoint = kernel.querySelector("[data-kernel-endpoint]");
+  const reference = kernel.querySelector("[data-kernel-reference]");
+  const caption = kernel.querySelector("[data-kernel-caption]");
+  const description = plot.querySelector("desc");
+  const xPixel = t => 40 + 230 * t;
+  const yPixel = height => 134 - 100 * height;
+  let index = 0;
+
+  function draw(degree) {
+    const isLimit = degree === "limit";
+    const n = Number(degree);
+    const heightAt = t => isLimit ? t : t - t ** n / n;
+    const points = Array.from({ length: 101 }, (_, i) => {
+      const t = i / 100;
+      return (i ? "L" : "M") + xPixel(t).toFixed(2) + " " + yPixel(heightAt(t)).toFixed(2);
+    });
+    curve.setAttribute("d", points.join(" "));
+    const y = yPixel(heightAt(1));
+    endpoint.setAttribute("cy", y);
+    reference.style.display = isLimit ? "none" : "";
+    const tangentY = isLimit ? y - 8 : y;
+    tangent.setAttribute("d", "M270 " + y + " L288 " + tangentY);
+    caption.textContent = isLimit
+      ? "Solid line q(t) = t · endpoint slope 1 · outside the kernel"
+      : "Solid qₙ, dashed line q(t) = t · endpoint gap 1/" + n + " · horizontal tangent, slope 0 · in the kernel";
+    description.textContent = caption.textContent;
+  }
+
+  function render() {
+    const frame = frames[index];
+    frames.forEach(item => { item.hidden = item !== frame; });
+    previous.disabled = index === 0;
+    next.textContent = index === frames.length - 1 ? "Replay" : "Next step";
+    count.textContent = "Step " + (index + 1) + " of " + frames.length + " · " + frame.querySelector("h4").textContent;
+    const degree = frame.dataset.kernelDegree;
+    plot.hidden = !degree;
+    if (degree) draw(degree);
+  }
+
+  previous.addEventListener("click", () => { index = Math.max(0, index - 1); render(); });
+  next.addEventListener("click", () => { index = (index + 1) % frames.length; render(); });
+  render();
+})();
+</script>
+<section id="isomorphism-theorems">
+  <h3>From Abstract Algebra to Functional Analysis</h3>
+  <p>Work through the three isomorphism theorems for vector spaces. The first builds the map T′ from our lecture. The next two show how to reuse the same theorem with different maps.</p>
+  <nav aria-label="Isomorphism theorems"><a href="#first-isomorphism">Theorem 1</a> · <a href="#second-isomorphism">Theorem 2</a> · <a href="#third-isomorphism">Theorem 3</a></nav>
+
+  <section id="first-isomorphism" class="functional-week-demo">
+    <h4>First theorem · Quotient by the kernel</h4>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div class="isomorphism-frames" aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h5>Start with the additive group</h5>
+        <p>A vector space is an abelian group under addition. Its subspaces are also closed under scalar multiplication, and linear maps preserve both operations. Quotienting by subspaces gives vector spaces, so the isomorphisms below are linear.</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Find the inputs that give the same output</h5>
+        <p>Let T: N → N′ be the map from our theorem, and let M = ker T. If T(x) = T(y), then T(x − y) = 0, so x − y ∈ M. Going backwards, if x − y ∈ M, then T(x) = T(y).</p>
+        <p class="isomorphism-rule">T(x) = T(y) ⇔ x − y ∈ M ⇔ x + M = y + M</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Send one whole coset to its common output</h5>
+        <p>Every representative x + m of x + M gives the same output, because T(m) = 0. So the rule gives a single answer regardless of the representative we choose. This is the induced map T′ from the slide.</p>
+        <p class="isomorphism-rule">x + M ⟼ T′(x + M) = T(x)</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Check linearity on cosets</h5>
+        <p>Adding and scaling cosets is done using their representatives. Apply T′ to the resulting coset, then use the linearity of T.</p>
+        <p class="isomorphism-rule">T′((ax + by) + M) = T(ax + by) = aT′(x + M) + bT′(y + M)</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Get the vector space isomorphism</h5>
+        <p>Two cosets with the same output must be the same coset by the test in step 2. Every output in im T is T(x) for some x, so x + M maps to it. Thus T′ gives a linear bijection onto im T.</p>
+        <p class="isomorphism-rule">N/ker T ≅ im T</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Use continuity to compare the norms</h5>
+        <p>In the slide, T is continuous, so it is bounded and M is closed. The coset has norm the infimum of ‖x + m‖ over all m ∈ M. The common output satisfies ‖T′(x + M)‖ ≤ ‖T‖‖x + m‖ for every m. Taking the infimum gives ‖T′‖ ≤ ‖T‖.</p>
+        <p class="isomorphism-rule">T′(x + M) = T(x + m) for every m ∈ M</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Finish the operator norm equality</h5>
+        <p>Since 0 ∈ M, the representative x is among those we use to compute the quotient norm. So ‖x + M‖ ≤ ‖x‖. The displayed bound now holds for every x, giving ‖T‖ ≤ ‖T′‖. The two inequalities prove ‖T′‖ = ‖T‖.</p>
+        <p class="isomorphism-rule">‖T(x)‖ ≤ ‖T′‖‖x + M‖ ≤ ‖T′‖‖x‖</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="second-isomorphism" class="functional-week-demo">
+    <h4>Second theorem · Quotient a sum</h4>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div class="isomorphism-frames" aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h5>Start with two subspaces A and B</h5>
+        <p>Every vector in A + B is a sum a + b with a ∈ A and b ∈ B. Now put these vectors into cosets modulo B.</p>
+        <p class="isomorphism-rule">a + b ⟼ (a + b) + B</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>See which vectors can reach each coset</h5>
+        <p>Since b ∈ B, adding b to a leaves its coset unchanged. So every coset in (A + B)/B is reached by the linear map a ↦ a + B from A.</p>
+        <p class="isomorphism-rule">(a + b) + B = a + B</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Find the kernel inside A</h5>
+        <p>The zero coset is B. For a ∈ A, the output a + B equals B exactly when a ∈ B. Thus the kernel consists of vectors that belong to both A and B.</p>
+        <p class="isomorphism-rule">a + B = B ⇔ a ∈ A ∩ B</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Apply the first theorem to this map</h5>
+        <p>The map from A hits all of (A + B)/B and has kernel A ∩ B. Quotient its domain by that kernel. The new linear bijection sends a + (A ∩ B) to a + B.</p>
+        <p class="isomorphism-rule">A/(A ∩ B) ≅ (A + B)/B</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="third-isomorphism" class="functional-week-demo">
+    <h4>Third theorem · Quotient in two stages</h4>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div class="isomorphism-frames" aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h5>Start with nested subspaces A ⊆ B ⊆ V</h5>
+        <p>First take the quotient by A. The vectors b in B now form the subspace B/A inside V/A. Its elements are the cosets b + A.</p>
+        <p class="isomorphism-rule">V ⟼ V/A</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Map each coset modulo A to a coset modulo B</h5>
+        <p>Send x + A to x + B. If two representatives differ by an element of A, that difference also lies in B. So the map gives one answer per input coset. It is linear and reaches every coset x + B.</p>
+        <p class="isomorphism-rule">x + A ⟼ x + B</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Find the kernel of this map</h5>
+        <p>The output is the zero coset B exactly when x ∈ B. The inputs that map to zero are therefore precisely the cosets x + A with x ∈ B. Together they form B/A.</p>
+        <p class="isomorphism-rule">x + B = B ⇔ x + A ∈ B/A</p>
+      </div>
+      <div data-week-step hidden>
+        <h5>Apply the first theorem again</h5>
+        <p>Quotient V/A by the kernel B/A. The resulting linear bijection sends (x + A) + (B/A) to x + B. Both routes identify vectors whose difference belongs to B.</p>
+        <p class="isomorphism-rule">(V/A)/(B/A) ≅ V/B</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section id="infimum-to-supremum" class="functional-week-demo">
+  <h3>How the slide removes the infimum</h3>
+  <p>Follow the unit-ball formula across the two slides. The animation shows what happens at quotient norm 1 and why rescaling the representative preserves the supremum.</p>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <div data-week-step>
+      <h4>Start at the bottom of the first slide</h4>
+      <p>The operator norm of T′ is the supremum of the output sizes over the unit ball of the quotient space. Fix one coset x + M. It qualifies exactly when its quotient norm is at most 1.</p>
+      <p class="isomorphism-rule">‖T′‖ = sup { ‖T′(x + M)‖ : x ∈ N, ‖x + M‖ ≤ 1 }</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Expand the quotient norm</h4>
+      <p>The representatives of this one coset are x + m for m ∈ M. The quotient norm is the infimum of their lengths. Also, T′(x + M) = T(x). Substitute both definitions. Call the resulting supremum S₁.</p>
+      <p class="isomorphism-rule">S₁ = sup { ‖T(x)‖ : x ∈ N, inf<sub>m∈M</sub> ‖x + m‖ ≤ 1 }</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Read what line 2 asks for</h4>
+      <p>Line 2 ranges over pairs (x, m). It includes ‖T(x)‖ when at least one representative x + m has norm at most 1. Call this supremum S₂.</p>
+      <p class="isomorphism-rule">S₂ = sup { ‖T(x)‖ : x ∈ N, m ∈ M, ‖x + m‖ ≤ 1 }</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>When the infimum is strictly below 1</h4>
+      <p>For this fixed x there must be a representative with norm strictly below 1. If all representative norms were at least 1, then 1 would be a lower bound and the infimum would be at least 1.</p>
+      <p class="isomorphism-rule">inf<sub>m∈M</sub> ‖x + m‖ &lt; 1 &nbsp; ⇒ &nbsp; ‖x + m‖ &lt; 1 for some m ∈ M</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>When the infimum equals 1</h4>
+      <p>The representative norms can approach 1 from above. The infimum condition includes this coset even if no representative has norm at most 1. We need to compare the output suprema with this possibility in mind.</p>
+      <p class="isomorphism-rule">inf<sub>m∈M</sub> ‖x + m‖ = 1 can hold with ‖x + m‖ &gt; 1 for every m ∈ M.</p>
+      <svg viewBox="0 0 270 74" role="img" aria-label="Possible representative norms lie above 1 and approach it.">
+        <path d="M22 39 H250"/>
+        <path d="M125 31 V48"/><text x="125" y="64">1</text>
+        <circle cx="140" cy="39" r="4"/><circle cx="153" cy="39" r="4"/><circle cx="175" cy="39" r="4"/><circle cx="212" cy="39" r="4"/>
+      </svg>
+    </div>
+    <div data-week-step hidden>
+      <h4>Get the first inequality</h4>
+      <p>Whenever ‖x + m‖ ≤ 1 for some m, the infimum is at most that value. So every output size counted by S₂ is also counted by S₁.</p>
+      <p class="isomorphism-rule">S₂ ≤ S₁</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Choose a representative within ε of the boundary</h4>
+      <p>Take any x allowed in S₁, and choose ε &gt; 0. There is a representative w = x + m with norm less than 1 + ε. If all representative norms were at least 1 + ε, their infimum would exceed 1.</p>
+      <p class="isomorphism-rule">w = x + m, &nbsp; ‖w‖ &lt; 1 + ε, &nbsp; T(w) = T(x)</p>
+      <svg viewBox="0 0 270 74" role="img" aria-label="In the boundary case, pick w with norm between 1 and 1 + ε.">
+        <path d="M22 39 H250"/>
+        <path d="M125 31 V48 M223 31 V48"/><text x="125" y="64">1</text><text x="223" y="64">1 + ε</text>
+        <circle cx="170" cy="39" r="4"/><text x="170" y="23">‖w‖</text>
+      </svg>
+    </div>
+    <div data-week-step hidden>
+      <h4>Divide the representative by 1 + ε</h4>
+      <p>Use z = w/(1 + ε). Homogeneity of the norm gives ‖z‖ = ‖w‖/(1 + ε) &lt; 1. Line 2 therefore allows the vector z by using the pair (z, 0), since 0 ∈ M.</p>
+      <p class="isomorphism-rule">z = (x + m)/(1 + ε), &nbsp; ‖z‖ &lt; 1</p>
+      <svg viewBox="0 0 270 74" role="img" aria-label="The scaled norm ‖z‖ lies strictly below 1.">
+        <path d="M22 39 H250"/>
+        <path d="M125 31 V48 M223 31 V48"/><text x="125" y="64">1</text><text x="223" y="64">1 + ε</text>
+        <circle cx="170" cy="39" r="4"/><text x="170" y="23">‖w‖</text><circle cx="86" cy="39" r="4"/><text x="86" y="23">‖z‖</text><path d="M159 29 H98 L104 24 M98 29 L104 34"/>
+      </svg>
+    </div>
+    <div data-week-step hidden>
+      <h4>Follow what happens to the output</h4>
+      <p>By linearity and T(m) = 0, the output shrinks by exactly the same factor. Since z is allowed in line 2, S₂ bounds the new output size.</p>
+      <p class="isomorphism-rule">‖T(z)‖ = ‖T(x)‖/(1 + ε) ≤ S₂</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Let ε decrease to zero</h4>
+      <p>Keep x fixed. For every ε &gt; 0, the output size ‖T(x)‖/(1 + ε) is bounded above by S₂. As ε → 0, this quantity tends to ‖T(x)‖. So S₂ bounds every output size in S₁.</p>
+      <p class="isomorphism-rule">‖T(x)‖ ≤ S₂ for every x allowed in S₁ &nbsp; ⇒ &nbsp; S₁ ≤ S₂</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>The two suprema are equal</h4>
+      <p>Each supremum bounds the other. This justifies the slide’s first equality even if a coset with infimum 1 has no representative of norm 1.</p>
+      <p class="isomorphism-rule">S₂ ≤ S₁ &nbsp; and &nbsp; S₁ ≤ S₂ &nbsp; ⇒ &nbsp; S₁ = S₂</p>
+    </div>
+    <div data-week-step hidden>
+      <h4>Read line 3 and finish</h4>
+      <p>Line 3 keeps the same pairs (x, m). It inserts T(m) = 0 so the output becomes ‖T(x + m)‖. Let u = x + m. These vectors range over the entire unit ball of N, since any u with ‖u‖ ≤ 1 is obtained by taking x = u and m = 0.</p>
+      <p class="isomorphism-rule">S₂ = sup { ‖T(u)‖ : u ∈ N, ‖u‖ ≤ 1 } = ‖T‖</p>
+    </div>
+  </div>
+</section>
+</li>
+</ol></section>
+<section class="panel chapter-section" id="week-4"><h2>Week 4 · Operator spaces and duality</h2>
+<section id="animate-week-4" class="functional-week-demo"><h3>Build a dual basis</h3><div aria-live="polite"><p data-week-step>Start with a finite basis eⱼ.</p><p data-week-step hidden>Define eᵢ* by extracting coefficient i.</p><p data-week-step hidden>Then eᵢ*(eⱼ) = δᵢⱼ, so each functional picks one coordinate.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="16">
+<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"></span></li>
+<li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span></li>
+<li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span></li>
+<li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span></li>
+<li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-5"><h2>Week 5 · Finite-dimensional norms and sequence-space duals</h2>
+<section id="animate-week-5" class="functional-week-demo"><h3>Recover a coefficient from a functional</h3><div aria-live="polite"><p data-week-step>Apply the functional to the coordinate vector eⱼ.</p><p data-week-step hidden>This gives the coefficient of the functional at position j.</p><p data-week-step hidden>The duality theorem identifies which coefficient sequences give bounded functionals.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="21">
+<li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"></span></li>
+<li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"></span></li>
+<li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"></span></li>
+<li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"></span></li>
+<li class="lecture" id="lecture-25"><a data-nptel-video href="https://www.youtube.com/watch?v=kWpVtPYXxdg">Dual space of c₀ is ℓ₁</a><span data-pdf-lecture="25"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
+<section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="26">
+<li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span></li>
+<li class="lecture" id="lecture-27"><a data-nptel-video href="https://www.youtube.com/watch?v=Qn7LkQLCGqU">Inner Product Space with Examples</a><span data-pdf-lecture="27"></span></li>
+<li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span></li>
+<li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span></li>
+<li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-7"><h2>Week 7 · Weak convergence and orthogonality</h2>
+<section id="animate-week-7" class="functional-week-demo"><h3>Trace strong convergence to weak convergence</h3><div aria-live="polite"><p data-week-step>Assume ‖xₙ−x‖ tends to zero.</p><p data-week-step hidden>Apply a bounded linear functional f.</p><p data-week-step hidden>|f(xₙ)−f(x)| ≤ ‖f‖‖xₙ−x‖, so every such functional converges.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="31">
+<li class="lecture" id="lecture-31"><a data-nptel-video href="https://www.youtube.com/watch?v=Yelz2QLoO3c">Application of Polarization Identity</a><span data-pdf-lecture="31"></span></li>
+<li class="lecture" id="lecture-32"><a data-nptel-video href="https://www.youtube.com/watch?v=T7GdG4xrPQg">Applications of the Parallelogram Law</a><span data-pdf-lecture="32"></span></li>
+<li class="lecture" id="lecture-33"><a data-nptel-video href="https://www.youtube.com/watch?v=R3tnr4KWEiE">Weak Convergence and Strong Convergence</a><span data-pdf-lecture="33"></span></li>
+<li class="lecture" id="lecture-34"><a data-nptel-video href="https://www.youtube.com/watch?v=QPT5F7MkdfU">Orthogonality of Vectors</a><span data-pdf-lecture="34"></span></li>
+<li class="lecture" id="lecture-35"><a data-nptel-video href="https://www.youtube.com/watch?v=XIrnHoLMUr8">Orthogonal Complement of an Orthogonal Complement</a><span data-pdf-lecture="35"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-8"><h2>Week 8 · Projection and orthonormal bases</h2>
+<section id="animate-week-8" class="functional-week-demo"><h3>Remove the component already represented</h3><div aria-live="polite"><p data-week-step>Start with orthonormal vectors q₁ through qₖ.</p><p data-week-step hidden>Subtract from a new vector the sum of its projections onto those vectors.</p><p data-week-step hidden>Normalize the nonzero residual to obtain the next orthonormal vector.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="36">
+<li class="lecture" id="lecture-36"><a data-nptel-video href="https://www.youtube.com/watch?v=phvwuANmvU4">The Orthogonal Decomposition (Projection) Theorem</a><span data-pdf-lecture="36"></span></li>
+<li class="lecture" id="lecture-37"><a data-nptel-video href="https://www.youtube.com/watch?v=GKHxXy6IQ7E">Orthonormal Sets in Hilbert Spaces and Bessel’s Inequality</a><span data-pdf-lecture="37"></span></li>
+<li class="lecture" id="lecture-38"><a data-nptel-video href="https://www.youtube.com/watch?v=jUR8mFsZCCM">Complete Orthonormal Sets</a><span data-pdf-lecture="38"></span></li>
+<li class="lecture" id="lecture-39"><a data-nptel-video href="https://www.youtube.com/watch?v=IEjeH3L-ED4">Further Theorems on Complete Orthonormal Sets and Riesz-Fischer Theorem</a><span data-pdf-lecture="39"></span></li>
+<li class="lecture" id="lecture-40"><a data-nptel-video href="https://www.youtube.com/watch?v=iggBTUzVX0A">Gram-Schmidt Orthogonalization Process</a><span data-pdf-lecture="40"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-9"><h2>Week 9 · Riesz representation and adjoints</h2>
+<section id="animate-week-9" class="functional-week-demo"><h3>Move an operator across the inner product</h3><div aria-live="polite"><p data-week-step>Start with ⟨Tx,y⟩ for a bounded operator T on a Hilbert space.</p><p data-week-step hidden>For fixed y, represent the bounded functional in x by the Riesz theorem.</p><p data-week-step hidden>Its representing vector is T*y, giving ⟨Tx,y⟩ = ⟨x,T*y⟩ with the first slot linear.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="41">
+<li class="lecture" id="lecture-41"><a data-nptel-video href="https://www.youtube.com/watch?v=fyYvYatoKVM">The Conjugate Space H* and The Riesz Representation Theorem</a><span data-pdf-lecture="41"></span></li>
+<li class="lecture" id="lecture-42"><a data-nptel-video href="https://www.youtube.com/watch?v=btkg09McB8I">Further Theorems on Conjugate Space H*</a><span data-pdf-lecture="42"></span></li>
+<li class="lecture" id="lecture-43"><a data-nptel-video href="https://www.youtube.com/watch?v=j_I8i_lKUNc">The Conjugate of an Operator</a><span data-pdf-lecture="43"></span></li>
+<li class="lecture" id="lecture-44"><a data-nptel-video href="https://www.youtube.com/watch?v=5BQMEPcACFw">The Adjoint of an Operator on a Hilbert Space</a><span data-pdf-lecture="44"></span></li>
+<li class="lecture" id="lecture-45"><a data-nptel-video href="https://www.youtube.com/watch?v=EjMks4JJu90">Properties of Adjoint Operators on Hilbert Spaces</a><span data-pdf-lecture="45"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-10"><h2>Week 10 · Self-adjoint, normal, and unitary operators</h2>
+<section id="animate-week-10" class="functional-week-demo"><h3>Trace norm preservation</h3><div aria-live="polite"><p data-week-step>A unitary operator satisfies U*U = I.</p><p data-week-step hidden>Replace ⟨Ux,Ux⟩ with ⟨x,U*Ux⟩.</p><p data-week-step hidden>The squared norm stays ‖x‖&#178;.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="46">
+<li class="lecture" id="lecture-46"><a data-nptel-video href="https://www.youtube.com/watch?v=09Md2lRy208">Self Adjoint Operators</a><span data-pdf-lecture="46"></span></li>
+<li class="lecture" id="lecture-47"><a data-nptel-video href="https://www.youtube.com/watch?v=-iirXhh9DOY">Partially Ordered Set and Positive Operators</a><span data-pdf-lecture="47"></span></li>
+<li class="lecture" id="lecture-48"><a data-nptel-video href="https://www.youtube.com/watch?v=SHV21qj54fI">Normal Operators</a><span data-pdf-lecture="48"></span></li>
+<li class="lecture" id="lecture-49"><a data-nptel-video href="https://www.youtube.com/watch?v=HTfauQX7zdc">Further Theorems of Normal Operators</a><span data-pdf-lecture="49"></span></li>
+<li class="lecture" id="lecture-50"><a data-nptel-video href="https://www.youtube.com/watch?v=MTAdPa7jcxU">Unitary Operators</a><span data-pdf-lecture="50"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-11"><h2>Week 11 · Hahn–Banach and uniform boundedness</h2>
+<section id="animate-week-11" class="functional-week-demo"><h3>Trace a norm-preserving extension</h3><div aria-live="polite"><p data-week-step>Start with a bounded functional on a subspace.</p><p data-week-step hidden>Use Hahn–Banach to extend the functional to the whole normed space with the same bound.</p><p data-week-step hidden>Restriction recovers the original functional and the extension has the same norm.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="51">
+<li class="lecture" id="lecture-51"><a data-nptel-video href="https://www.youtube.com/watch?v=I6LfMJO8rS4">Partial Order Relations, Total Order, Maximaland Minimal Elements, Zorn’s Lemma</a><span data-pdf-lecture="51"></span></li>
+<li class="lecture" id="lecture-52"><a data-nptel-video href="https://www.youtube.com/watch?v=IZ8hHDFtkJg">Hahn-Banach Theorem (Part-I)</a><span data-pdf-lecture="52"></span></li>
+<li class="lecture" id="lecture-53"><a data-nptel-video href="https://www.youtube.com/watch?v=WYZz0TgtCCE">Hahn-Banach Theorem (Part-II) and Proofof the Main Theorem</a><span data-pdf-lecture="53"></span></li>
+<li class="lecture" id="lecture-54"><a data-nptel-video href="https://www.youtube.com/watch?v=s-Yw_b1OOkA">Sublinear Functional and GeneralizedHahn-Banach Theorem</a><span data-pdf-lecture="54"></span></li>
+<li class="lecture" id="lecture-55"><a data-nptel-video href="https://www.youtube.com/watch?v=Ve0EAGS0488">Uniform Boundedness Principle</a><span data-pdf-lecture="55"></span></li>
+</ol></section>
+<section class="panel chapter-section" id="week-12"><h2>Week 12 · Open mapping and closed graph theorems</h2>
+<section id="animate-week-12" class="functional-week-demo"><h3>Bound the inverse of a bijection</h3><div aria-live="polite"><p data-week-step>Start with a bounded linear bijection T between Banach spaces.</p><p data-week-step hidden>The open mapping theorem sends open sets under T to open sets.</p><p data-week-step hidden>The inverse has open preimages of open sets, so it is continuous and bounded.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<ol start="56">
+<li class="lecture" id="lecture-56"><a data-nptel-video href="https://www.youtube.com/watch?v=J7u6lgiEQQI">Application of the Uniform BoundednessPrinciple and Uniform Boundedness Principle.....</a><span data-pdf-lecture="56"></span></li>
+<li class="lecture" id="lecture-57"><a data-nptel-video href="https://www.youtube.com/watch?v=lj0oLNDoJEE">Applications of Uniform Boundedness Principle for Continuous Linear Functionals</a><span data-pdf-lecture="57"></span></li>
+<li class="lecture" id="lecture-58"><a data-nptel-video href="https://www.youtube.com/watch?v=Dy4f5zZHUpM">Open Mapping Theorem</a><span data-pdf-lecture="58"></span></li>
+<li class="lecture" id="lecture-59"><a data-nptel-video href="https://www.youtube.com/watch?v=kRdRlqyP54I">Applications of Open Mapping Theorem</a><span data-pdf-lecture="59"></span></li>
+<li class="lecture" id="lecture-60"><a data-nptel-video href="https://www.youtube.com/watch?v=Spl4hyZZcy4">The Closed Graph Theorem</a><span data-pdf-lecture="60"></span></li>
+</ol></section>
+</div>
+</article></main>
+<script>
+  (() => {
+    const status = document.getElementById("functional-pdf-status");
+    const folders = [
+      "Mathematics/Pure Mathematics/Functional Analysis/NPTEL-AKHILESH PRASAD",
+      "Mathematics/nptel/Functional Analysis"
+    ];
+
+    async function attachPdfs() {
+      const results = await Promise.all(folders.map(async folder => {
+        const query = new URLSearchParams({folder,q:".pdf"});
+        const response = await fetch("/api/material-library?" + query);
+        if (response.status === 401) return null;
+        if (!response.ok) throw new Error("Library request failed");
+        const page = await response.json();
+        return page.folder === folder ? page.items : [];
+      }));
+      if (results.some(result => result === null)) {
+        const signIn = document.createElement("a");
+        signIn.href = "study-account.html?start=1";
+        signIn.textContent = "Sign in to open local lecture PDFs.";
+        status.replaceChildren(signIn);
+        return;
+      }
+      const pdfs = new Map();
+      for (const file of results.flat()) {
+        const match = /(?:^|\/)(?:Lec0*(\d+)|Lecture 0*(\d+)\b).*\.pdf$/i.exec(file.relative);
+        if (!file.id || !match) continue;
+        const number = Number(match[1] ?? match[2]);
+        if (!pdfs.has(number)) pdfs.set(number,file.id);
+      }
+      let linked = 0;
+      document.querySelectorAll("[data-pdf-lecture]").forEach(slot => {
+        const number = Number(slot.dataset.pdfLecture);
+        const id = pdfs.get(number);
+        if (!id) return;
+        const link = document.createElement("a");
+        link.href = "/library-file/" + encodeURIComponent(id) + (number === 14 ? "#page=1" : "");
+        link.textContent = "PDF";
+        link.setAttribute("aria-label","Lecture " + number + " PDF");
+        slot.append(link);
+        linked++;
+      });
+      status.textContent = linked + " of 60 lectures have a local PDF.";
+    }
+
+    attachPdfs().catch(() => { status.textContent = "The local PDF list is temporarily unavailable."; });
+  })();
+</script>
+<script>
+(() => {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const demo of document.querySelectorAll(".functional-week-demo")) {
+    const steps = [...demo.querySelectorAll("[data-week-step]")];
+    const previous = demo.querySelector("[data-week-prev]");
+    const next = demo.querySelector("[data-week-next]");
+    const progress = demo.querySelector("[data-week-progress]");
+    let index = 0;
+    let motion;
+    function render(animate = false) {
+      steps.forEach((step,i) => { step.hidden = i !== index; });
+      progress.textContent = "Step " + (index + 1) + " of " + steps.length;
+      previous.disabled = index === 0;
+      next.textContent = index === steps.length - 1 ? "Replay" : "Next step";
+      motion?.cancel();
+      if (animate && !reduceMotion.matches) {
+        motion = steps[index].animate([{transform:"translateY(7px)"},{transform:"translateY(0)"}],{duration:250,easing:"ease-out"});
+      }
+    }
+    previous.addEventListener("click", () => { index = Math.max(0,index - 1); render(true); });
+    next.addEventListener("click", () => { index = (index + 1) % steps.length; render(true); });
+    render();
+  }
+})();
+</script>
+</body></html>

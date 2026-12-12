@@ -12,11 +12,27 @@ A learning lab for computing, mathematics, and science.
 
 1. [Software Engineering and Architecture](content/index.html) covers systems architecture, mathematics, physics, practice labs, interviews, and Codex Internals.
 
-On Windows, run [Start-Course.ps1](app/Start-Course.ps1). The local course opens at [http://127.0.0.1:8792](http://127.0.0.1:8792). See the [Software Engineering and Architecture guide](content/README.md) for labs, the local tutor, and course verification.
+## Run locally
+
+Install Node.js 24 LTS or later. The app uses Node’s built-in SQLite and has no npm install step. From a clone of this repository, run one of the following commands.
+
+**Windows PowerShell**
+
+```powershell
+.\app\Start-Course.ps1
+```
+
+**Manual launch**
+
+```sh
+node app/serve.mjs
+```
+
+Open the [local sign-in page](http://127.0.0.1:8792/), create an account, and follow the links to a learning path. The study library and tutor model are optional setup steps. See the [course guide](content/README.md) for labs and browser verification.
 
 ## Connect your study library
 
-Keep the course and its PDF page index in Git. Store your personal library in Google Drive or another private file store. For Google Drive, use [Drive for desktop](https://support.google.com/drive/answer/13401938) so the course server can read the actual PDFs from a folder on your computer.
+Git tracks the course and its PDF page index. Keep the actual `Library/` folder in your private Google Drive or another private file store. With [Drive for desktop](https://support.google.com/drive/answer/13401938), point Mindfire at the Drive-backed folder that contains the subject folders so it can open PDFs with their exact page links.
 
 1. Put new material in a subject folder such as `Mathematics`, `Physics`, `Computer Science`, `Software Engineering`, `Statistics`, or `Artificial Intelligence/Deep Learning`. Keep multi-file projects together. An organized library’s `.mind-on-fire-library.json` maps original filenames to their current locations so established PDF links still open. A legacy library without that file can still use its original folder layout.
 2. Copy [mind-on-fire.local.example.json](mind-on-fire.local.example.json) to `mind-on-fire.local.json` beside this README. Set `materialsRoot` to the folder containing those subfolders. In JSON, double Windows backslashes or use forward slashes.
@@ -62,4 +78,6 @@ Place a private PDF in your study library. Add a stable ID and its relative path
 
 ## GitHub
 
-Commit the course, labs, tutor code, and reading references. The local library, private settings, study database, and downloaded tutor runtime belong outside Git. Keep the repository private if you store personal notes or course drafts there, and share source materials according to their licenses.
+Commit the course, labs, tutor code, and reading references. Git ignores `Library/`, `StudyMaterials/`, local settings, learner data, PDFs, and downloaded models. Each clone can point to a different library location.
+
+[GitHub Actions](.github/workflows/check.yml) checks JavaScript syntax and starts the app with an empty library and an in-memory study database. The fuller browser suite described in the course guide uses Playwright and your configured library.

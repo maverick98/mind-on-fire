@@ -166,6 +166,273 @@ function showTrackIndex() {
     <p><a href="#lesson-15">Revisit SSE and WebSocket</a>, then use the capstones to work through a gateway outage with a recoverable event history.</p></section>`;
 }
 
+const trackWalkthroughs = {
+  "#kafka-02": [
+    [
+      "Key by match",
+      "The producer keys each Match 80 delivery by match ID. With stable partitioning, those deliveries go to the same partition."
+    ],
+    [
+      "Check the hot partition",
+      "A busy match can fill one partition even while other partitions have capacity."
+    ],
+    [
+      "Decide the ordering boundary",
+      "Splitting one match across partitions increases parallelism. If the score must remain ordered, introduce a sequencer or keep one ordered partition for that match."
+    ]
+  ],
+  "#kafka-03": [
+    [
+      "Three replicas in sync",
+      "Broker A leads the partition. B and C replicate the log."
+    ],
+    [
+      "Leader A fails",
+      "With a functioning metadata quorum and an eligible in-sync replica, the controller can elect B. C can follow B."
+    ],
+    [
+      "Check writes separately",
+      "If only B remains in the ISR and min.insync.replicas is 2, a producer using acks=all cannot write until enough replicas rejoin."
+    ]
+  ],
+  "#kafka-07": [
+    [
+      "The same key changes",
+      "Match 80’s score has entries at offsets 25 and 26."
+    ],
+    [
+      "Compaction runs",
+      "Compaction can discard the older version of that key. Remaining records keep their original offsets."
+    ],
+    [
+      "Choose what to replay",
+      "A consumer can rebuild the latest state from retained compacted records. Keep a separate retained event history if audit needs every correction."
+    ]
+  ],
+  "#kafka-08": [
+    [
+      "Payment arrives",
+      "Store the payment under its order key in the join’s state."
+    ],
+    [
+      "Refund arrives",
+      "With compatible partitioning, the refund can join the matching stored payment if it falls in the allowed window."
+    ],
+    [
+      "Task restarts",
+      "Rebuild the state from the changelog where configured. The join still depends on the configured timestamps, window, and grace period."
+    ]
+  ],
+  "#kafka-09": [
+    [
+      "Commit the source update",
+      "The database commits a Match 80 correction and records it in its change log."
+    ],
+    [
+      "Capture the change",
+      "A CDC source connector reads that log and publishes a Kafka record."
+    ],
+    [
+      "Recover the connector",
+      "The connector resumes from its saved source position. A downstream consumer has its own Kafka position and should handle replay according to the connector’s delivery guarantees."
+    ]
+  ],
+  "#redis-04": [
+    [
+      "Primary accepts a correction",
+      "The score changes from four runs to two and the primary acknowledges."
+    ],
+    [
+      "The primary fails early",
+      "The replica has not yet received the correction."
+    ],
+    [
+      "Sentinel promotes a replica",
+      "Availability returns, although the promoted replica can show the old value. Asynchronous replication and disk persistence protect against different failures."
+    ]
+  ],
+  "#redis-05": [
+    [
+      "Compute the slot",
+      "Keys with the same valid {match80} hash tag use the same Redis Cluster slot."
+    ],
+    [
+      "Move the slot",
+      "The client can get an ASK redirection while migration is in progress and send the next command with ASKING to the indicated node."
+    ],
+    [
+      "Refresh routing",
+      "A MOVED response indicates the slot’s owning node. A cluster-aware client updates its routing information."
+    ]
+  ],
+  "#redis-08": [
+    [
+      "Memory reaches maxmemory",
+      "Redis checks the configured eviction policy as memory pressure builds."
+    ],
+    [
+      "Policy selects behavior",
+      "An eviction policy can remove a key. With noeviction, commands that need additional memory can fail instead."
+    ],
+    [
+      "Trace the application effect",
+      "If the score cache entry disappears, Scorecard sees a miss. Apply limits to origin fallback so a wave of misses remains manageable."
+    ]
+  ],
+  "#load-balancing-02": [
+    [
+      "Two uneven connections",
+      "Animesh has one long-lived stream. Aditya is idle."
+    ],
+    [
+      "Round robin chooses by turn",
+      "The next request may still go to Animesh because the algorithm rotates through targets."
+    ],
+    [
+      "Least connections uses another signal",
+      "With that policy, the request can go to Aditya. Compare active connections with actual work before choosing a policy."
+    ]
+  ],
+  "#load-balancing-06": [
+    [
+      "Three zones share the load",
+      "Each zone handles one third of the traffic in this example."
+    ],
+    [
+      "One zone goes away",
+      "The two survivors each take one half. Their traffic grows by a factor of 3/2."
+    ],
+    [
+      "Check failover capacity",
+      "A zone normally at 70% would need 105% under equal redistribution. Routing can recover before there is enough capacity."
+    ]
+  ],
+  "#load-balancing-07": [
+    [
+      "Nalam sends an HTTPS request",
+      "The TLS-terminating balancer can read request headers after decryption."
+    ],
+    [
+      "Apply the trust boundary",
+      "The balancer sanitizes untrusted forwarding headers and sets forwarding metadata according to its policy."
+    ],
+    [
+      "Backend evaluates the trusted hop",
+      "The application uses that metadata only from the configured trusted proxy."
+    ]
+  ],
+  "#load-balancing-08": [
+    [
+      "Nalam reports a slow response",
+      "Collect proxy request timing and the trace for that request."
+    ],
+    [
+      "Find the delay",
+      "A slow upstream connect and a slow application response lead to different diagnoses."
+    ],
+    [
+      "Compare across targets",
+      "Separate a single failing backend from a common bottleneck before retrying or moving more traffic."
+    ]
+  ],
+  "#rabbitmq-04": [
+    [
+      "Quorum queue has three members",
+      "The leader handles a publish and replication establishes whether the broker can confirm it."
+    ],
+    [
+      "Leader fails",
+      "A majority can elect a replacement. With one out of three members reachable, the queue lacks a majority."
+    ],
+    [
+      "Retry with a stable identity",
+      "A publisher that lost the confirm may retry a message the queue already received. Consumers should handle duplicates safely."
+    ]
+  ],
+  "#jms-04": [
+    [
+      "Producer sets a time to live",
+      "A job message waits in a JMS destination with an expiration."
+    ],
+    [
+      "Consumer reconnects late",
+      "The provider can expire the old message before delivery."
+    ],
+    [
+      "Choose the contract",
+      "Treat expiry as a delivery limit. Track durable business deadlines and outcomes separately when the workflow needs them."
+    ]
+  ],
+  "#mdb-04": [
+    [
+      "Container invokes onMessage",
+      "The MDB gets the job message and starts processing."
+    ],
+    [
+      "The transaction rolls back",
+      "The delivery becomes eligible for redelivery under the configured provider policy."
+    ],
+    [
+      "Repeated failure reaches the limit",
+      "The configured dead-letter path keeps poisoned work visible. A stable job ID lets a retry avoid duplicating a committed effect."
+    ]
+  ],
+  "#memcached-04": [
+    [
+      "Match 80 key maps to one cache node",
+      "The Memcached client chooses where to look for the score."
+    ],
+    [
+      "The cache node fails",
+      "A remapped key can miss because the surviving node has no cached copy."
+    ],
+    [
+      "Protect the authoritative store",
+      "Coalesce repeated misses for the same score and limit concurrent origin requests. Refill after the first successful fetch."
+    ]
+  ]
+};
+
+const trackVisuals = {
+  "#kafka-00": ["#kafka-00-flow", "Animate the Match 80 event log"],
+  "#kafka-01": ["#kafka-01-flow", "Animate records, partitions, and offsets"],
+  "#kafka-11": ["#kafka-11-flow", "Animate a record through Broker A"],
+  "#redis-00": ["#redis-00-architecture", "Animate the request with and without Redis"],
+  "#redis-07": ["#redis-07-flow", "Animate the Redis Streams radix tree"],
+  "#load-balancing-01": ["tls-handshake.html#load-balancer-visibility", "Animate what L4 and L7 can see"],
+  "#load-balancing-05": ["sse-websocket.html#load-balancer-crash", "Animate the SSE failover"]
+};
+
+function bindTrackSteps(root, guided, label) {
+  const steps = [...root.querySelectorAll("[data-lab-step]")];
+  const mode = root.querySelector("[data-lab-mode]");
+  const previous = root.querySelector("[data-lab-previous]");
+  const next = root.querySelector("[data-lab-next]");
+  const status = root.querySelector("[data-lab-status]");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let index = 0;
+  let animation;
+
+  function render(animate = false) {
+    steps.forEach((step, position) => { step.hidden = guided && position !== index; });
+    mode.textContent = guided ? "Show all steps" : label;
+    previous.hidden = next.hidden = !guided;
+    previous.disabled = index === 0;
+    next.textContent = index === steps.length - 1 ? "Replay" : "Next step";
+    status.textContent = guided ? "Step " + (index + 1) + " of " + steps.length + " · " +
+      steps[index].querySelector("h3").textContent : "";
+    animation?.cancel();
+    if (guided && animate && !reduceMotion.matches) {
+      animation = steps[index].animate([{transform:"translateY(7px)"},{transform:"translateY(0)"}],{duration:240,easing:"ease-out"});
+    }
+  }
+
+  mode.addEventListener("click", () => { guided = !guided; render(true); });
+  previous.addEventListener("click", () => { index = Math.max(0,index - 1); render(true); });
+  next.addEventListener("click", () => { index = (index + 1) % steps.length; render(true); });
+  render();
+}
+
 function showTrack(key, number) {
   const track = distributedTracks()[key];
   const first = track.intro ? 0 : 1;
@@ -183,14 +450,18 @@ function showTrack(key, number) {
       <p><a href="#${key}-interview">Start adaptive practice</a> · <a href="#${key}-interview-design">Open design interviews</a></p></section>
       <section class="panel"><h2>Lessons</h2><ol class="lesson-list track-list" start="${first}">${(track.intro ? [track.intro, ...track.units] : track.units).map((item, index) => {
         const link = trackLink(key, index + first);
+        const visual = trackVisuals[link];
+        const activity = visual ?? (trackWalkthroughs[link] ? [link + "-flow", "Animate the walkthrough"] :
+          trackLabs[item.lab] ? [link + "-lab", "Step through the lab"] : null);
         return `<li><a href="${link}">${e(item.title)}</a>${progress[link.slice(1)] ? "<small>Read</small>" : ""}
-          <p>${e(item.summary)}</p></li>`;
+          <p>${e(item.summary)}</p>${activity ? `<p><a href="${e(activity[0])}">${e(activity[1])}</a></p>` : ""}</li>`;
       }).join("")}</ol></section>`;
     return;
   }
 
   const progressKey = trackLink(key, number).slice(1);
   const lab = trackLabs[current.lab];
+  const walkthrough = trackWalkthroughs["#" + progressKey];
   const redisIntro = key === "redis" && number === 0;
   const redisStreams = key === "redis" && current.lab === "redis-streams";
   const kafkaIntro = key === "kafka" && number === 0;
@@ -200,12 +471,17 @@ function showTrack(key, number) {
     <article class="textbook-chapter"><header class="lesson-heading">
     <p class="lesson-number">${e(track.name)} · ${number === 0 ? "Introduction" : "Lesson " + number + " of " + track.units.length}</p>
     <h1>${e(current.title)}</h1><p>${e(current.summary)}</p></header>
+    ${key === "load-balancing" && number === 1 ? '<p><a href="tls-handshake.html">Animate TCP and TLS across the load balancer</a></p><p><a href="tls-handshake.html#load-balancer-visibility">What L4 and L7 can see</a></p>' : ""}
     ${key === "kafka" && [2, 3].includes(number) ? '<p><a href="#kafka-11">Explore the hardware and Linux limits behind Kafka throughput</a></p>' : ""}
     ${kafkaPartitionDemo ? renderKafkaPartitionFlow() + renderKafkaOffsetFlow() + renderKafkaCoordinatorFlow() + renderKafkaResizeFlow() + renderKafkaCutoverFlow() : ""}
     ${key === "redis" && number === 1 ? '<p><a href="#redis-07-flow">See how a radix tree indexes Redis Streams</a></p>' : ""}
     ${redisStreams ? renderRedisRadixFlow() : ""}
     ${redisIntro ? renderRedisScorecardFlow() + renderRedisArchitectureFlow() : ""}
     ${kafkaHardwareDemo ? renderKafkaHardwareFlow() : ""}
+    <nav class="panel" aria-label="In this lesson"><h2>In this lesson</h2><ol>
+      ${current.sections.map((entry, index) => `<li><a href="#${progressKey}-section-${index + 1}">${e(kafkaIntro ? (kafkaFaqQuestions[index] || entry.title) : entry.title)}</a></li>`).join("")}
+    </ol>${walkthrough ? `<p><a href="#${progressKey}-flow">Animate the walkthrough</a></p>` : ""}
+    ${lab ? `<p><a href="#${progressKey}-lab">Step through the lab</a></p>` : ""}</nav>
     ${kafkaIntro ? renderKafkaRefresher(progressKey) + '<div class="kafka-faq"><h2>Frequently asked questions</h2>' : ""}
     ${current.sections.map((entry, index) => {
       const paragraphs = entry.paragraphs.map(paragraph => "<p>" + e(paragraph) + "</p>").join("");
@@ -219,9 +495,24 @@ function showTrack(key, number) {
       return `<section class="panel chapter-section" id="${id}"><h2>${e(entry.title)}</h2>${paragraphs}</section>`;
     }).join("")}
     ${kafkaIntro ? "</div>" : ""}
+    ${walkthrough ? `<section class="panel track-lab" id="track-flow"><h2>Animated walkthrough</h2>
+      <div class="stage-controls">
+        <button type="button" data-lab-mode>Show all steps</button>
+        <button type="button" data-lab-previous>Previous</button>
+        <button type="button" data-lab-next>Next step</button>
+        <span data-lab-status role="status"></span>
+      </div>
+      ${walkthrough.map(([title,detail]) => `<div data-lab-step><h3>${e(title)}</h3><p>${e(detail)}</p></div>`).join("")}
+    </section>` : ""}
     ${lab ? `<section class="panel track-lab" id="track-lab"><h2>${e(lab.title)}</h2>
-      ${lab.steps.map(([heading, body, code]) => `<h3>${e(heading)}</h3><p>${e(body)}</p>
-        ${code ? "<pre><code>" + e(code) + "</code></pre>" : ""}`).join("")}
+      <div class="stage-controls">
+        <button type="button" data-lab-mode>Step through the lab</button>
+        <button type="button" data-lab-previous hidden>Previous</button>
+        <button type="button" data-lab-next hidden>Next step</button>
+        <span data-lab-status role="status"></span>
+      </div>
+      ${lab.steps.map(([heading, body, code]) => `<div data-lab-step><h3>${e(heading)}</h3><p>${e(body)}</p>
+        ${code ? "<pre><code>" + e(code) + "</code></pre>" : ""}</div>`).join("")}
       ${lab.files ? `<ul>${lab.files.map(([name, file]) => `<li><a href="${e(file)}">${e(name)}</a></li>`).join("")}</ul>` : ""}
       </section>` : ""}
     <section class="panel"><h2>Work it out</h2><p>${e(current.exercise)}</p>
@@ -237,6 +528,9 @@ function showTrack(key, number) {
       <a href="${number > first ? trackLink(key, number - 1) : "#" + key}">${number > first ? "← Previous lesson" : "All lessons"}</a>
       <a href="${number < track.units.length ? trackLink(key, number + 1) : "#" + key + "-interview"}">${number < track.units.length ? "Next lesson →" : "Interview practice →"}</a>
     </nav></article>`;
+
+  if (walkthrough) bindTrackSteps(document.getElementById("track-flow"), true, "Animate the walkthrough");
+  if (lab) bindTrackSteps(document.getElementById("track-lab"), location.hash === "#" + progressKey + "-lab", "Step through the lab");
 
   if (redisStreams) {
     bindKafkaPlayback(document.querySelector(".redis-radix-trie"), "redis-radix-trie", redisRadixTrieSteps, 8500);
