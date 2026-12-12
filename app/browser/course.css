@@ -485,3 +485,144 @@ th { background: #e5eef5; }
 .tree-node text { fill: #f3f8fc; font: 700 17px system-ui,sans-serif; }
 .tree-count { color: var(--muted); font-size: .88rem; }
 @media (prefers-reduced-motion: no-preference) { .tree-node { transition: transform 380ms ease-in-out; } }
+
+/* Mindfire home. The study pages use the base course palette. */
+.mindfire-home {
+  --navy: #f7eee7;
+  --blue: #ffac7d;
+  --paper: #191616;
+  --line: #403330;
+  --muted: #c7b8b0;
+  color: #f7eee7;
+  background: #100e0f;
+}
+.mindfire-home .frame { width: min(calc(100% - 3rem), 76rem); }
+.mindfire-home .masthead { background: #100e0f; border-bottom: 1px solid #332824; }
+.mindfire-home .header-inner { min-height: 4.25rem; gap: .65rem 1.25rem; }
+.mindfire-home .wordmark { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.mindfire-home .wordmark::before {
+  content: ""; width: .8rem; height: .8rem; border-radius: 70% 28% 58% 42%;
+  background: #ff965f; transform: rotate(-30deg); box-shadow: 0 0 14px #ff744875;
+}
+.mindfire-home .masthead nav { font-size: .88rem; gap: .45rem clamp(.75rem, 2.4vw, 1.9rem); }
+.mindfire-home .masthead nav a { color: var(--muted); }
+.mindfire-home .masthead nav a:hover,
+.mindfire-home .masthead nav a[aria-current] { color: #ffd7bd; }
+.mindfire-home main { padding-block: clamp(1.3rem, 3vw, 2.6rem); }
+.mindfire-home .skip { background: #201817; }
+.mindfire-home :is(a, button, summary):focus-visible { outline-color: #ffb78d; }
+
+.mindfire-hero {
+  min-height: clamp(26rem, 40vw, 33rem);
+  display: grid;
+  align-content: center;
+  padding: clamp(1.6rem, 6vw, 5rem);
+  border: 1px solid #483028;
+  border-radius: 1.15rem;
+  background-color: #0c0909;
+  background-image: linear-gradient(90deg, #0c0909 3%, #0c0909f2 24%, #0c090949 59%, #0c090900 80%),
+    url("mindfire-eclipse.jpg");
+  background-size: cover, max(78%, 56rem) auto;
+  background-position: center, right 48%;
+  background-repeat: no-repeat;
+}
+.mindfire-hero h1 {
+  max-width: none;
+  margin: 0;
+  color: #fff3e9;
+  font: 500 clamp(3.1rem, 8.4vw, 7rem)/.96 Georgia, "Times New Roman", serif;
+  letter-spacing: -.065em;
+}
+.mindfire-hero h1 span { color: #ffa16b; }
+.mindfire-hero p {
+  max-width: 33ch; margin-block: 1.2rem 1.45rem;
+  color: #e0d0c5; font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.55;
+}
+.mindfire-hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.mindfire-home .mindfire-action,
+.mindfire-home .tutor-launch {
+  padding: .55rem 1rem; background: #ffa16b; color: #21110e;
+  border: 1px solid #ffa16b; border-radius: .55rem;
+}
+.mindfire-home .mindfire-action:hover,
+.mindfire-home .tutor-launch:hover { background: #ffb68d; }
+.mindfire-home .mindfire-action-secondary { background: #16100ee0; border-color: #6c5147; color: #ffe4d5; }
+.mindfire-home .mindfire-action-secondary:hover { background: #321e19; }
+.mindfire-progress { width: min(100%, 15rem); margin-top: 1.7rem; color: #e0c8bd; font-size: .83rem; }
+.mindfire-progress div { display: flex; justify-content: space-between; gap: .6rem; }
+.mindfire-progress strong { color: #ffae82; font-variant-numeric: tabular-nums; }
+.mindfire-progress progress { display: block; height: .45rem; margin-top: .45rem; color: #ff9663; accent-color: #ff9663; }
+
+.mindfire-home main > .panel {
+  border-radius: .95rem;
+  margin-top: clamp(1.2rem, 3vw, 2rem);
+}
+.mindfire-home .study-next { border-top: 1px solid #695044; }
+.mindfire-home .study-next-list > li { background: #211c1b; border-radius: .55rem; }
+.mindfire-home .study-next-list > li:first-child { background: #30201b; border-color: #82513c; }
+.mindfire-home .study-next-list a { color: #ffb989; }
+.mindfire-home #study-next-status { color: var(--muted); }
+.mindfire-home .study-action { color: #e0bbac; }
+
+.mindfire-paths { margin-top: clamp(1.6rem, 4vw, 2.8rem); }
+.mindfire-paths h2 { margin-bottom: .85rem; }
+.mindfire-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.mindfire-path {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  min-height: 12rem;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: radial-gradient(ellipse at top right, var(--path-glow), transparent 65%), var(--paper);
+  color: var(--navy);
+  text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+.mindfire-path:hover { border-color: var(--path-accent); transform: translateY(-3px); }
+.mindfire-path::before {
+  content: attr(data-symbol);
+  color: var(--path-accent);
+  font: 400 1.45rem/1 Georgia, serif;
+  margin-bottom: .95rem;
+}
+.mindfire-path::after {
+  content: "↗"; position: absolute; inset: .9rem 1.05rem auto auto; color: var(--path-accent);
+}
+.mindfire-path h3 { margin: 0; }
+.mindfire-path p { color: var(--muted); margin: .45rem 0 0; font-size: .92rem; }
+.mindfire-path-systems { --path-glow: #76402a55; --path-accent: #ffaf82; }
+.mindfire-path-math { --path-glow: #395d5655; --path-accent: #9cd6bb; }
+.mindfire-path-physics { --path-glow: #5b439455; --path-accent: #cdb3ff; }
+
+.mindfire-home .workspace-groups > section { padding: .7rem 0; border-top: 1px solid var(--line); }
+.mindfire-home .workspace-groups li::marker,
+.mindfire-home .curriculum > li::marker { color: #e39c79; }
+.mindfire-home .lesson-list > li { border-color: var(--line); }
+.mindfire-home .footer { color: var(--muted); padding-bottom: 4.5rem; }
+.mindfire-home .tutor-panel {
+  --navy: #112a3d; --blue: #174d96; --line: #d2dce2; --paper: #fff; --muted: #455e6c;
+  color: #192d3c;
+}
+.mindfire-home .tutor-panel :is(a, button, input, textarea, select):focus-visible { outline-color: #a34220; }
+
+@media (max-width: 42rem) {
+  .mindfire-home .frame { width: calc(100% - 2rem); }
+  .mindfire-hero {
+    min-height: 31rem;
+    align-content: end;
+    background-image: linear-gradient(0deg, #0c0909 22%, #0c0909f5 35%, #0c090945 70%, #0c090900 100%),
+      url("mindfire-eclipse.jpg");
+    background-size: cover, auto 78%;
+    background-position: center, 68% top;
+  }
+  .mindfire-path-grid { grid-template-columns: 1fr; }
+  .mindfire-path { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mindfire-path { transition: none; }
+  .mindfire-path:hover { transform: none; }
+}

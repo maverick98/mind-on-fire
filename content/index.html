@@ -65,28 +65,43 @@
     <div class="frame header-inner">
       <a class="wordmark" href="#home">Mind on Fire</a>
       <nav aria-label="Course navigation">
-        <a href="#home">Curriculum</a>
-        <a href="data-consistency.html">Data and Consistency</a>
-        <a href="java-enterprise.html">Java Enterprise</a>
-        <a href="#cases">Case studies</a>
-        <a href="#data-tracks">Kafka and Redis</a>
-        <a href="#systems-tracks">Messaging and Caching</a>
-        <a href="codex-study-path.html">Codex Internals</a>
-        <a href="#load-balancing">Load Balancing</a>
+        <a href="#home">Home</a>
+        <a href="#curriculum">Curriculum</a>
         <a href="#topics">Topic guide</a>
         <a href="#materials">Course readings</a>
-        <a href="#study-next">Study next</a>
+        <a href="codex-study-path.html">Codex Internals</a>
         <a href="#study-workspace">Study workspace</a>
       </nav>
     </div>
   </header>
   <main class="frame" id="main" tabindex="-1"></main>
-  <template id="study-workspace-template">
+  <template id="study-next-template">
     <section class="panel study-next" id="study-next" aria-labelledby="study-next-title">
       <h2 id="study-next-title">Study next</h2>
       <p id="study-next-status" role="status">Checking your progress…</p>
       <ol id="study-next-list" class="study-next-list"></ol>
     </section>
+  </template>
+  <template id="learning-paths-template">
+    <section id="learning-paths" class="mindfire-paths" aria-labelledby="learning-paths-title">
+      <h2 id="learning-paths-title">Learning paths</h2>
+      <div class="mindfire-path-grid">
+        <a class="mindfire-path mindfire-path-systems" href="#curriculum" data-symbol="{ }">
+          <h3>Systems &amp; software</h3>
+          <p>Design distributed systems. Work through databases, networking, Java labs, and architecture interviews.</p>
+        </a>
+        <a class="mindfire-path mindfire-path-math" href="engineering-math.html" data-symbol="∫">
+          <h3>Mathematics</h3>
+          <p>Build mathematical intuition through derivations, functional analysis, and interactive models.</p>
+        </a>
+        <a class="mindfire-path mindfire-path-physics" href="quantum-physics.html" data-symbol="ψ">
+          <h3>Quantum physics</h3>
+          <p>Follow Shankar chapter by chapter with worked problems and Python labs.</p>
+        </a>
+      </div>
+    </section>
+  </template>
+  <template id="study-workspace-template">
     <section class="panel" id="study-workspace" aria-labelledby="study-workspace-title">
       <h2 id="study-workspace-title">Study workspace</h2>
       <div class="workspace-groups">
@@ -113,9 +128,9 @@
     </section>
   </template>
   <template id="master-curriculum">
-    <section class="panel" aria-labelledby="curriculum-title">
+    <section class="panel" id="curriculum" aria-labelledby="curriculum-title">
       <h2 id="curriculum-title">Software Engineering and Architecture</h2>
-      <p>The first learning path in Mind on Fire.</p>
+      <p><a href="#data-tracks">Kafka and Redis</a> · <a href="#systems-tracks">Messaging and caching</a> · <a href="#cases">Case studies</a></p>
       <ol class="curriculum">
         <li data-study-practice="#lesson-01">
           <h3>Requirements and architecture fundamentals</h3>

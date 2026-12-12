@@ -45,12 +45,22 @@ const ready = (id) => {
 
 function home() {
   const completed = textbook.filter((_, i) => progress["chapter-" + (i + 1)]).length;
-  main.innerHTML = `<section class="hero">
-    <div><h1>Mind on Fire</h1>
-    <p>A learning lab for computing, mathematics, and science. Start with Software Engineering and Architecture and work through ten modules with derivations, Java labs, and design interviews.</p>
+  main.innerHTML = `<section class="mindfire-hero" aria-labelledby="mindfire-title">
+    <div>
+      <h1 id="mindfire-title">Mind on <span>Fire</span></h1>
+      <p>Study computing, mathematics, and physics through worked proofs, interactive lessons, and hands-on labs.</p>
+      <div class="mindfire-hero-actions">
+        <a class="button mindfire-action" href="#study-next">Continue studying</a>
+        <a class="button mindfire-action mindfire-action-secondary" href="#learning-paths">Explore learning paths</a>
+      </div>
+      <div class="mindfire-progress">
+        <div><span>Textbook chapters read</span><strong>${completed} / ${textbook.length}</strong></div>
+        <progress aria-label="Chapters read" value="${completed}" max="${textbook.length}"></progress>
+      </div>
     </div>
-    <aside class="progress-card"><strong>${completed} / ${textbook.length}</strong><span>Chapters read</span>
-    <progress aria-label="Chapters read" value="${completed}" max="${textbook.length}"></progress></aside></section>
+    </section>
+    ${document.getElementById("study-next-template").innerHTML}
+    ${document.getElementById("learning-paths-template").innerHTML}
     ${document.getElementById("study-workspace-template").innerHTML}
     ${document.getElementById("master-curriculum").innerHTML}
     <section class="panel"><h2>All textbook chapters</h2><ol class="lesson-list textbook-list">${textbook.map((chapter, i) => {
@@ -423,7 +433,7 @@ function route() {
   const id = match ? Number(match[1]) : 0;
   const chapterMatch = /^(chapter-(\d+))(?:-section-(\d+))?$/.exec(hash);
   const chapterId = chapterMatch ? Number(chapterMatch[2]) : 0;
-  const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace"].includes(hash);
+  const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace", "learning-paths", "curriculum"].includes(hash);
   const trackMatch = /^(kafka|redis|load-balancing|rabbitmq|jms|mdb|memcached)(?:-(\d+)(?:-(section-\d+|lab|flow|architecture|offset|coordinator-failover|resize|cutover))?)?$/.exec(hash);
   const interviewRoute = /^([a-z-]+)-interview(-design)?$/.exec(hash);
   const interview = interviewRoute && Object.hasOwn(interviews, interviewRoute[1]) ? interviewRoute : null;
@@ -448,6 +458,7 @@ function route() {
   else if (hash === "cases") caseStudies();
   else home();
 
+  document.body.classList.toggle("mindfire-home", Boolean(main.querySelector(".mindfire-hero")));
   const heading = main.querySelector("h1").textContent;
   document.title = heading === "Mind on Fire" ? heading : heading + " · Mind on Fire";
   const current = (trackMatch ?? interview)?.[1] === "load-balancing" ? "load-balancing" :

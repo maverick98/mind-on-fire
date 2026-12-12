@@ -518,7 +518,9 @@ try {
   await page.locator('#chapter-read').check();
   await page.goto(base + '/#home');
   await page.getByRole("heading", { name: "Mind on Fire", exact: true }).waitFor();
-  assert.equal(await page.locator(".progress-card strong").textContent(), "1 / 12");
+  const chapterProgress = page.getByLabel("Chapters read", { exact: true });
+  assert.equal(await chapterProgress.getAttribute("value"), "1");
+  assert.equal(await chapterProgress.getAttribute("max"), "12");
   await page.getByRole("link", { name: "Case studies", exact: true }).click();
   await page.getByRole("heading", { name: "System Design Case Studies", exact: true }).waitFor();
   const hrefs = await page.locator(".lesson-list a[href^=\"#lesson-\"]:not([href$=\"-trace\"])").evaluateAll((links) => links.map((link) => link.href));
