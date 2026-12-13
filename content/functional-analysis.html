@@ -553,6 +553,51 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .fa18-demo :is([data-dual-replay],[data-dual-lab-replay]) { display:none; } }
+
+.fa18-grid-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.45rem; }
+.fa18-grid-controls label { display:grid; gap:.2rem; font-weight:650; max-width:100%; }
+.fa18-grid-controls select { max-width:100%; font:inherit; padding:.28rem; }
+.fa18-grid-controls button { padding:.34rem .6rem; }
+.fa18-grid-controls button[aria-pressed="true"] { background:#623b84; border-color:#623b84; color:white; }
+.fa18-grid-scene {
+  --beam:#ffc6f1; --beam-fill:#48264d;
+  position:relative; isolation:isolate; border:1px solid #8563a5; border-radius:1rem;
+  margin:.75rem 0; padding:clamp(.35rem,2.5vw,1.65rem); overflow:hidden;
+  background:radial-gradient(ellipse at 13% 30%,#6a2c64,transparent 57%),radial-gradient(ellipse at 89% 63%,#135b65,transparent 53%),#16132d;
+}
+.fa18-grid-scene[data-axis="column"] { --beam:#abfae9; --beam-fill:#194950; }
+.fa18-grid-board { position:relative; perspective:720px; }
+.fa18-grid-board table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:clamp(.14rem,.72vw,.55rem); }
+.fa18-grid-board :is(th,td) {
+  position:relative; border:1px solid #745e91; border-radius:.5rem; padding:clamp(.21rem,1.35vw,.63rem);
+  background:#251f41; color:#f9effb; text-align:center;
+  box-shadow:0 .21rem 0 #100b28; overflow-wrap:anywhere; line-height:1.25;
+  font-size:clamp(.69rem,1.58vw,1.04rem);
+}
+.fa18-grid-board th small { display:block; color:#cdbfdf; font-size:clamp(.59rem,1.3vw,.88rem); margin-top:.15rem; }
+.fa18-grid-board td { font-variant-numeric:tabular-nums; }
+.fa18-grid-board [data-fixed] { outline:2px solid var(--beam); outline-offset:-2px; }
+.fa18-grid-board [data-in-sweep] { background:var(--beam-fill); }
+.fa18-grid-board [aria-current="true"] {
+  font-weight:800; color:#13132a; background:var(--beam); border-color:#fff;
+  box-shadow:0 .32rem 0 #110b29,0 0 1rem var(--beam); transform:translateZ(11px);
+}
+.fa18-grid-marker {
+  --flight-size:clamp(8px,1.65vw,20px); --flight-color:var(--beam);
+  position:absolute; left:var(--fa18-grid-x,0); top:var(--fa18-grid-y,0);
+  width:var(--flight-size); height:var(--flight-size); z-index:1; pointer-events:none;
+  transform-style:preserve-3d;
+}
+.fa18-grid-marker .fa-flight-solid { transform:rotateX(-18deg) rotateY(33deg) translateZ(13px); }
+@media (prefers-reduced-motion: no-preference) {
+  .fa18-grid-marker[data-positioned] { transition:left .47s cubic-bezier(.23,.8,.3,1),top .47s cubic-bezier(.23,.8,.3,1); }
+  .fa18-grid-marker[data-hop] .fa-flight-solid { animation:fa18-grid-hop .47s ease-out both; }
+  @keyframes fa18-grid-hop {
+    from { transform:translateZ(13px) rotateX(-18deg) rotateY(33deg); }
+    55% { transform:translate3d(0,-.65rem,39px) rotateY(225deg); }
+    to { transform:translateZ(13px) rotateX(-18deg) rotateY(393deg); }
+  }
+}
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -618,7 +663,7 @@
 <div class="fa-cine-index"><strong>3D walkthroughs</strong>
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
-<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -2495,7 +2540,7 @@
 <li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 18 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
+  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a> · <a href="#dual-space-table">Across and down the dual space</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
   <section id="lecture-18-cinematic" class="functional-week-demo fa18-demo">
     <h3>Dual space and dual basis · 3D walkthrough</h3>
     <div class="stage-controls">
@@ -2578,6 +2623,47 @@
         </details>
       </div>
     </div>
+  </section>
+
+  <section id="dual-space-table" class="fa18-demo fa18-grid">
+    <h3>Across and down the dual space · 3D table</h3>
+    <div class="fa18-grid-controls" aria-label="Table direction">
+      <button type="button" data-dual-axis="row" aria-pressed="true">→ Across a row</button>
+      <button type="button" data-dual-axis="column" aria-pressed="false">↓ Down a column</button>
+      <label for="fa18-fixed-row">Fixed functional
+        <select id="fa18-fixed-row"><option value="0">f₁</option><option value="1" selected>f₂</option><option value="2">f₁ + f₂</option><option value="3">f</option></select>
+      </label>
+      <label for="fa18-fixed-column" hidden>Fixed input
+        <select id="fa18-fixed-column"><option value="0">x₁ · |0⟩</option><option value="1">x₂ · |1⟩</option><option value="2" selected>x · α|0⟩ + β|1⟩</option></select>
+      </label>
+    </div>
+    <div class="fa18-grid-scene" data-axis="row">
+      <div class="fa-flight-stars"></div>
+      <div class="fa18-grid-board">
+        <table aria-label="Evaluate a linear functional on a quantum ket">
+          <thead><tr><th scope="col">Rule ↓<br>Input →</th><th scope="col"><b>x₁</b><small>|0⟩</small></th><th scope="col"><b>x₂</b><small>|1⟩</small></th><th scope="col"><b>x</b><small>α|0⟩ + β|1⟩</small></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><b>f₁</b><small>⟨0|</small></th><td>1</td><td>0</td><td>α</td></tr>
+            <tr><th scope="row"><b>f₂</b><small>⟨1|</small></th><td>0</td><td>1</td><td>β</td></tr>
+            <tr><th scope="row"><b>f₁ + f₂</b><small>Sum of readers</small></th><td>1</td><td>1</td><td>α + β</td></tr>
+            <tr><th scope="row"><b>f</b><small>Any linear functional</small></th><td>γ₁</td><td>γ₂</td><td>αγ₁ + βγ₂</td></tr>
+          </tbody>
+        </table>
+        <div class="fa18-grid-marker" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
+    <div class="fa18-grid-controls">
+      <button type="button" data-dual-grid-prev>Previous cell</button>
+      <button type="button" data-dual-grid-next>Next cell</button>
+      <button type="button" data-dual-grid-play>Play sweep</button>
+    </div>
+    <p id="fa18-grid-status" class="isomorphism-rule" role="status"></p>
+    <details class="fa18-notes">
+      <summary>Why the γ row is possible and unique</summary>
+      <p>Fix the basis x₁, …, xₙ and choose values γ₁, …, γₙ in the scalar field. Every x has one expansion x = Σᵢ αᵢxᵢ, so define f(x) = Σᵢ αᵢγᵢ. Coordinates add and scale with the input, so this rule is linear. On xⱼ the only nonzero coefficient is the 1 in slot j, so f(xⱼ) = γⱼ.</p>
+      <p>For uniqueness, every linear rule with these basis values must give the same sum Σᵢ αᵢγᵢ at every x. In the table, γ₁ and γ₂ fill the two basis columns, so the third column has to be αγ₁ + βγ₂.</p>
+      <p><span data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="4"></span></p>
+    </details>
   </section>
   <section id="dual-space-lab" class="fa18-demo">
     <h3>Try the coordinate readers yourself</h3>
@@ -2921,6 +3007,113 @@
   rule.addEventListener("change", showLab);
   lab.querySelector("[data-dual-lab-replay]").addEventListener("click", showLab);
   showLab();
+})();
+</script>
+
+<script>
+(() => {
+  const root = document.getElementById("dual-space-table");
+  const rowPicker = root.querySelector("#fa18-fixed-row");
+  const colPicker = root.querySelector("#fa18-fixed-column");
+  const scene = root.querySelector(".fa18-grid-scene");
+  const board = root.querySelector(".fa18-grid-board");
+  const heads = [...board.querySelectorAll("thead th")].slice(1);
+  const rows = [...board.querySelectorAll("tbody tr")];
+  const marker = board.querySelector(".fa18-grid-marker");
+  const status = root.querySelector("#fa18-grid-status");
+  const prev = root.querySelector("[data-dual-grid-prev]");
+  const next = root.querySelector("[data-dual-grid-next]");
+  const play = root.querySelector("[data-dual-grid-play]");
+  let axis = "row";
+  let index = 0;
+  let timer = 0;
+  let cell;
+
+  function position(animate = false) {
+    if (!cell || !board.getClientRects().length) return;
+    const box = board.getBoundingClientRect();
+    if (!box.width) return;
+    const bounds = cell.getBoundingClientRect();
+    marker.style.setProperty("--fa18-grid-x", (bounds.left - box.left + bounds.width * .74) + "px");
+    marker.style.setProperty("--fa18-grid-y", (bounds.top - box.top + bounds.height * .16) + "px");
+    if (animate) {
+      marker.removeAttribute("data-hop");
+      void marker.offsetWidth;
+      marker.setAttribute("data-hop", "");
+    }
+    marker.setAttribute("data-positioned", "");
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = 0;
+    play.textContent = "Play sweep";
+  }
+
+  function length() {
+    return axis === "row" ? heads.length : rows.length;
+  }
+
+  function show(animate = false) {
+    const row = axis === "row" ? Number(rowPicker.value) : index;
+    const column = axis === "row" ? index : Number(colPicker.value);
+    scene.dataset.axis = axis;
+    rowPicker.closest("label").hidden = axis !== "row";
+    colPicker.closest("label").hidden = axis !== "column";
+    for (const mode of root.querySelectorAll("[data-dual-axis]")) {
+      mode.setAttribute("aria-pressed", String(mode.dataset.dualAxis === axis));
+    }
+    heads.forEach((head, i) => head.toggleAttribute("data-fixed", axis === "column" && i === column));
+    rows.forEach((line, r) => {
+      line.cells[0].toggleAttribute("data-fixed", axis === "row" && r === row);
+      [...line.cells].slice(1).forEach((item, c) => {
+        item.toggleAttribute("data-in-sweep", axis === "row" ? r === row : c === column);
+        if (r === row && c === column) item.setAttribute("aria-current","true");
+        else item.removeAttribute("aria-current");
+      });
+    });
+    cell = rows[row].cells[column+1];
+    const input = heads[column].querySelector("b").textContent;
+    const functional = rows[row].querySelector("th b").textContent;
+    const application = row === 2 ? "(" + functional + ")" : functional;
+    status.textContent = (axis === "row" ? "Fixed rule " + functional + " · input changes to " + input :
+      "Fixed input " + input + " · rule changes to " + functional) +
+      " · " + application + "(" + input + ") = " + cell.textContent;
+    prev.disabled = index === 0;
+    next.disabled = index === length()-1;
+    position(animate);
+  }
+
+  for (const button of root.querySelectorAll("[data-dual-axis]")) {
+    button.addEventListener("click", () => {
+      stop();
+      axis = button.dataset.dualAxis;
+      index = 0;
+      show(true);
+    });
+  }
+  for (const picker of [rowPicker, colPicker]) picker.addEventListener("change", () => {
+    stop(); index = 0; show(true);
+  });
+  prev.addEventListener("click", () => { stop(); index = Math.max(0,index-1); show(true); });
+  next.addEventListener("click", () => { stop(); index = Math.min(length()-1,index+1); show(true); });
+  play.addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    index = 0;
+    show(true);
+    play.textContent = "Pause sweep";
+    timer = setInterval(() => {
+      index++;
+      show(true);
+      if (index === length()-1) stop();
+    }, 1000);
+  });
+  new ResizeObserver(() => position()).observe(board);
+  root.closest("details").addEventListener("toggle", event => {
+    if (event.target.open) position();
+    else stop();
+  });
+  show();
 })();
 </script>
 </body></html>
