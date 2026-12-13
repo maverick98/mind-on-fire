@@ -401,6 +401,78 @@
 .fa-cinema[data-lecture="10"] .fa-cine-stage { --cine-glow:#715329; --cine-target:#345393; }
 .fa-cinema[data-lecture="3"] .fa-cine-stage, .fa-cinema[data-lecture="7"] .fa-cine-stage,
 .fa-cinema[data-lecture="11"] .fa-cine-stage { --cine-glow:#35599c; --cine-target:#136554; }
+
+.fa17-demo { scroll-margin-top:1rem; }
+.fa17-reading:not(:empty)::before { content:" · "; }
+.fa17-demo .stage-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.fa17-demo [data-fa17-replay] { background:#472a65; border-color:#9276af; }
+.fa17-demo .isomorphism-rule { background:#f2eafa; padding:.5rem .7rem; border-inline-start:3px solid #6e4d90; overflow-wrap:anywhere; }
+.fa17-scene {
+  position:relative; isolation:isolate; perspective:760px; overflow:hidden;
+  margin:.75rem 0; padding:clamp(.65rem,3vw,1.8rem); border:1px solid #684e86; border-radius:.85rem;
+  background:radial-gradient(ellipse at 18% 40%,#73355c,transparent 58%),radial-gradient(ellipse at 89% 61%,#0f5a67,transparent 50%),#161329;
+  color:#f9e9fc;
+}
+.fa17-scene::before {
+  content:""; position:absolute; inset:52% -35% -63%; pointer-events:none; transform-origin:center 12%; transform:rotateX(65deg);
+  background:repeating-linear-gradient(0deg,#cf93f782 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#7dbfe27c 0 1px,transparent 1px 27px);
+  mask-image:radial-gradient(ellipse at center,#000b,transparent 74%);
+}
+.fa17-tiles { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.5rem,3vw,1.55rem); }
+.fa17-tile {
+  --factor:#ffa9d9; --cube-fill:#ac377c;
+  min-width:0; display:grid; justify-items:center; align-content:center; gap:.55rem; min-height:clamp(7rem,17vw,11.5rem);
+  padding:.7rem .45rem; text-align:center; color:var(--factor);
+  border:1px solid var(--factor); border-radius:.7rem; background:#1c172ae8;
+  box-shadow:0 .36rem 0 #110e24,0 .55rem 1rem #0b071e; overflow-wrap:anywhere;
+}
+.fa17-tile[data-factor="right"] { --factor:#a0f6de; --cube-fill:#208b83; }
+.fa17-tile span { font-size:clamp(.73rem,1.55vw,.94rem); line-height:1.2; }
+.fa17-tile strong { font-size:clamp(.93rem,2.4vw,1.6rem); line-height:1.18; }
+.fa17-cube {
+  --edge:clamp(20px,4vw,40px);
+  position:relative; width:var(--edge); height:var(--edge); margin:.4rem;
+  transform-style:preserve-3d; transform:rotateX(-24deg) rotateY(34deg);
+}
+.fa17-cube > i {
+  position:absolute; inset:0; border:1px solid var(--factor);
+  background:linear-gradient(135deg,var(--factor),var(--cube-fill) 68%,#211a36);
+  box-shadow:0 0 12px color-mix(in srgb,var(--factor) 65%,transparent); backface-visibility:hidden;
+}
+.fa17-cube > i:nth-child(1) { transform:translateZ(calc(var(--edge)/2)); }
+.fa17-cube > i:nth-child(2) { transform:rotateY(180deg) translateZ(calc(var(--edge)/2)); }
+.fa17-cube > i:nth-child(3) { transform:rotateY(90deg) translateZ(calc(var(--edge)/2)); }
+.fa17-cube > i:nth-child(4) { transform:rotateY(-90deg) translateZ(calc(var(--edge)/2)); }
+.fa17-cube > i:nth-child(5) { transform:rotateX(90deg) translateZ(calc(var(--edge)/2)); }
+.fa17-cube > i:nth-child(6) { transform:rotateX(-90deg) translateZ(calc(var(--edge)/2)); }
+.fa17-tile[data-vanishing] .fa17-cube { transform:rotateX(-24deg) rotateY(34deg) scale(.25); opacity:.55; }
+.fa17-scene figcaption { position:relative; margin-top:.85rem; font-size:.9rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .fa17-demo [data-week-step]:not([hidden]) .fa17-scene:not(.fa17-reset) [data-changing] .fa17-cube { animation:fa17-swap .95s ease-out both; }
+  .fa17-demo [data-week-step]:not([hidden]) .fa17-scene:not(.fa17-reset) [data-vanishing] .fa17-cube { animation:fa17-vanish 1.15s ease-in-out both; }
+  .fa17-demo [data-week-step]:not([hidden]) .fa17-ledger:not([data-cancel]):not(:has([data-vanishing])):not(.fa17-reset) .fa17-cube {
+    animation:fa17-swap .8s ease-out both;
+  }
+  .fa17-demo [data-week-step]:not([hidden]) [data-cancel]:not(.fa17-reset) .fa17-cube {
+    --direction:1; animation:fa17-cancel 1.05s ease-in-out both;
+  }
+  .fa17-demo [data-week-step]:not([hidden]) [data-cancel]:not(.fa17-reset) [data-factor="right"] .fa17-cube { --direction:-1; }
+  @keyframes fa17-cancel {
+    from { transform:rotateX(-24deg) rotateY(34deg); }
+    70% { opacity:1; transform:translateX(calc(var(--direction) * clamp(1.25rem,12vw,9rem))) translateZ(34px) rotateY(210deg) scale(.8); }
+    to { opacity:.2; transform:translateX(calc(var(--direction) * clamp(1.35rem,13vw,9.75rem))) translateZ(40px) rotateY(394deg) scale(.2); }
+  }
+  @keyframes fa17-swap {
+    0% { transform:translate3d(-.8rem,0,0) rotateX(-24deg) rotateY(34deg); }
+    54% { transform:translate3d(.35rem,-.65rem,28px) rotateX(24deg) rotateY(230deg); }
+    100% { transform:translate3d(0,0,0) rotateX(-24deg) rotateY(394deg); }
+  }
+  @keyframes fa17-vanish {
+    from { transform:rotateX(-24deg) rotateY(34deg) scale(1); opacity:1; }
+    to { transform:rotateX(-24deg) rotateY(394deg) scale(.25); opacity:.55; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .fa17-demo [data-fa17-replay] { display:none; } }
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -466,7 +538,7 @@
 <div class="fa-cine-index"><strong>3D walkthroughs</strong>
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
-<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -2031,7 +2103,151 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span></li>
+<li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 17 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-17-cinematic">3D walkthrough</a><span class="fa17-reading" data-fa-reading="17" data-fa-page="3"></span></p>
+  <section id="lecture-17-cinematic" class="functional-week-demo fa17-demo">
+    <h3>Joint continuity of composition · 3D walkthrough</h3>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-fa17-replay>Replay motion</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Left factor</span><strong>Tₙ → T</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Right factor · acts first</span><strong>T′ₙ → T′</strong>
+            </div>
+          </div>
+          <figcaption>Both factors change</figcaption>
+        </figure>
+        <h4>Two operators can change together</h4>
+        <p>Both sequences converge in operator norm. We need to control the difference between the two compositions. The pink tile is the left factor. The mint tile is the right factor, which acts first.</p>
+        <p class="isomorphism-rule">Tₙ → T and T′ₙ → T′. Show ‖TₙT′ₙ − TT′‖ → 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Left factor</span><strong>Tₙ</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Right factor · acts first</span><strong>T′ₙ → T′</strong>
+            </div>
+          </div>
+          <figcaption>The left factor stays fixed</figcaption>
+        </figure>
+        <h4>First change only the right factor</h4>
+        <p>Leave Tₙ exactly where it is. Replace T′ₙ by T′. The resulting product TₙT′ shares its left factor with the starting product. This is our middle term.</p>
+        <p class="isomorphism-rule">TₙT′ₙ → TₙT′</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Left factor</span><strong>Tₙ → T</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Right factor · acts first</span><strong>T′</strong>
+            </div>
+          </div>
+          <figcaption>The right factor stays fixed</figcaption>
+        </figure>
+        <h4>Then change only the left factor</h4>
+        <p>Start from the middle product. Keep T′ fixed and replace Tₙ by T. Now we have reached TT′. Each leg of the comparison has a factor we can hold constant.</p>
+        <p class="isomorphism-rule">TₙT′ → TT′</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene fa17-ledger" data-cancel>
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Subtract the middle term</span><strong>−TₙT′</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Add it back</span><strong>+TₙT′</strong>
+            </div>
+          </div>
+          <figcaption>Compare the two terms side by side.</figcaption>
+        </figure>
+        <h4>Add zero to insert that middle product</h4>
+        <p>Insert −TₙT′ + TₙT′. The two copies cancel, leaving the same original difference. Group the first copy with the starting product and the second with the final product.</p>
+        <p class="isomorphism-rule">TₙT′ₙ − TT′ = (TₙT′ₙ − TₙT′) + (TₙT′ − TT′)</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene fa17-ledger">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Right-factor error</span><strong>Tₙ(T′ₙ − T′)</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Left-factor error</span><strong>(Tₙ − T)T′</strong>
+            </div>
+          </div>
+          <figcaption>Compare the two terms side by side.</figcaption>
+        </figure>
+        <h4>Factor each difference in its original order</h4>
+        <p>The first bracket has Tₙ on the left in both terms. The second bracket has T′ on the right in both terms. We keep that order because composition can depend on which operator acts first.</p>
+        <p class="isomorphism-rule">TₙT′ₙ − TT′ = Tₙ(T′ₙ − T′) + (Tₙ − T)T′</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene fa17-ledger">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Variable multiplier ‖Tₙ‖</span><strong>‖Tₙ‖ ‖T′ₙ − T′‖</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Fixed multiplier ‖T′‖</span><strong>‖Tₙ − T‖ ‖T′‖</strong>
+            </div>
+          </div>
+          <figcaption>Compare the two terms side by side.</figcaption>
+        </figure>
+        <h4>Bound the two errors separately</h4>
+        <p>Apply the triangle inequality to the sum of errors. Then use the product bound ‖AB‖ ≤ ‖A‖‖B‖ on each error. We now have two products of ordinary nonnegative numbers.</p>
+        <p class="isomorphism-rule">‖TₙT′ₙ − TT′‖ ≤ ‖Tₙ‖ ‖T′ₙ − T′‖ + ‖Tₙ − T‖ ‖T′‖</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene fa17-ledger">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>A fixed upper bound</span><strong>‖T‖ + 1</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-vanishing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>The shrinking gap</span><strong>‖T′ₙ − T′‖ → 0</strong>
+            </div>
+          </div>
+          <figcaption>The shrinking cube represents a term tending to zero.</figcaption>
+        </figure>
+        <h4>Why the right-factor error goes to zero</h4>
+        <p>The right-factor gap ‖T′ₙ − T′‖ shrinks to zero. For sufficiently large n, ‖Tₙ − T‖ ≤ 1. The triangle inequality gives ‖Tₙ‖ ≤ ‖Tₙ − T‖ + ‖T‖ ≤ 1 + ‖T‖. The first product is therefore bounded by a fixed finite multiplier times a number tending to zero.</p>
+        <p class="isomorphism-rule">0 ≤ ‖Tₙ‖ ‖T′ₙ − T′‖ ≤ (‖T‖ + 1) ‖T′ₙ − T′‖ → 0</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene fa17-ledger">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-vanishing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>The shrinking gap</span><strong>‖Tₙ − T‖ → 0</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>A fixed multiplier</span><strong>‖T′‖</strong>
+            </div>
+          </div>
+          <figcaption>The shrinking cube represents a term tending to zero.</figcaption>
+        </figure>
+        <h4>Why the left-factor error also goes to zero</h4>
+        <p>The left-factor gap ‖Tₙ − T‖ tends to zero, and ‖T′‖ is already fixed. Both terms on the right of the overall bound vanish. Thus ‖TₙT′ₙ − TT′‖ tends to zero even as both factors change. That is joint continuity in operator norm.</p>
+        <p class="isomorphism-rule">‖Tₙ − T‖ ‖T′‖ → 0, so ‖TₙT′ₙ − TT′‖ → 0.</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span></li>
 <li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span></li>
 <li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span></li>
@@ -2181,6 +2397,14 @@
     scene.classList.remove("fa-flight-reset");
   });
 
+
+  const composition = document.getElementById("lecture-17-cinematic");
+  composition.querySelector("[data-fa17-replay]").addEventListener("click", () => {
+    const scene = composition.querySelector("[data-week-step]:not([hidden]) .fa17-scene");
+    scene.classList.add("fa17-reset");
+    void scene.offsetWidth;
+    scene.classList.remove("fa17-reset");
+  });
 
   const cinemaTemplate = document.getElementById("fa-cinema-stage");
   const cinemaObserver = new IntersectionObserver(entries => {
