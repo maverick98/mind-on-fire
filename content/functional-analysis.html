@@ -598,6 +598,42 @@
     to { transform:translateZ(13px) rotateX(-18deg) rotateY(393deg); }
   }
 }
+
+.fa18-unique-scene .fa18-unique-row { width:12%; }
+.fa18-unique-scene .fa18-unique-result { width:34%; }
+.fa18-unique-scene tbody tr:first-child th { color:#ffb3e5; }
+.fa18-unique-scene tbody tr:last-child th { color:#a7ffeb; }
+.fa18-unique-scene tbody tr:first-child td { background:#42224b; }
+.fa18-unique-scene tbody tr:last-child td { background:#19414d; }
+.fa18-unique-scene :is(th,td) { padding-block:clamp(.65rem,2.5vw,1.35rem); }
+.fa18-unique-scene .fa18-grid-board { z-index:1; }
+.fa18-unique-scene[data-phase="basis"] td:not([data-unique-output]) { outline:1px solid #ffd083; outline-offset:-2px; }
+.fa18-unique-scene[data-phase="input"] thead th:last-child,
+.fa18-unique-scene[data-phase="distribute"] tbody tr:last-child td:last-child { outline:2px solid #ffd083; outline-offset:-2px; }
+.fa18-unique-scene:is([data-phase="match"],[data-phase="all"]) tbody [data-unique-output] {
+  background:#ffe1a1; color:#281838; border-color:#fff3d8; font-weight:800; box-shadow:0 0 14px #ffda9170;
+}
+.fa18-unique-cube {
+  --flight-size:clamp(10px,2vw,23px); --flight-color:#ffade3; --proof-start:28%; --proof-end:61%; --proof-delay:0s;
+  position:absolute; top:42%; left:var(--proof-end); width:var(--flight-size); height:var(--flight-size);
+  z-index:2; pointer-events:none; transform-style:preserve-3d;
+}
+.fa18-unique-bottom { --flight-color:#76ffe1; --proof-delay:.16s; top:70%; }
+.fa18-unique-scene:is([data-phase="distribute"],[data-phase="match"],[data-phase="all"]) .fa18-unique-cube { --proof-end:90%; }
+.fa18-unique-scene[data-phase="basis"] .fa18-unique-cube { --proof-end:47%; }
+.fa18-unique-cube .fa-flight-solid { transform:rotateX(-22deg) rotateY(38deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .fa18-unique-scene[data-playing] .fa18-unique-cube { animation:fa18-unique-flight 1.05s var(--proof-delay) ease-out both; }
+  .fa18-unique-scene[data-playing]:is([data-phase="match"],[data-phase="all"]) [data-unique-output] { animation:fa18-unique-match .65s .7s ease-out both; }
+  @keyframes fa18-unique-flight {
+    from { left:var(--proof-start); transform:translateZ(10px) rotateY(0); opacity:.35; }
+    50% { opacity:1; transform:translate3d(0,-.7rem,36px) rotateY(220deg); }
+    to { left:var(--proof-end); transform:translateZ(11px) rotateY(360deg); opacity:.85; }
+  }
+  @keyframes fa18-unique-match {
+    52% { box-shadow:0 0 1.7rem #ffe5a5; transform:translateZ(8px); }
+  }
+}
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -663,7 +699,7 @@
 <div class="fa-cine-index"><strong>3D walkthroughs</strong>
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
-<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -2540,7 +2576,7 @@
 <li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 18 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a> · <a href="#dual-space-table">Across and down the dual space</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
+  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a> · <a href="#dual-space-table">Across and down the dual space</a> · <a href="#dual-functional-uniqueness">Why the functional is unique</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
   <section id="lecture-18-cinematic" class="functional-week-demo fa18-demo">
     <h3>Dual space and dual basis · 3D walkthrough</h3>
     <div class="stage-controls">
@@ -2664,6 +2700,135 @@
       <p>For uniqueness, every linear rule with these basis values must give the same sum Σᵢ αᵢγᵢ at every x. In the table, γ₁ and γ₂ fill the two basis columns, so the third column has to be αγ₁ + βγ₂.</p>
       <p><span data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="4"></span></p>
     </details>
+  </section>
+
+  <section id="dual-functional-uniqueness" class="functional-week-demo fa18-demo fa18-unique">
+    <h3>Why the functional is unique · 3D proof</h3>
+    <p class="fa-detail-links"><span data-fa-reading="18" data-fa-page="4"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-dual-replay>Replay flight</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <figure class="fa18-grid-scene fa18-unique-scene" data-phase="basis">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Two functional rows with matching basis values">
+              <colgroup><col class="fa18-unique-row"><col span="3"><col class="fa18-unique-result"></colgroup>
+              <thead><tr><th scope="col">Rule</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th><th scope="col">Any x</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">f</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+                <tr><th scope="row">g</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>?</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fa18-unique-cube fa18-unique-top" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="fa18-unique-cube fa18-unique-bottom" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </figure>
+        <h4>Start with matching basis entries</h4>
+        <details class="fa18-notes">
+          <summary>Explanation and formula</summary>
+          <p>Both rows have γ₁, γᵢ and γₙ in the illustrated basis columns. The other basis columns agree too. We know f(x) from the construction. Leave g(x) open for now.</p>
+          <p class="isomorphism-rule">Given f(xᵢ) = g(xᵢ) = γᵢ for every i.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa18-grid-scene fa18-unique-scene" data-phase="input">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Two functional rows with matching basis values">
+              <colgroup><col class="fa18-unique-row"><col span="3"><col class="fa18-unique-result"></colgroup>
+              <thead><tr><th scope="col">Rule</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th><th scope="col">Any x</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">f</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+                <tr><th scope="row">g</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>g(Σ αᵢxᵢ)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fa18-unique-cube fa18-unique-top" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="fa18-unique-cube fa18-unique-bottom" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </figure>
+        <h4>Use the same input in both rows</h4>
+        <details class="fa18-notes">
+          <summary>Explanation and formula</summary>
+          <p>Pick an arbitrary x. Its coordinates α₁, …, αₙ are determined by x and the basis. Those same coefficients will weight the basis values in both rows.</p>
+          <p class="isomorphism-rule">x = α₁x₁ + ⋯ + αₙxₙ.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa18-grid-scene fa18-unique-scene" data-phase="distribute">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Two functional rows with matching basis values">
+              <colgroup><col class="fa18-unique-row"><col span="3"><col class="fa18-unique-result"></colgroup>
+              <thead><tr><th scope="col">Rule</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th><th scope="col">Any x</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">f</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+                <tr><th scope="row">g</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢ g(xᵢ)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fa18-unique-cube fa18-unique-top" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="fa18-unique-cube fa18-unique-bottom" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </figure>
+        <h4>Linearity distributes g over the sum</h4>
+        <details class="fa18-notes">
+          <summary>Explanation and formula</summary>
+          <p>Move g inside the sum and pull out each scalar αᵢ. This step is forced by linearity.</p>
+          <p class="isomorphism-rule">g(x) = Σ αᵢ g(xᵢ).</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa18-grid-scene fa18-unique-scene" data-phase="match">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Two functional rows with matching basis values">
+              <colgroup><col class="fa18-unique-row"><col span="3"><col class="fa18-unique-result"></colgroup>
+              <thead><tr><th scope="col">Rule</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th><th scope="col">Any x</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">f</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+                <tr><th scope="row">g</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fa18-unique-cube fa18-unique-top" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="fa18-unique-cube fa18-unique-bottom" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </figure>
+        <h4>The basis entries fix the sum</h4>
+        <details class="fa18-notes">
+          <summary>Explanation and formula</summary>
+          <p>Every g(xᵢ) is already prescribed. Substitute γᵢ in each term. The resulting sum is the one we used to define f(x).</p>
+          <p class="isomorphism-rule">g(x) = Σ αᵢγᵢ = f(x).</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa18-grid-scene fa18-unique-scene" data-phase="all">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Two functional rows with matching basis values">
+              <colgroup><col class="fa18-unique-row"><col span="3"><col class="fa18-unique-result"></colgroup>
+              <thead><tr><th scope="col">Rule</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th><th scope="col">Any x</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">f</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+                <tr><th scope="row">g</th><td>γ₁</td><td>γᵢ</td><td>γₙ</td><td data-unique-output>Σ αᵢγᵢ</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fa18-unique-cube fa18-unique-top" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="fa18-unique-cube fa18-unique-bottom" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </figure>
+        <h4>The same argument works in every other column</h4>
+        <details class="fa18-notes">
+          <summary>Explanation and formula</summary>
+          <p>We chose x arbitrarily. For another vector, use its own coordinates and the same matching basis entries. This forces equality at every input, so g and f are the same functional.</p>
+          <p class="isomorphism-rule">g(x) = f(x) for all x ∈ L, so g = f.</p>
+        </details>
+      </div>
+    </div>
+    <p class="fa-detail-links"><a href="#dual-space-table">Back to the quantum dual-space table</a></p>
   </section>
   <section id="dual-space-lab" class="fa18-demo">
     <h3>Try the coordinate readers yourself</h3>
@@ -2974,10 +3139,13 @@
     const { dualLabels, dualTokens, dualMode } = mount.dataset;
     draw(mountScene(mount), dualLabels.split("|"), dualTokens.split("|"), dualMode);
   }
-  const proof = document.getElementById("lecture-18-cinematic");
-  proof.querySelector("[data-dual-replay]").addEventListener("click", () => {
-    play(proof.querySelector("[data-week-step]:not([hidden]) .fa18-stage"));
-  });
+  for (const stage of document.querySelectorAll(".fa18-unique-scene")) reveal.observe(stage);
+  for (const replay of document.querySelectorAll("[data-dual-replay]")) {
+    replay.addEventListener("click", () => {
+      const activeStep = replay.closest(".functional-week-demo").querySelector("[data-week-step]:not([hidden])");
+      play(activeStep.querySelector(".fa18-stage, .fa18-unique-scene"));
+    });
+  }
 
   const lab = document.getElementById("dual-space-lab");
   const input = lab.querySelector("#fa18-input");
