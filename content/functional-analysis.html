@@ -473,6 +473,21 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .fa17-demo [data-fa17-replay] { display:none; } }
+
+.fa17-continuity .fa17-tile[data-floor] { --factor:#ffcf84; --cube-fill:#a57135; border-bottom:4px solid var(--factor); }
+.fa17-continuity .fa17-tile[data-approaching] .fa17-cube { transform:rotateX(-24deg) rotateY(34deg) scale(.36); }
+@media (prefers-reduced-motion: no-preference) {
+  .fa17-continuity [data-week-step]:not([hidden]) .fa17-scene:not(.fa17-reset) [data-shift] .fa17-cube { animation: fa17-shift 1s ease-in-out both; }
+  .fa17-continuity [data-week-step]:not([hidden]) .fa17-scene:not(.fa17-reset) [data-approaching] .fa17-cube { animation: fa17-approach 1.15s ease-in-out both; }
+  @keyframes fa17-shift {
+    from { transform:translate3d(2rem,0,26px) rotateX(-24deg) rotateY(34deg); }
+    to { transform:translate3d(0,0,0) rotateX(-24deg) rotateY(394deg); }
+  }
+  @keyframes fa17-approach {
+    from { transform:translate3d(-2rem,-.5rem,42px) rotateX(-24deg) rotateY(34deg); }
+    to { transform:translate3d(0,0,0) rotateX(-24deg) rotateY(394deg) scale(.36); }
+  }
+}
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -538,7 +553,7 @@
 <div class="fa-cine-index"><strong>3D walkthroughs</strong>
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
-<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -2106,7 +2121,7 @@
 <li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 17 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-17-cinematic">3D walkthrough</a><span class="fa17-reading" data-fa-reading="17" data-fa-page="3"></span></p>
+  <p class="fa-detail-links"><a href="#lecture-17-cinematic">Joint continuity</a> · <a href="#lecture-17-continuity">Continuity at zero and boundedness</a> · <a href="#lecture-17-identity">Identity operator</a><span class="fa17-reading" data-fa-reading="17" data-fa-page="3"></span></p>
   <section id="lecture-17-cinematic" class="functional-week-demo fa17-demo">
     <h3>Joint continuity of composition · 3D walkthrough</h3>
     <div class="stage-controls">
@@ -2245,6 +2260,154 @@
         <p class="isomorphism-rule">‖Tₙ − T‖ ‖T′‖ → 0, so ‖TₙT′ₙ − TT′‖ → 0.</p>
       </div>
     </div>
+  </section>
+
+  <section id="lecture-17-continuity" class="functional-week-demo fa17-demo fa17-continuity">
+    <h3>Continuity at zero, boundedness, and the unit ball · 3D walkthrough</h3>
+    <p>For a linear map T: N → N′, continuity everywhere, continuity at zero, boundedness, and having a bounded image of the closed unit ball are equivalent.</p>
+    <p>PDF pages <span data-fa-reading="17" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="17" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="17" data-fa-page="7"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-fa17-replay>Replay motion</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-shift="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Input near x</span><strong>xₙ → x</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-approaching="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Same displacement, based at 0</span><strong>hₙ = xₙ − x → 0</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>Shift the comparison back to zero</h4>
+        <p>Fix any x ∈ N and let xₙ → x. The distance from xₙ to x is exactly the length of xₙ − x. Subtracting x moves the target of the convergence to the origin.</p>
+        <p class="isomorphism-rule">‖xₙ − x‖ → 0, so hₙ = xₙ − x → 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-approaching="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Input difference</span><strong>hₙ → 0</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-approaching="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Output difference</span><strong>T(xₙ) − T(x) → 0</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>Apply continuity at zero to the displacement</h4>
+        <p>Since hₙ → 0, continuity at zero gives T(hₙ) → T(0) = 0. Linearity now identifies T(hₙ) with the difference between the two outputs. This proves continuity at an arbitrary x.</p>
+        <p class="isomorphism-rule">T(xₙ − x) = T(xₙ) − T(x) → 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Proposed bound</span><strong>K = n</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-floor="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>A witness that breaks it</span><strong>‖T(xₙ)‖ &gt; n‖xₙ‖</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>If T is unbounded, pick a witness for each n</h4>
+        <p>Suppose no finite K bounds T. Set the proposed bound to n. It must fail for some nonzero xₙ. Choose such an xₙ for every n. The points xₙ can have very different lengths.</p>
+        <p class="isomorphism-rule">‖T(xₙ)‖ &gt; n‖xₙ‖.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Length 1</span><strong>xₙ/‖xₙ‖</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-vanishing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Shrinks to zero</span><strong>‖yₙ‖ = 1/n</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>Normalize xₙ, then shrink it by 1/n</h4>
+        <p>First divide xₙ by ‖xₙ‖ to get a unit vector. Then divide by n. This construction makes the input length exactly 1/n, whatever the length of the original witness was.</p>
+        <p class="isomorphism-rule">yₙ = xₙ/(n‖xₙ‖), &nbsp; ‖yₙ‖ = 1/n → 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-vanishing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Input approaches zero</span><strong>‖yₙ‖ → 0</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-floor="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Output stays above 1</span><strong>‖T(yₙ)‖ &gt; 1</strong>
+            </div>
+          </div>
+          <figcaption>The fixed output cube marks the lower bound. Its norm stays greater than one.</figcaption>
+        </figure>
+        <h4>The output stays more than one unit from zero</h4>
+        <p>Linearity lets us pull the same divisor out of T. The witness inequality from Step 3 makes the resulting ratio strictly greater than 1 for every n. An input sequence tending to zero with these outputs contradicts continuity at zero.</p>
+        <p class="isomorphism-rule">‖T(yₙ)‖ = ‖T(xₙ)‖/(n‖xₙ‖) &gt; 1, while yₙ → 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-approaching="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Input displacement</span><strong>‖xₙ − x‖ → 0</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-vanishing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Same K for every x</span><strong>K‖xₙ − x‖ → 0</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>Use the bound K at any point</h4>
+        <p>Return to an arbitrary x and any nearby input xₙ. Apply the bound to the displacement xₙ − x. As that displacement tends to zero, the bound forces the output displacement to tend to zero too.</p>
+        <p class="isomorphism-rule">‖T(xₙ) − T(x)‖ = ‖T(xₙ − x)‖ ≤ K‖xₙ − x‖ → 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>All inputs in the closed unit ball</span><strong>u ∈ S</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>One bound for the image</span><strong>‖T(u)‖ ≤ K</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>A bounded map has a bounded image of the unit ball</h4>
+        <p>Let S = {u ∈ N : ‖u‖ ≤ 1}. For every input u in S, the general bound becomes ‖T(u)‖ ≤ K. So the entire image T(S) sits within distance K of the output origin.</p>
+        <p class="isomorphism-rule">‖u‖ ≤ 1 ⇒ ‖T(u)‖ ≤ K‖u‖ ≤ K.</p>
+      </div>
+      <div data-week-step hidden>
+        <figure class="fa17-scene">
+          <div class="fa17-tiles">
+            <div class="fa17-tile" data-factor="left" data-approaching="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Normalize any nonzero x</span><strong>u = x/‖x‖</strong>
+            </div>
+            <div class="fa17-tile" data-factor="right" data-changing="">
+              <div class="fa17-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Scale the bound back</span><strong>K‖x‖</strong>
+            </div>
+          </div>
+          <figcaption>The tiles show the quantities compared in this step.</figcaption>
+        </figure>
+        <h4>Scale the unit-ball bound back to every input</h4>
+        <p>Conversely, suppose ‖T(u)‖ ≤ K for every u ∈ S. Given any nonzero x, send u = x/‖x‖ to the unit sphere, apply the bound there, then multiply back by ‖x‖. At x = 0 the inequality follows from T(0) = 0.</p>
+        <p class="isomorphism-rule">‖T(x)‖ = ‖x‖‖T(x/‖x‖)‖ ≤ K‖x‖.</p>
+      </div>
+    </div>
+  </section>
+  <section id="lecture-17-identity" class="fa17-demo">
+    <h3>Why the identity has norm one</h3>
+    <p>The identity I sends x to x, so it leaves composition unchanged on either side. It preserves every length. If N contains a nonzero vector, we can divide that vector by its length to get a unit vector, so the upper bound 1 is attained.</p>
+    <p class="isomorphism-rule">IT = TI = T; &nbsp; ‖I‖ = sup {‖I(x)‖ : ‖x‖ ≤ 1} = 1 if N ≠ {0}.</p>
+    <p>In the zero space the only output is zero, so the identity has norm zero there. <span data-fa-reading="17" data-fa-page="4"></span></p>
   </section>
 </details>
 </li>
@@ -2398,13 +2561,14 @@
   });
 
 
-  const composition = document.getElementById("lecture-17-cinematic");
-  composition.querySelector("[data-fa17-replay]").addEventListener("click", () => {
-    const scene = composition.querySelector("[data-week-step]:not([hidden]) .fa17-scene");
-    scene.classList.add("fa17-reset");
-    void scene.offsetWidth;
-    scene.classList.remove("fa17-reset");
-  });
+  for (const replay of document.querySelectorAll("[data-fa17-replay]")) {
+    replay.addEventListener("click", () => {
+      const scene = replay.closest(".functional-week-demo").querySelector("[data-week-step]:not([hidden]) .fa17-scene");
+      scene.classList.add("fa17-reset");
+      void scene.offsetWidth;
+      scene.classList.remove("fa17-reset");
+    });
+  }
 
   const cinemaTemplate = document.getElementById("fa-cinema-stage");
   const cinemaObserver = new IntersectionObserver(entries => {
