@@ -488,6 +488,71 @@
     to { transform:translate3d(0,0,0) rotateX(-24deg) rotateY(394deg) scale(.36); }
   }
 }
+
+.fa18-demo { margin-block:1.25rem; scroll-margin-top:1rem; }
+.fa18-demo h4 { margin:.7rem 0 .35rem; }
+.fa18-notes > summary { color:var(--blue); cursor:pointer; width:fit-content; }
+.fa18-demo .stage-controls, .fa18-lab-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.55rem; }
+.fa18-demo button[data-dual-replay], .fa18-demo button[data-dual-lab-replay] { background:#492e72; border-color:#7a5ea2; }
+.fa18-demo .isomorphism-rule { background:#f4eefa; border-inline-start:3px solid #8257aa; padding:.55rem .75rem; overflow-wrap:anywhere; }
+.fa18-lab-controls label { display:grid; gap:.22rem; font-weight:650; min-width:0; max-width:100%; }
+.fa18-lab-controls select { min-width:0; max-width:100%; padding:.4rem; font:inherit; }
+.fa18-scene { margin:.8rem 0; }
+.fa18-stage {
+  position:relative; min-height:clamp(13.7rem,30vw,20rem); isolation:isolate; perspective:800px; overflow:hidden;
+  border:1px solid #8d6fba; border-radius:1rem;
+  background:radial-gradient(ellipse at 10% 38%,#75336f,transparent 51%),radial-gradient(ellipse at 82% 46%,#116f78,transparent 49%),#171330;
+}
+.fa18-rail { position:absolute; inset:37% 12% auto; height:2px; background:linear-gradient(90deg,#ffaddb,#f7d47f,#88ffdf); box-shadow:0 0 15px #e5a2f9; }
+.fa18-rail::before {
+  content:""; position:absolute; left:46%; top:-2.35rem; width:clamp(2.5rem,9vw,5.35rem); aspect-ratio:1;
+  border:2px solid #ffe0a3; border-radius:50%; transform:translateX(-45%) rotateY(-39deg) rotateX(12deg);
+  box-shadow:0 0 19px #ffd084,inset 0 0 13px #bc8d49;
+}
+.fa18-rail::after { content:""; position:absolute; inset:1.85rem 0 auto; height:2px; background:linear-gradient(90deg,#f380d5,#aa98ff,#69e8d0); box-shadow:0 0 11px #87badb; }
+.fa18-stations { position:absolute; inset:auto 4% 7%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.28rem,2.4vw,.95rem); }
+.fa18-station {
+  display:grid; align-content:center; gap:.35rem; text-align:center; min-width:0;
+  padding:.48rem .26rem; min-height:4.3rem; border:1px solid #dc9bd7; border-radius:.58rem;
+  overflow-wrap:anywhere; color:#ffcaf2; background:#372043e8; box-shadow:0 .35rem 0 #191329;
+}
+.fa18-station:nth-child(2) { color:#ffe9b2; background:#382940e8; border-color:#d5b877; }
+.fa18-station:nth-child(3) { color:#bbffec; background:#123d48ed; border-color:#76d4bf; }
+.fa18-station span { font-size:clamp(.66rem,1.4vw,.89rem); }
+.fa18-station b { font-size:clamp(.79rem,1.9vw,1.15rem); line-height:1.24; }
+.fa18-packet {
+  --fa18-end:84%; --fa18-alpha:1; --fa18-delay:0s; --flight-color:#ffa0db;
+  position:absolute; width:clamp(15px,3.9vw,33px); height:clamp(15px,3.9vw,33px);
+  top:30%; left:var(--fa18-end); opacity:var(--fa18-alpha); transform-style:preserve-3d;
+}
+.fa18-second { --flight-color:#76ffde; --fa18-delay:.22s; top:44%; }
+.fa18-stage[data-mode="first"] .fa18-second, .fa18-stage[data-mode="second"] .fa18-first { --fa18-end:51%; --fa18-alpha:.30; }
+.fa18-cargo { --flight-size:clamp(15px,3.9vw,33px); height:100%; transform-style:preserve-3d; }
+.fa18-cargo .fa-flight-solid { transform:rotateX(-20deg) rotateY(35deg); }
+.fa18-cargo > span { position:absolute; left:calc(100% + .23rem); top:0; white-space:nowrap; color:var(--flight-color);
+  background:#161026df; border-radius:.2rem; padding:.06rem .24rem; font-size:clamp(.78rem,1.8vw,1.1rem); font-weight:750; }
+@media (prefers-reduced-motion: no-preference) {
+  .fa18-stage[data-playing] .fa18-packet { animation: fa18-flight 1.65s var(--fa18-delay) cubic-bezier(.38,.07,.25,1) both; }
+  .fa18-stage[data-playing] .fa18-cargo .fa-flight-solid { animation: fa18-spin 1.65s var(--fa18-delay) ease-out both; }
+  .fa18-stage[data-playing] .fa18-rail::before { animation: fa18-gate .72s .47s ease-out 2; }
+  @keyframes fa18-flight {
+    0% { left:12%; opacity:.5; transform:translateZ(0); }
+    48% { opacity:1; transform:translate3d(0,-1.25rem,70px); }
+    100% { left:var(--fa18-end); opacity:var(--fa18-alpha); transform:translateZ(12px); }
+  }
+  @keyframes fa18-spin {
+    from { transform:rotateX(-20deg) rotateY(-30deg) rotateZ(-12deg); }
+    to { transform:rotateX(-20deg) rotateY(395deg) rotateZ(0); }
+  }
+  .fa18-stage[data-playing] .fa18-station:nth-child(3) { animation:fa18-arrival .65s 1.33s ease-out both; }
+  @keyframes fa18-arrival {
+    55% { border-color:#d5ffef; box-shadow:0 0 1.45rem #69ffcb,0 .35rem 0 #191329; }
+  }
+  @keyframes fa18-gate {
+    50% { filter:brightness(1.75); transform:translateX(-45%) rotateY(20deg) rotateX(12deg); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .fa18-demo :is([data-dual-replay],[data-dual-lab-replay]) { display:none; } }
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -553,7 +618,7 @@
 <div class="fa-cine-index"><strong>3D walkthroughs</strong>
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
-<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -570,6 +635,22 @@
       <div class="fa-cine-labels"><span></span><span></span><span></span></div>
     </div>
   </template>
+
+<template id="fa18-scene-template">
+  <figure class="fa18-scene">
+    <div class="fa18-stage" data-mode="both">
+      <div class="fa-flight-stars"></div><div class="fa-flight-floor"></div>
+      <div class="fa18-rail" aria-hidden="true"></div>
+      <div class="fa18-stations">
+        <div class="fa18-station"><span></span><b></b></div>
+        <div class="fa18-station"><span></span><b></b></div>
+        <div class="fa18-station"><span></span><b></b></div>
+      </div>
+      <div class="fa18-packet fa18-first" aria-hidden="true"><div class="fa18-cargo"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span></span></div></div>
+      <div class="fa18-packet fa18-second" aria-hidden="true"><div class="fa18-cargo"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div><span></span></div></div>
+    </div>
+  </figure>
+</template>
 <div id="functional-lectures">
 <section class="panel chapter-section" id="week-1"><h2>Week 1 · Metric spaces and linear maps</h2>
 <section id="animate-week-1" class="functional-week-demo"><h3>Check a Cauchy sequence</h3><div aria-live="polite"><p data-week-step>Choose ε &gt; 0.</p><p data-week-step hidden>Find an index after which every pair of terms is within ε.</p><p data-week-step hidden>Completeness guarantees a limit in the same space.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
@@ -2411,7 +2492,110 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span></li>
+<li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 18 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
+  <section id="lecture-18-cinematic" class="functional-week-demo fa18-demo">
+    <h3>Dual space and dual basis · 3D walkthrough</h3>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-dual-replay>Replay flight</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <div data-dual-mount data-dual-labels="Input in L|x = αx₁ + βx₂|A linear rule|f|One scalar in 𝔽|f(x)" data-dual-tokens="α|β" data-dual-mode="both"></div>
+        <h4>A vector goes in. A scalar comes out.</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>Start with L, the space of input vectors. Fix the basis x₁, x₂ and pick x = αx₁ + βx₂. A linear functional is a whole rule from L to the scalar field 𝔽. In quantum mechanics, 𝔽 is ℂ.</p>
+        <p class="isomorphism-rule">f: L → 𝔽, &nbsp; x ↦ f(x)</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="The same vector|x = αx₁ + βx₂|Choose a reader|f₁ reads slot 1|Scalar output|α" data-dual-tokens="α|β" data-dual-mode="first"></div>
+        <h4>Keep x fixed and read the first coordinate</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>The rule f₁ reads the coefficient of x₁. The input still contains both α and β. The first reader returns α.</p>
+        <p class="isomorphism-rule">f₁(αx₁ + βx₂) = α.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="The same vector|x = αx₁ + βx₂|Choose another reader|f₂ reads slot 2|Scalar output|β" data-dual-tokens="α|β" data-dual-mode="second"></div>
+        <h4>Keep x fixed and change the reader</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>Switch to f₂. The input vector did not move. This rule reads the coefficient of x₂, so its output is β. We have two different functionals on the same space.</p>
+        <p class="isomorphism-rule">f₂(αx₁ + βx₂) = β.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="Two whole rules|f₁ and f₂|Group by type|Linear maps L → 𝔽|They live in|The dual space L*" data-dual-tokens="f₁|f₂" data-dual-mode="both"></div>
+        <h4>The dual space is the collection of the rules</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>Look at the functional itself, before giving it any particular x. That whole rule is one element of L*. Another rule is another element. L* contains every linear rule from L to 𝔽.</p>
+        <p class="isomorphism-rule">L* = { f : L → 𝔽 | f is linear }.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="Same input to both|x = αx₁ + βx₂|Combine the rules|f₁ + f₂|Add their outputs|α + β" data-dual-tokens="α|β" data-dual-mode="both"></div>
+        <h4>Why L* is a vector space</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>Give f₁ and f₂ the same input x. Add their scalar outputs to define a new rule at x. Repeat for every x. The resulting rule is linear because both original rules are linear. Multiplying every output by a scalar defines scalar multiplication in the dual space.</p>
+        <p class="isomorphism-rule">(f₁ + f₂)(x) = f₁(x) + f₂(x) = α + β.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="Input in L|x₁ · coordinates (1,0)|Keep this reader|f₂ reads slot 2|Output|0" data-dual-tokens="1|0" data-dual-mode="second"></div>
+        <h4>Feed x₁ into the second reader</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>The coordinates of x₁ in its own basis are (1,0). Reader f₂ looks at the second slot, which contains 0. It returns 0 even though x₁ itself is a nonzero vector.</p>
+        <p class="isomorphism-rule">x₁ = 1x₁ + 0x₂, &nbsp; f₂(x₁) = 0.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="Change the input|x₂ · coordinates (0,1)|Keep this reader|f₂ reads slot 2|Output|1" data-dual-tokens="0|1" data-dual-mode="second"></div>
+        <h4>Feed x₂ into that same reader</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>The coordinates of x₂ are (0,1). The same rule f₂ now reads a 1. In general i is the slot the reader checks, while j tells us which basis vector is the input.</p>
+        <p class="isomorphism-rule">x₂ = 0x₁ + 1x₂, &nbsp; f₂(x₂) = 1; &nbsp; fᵢ(xⱼ) = δᵢⱼ.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="Two component rules|a f₁ and b f₂|Combine pointwise|a f₁ + b f₂|One functional|f ∈ L*" data-dual-tokens="a f₁|b f₂" data-dual-mode="both"></div>
+        <h4>The two coordinate readers form the dual basis</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>For any functional f, set a = f(x₁) and b = f(x₂). Linearity gives f(x) = aα + bβ, which is exactly what af₁ + bf₂ does. These coefficients are unique. Evaluating at x₁ returns a and evaluating at x₂ returns b.</p>
+        <p class="isomorphism-rule">f = f(x₁)f₁ + f(x₂)f₂.</p>
+        </details>
+      </div>
+      <div data-week-step hidden>
+        <div data-dual-mount data-dual-labels="Quantum ket||ψ⟩ = α|0⟩ + β|1⟩|Bra reads slot 2|⟨1||Amplitude|β" data-dual-tokens="α|β" data-dual-mode="second"></div>
+        <h4>Read a quantum amplitude with a bra</h4>
+        <details class="fa18-notes"><summary>Explanation and formula</summary>
+        <p>For the orthonormal basis x₁ = |0⟩, x₂ = |1⟩, the second reader f₂ is ⟨1|. Its output β is the complex amplitude. For a normalized state, measuring in this basis gives outcome 1 with probability |β|².</p>
+        <p class="isomorphism-rule">⟨1|ψ⟩ = β, &nbsp; P(1) = |β|².</p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section id="dual-space-lab" class="fa18-demo">
+    <h3>Try the coordinate readers yourself</h3>
+    <p>Switch inputs and readers. Follow slot 1 in pink and slot 2 in mint.</p>
+    <div class="fa18-lab-controls">
+      <label for="fa18-input">Input vector
+        <select id="fa18-input"><option value="x">x = αx₁ + βx₂</option><option value="x1">x₁</option><option value="x2">x₂</option></select>
+      </label>
+      <label for="fa18-rule">Linear functional
+        <select id="fa18-rule"><option value="f1">f₁ · read slot 1</option><option value="f2">f₂ · read slot 2</option><option value="sum">f₁ + f₂ · add both readings</option></select>
+      </label>
+      <button type="button" data-dual-lab-replay>Replay flight</button>
+    </div>
+    <div data-dual-lab-mount></div>
+    <p class="isomorphism-rule" id="fa18-lab-result" role="status"></p>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span></li>
 <li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span></li>
 </ol></section>
@@ -2669,6 +2853,74 @@
     if (location.hash === "#" + target.id) target.scrollIntoView();
     else location.hash = target.id;
   });
+})();
+</script>
+
+<script>
+(() => {
+  const template = document.getElementById("fa18-scene-template");
+  const reveal = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting && !target.hasAttribute("data-playing")) play(target);
+    }
+  }, { threshold:.25 });
+
+  function play(stage) {
+    stage.removeAttribute("data-playing");
+    void stage.offsetWidth;
+    stage.setAttribute("data-playing", "");
+  }
+
+  function mountScene(mount) {
+    mount.replaceChildren(template.content.cloneNode(true));
+    const stage = mount.querySelector(".fa18-stage");
+    reveal.observe(stage);
+    return stage;
+  }
+
+  function draw(stage, labels, tokens, mode) {
+    stage.dataset.mode = mode;
+    stage.querySelectorAll(".fa18-station > *").forEach((label, i) => { label.textContent = labels[i]; });
+    stage.querySelectorAll(".fa18-cargo > span").forEach((token, i) => { token.textContent = tokens[i]; });
+  }
+
+  for (const mount of document.querySelectorAll("[data-dual-mount]")) {
+    const { dualLabels, dualTokens, dualMode } = mount.dataset;
+    draw(mountScene(mount), dualLabels.split("|"), dualTokens.split("|"), dualMode);
+  }
+  const proof = document.getElementById("lecture-18-cinematic");
+  proof.querySelector("[data-dual-replay]").addEventListener("click", () => {
+    play(proof.querySelector("[data-week-step]:not([hidden]) .fa18-stage"));
+  });
+
+  const lab = document.getElementById("dual-space-lab");
+  const input = lab.querySelector("#fa18-input");
+  const rule = lab.querySelector("#fa18-rule");
+  const result = lab.querySelector("#fa18-lab-result");
+  const stage = mountScene(lab.querySelector("[data-dual-lab-mount]"));
+  const inputs = {
+    x: ["x = αx₁ + βx₂", "x", "α", "β"],
+    x1: ["x₁ = 1x₁ + 0x₂", "x₁", "1", "0"],
+    x2: ["x₂ = 0x₁ + 1x₂", "x₂", "0", "1"]
+  };
+  const rules = {
+    f1: ["f₁", "first", (a) => a],
+    f2: ["f₂", "second", (_, b) => b],
+    sum: ["f₁ + f₂", "both", (a, b) => a === "α" ? "α + β" : String(Number(a) + Number(b))]
+  };
+
+  function showLab() {
+    const [ket, symbol, a, b] = inputs[input.value];
+    const [reader, mode, apply] = rules[rule.value];
+    const value = apply(a, b);
+    draw(stage, ["Input in L", ket, "Functional in L*", reader, "Scalar in 𝔽", value], [a, b], mode);
+    result.textContent = (rule.value === "sum" ? "(" + reader + ")" : reader) + "(" + symbol + ") = " + value;
+    play(stage);
+  }
+  input.addEventListener("change", showLab);
+  rule.addEventListener("change", showLab);
+  lab.querySelector("[data-dual-lab-replay]").addEventListener("click", showLab);
+  showLab();
 })();
 </script>
 </body></html>
