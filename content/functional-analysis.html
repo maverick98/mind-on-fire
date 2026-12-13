@@ -405,6 +405,16 @@
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
 #functional-lectures .lecture { margin-block:.6rem; }
+.fa-lecture-details { margin:.35rem 0 .75rem; min-width:0; }
+.fa-lecture-details > summary {
+  width:fit-content; max-width:100%; color:var(--blue); cursor:pointer;
+  padding:.12rem .45rem; border-radius:.3rem; background:#edf2f8;
+}
+.fa-lecture-details[open] > summary { margin-bottom:.65rem; }
+.fa-lecture-details .fa-detail-links { margin:.45rem 0; font-size:.93rem; }
+.fa-lecture-jump { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:0 0 1rem; }
+.fa-lecture-jump label { width:100%; font-weight:650; }
+.fa-lecture-jump select { min-width:0; max-width:min(100%,32rem); padding:.42rem; font:inherit; }
 #functional-lectures [data-pdf-lecture] { margin-inline-start:.5rem; white-space:nowrap; }
 .functional-chapters li { margin-block:.2rem; }
 </style>
@@ -435,6 +445,11 @@
 <main class="frame" id="main"><article class="textbook-chapter">
 <header class="lesson-heading"><h1>Functional Analysis</h1><p>Prof. Akhilesh Prasad · IIT (ISM) Dhanbad · NPTEL Functional Analysis and its Applications</p></header>
 <nav class="panel" aria-label="Course contents">
+<form class="fa-lecture-jump" id="fa-lecture-jump" hidden>
+  <label for="fa-lecture-select">Jump to a lecture</label>
+  <select id="fa-lecture-select" required><option value="">Select a lecture</option></select>
+  <button type="submit">Go</button>
+</form>
 <ol class="functional-chapters"><li><a href="#week-1">Metric spaces and linear maps</a> · <a href="#animate-week-1">Animation</a></li>
 <li><a href="#week-2">Norms and Banach spaces</a> · <a href="#animate-week-2">Animation</a></li>
 <li><a href="#week-3">Quotients and bounded operators</a> · <a href="#functional-analysis-lecture-14">Animation</a></li>
@@ -472,7 +487,10 @@
 <section class="panel chapter-section" id="week-1"><h2>Week 1 · Metric spaces and linear maps</h2>
 <section id="animate-week-1" class="functional-week-demo"><h3>Check a Cauchy sequence</h3><div aria-live="polite"><p data-week-step>Choose ε &gt; 0.</p><p data-week-step hidden>Find an index after which every pair of terms is within ε.</p><p data-week-step hidden>Completeness guarantees a limit in the same space.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="1">
-<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"></span> · <a href="#lecture-1-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 1 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-1-cinematic">3D walkthrough</a></p>
 <section id="lecture-1-cinematic" class="functional-week-demo fa-cinema" data-lecture="1">
   <h3>Metric spaces and distance · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -505,8 +523,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"></span> · <a href="#lecture-2-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 2 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-2-cinematic">3D walkthrough</a></p>
 <section id="lecture-2-cinematic" class="functional-week-demo fa-cinema" data-lecture="2">
   <h3>Young, Hölder, and Minkowski inequalities · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -543,8 +565,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-3"><a data-nptel-video href="https://www.youtube.com/watch?v=jzOCgtxuqpA">Complete Metric Spaces with Examples</a><span data-pdf-lecture="3"></span> · <a href="#lecture-3-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-3"><a data-nptel-video href="https://www.youtube.com/watch?v=jzOCgtxuqpA">Complete Metric Spaces with Examples</a><span data-pdf-lecture="3"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 3 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-3-cinematic">3D walkthrough</a></p>
 <section id="lecture-3-cinematic" class="functional-week-demo fa-cinema" data-lecture="3">
   <h3>Cauchy sequences and complete metrics · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -572,8 +598,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-4"><a data-nptel-video href="https://www.youtube.com/watch?v=ajfVjmHZdwg">Vector Spaces and Subspaces with Examples</a><span data-pdf-lecture="4"></span> · <a href="#lecture-4-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-4"><a data-nptel-video href="https://www.youtube.com/watch?v=ajfVjmHZdwg">Vector Spaces and Subspaces with Examples</a><span data-pdf-lecture="4"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 4 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-4-cinematic">3D walkthrough</a></p>
 <section id="lecture-4-cinematic" class="functional-week-demo fa-cinema" data-lecture="4">
   <h3>Vector spaces, subspaces, and span · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -606,8 +636,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"></span> · <a href="#lecture-5-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 5 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-5-cinematic">3D walkthrough</a></p>
 <section id="lecture-5-cinematic" class="functional-week-demo fa-cinema" data-lecture="5">
   <h3>Linear transformations, kernel, and image · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -640,12 +674,16 @@
     </div>
   </div>
 </section>
+</details>
 </li>
 </ol></section>
 <section class="panel chapter-section" id="week-2"><h2>Week 2 · Norms and Banach spaces</h2>
 <section id="animate-week-2" class="functional-week-demo"><h3>Build a metric from a norm</h3><div aria-live="polite"><p data-week-step>Measure two vectors by d(x,y) = ‖x−y‖.</p><p data-week-step hidden>Write x−z = (x−y) + (y−z).</p><p data-week-step hidden>The norm triangle inequality gives the metric triangle inequality.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="6">
-<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"></span> · <a href="#lecture-6-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 6 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-6-cinematic">3D walkthrough</a></p>
 <section id="lecture-6-cinematic" class="functional-week-demo fa-cinema" data-lecture="6">
   <h3>Norms, seminorms, and their metrics · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -673,8 +711,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"></span> · <a href="#lecture-7-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 7 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-7-cinematic">3D walkthrough</a></p>
 <section id="lecture-7-cinematic" class="functional-week-demo fa-cinema" data-lecture="7">
   <h3>Norm convergence, Cauchy tails, and Banach spaces · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -702,8 +744,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-8"><a data-nptel-video href="https://www.youtube.com/watch?v=EUmFDFqi3LA">Further examples of Banach Spaces</a><span data-pdf-lecture="8"></span> · <a href="#lecture-8-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-8"><a data-nptel-video href="https://www.youtube.com/watch?v=EUmFDFqi3LA">Further examples of Banach Spaces</a><span data-pdf-lecture="8"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 8 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-8-cinematic">3D walkthrough</a></p>
 <section id="lecture-8-cinematic" class="functional-week-demo fa-cinema" data-lecture="8">
   <h3>Examples and counterexamples of Banach spaces · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -736,8 +782,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-9"><a data-nptel-video href="https://www.youtube.com/watch?v=NLKjqiJMgAg">The Linear Space C[a, b] as Normed Linear Space but not Banachspace</a><span data-pdf-lecture="9"></span> · <a href="#lecture-9-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-9"><a data-nptel-video href="https://www.youtube.com/watch?v=NLKjqiJMgAg">The Linear Space C[a, b] as Normed Linear Space but not Banachspace</a><span data-pdf-lecture="9"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 9 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-9-cinematic">3D walkthrough</a></p>
 <section id="lecture-9-cinematic" class="functional-week-demo fa-cinema" data-lecture="9">
   <h3>When C[a,b] is complete · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -770,8 +820,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"></span> · <a href="#lecture-10-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 10 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-10-cinematic">3D walkthrough</a></p>
 <section id="lecture-10-cinematic" class="functional-week-demo fa-cinema" data-lecture="10">
   <h3>Completeness of ℓᵖ and ℓ∞ · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -804,12 +858,16 @@
     </div>
   </div>
 </section>
+</details>
 </li>
 </ol></section>
 <section class="panel chapter-section" id="week-3"><h2>Week 3 · Quotients and bounded operators</h2>
 
 <ol start="11">
-<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span> · <a href="#quotient-norm-walkthrough">Quotient-norm animation</a> · <a href="#lecture-11-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 11 details</summary>
+  <p class="fa-detail-links"><a href="#quotient-norm-walkthrough">Quotient-norm animation</a> · <a href="#lecture-11-cinematic">3D walkthrough</a></p>
 <section id="lecture-11-cinematic" class="functional-week-demo fa-cinema" data-lecture="11">
   <h3>Completeness of quotient spaces · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -842,8 +900,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span> · <a href="#lecture-12-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 12 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-12-cinematic">3D walkthrough</a></p>
 <section id="lecture-12-cinematic" class="functional-week-demo fa-cinema" data-lecture="12">
   <h3>Lᵖ spaces and completeness · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -876,8 +938,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span> · <a href="#lecture-13-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 13 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-13-cinematic">3D walkthrough</a></p>
 <section id="lecture-13-cinematic" class="functional-week-demo fa-cinema" data-lecture="13">
   <h3>Bounded transformations and equivalent norms · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -920,8 +986,12 @@
     </div>
   </div>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span> · <a href="#lecture-14-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 14 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-14-cinematic">3D walkthrough</a></p>
 <section id="lecture-14-cinematic" class="functional-week-demo fa-cinema" data-lecture="14">
   <h3>Operator norms and quotient norms · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -1082,8 +1152,12 @@
   })();
 </script>
 </section>
+</details>
 </li>
-<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"></span> · <a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="#lecture-15-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 15 details</summary>
+  <p class="fa-detail-links"><a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="#lecture-15-cinematic">3D walkthrough</a></p>
 <section id="lecture-15-cinematic" class="functional-week-demo fa-cinema" data-lecture="15">
   <h3>Continuity, kernels, and the induced map · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -1570,12 +1644,16 @@
     </div>
   </div>
 </section>
+</details>
 </li>
 </ol></section>
 <section class="panel chapter-section" id="week-4"><h2>Week 4 · Operator spaces and duality</h2>
 <section id="animate-week-4" class="functional-week-demo"><h3>Build a dual basis</h3><div aria-live="polite"><p data-week-step>Start with a finite basis eⱼ.</p><p data-week-step hidden>Define eᵢ* by extracting coefficient i.</p><p data-week-step hidden>Then eᵢ*(eⱼ) = δᵢⱼ, so each functional picks one coordinate.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="16">
-<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"></span> · <a href="#bounded-operator-space">Lecture 16 bounded maps and norms</a> · <a href="#lecture-16-cinematic">3D walkthrough</a>
+<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 16 details</summary>
+  <p class="fa-detail-links"><a href="#bounded-operator-space">Lecture 16 bounded maps and norms</a> · <a href="#lecture-16-cinematic">3D walkthrough</a></p>
 <section id="lecture-16-cinematic" class="functional-week-demo fa-cinema" data-lecture="16">
   <h3>Bounded maps, operator norms, and completeness · 3D walkthrough</h3>
   <div class="stage-controls">
@@ -1951,6 +2029,7 @@
   </div>
 </section>
 </section>
+</details>
 </li>
 <li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span></li>
 <li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span></li>
@@ -2164,6 +2243,44 @@
     next.addEventListener("click", () => { index = (index + 1) % steps.length; render(true); });
     render();
   }
+})();
+</script>
+
+<script>
+(() => {
+  function revealDetails(hash = location.hash) {
+    if (!hash) return null;
+    let target;
+    try { target = document.getElementById(decodeURIComponent(hash.slice(1))); }
+    catch { return null; }
+    const details = target?.closest(".fa-lecture-details");
+    if (!details) return null;
+    details.open = true;
+    return target;
+  }
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) revealDetails(link.hash);
+  });
+  window.addEventListener("hashchange", () => revealDetails()?.scrollIntoView());
+  revealDetails();
+
+  const form = document.getElementById("fa-lecture-jump");
+  const select = document.getElementById("fa-lecture-select");
+  for (const lecture of document.querySelectorAll("#functional-lectures .lecture")) {
+    const number = lecture.id.slice("lecture-".length);
+    const title = lecture.querySelector("[data-nptel-video]").textContent.trim();
+    select.append(new Option(number + ". " + title, lecture.id));
+  }
+  form.hidden = false;
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!select.value) return;
+    const target = document.getElementById(select.value);
+    if (location.hash === "#" + target.id) target.scrollIntoView();
+    else location.hash = target.id;
+  });
 })();
 </script>
 </body></html>
