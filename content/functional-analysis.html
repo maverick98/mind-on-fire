@@ -634,6 +634,40 @@
     52% { box-shadow:0 0 1.7rem #ffe5a5; transform:translateZ(8px); }
   }
 }
+
+.fa18-basis-scene {
+  --basis-color:#ffd383;
+  background:radial-gradient(ellipse at 15% 8%,#513070,transparent 65%),linear-gradient(145deg,#17142e,#102935);
+}
+.fa18-basis-scene[data-tone="mint"] { --basis-color:#80f8da; }
+.fa18-basis-scene[data-tone="pink"] { --basis-color:#ffb4df; }
+.fa18-basis-scene .fa18-grid-board { padding-top:1.55rem; }
+.fa18-basis-scene table { margin:0; }
+.fa18-basis-scene .fa18-grid-board [data-basis-focus] {
+  background:var(--basis-color); color:#181329; font-weight:800;
+  box-shadow:0 .2rem 0 #161027,0 0 1rem color-mix(in srgb,var(--basis-color),transparent 48%);
+}
+.fa18-basis-scene [data-basis-muted] { color:#c0b7cf; background:#211c35; }
+.fa18-basis-flight {
+  --flight-size:clamp(11px,2.25vw,24px); --flight-color:var(--basis-color);
+  position:absolute; z-index:2; left:var(--basis-to); top:.45rem;
+  width:var(--flight-size); height:var(--flight-size); pointer-events:none;
+  transform:translateX(-50%); transform-style:preserve-3d;
+}
+.fa18-basis-flight .fa-flight-solid { transform:rotateX(-23deg) rotateY(38deg); }
+.fa18-basis-result { margin:.55rem 0 .15rem; text-align:center; color:var(--basis-color); font-weight:750; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .fa18-basis-scene[data-playing] .fa18-basis-flight { animation:fa18-basis-hop .85s cubic-bezier(.2,.65,.22,1) both; }
+  .fa18-basis-scene[data-playing] [data-basis-focus] { animation:fa18-basis-land .72s .2s ease-out both; }
+  @keyframes fa18-basis-hop {
+    from { left:var(--basis-from); transform:translate3d(-50%,0,0) rotateY(0); }
+    50% { transform:translate3d(-50%,-.75rem,28px) rotateY(205deg); }
+    to { left:var(--basis-to); transform:translate3d(-50%,0,0) rotateY(360deg); }
+  }
+  @keyframes fa18-basis-land {
+    60% { transform:translateZ(12px); box-shadow:0 .2rem 0 #161027,0 0 1.5rem var(--basis-color); }
+  }
+}
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -699,7 +733,7 @@
 <div class="fa-cine-index"><strong>3D walkthroughs</strong>
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
-<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a></p>
+<p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -2576,7 +2610,7 @@
 <li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 18 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a> · <a href="#dual-space-table">Across and down the dual space</a> · <a href="#dual-functional-uniqueness">Why the functional is unique</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
+  <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a> · <a href="#dual-space-table">Across and down the dual space</a> · <a href="#dual-functional-uniqueness">Why the functional is unique</a> · <a href="#dual-basis-proof">Dual basis proof</a> · <a href="#lecture-18-examples">Lecture examples</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
   <section id="lecture-18-cinematic" class="functional-week-demo fa18-demo">
     <h3>Dual space and dual basis · 3D walkthrough</h3>
     <div class="stage-controls">
@@ -2830,6 +2864,178 @@
     </div>
     <p class="fa-detail-links"><a href="#dual-space-table">Back to the quantum dual-space table</a></p>
   </section>
+
+  <section id="dual-basis-proof" class="functional-week-demo fa18-demo">
+    <h3>The dual basis · 3D proof</h3>
+    <p class="fa-detail-links"><a href="#dual-functional-uniqueness">Theorem 1 uniqueness proof</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="7"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-dual-replay>Replay flight</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h4>Choose the first row</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="pink" style="--basis-from:12.5%;--basis-to:37.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Choose the first row">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">… xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">f₁</th><td data-basis-focus>1</td><td data-basis-muted>0</td><td data-basis-muted>0</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">f₁(x₁) = 1</figcaption>
+        </figure>
+        <p>Start with B = (x₁, …, xₙ). Set f₁(x₁) = 1 and give every other basis vector output 0. Theorem 1 gives exactly one linear functional with this entire row.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Move the 1 to the second column</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="pink" style="--basis-from:37.5%;--basis-to:62.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Move the 1 to the second column">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">… xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">f₁</th><td>1</td><td data-basis-muted>0</td><td data-basis-muted>0</td></tr><tr><th scope="row">f₂</th><td data-basis-muted>0</td><td data-basis-focus>1</td><td data-basis-muted>0</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">f₂(x₂) = 1</figcaption>
+        </figure>
+        <p>The new row defines f₂. The row for f₁ still has its 1 in the first column. Here the display follows the construction with n ≥ 3 so you can see distinct columns.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Continue to the final column</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="pink" style="--basis-from:62.5%;--basis-to:87.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Continue to the final column">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">… xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">f₁</th><td>1</td><td data-basis-muted>0</td><td data-basis-muted>0</td></tr><tr><th scope="row">f₂</th><td data-basis-muted>0</td><td>1</td><td data-basis-muted>0</td></tr><tr><th scope="row">fₙ</th><td data-basis-muted>0</td><td data-basis-muted>0</td><td data-basis-focus>1</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">fₙ(xₙ) = 1</figcaption>
+        </figure>
+        <p>Repeat for every intervening column. Each choice specifies a different row, with a single 1 and all other entries 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Read the row for an arbitrary i</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="pink" style="--basis-from:87.5%;--basis-to:62.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Read the row for an arbitrary i">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">fᵢ</th><td data-basis-muted>0</td><td data-basis-focus>1</td><td data-basis-muted>0</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">fᵢ(xⱼ) = δᵢⱼ</figcaption>
+        </figure>
+        <p>The row index i selects the functional. The column index j selects the basis input. The Kronecker delta δᵢⱼ is 1 when i = j and 0 otherwise. The center column illustrates an interior i. The same rule works at the endpoints.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Use that row to read a whole vector</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="mint" style="--basis-from:62.5%;--basis-to:62.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Use that row to read a whole vector">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">x</th><td>α₁</td><td data-basis-focus>αᵢ</td><td>αₙ</td></tr><tr><th scope="row">fᵢ</th><td data-basis-muted>0</td><td data-basis-focus>1</td><td data-basis-muted>0</td></tr><tr><th scope="row">Products</th><td data-basis-muted>0·α₁</td><td data-basis-focus>1·αᵢ</td><td data-basis-muted>0·αₙ</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">fᵢ(x) = ∑ⱼ αⱼ fᵢ(xⱼ) = αᵢ</figcaption>
+        </figure>
+        <p>Write x = ∑ⱼ αⱼxⱼ. Linearity lets us apply fᵢ to each basis vector, multiply by its coefficient, and add. All terms with j ≠ i vanish, including the columns omitted by the dots.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Independence · Start with the zero functional</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="pink" style="--basis-from:37.5%;--basis-to:62.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Independence · Start with the zero functional">
+              <thead><tr><th scope="col">Row</th><th scope="col">…</th><th scope="col">xⱼ</th><th scope="col">…</th></tr></thead>
+              <tbody><tr><th scope="row">S</th><td data-basis-muted>0</td><td data-basis-muted>0</td><td data-basis-muted>0</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">S = c₁f₁ + ⋯ + cₙfₙ = 0</figcaption>
+        </figure>
+        <p>Assume the combination S is the zero functional, so S(x) = 0 for every x. We need to show that every coefficient cᵢ is zero.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Independence · Evaluate at xⱼ</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="mint" style="--basis-from:37.5%;--basis-to:62.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Independence · Evaluate at xⱼ">
+              <thead><tr><th scope="col">Row</th><th scope="col">i &lt; j</th><th scope="col">i = j</th><th scope="col">i &gt; j</th></tr></thead>
+              <tbody><tr><th scope="row">fᵢ(xⱼ)</th><td data-basis-muted>δᵢⱼ = 0</td><td data-basis-focus>δⱼⱼ = 1</td><td data-basis-muted>δᵢⱼ = 0</td></tr><tr><th scope="row">cᵢfᵢ(xⱼ)</th><td data-basis-muted>0</td><td data-basis-focus>cⱼ</td><td data-basis-muted>0</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">0 = S(xⱼ) = ∑ᵢ cᵢδᵢⱼ = cⱼ</figcaption>
+        </figure>
+        <p>Fix any column xⱼ. Only row j contributes to its weighted sum. Since j was arbitrary, doing this for every column forces all coefficients to vanish. That proves independence.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Spanning · Save the basis values of any h</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="pink" style="--basis-from:37.5%;--basis-to:62.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Spanning · Save the basis values of any h">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">h</th><td>γ₁</td><td data-basis-focus>γᵢ</td><td>γₙ</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">γᵢ = h(xᵢ)  G = ∑ᵢ γᵢ fᵢ</figcaption>
+        </figure>
+        <p>Take any h in L*. Use the scalar it returns at xᵢ as the weight of fᵢ in G. We will show that G reproduces h on every input.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Spanning · Compare the two outputs at x</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="mint" style="--basis-from:37.5%;--basis-to:87.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="Spanning · Compare the two outputs at x">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">h(x)</th><td>α₁γ₁</td><td data-basis-focus>αᵢγᵢ</td><td>αₙγₙ</td></tr><tr><th scope="row">G(x)</th><td>γ₁α₁</td><td data-basis-focus>γᵢαᵢ</td><td>γₙαₙ</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">h(x) = ∑ᵢ αᵢγᵢ = ∑ᵢ γᵢ fᵢ(x) = G(x)</figcaption>
+        </figure>
+        <p>In the first row, use linearity of h on x = ∑ᵢ αᵢxᵢ. In the second row, use fᵢ(x) = αᵢ. The scalar products agree term by term, so G = h. This works for every h in L*, which proves spanning.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>The n rows form the dual basis</h4>
+        <figure class="fa18-grid-scene fa18-basis-scene" data-tone="mint" style="--basis-from:37.5%;--basis-to:87.5%">
+          <div class="fa-flight-stars" aria-hidden="true"></div>
+          <div class="fa18-grid-board">
+            <table aria-label="The n rows form the dual basis">
+              <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">… xᵢ …</th><th scope="col">xₙ</th></tr></thead>
+              <tbody><tr><th scope="row">B*</th><td>f₁</td><td data-basis-focus>fᵢ</td><td>fₙ</td></tr></tbody>
+            </table>
+            <div class="fa18-basis-flight" aria-hidden="true"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <figcaption class="fa18-basis-result">B* = (f₁, …, fₙ)  dim L* = n</figcaption>
+        </figure>
+        <p>Independence and spanning give a basis. Each row was uniquely determined from the chosen basis B. The linear map sending each xᵢ to its matching fᵢ is an isomorphism L → L* because it takes a basis to a basis. This construction uses the chosen B.</p>
+      </div>
+    </div>
+  </section>
+
+  <details id="lecture-18-examples" class="fa18-notes">
+    <summary>Lecture examples and proof map</summary>
+    <p><strong>Linear functionals.</strong> A linear functional f sends a vector in L to a scalar in 𝔽. It satisfies f(au + bv) = af(u) + bf(v). On C[0,1], integration gives a functional I(u) = ∫₀¹ u(t)dt. The integral of a sum is the sum of the integrals, and scalar multiples pull out of the integral.<span class="fa17-reading" data-fa-reading="18" data-fa-page="1"></span></p>
+    <p><strong>Linear functionals on 𝔽ⁿ.</strong> Any fixed weights γ₁, …, γₙ give the rule f(α₁, …, αₙ) = ∑ᵢ γᵢαᵢ, which is linear by distributivity. Conversely, start with any linear f on 𝔽ⁿ and set γᵢ = f(eᵢ), where eᵢ is the standard basis vector. Applying f to ∑ᵢ αᵢeᵢ recovers that same formula.<span class="fa17-reading" data-fa-reading="18" data-fa-page="2"></span></p>
+    <p><strong>Algebraic dual.</strong> L* consists of all linear functionals L → 𝔽. Define (f + g)(x) = f(x) + g(x) and (af)(x) = af(x). These rules preserve linearity, and the vector-space axioms follow pointwise from the field's axioms. See the <a href="#lecture-18-cinematic">dual-space walkthrough</a> and <a href="#dual-space-table">rows and columns animation</a>.<span class="fa17-reading" data-fa-reading="18" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span></p>
+    <p><strong>Theorem 1.</strong> Prescribe a row of values on an ordered basis. The unique coordinates of x let you construct the linear rule at every x. See the <a href="#dual-space-table">existence proof notes</a> and the <a href="#dual-functional-uniqueness">uniqueness animation</a>.<span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="4"></span></p>
+    <p><strong>Theorem 2.</strong> Use Theorem 1 to build the dual basis, prove independence and spanning, then match the two bases to obtain the finite-dimensional isomorphism L ≅ L*. Follow the <a href="#dual-basis-proof">3D proof</a>.<span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="7"></span></p>
+  </details>
   <section id="dual-space-lab" class="fa18-demo">
     <h3>Try the coordinate readers yourself</h3>
     <p>Switch inputs and readers. Follow slot 1 in pink and slot 2 in mint.</p>
@@ -3139,11 +3345,11 @@
     const { dualLabels, dualTokens, dualMode } = mount.dataset;
     draw(mountScene(mount), dualLabels.split("|"), dualTokens.split("|"), dualMode);
   }
-  for (const stage of document.querySelectorAll(".fa18-unique-scene")) reveal.observe(stage);
+  for (const stage of document.querySelectorAll(".fa18-unique-scene, .fa18-basis-scene")) reveal.observe(stage);
   for (const replay of document.querySelectorAll("[data-dual-replay]")) {
     replay.addEventListener("click", () => {
       const activeStep = replay.closest(".functional-week-demo").querySelector("[data-week-step]:not([hidden])");
-      play(activeStep.querySelector(".fa18-stage, .fa18-unique-scene"));
+      play(activeStep.querySelector(".fa18-stage, .fa18-unique-scene, .fa18-basis-scene"));
     });
   }
 
