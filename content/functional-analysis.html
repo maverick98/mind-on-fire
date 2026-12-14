@@ -814,7 +814,7 @@
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
-<p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+<p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3290,7 +3290,72 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 20 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+  <p class="fa-detail-links"><a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+
+  <section id="lecture-20-intuition" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Start here · Two rulers for the same arrow</h3>
+    <p>If an arrow looks tiny to one ruler, must it also look tiny to the other?</p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="path" data-labels="Start at the tail|Follow the street legs|Compare with the straight line" data-tokens="3|4|5">
+        <h4>One arrow, two rulers</h4>
+        <figure class="fa20-example">
+          <svg viewBox="0 0 230 166" role="img" aria-label="A right triangle with horizontal leg 3, vertical leg 4, and diagonal 5. The two street legs add up to 7.">
+            <path d="M57 139H144V23" fill="none" stroke="#80ffe0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M57 139L144 23" fill="none" stroke="#ffb8e0" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="57" cy="139" r="4" fill="#fff4c5"/><circle cx="144" cy="23" r="4" fill="#fff4c5"/>
+            <text x="95" y="157">3</text><text x="153" y="86">4</text><text x="83" y="78">5</text>
+          </svg>
+          <figcaption>Pink goes straight. Mint follows the street.</figcaption>
+        </figure>
+        <p>Draw an arrow that goes 3 steps right and 4 steps up. The ordinary ruler measures straight from the tail to the tip and says 5. The street ruler adds the two legs and says 7. They measured the same arrow using different rules.</p>
+        <p class="isomorphism-rule">Straight length = 5  Street length = 3 + 4 = 7.</p>
+      </div>
+      <div data-week-step hidden data-scene="direct" data-labels="Two dots on paper|Turn the paper|Their distance stays the same" data-tokens="x|turn|y">
+        <h4>Turn the paper without stretching it</h4>
+        <p>Mark two dots and turn the sheet. The arrow connecting them turns with the sheet and keeps its length. That is the idea of an isometry. Preserving the length of every connecting arrow preserves every distance.</p>
+        <p class="isomorphism-rule">The gap between two dots is the length of their difference arrow.</p>
+        <p><a href="#lecture-20-criteria">See the isometry proof</a></p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Measure the straight line|Add the street legs|The upper bound stays fixed" data-tokens="1|gap|2">
+        <h4>Which gaps get tiny?</h4>
+        <p>For any arrow, the straight route is at most the street length. Each street leg is at most the straight length, so the street total is at most twice the straight length. If either reading tends to zero, the other does too. A convergent sequence closes the gap to a particular dot. A Cauchy sequence closes the gaps between its late dots.</p>
+        <p class="isomorphism-rule">Straight length ≤ street length ≤ 2 × straight length.</p>
+        <p><a href="#lecture-20-criteria">See the convergence and Cauchy proofs</a></p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="Turn a unit arrow|Choose directions with smaller readings|A subsequence bunches up on the circle" data-tokens="1|uₙ|u">
+        <h4>Why the second ruler has a positive floor</h4>
+        <p>Doubling an arrow doubles both readings, so their ratio depends only on its direction. Try every direction using arrows of ordinary length 1. Imagine the second readings creep toward zero. On the circle some of those directions must bunch up at a point still on the circle. Continuity would make the reading zero there, yet the arrow at that point has ordinary length 1. A nonzero arrow always has a positive norm. So the readings have a positive floor, and continuity on the compact circle gives a finite ceiling too.</p>
+        <p class="isomorphism-rule">Stretch both readings by the same factor and the ratio stays fixed.</p>
+        <p><a href="#lecture-20-norm-equivalence">Turn and stretch the 3D arrow</a></p>
+      </div>
+      <div data-week-step hidden data-scene="path" data-labels="Put a 1 in box 1|Slide it to later boxes|The weight drops" data-tokens="1|½|⅓">
+        <h4>An endless row of boxes</h4>
+        <p>Put a single 1 in box j. The first ruler always reads 1. The second ruler uses the weight 1/j. Keep moving the 1 to later boxes. The second ruler reads smaller and smaller numbers. Different boxes stay a fixed distance apart under the first ruler, so there is no subsequence of directions that bunches up like it did on the circle.</p>
+        <p class="isomorphism-rule">First reading = 1  Second reading = 1/j → 0.</p>
+        <p><a href="#lecture-20-sequence-norms">Watch the 1 move to later coordinates</a></p>
+      </div>
+      <div data-week-step hidden data-scene="outside" data-labels="Keep the peak at 1|Make the hill thinner|The area shrinks" data-tokens="peak|hill|area">
+        <h4>A hill can stay tall and get thin</h4>
+        <p>Picture a hill that always reaches height 1 but gets narrower and narrower. The highest-point ruler keeps reading 1. The ruler that adds up the squared heights over the whole interval and takes a square root reads less and less. These two rulers disagree on whether the hills are approaching zero.</p>
+        <p class="isomorphism-rule">Peak height stays 1. The square-integral reading tends to zero.</p>
+        <p><a href="#lecture-20-function-norms">Watch the narrowing curves</a></p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Keep a fixed number of boxes|Find the biggest absolute entry|Use it to bound the whole row" data-tokens="n|max|p">
+        <h4>A finite row puts a limit on the total</h4>
+        <p>If there are only n boxes, the biggest absolute entry contributes to the p-length, and every other entry is at most that big. The whole row weighs at most the p-length of n copies of the biggest entry. Since n is fixed, one multiplier works for every row. This is the lecture’s concrete example with finite coordinates.</p>
+        <p class="isomorphism-rule">Biggest entry ≤ p-length ≤ n<sup>1/p</sup> × biggest entry.</p>
+        <p><a href="#lecture-20-p-norms">See the finite-coordinate proof</a></p>
+      </div>
+    </div>
+  </section>
+
   <section id="lecture-20-criteria" class="functional-week-demo fa-cinema" data-lecture="20">
     <h3>Isometries, convergence, and Cauchy sequences</h3>
     <p class="fa-detail-links"><span data-fa-reading="20" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="2"></span></p>
