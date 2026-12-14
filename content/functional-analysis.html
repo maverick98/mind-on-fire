@@ -343,6 +343,7 @@
   color:#fff6ec; background:#181329;
   font-size:clamp(.63rem,1.3vw,.8rem); font-weight:700;
 }
+.fa-cinema[data-lecture="19"] .fa-cine-piece span { white-space:nowrap; }
 .fa-cine-piece span:empty { display:none; }
 .fa-cine-explanation {
   border:1px solid #d8cdea; border-top:0; border-radius:0 0 .8rem .8rem;
@@ -734,6 +735,7 @@
 <p>Metric spaces and linear maps · <a href="#lecture-1-cinematic">Lecture 1</a> · <a href="#lecture-2-cinematic">Lecture 2</a> · <a href="#lecture-3-cinematic">Lecture 3</a> · <a href="#lecture-4-cinematic">Lecture 4</a> · <a href="#lecture-5-cinematic">Lecture 5</a></p>
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
+<p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3053,7 +3055,158 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span></li>
+<li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 19 details</summary>
+  <ul class="fa-detail-links">
+    <li><a href="#lecture-19-examples">The bound and both examples on C[a,b]</a></li>
+    <li><a href="#lecture-19-continuity">Continuity at one point and the boundedness proof</a></li>
+    <li><a href="#lecture-19-dual">Why the continuous dual is complete</a></li>
+    <li><a href="#lecture-19-norm">Why the four norm formulas agree</a></li>
+  </ul>
+
+<section id="lecture-19-examples" class="functional-week-demo fa-cinema" data-lecture="19">
+  <h3>One bound for every input</h3>
+  <p class="fa-detail-links"><span data-fa-reading="19" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="19" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="19" data-fa-page="3"></span></p>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="direct" data-labels="Input vector x|Apply the linear rule f|Output scalar" data-tokens="‖x‖|f|∣f(x)∣">
+      <h4>Separate the input size from the output size</h4>
+      <p>A linear functional takes a vector from the normed space N and returns a scalar in its field. One finite K must work for every x. On C[a,b], a vector is a whole continuous function and its norm is its largest absolute value over the interval.</p>
+      <p class="isomorphism-rule">f(ax + by) = af(x) + bf(y)  |f(x)| ≤ K‖x‖  ‖x‖∞ = sup<sub>t∈[a,b]</sub>|x(t)|</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Vary x(t)|Keep y₀(t) fixed|Integrate the product" data-tokens="x|y₀|f₁(x)">
+      <h4>A weighted integral is a linear functional</h4>
+      <p>Choose one continuous weight y₀ and keep it fixed. Multiplying c₁x₁ + c₂x₂ by y₀ gives two terms under the integral. Linearity of integration pulls out c₁ and c₂.</p>
+      <p class="isomorphism-rule">f₁(x) = ∫ₐᵇ x(t)y₀(t) dt  f₁(c₁x₁ + c₂x₂) = c₁f₁(x₁) + c₂f₁(x₂)</p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Take the absolute value|Cap ∣x(t)∣ by ‖x‖∞|Integrate the fixed weight" data-tokens="∣f₁(x)∣|‖x‖∞|K">
+      <h4>One height controls the whole integral</h4>
+      <p>First bound the absolute value of the integral by the integral of the absolute value. Every |x(t)| is at most ‖x‖∞, so pull that constant out. The remaining integral is finite because y₀ is continuous on [a,b].</p>
+      <p class="isomorphism-rule">|f₁(x)| ≤ ∫ₐᵇ |x(t)||y₀(t)| dt ≤ ‖x‖∞ ∫ₐᵇ |y₀(t)| dt</p>
+    </div>
+    <div data-week-step hidden data-scene="merge" data-labels="Read x at a|Read x at b|Add the weighted values" data-tokens="αx(a)|βx(b)|f₂(x)">
+      <h4>Two samples of the same input</h4>
+      <p>Fix α and β. Evaluating c₁x₁ + c₂x₂ at a or b distributes over addition and scalar multiplication. Both |x(a)| and |x(b)| are at most ‖x‖∞, so the triangle inequality gives a bound.</p>
+      <p class="isomorphism-rule">f₂(x) = αx(a) + βx(b)  |f₂(x)| ≤ |α||x(a)| + |β||x(b)| ≤ (|α| + |β|)‖x‖∞</p>
+    </div>
+  </div>
+</section>
+<section id="lecture-19-continuity" class="functional-week-demo fa-cinema" data-lecture="19">
+  <h3>Continuity at one point, everywhere, and boundedness</h3>
+  <p class="fa-detail-links"><span data-fa-reading="19" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="19" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="19" data-fa-page="5"></span></p>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="path" data-labels="Start near y|Carry the difference to x₀|Return the output difference" data-tokens="yₙ|zₙ|f(zₙ)">
+      <h4>Move the same displacement to a point where continuity is known</h4>
+      <p>Assume f is continuous at x₀. To prove continuity at an arbitrary y, take yₙ → y and form zₙ by adding the small displacement yₙ − y to x₀. Then zₙ → x₀. Linearity makes the output difference at y equal to the one at x₀, which tends to zero.</p>
+      <p class="isomorphism-rule">zₙ = x₀ + (yₙ − y)  f(yₙ) − f(y) = f(zₙ) − f(x₀) → 0</p>
+    </div>
+    <div data-week-step hidden data-scene="outside" data-labels="Propose K = n|Find an input that defeats it|Compare output with n‖xₙ‖" data-tokens="n|xₙ|&gt;n">
+      <h4>Assume every proposed bound fails</h4>
+      <p>If f is unbounded, then for every positive integer n we can find xₙ with |f(xₙ)| &gt; n‖xₙ‖. The witness xₙ is nonzero because linearity gives f(0) = 0.</p>
+      <p class="isomorphism-rule">|f(xₙ)| &gt; n‖xₙ‖</p>
+    </div>
+    <div data-week-step hidden data-scene="scale" data-labels="Take the witness xₙ|Divide by n‖xₙ‖|Send yₙ toward zero" data-tokens="xₙ|yₙ|1/n">
+      <h4>Normalize, then shrink</h4>
+      <p>Dividing by ‖xₙ‖ first gives a unit vector. Dividing by n next makes its norm exactly 1/n. This builds a sequence yₙ → 0 in N while preserving the large stretch factor that defeated the bound.</p>
+      <p class="isomorphism-rule">yₙ = xₙ/(n‖xₙ‖)  ‖yₙ‖ = 1/n → 0</p>
+    </div>
+    <div data-week-step hidden data-scene="outside" data-labels="Input approaches zero|Compare output with 1|Continuity would force zero" data-tokens="yₙ|&gt;1|0">
+      <h4>The outputs stay away from zero</h4>
+      <p>By linearity, the same divisor scales the output. The strict inequality for xₙ leaves |f(yₙ)| above 1 for every n. Continuity at zero would send those outputs to f(0) = 0. This contradiction proves that continuity implies boundedness.</p>
+      <p class="isomorphism-rule">|f(yₙ)| = |f(xₙ)|/(n‖xₙ‖) &gt; 1</p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Shrink the input gap|Apply the same K|The output gap shrinks" data-tokens="‖Δx‖|K|∣Δf∣">
+      <h4>Run the implication in the other direction</h4>
+      <p>If the bound K exists, apply it to the difference x − y. As x approaches y the right side tends to zero. This proves continuity at every y. Together the two directions give boundedness if and only if continuity.</p>
+      <p class="isomorphism-rule">|f(x) − f(y)| = |f(x − y)| ≤ K‖x − y‖</p>
+    </div>
+  </div>
+</section>
+<section id="lecture-19-dual" class="functional-week-demo fa-cinema" data-lecture="19">
+  <h3>The continuous dual is a Banach space</h3>
+  <p class="fa-detail-links"><span data-fa-reading="19" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="19" data-fa-page="6"></span></p>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="fixed" data-labels="Keep the domain N|Choose a bounded linear rule|Output in the scalar field" data-tokens="x|f|f(x)">
+      <h4>Choose the bounded rules</h4>
+      <p>Here N* means the continuous dual, the space of bounded linear functionals N → 𝔽, with 𝔽 = ℝ or ℂ. Lecture 18 used L* for the algebraic dual, which includes every linear functional. The same star symbol has a different convention here. Adding rules or scaling a rule preserves linearity and boundedness.</p>
+      <p class="isomorphism-rule">N* = B(N,𝔽)  (f + g)(x) = f(x) + g(x)  (af)(x) = af(x)</p>
+    </div>
+    <div data-week-step hidden data-scene="limit" data-labels="Hold the input x fixed|Evaluate the operator Cauchy sequence|Take the limit in 𝔽" data-tokens="x|fₙ(x)|f(x)">
+      <h4>The scalar outputs are Cauchy</h4>
+      <p>Lecture 16 proved that B(N,N′) is complete when N′ is complete. Use N′ = 𝔽. If (fₙ) is Cauchy in operator norm, fix any x in N. The estimate below makes (fₙ(x)) Cauchy in ℝ or ℂ, and those fields are complete. Define f(x) to be the scalar limit.</p>
+      <p class="isomorphism-rule">|fₙ(x) − fₘ(x)| ≤ ‖fₙ − fₘ‖‖x‖  f(x) = lim<sub>m→∞</sub> fₘ(x)</p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Choose one n₀ for every input|Pass to the scalar limit|Take the supremum on the unit ball" data-tokens="n₀|f(x)|≤ε">
+      <h4>The same index works across the unit ball</h4>
+      <p>Linearity passes to the limit. For n,m ≥ n₀, the operator Cauchy bound gives |fₙ(x) − fₘ(x)| ≤ ε‖x‖ for every x. Let m tend to infinity. Taking n = n₀ and adding the bound for fₙ₀ shows f is bounded. Taking the supremum over ‖x‖ ≤ 1 shows convergence in operator norm. Every limit used here is in the scalar field, so N may be incomplete.</p>
+      <p class="isomorphism-rule">|fₙ(x) − f(x)| ≤ ε‖x‖  |f(x)| ≤ (‖fₙ₀‖ + ε)‖x‖  ‖fₙ − f‖ ≤ ε</p>
+    </div>
+  </div>
+</section>
+<section id="lecture-19-norm" class="functional-week-demo fa-cinema" data-lecture="19">
+  <h3>The four formulas for the norm of a functional</h3>
+  <p class="fa-detail-links"><span data-fa-reading="19" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="19" data-fa-page="7"></span></p>
+  <div class="stage-controls">
+    <button type="button" data-week-prev>Previous</button>
+    <button type="button" data-week-next>Next step</button>
+    <button type="button" data-flight-replay>Replay scene</button>
+    <span data-week-progress role="status" aria-live="polite"></span>
+  </div>
+  <div data-cinema-mount></div>
+  <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+    <div data-week-step data-scene="normalize" data-labels="Start with x ≠ 0|Divide by ‖x‖|Measure at a unit vector" data-tokens="x|u|∣f(u)∣">
+      <h4>The stretch ratio and the unit sphere</h4>
+      <p>Take any nonzero x. Set u = x/‖x‖ so that ‖u‖ = 1. By linearity, |f(u)| is exactly the stretch ratio of x. Every unit vector also appears as its own normalized input. The two suprema therefore agree.</p>
+      <p class="isomorphism-rule">sup<sub>x≠0</sub> |f(x)|/‖x‖ = sup<sub>‖u‖=1</sub> |f(u)|</p>
+    </div>
+    <div data-week-step hidden data-scene="scale" data-labels="Keep the same direction|Shrink the input into the ball|The absolute output scales too" data-tokens="u|ru|r">
+      <h4>The sphere and the closed unit ball</h4>
+      <p>For any nonzero x in the ball, write x = ru with r = ‖x‖ ≤ 1 and ‖u‖ = 1. Then |f(x)| = r|f(u)| ≤ |f(u)|. Zero contributes 0 and the whole sphere is already in the ball. These two facts give equality of the suprema.</p>
+      <p class="isomorphism-rule">sup<sub>‖x‖≤1</sub> |f(x)| = sup<sub>‖u‖=1</sub> |f(u)|</p>
+    </div>
+    <div data-week-step hidden data-scene="ceiling" data-labels="Collect all stretch ratios|Find their least upper bound M|Read the infimum of valid K" data-tokens="ratio|M|K">
+      <h4>The least stretch ceiling is the infimum of all bounds</h4>
+      <p>Let M be the supremum of the ratios. Every admissible K is at least M. And M itself bounds each ratio, so |f(x)| ≤ M‖x‖ for every x, including zero. For M &gt; 0, M is an admissible positive bound. When M = 0, every K &gt; 0 works and their infimum is 0. This explains why the infimum formula also works for the zero functional.</p>
+      <p class="isomorphism-rule">M = inf{K &gt; 0 such that |f(x)| ≤ K‖x‖ for every x} = ‖f‖</p>
+    </div>
+    <div data-week-step hidden data-scene="bound" data-labels="Measure the input|Use the sharp factor ‖f‖|Bound the scalar output" data-tokens="‖x‖|‖f‖|∣f(x)∣">
+      <h4>Put the four views together</h4>
+      <p>The ratio, unit sphere, closed unit ball and infimum all give the same norm for a nonzero space N. In the zero space, the unit ball and infimum formulas give 0 directly. The sharp bound below works even when no single unit vector attains the supremum.</p>
+      <p class="isomorphism-rule">|f(x)| ≤ ‖f‖‖x‖  equivalently, |f(x)|/‖x‖ ≤ ‖f‖ when x ≠ 0</p>
+    </div>
+  </div>
+</section>
+  <details class="fa18-notes">
+    <summary>Check your understanding</summary>
+    <p>Why do we divide by both ‖xₙ‖ and n in the unboundedness proof? And when proving that N* is complete, where does the limit actually live?</p>
+    <details>
+      <summary>Show the answers</summary>
+      <p>Dividing by ‖xₙ‖ gives length 1. Dividing by n makes the length go to zero while |f(yₙ)| stays above 1. For completeness, each fixed input x has a sequence of scalar outputs fₙ(x) whose limit lives in ℝ or ℂ.</p>
+    </details>
+  </details>
+</details>
+</li>
 <li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span></li>
 </ol></section>
 <section class="panel chapter-section" id="week-5"><h2>Week 5 · Finite-dimensional norms and sequence-space duals</h2>
