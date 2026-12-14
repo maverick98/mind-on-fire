@@ -343,7 +343,7 @@
   color:#fff6ec; background:#181329;
   font-size:clamp(.63rem,1.3vw,.8rem); font-weight:700;
 }
-.fa-cinema[data-lecture="19"] .fa-cine-piece span { white-space:nowrap; }
+.fa-cinema:is([data-lecture="19"],[data-lecture="20"]) .fa-cine-piece span { white-space:nowrap; }
 .fa-cine-piece span:empty { display:none; }
 .fa-cine-explanation {
   border:1px solid #d8cdea; border-top:0; border-radius:0 0 .8rem .8rem;
@@ -670,6 +670,24 @@
   }
 }
 
+
+.fa20-example { margin:.45rem 0 .85rem; padding:.7rem; border-radius:.65rem; background:linear-gradient(135deg,#302049,#132d45); color:#fff3f8; }
+.fa20-example figcaption { text-align:center; font-size:.88rem; }
+.fa20-example svg { display:block; width:min(100%,25rem); margin:0 auto; }
+.fa20-example svg text { fill:#f5eafa; font-size:12px; }
+.fa20-axis { stroke:#c2b6e2; stroke-opacity:.45; fill:none; }
+.fa20-curve { stroke-width:2.2; fill:none; stroke-linecap:round; }
+.fa20-slots { width:min(100%,25rem); position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.2rem; margin:0 auto .5rem; padding-top:1.7rem; }
+.fa20-slots span { text-align:center; background:#514274; border-radius:.3rem; padding:.2rem 0; font-size:.82rem; }
+.fa20-slot-token { position:absolute; top:0; left:87.5%; transform:translateX(-50%); color:#241635; text-align:center; width:1.3rem; border-radius:.2rem; background:#ffd775; box-shadow:2px 3px 0 #c4679a,0 0 .7rem #ffe7ac; }
+@media (prefers-reduced-motion: no-preference) {
+  .fa20-slot-token { animation:fa20-slot-travel 4s steps(3,end) both; }
+  .fa20-curve { animation:fa20-curve-reveal .7s ease-out both; }
+  .fa20-curve:nth-of-type(3) { animation-delay:.35s; }
+  .fa20-curve:nth-of-type(4) { animation-delay:.7s; }
+  @keyframes fa20-slot-travel { from { left:12.5%; } to { left:87.5%; } }
+  @keyframes fa20-curve-reveal { from { opacity:0; } to { opacity:1; } }
+}
 .fa20-proof { margin-block:1.1rem; scroll-margin-top:1rem; }
 .fa20-proof .stage-controls { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
 .fa20-scene {
@@ -796,7 +814,7 @@
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
-<p><a href="#lecture-20-norm-equivalence">Lecture 20 · Why all norms are equivalent in finite dimensions</a></p>
+<p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3272,7 +3290,174 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 20 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-20-norm-equivalence">Why all norms are equivalent in finite dimensions</a></p>
+  <p class="fa-detail-links"><a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+  <section id="lecture-20-criteria" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Isometries, convergence, and Cauchy sequences</h3>
+    <p class="fa-detail-links"><span data-fa-reading="20" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="direct" data-labels="Pick x and y|Send their difference through T|Measure the same distance" data-tokens="x−y|T|d">
+        <h4>An isometry preserves distances</h4>
+        <p>A linear isometry T preserves the norm of every vector. Linearity turns the difference of images into the image of a difference. A norm-preserving linear map is injective because zero length forces a zero vector. An isometric isomorphism is onto its stated target as well.</p>
+        <p class="isomorphism-rule">‖Tx − Ty‖ = ‖T(x − y)‖ = ‖x − y‖.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Measure one gap|Apply fixed factors|The other gap follows" data-tokens="c|gap|C">
+        <h4>Equivalent norms agree on convergence and Cauchy sequences</h4>
+        <p>Use the two inequalities on z = xₙ − x to transfer convergence in either direction. For Cauchy sequences use z = xₙ − xₘ instead. The same constants work for every n and m, so both norms eventually make each type of gap as small as requested.</p>
+        <p class="isomorphism-rule">c‖z‖₁ ≤ ‖z‖₂ ≤ C‖z‖₁  ‖z‖₁ ≤ ‖z‖₂/c.</p>
+      </div>
+      <div data-week-step hidden data-scene="outside" data-labels="Propose C = n|Pick a vector that defeats it|Compare the two lengths" data-tokens="n|xₙ|&gt;n">
+        <h4>If one uniform bound fails, choose one witness per candidate</h4>
+        <p>Suppose there is no constant C such that ‖x‖₂ ≤ C‖x‖₁ for every x. For every positive integer n, choose xₙ with ‖xₙ‖₂ &gt; n‖xₙ‖₁. These strict inequalities require nonzero witnesses.</p>
+        <p class="isomorphism-rule">‖xₙ‖₂ &gt; n‖xₙ‖₁.</p>
+      </div>
+      <div data-week-step hidden data-scene="normalize" data-labels="Use the same witness|Divide by its norm 2 length|One reading shrinks and one stays 1" data-tokens="xₙ|yₙ|1">
+        <h4>Converse for convergence</h4>
+        <p>Set yₙ = xₙ/‖xₙ‖₂. Norm 1 sends the sequence to zero. Norm 2 measures every yₙ as 1. This contradicts convergence agreement at zero. Exchange the norm labels to obtain ‖x‖₁ ≤ D‖x‖₂ and take c = 1/D.</p>
+        <p class="isomorphism-rule">‖yₙ‖₁ &lt; 1/n, ‖yₙ‖₂ = 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="cross" data-labels="Insert zero between witnesses|All late norm 1 gaps shrink|The norm 2 gaps keep hitting 1" data-tokens="0|yₙ|0">
+        <h4>Converse for Cauchy sequences</h4>
+        <p>Use the same witnesses but form w = (0,y₁,0,y₂,0,y₃,…). In norm 1 it converges to zero and is therefore Cauchy. In norm 2 the distance from any yₙ to its adjacent zero is 1, however far out you go. This contradicts agreement on Cauchy sequences. Swap norms to get the other bound.</p>
+        <p class="isomorphism-rule">‖w₂ₙ − w₂ₙ₋₁‖₂ = ‖yₙ − 0‖₂ = 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Keep the same sequence|Transfer the Cauchy property|Transfer its limit back" data-tokens="wₙ|Cauchy|limit">
+        <h4>Equivalent norms preserve completeness</h4>
+        <p>If one norm is complete, a Cauchy sequence in the other norm is also Cauchy in the complete norm. It has a limit in the space, and convergence transfers back. Swapping the norms gives the reverse implication. This lets us disprove equivalence by finding a difference in completeness.</p>
+        <p class="isomorphism-rule">Same Cauchy sequences + same limits ⇒ same completeness.</p>
+      </div>
+    </div>
+  </section>
+  <section id="lecture-20-sequence-norms" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Infinite dimensions · A 1 moves to later coordinates</h3>
+    <p class="fa-detail-links"><span data-fa-reading="20" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="A point is a whole sequence|Use ordinary square-sum length|Use a weighted absolute sum" data-tokens="x|‖x‖₁|‖x‖₂">
+        <h4>One vector space with two norms</h4>
+        <p>ℓ² contains infinite sequences whose squared absolute values sum to a finite number. Keep that same space for both norms. Norm 2 multiplies the absolute value in slot j by 1/j. By Cauchy–Schwarz its sum is finite for every x in ℓ² because (1/j) lies in ℓ². Positive weights give definiteness, and absolute values give homogeneity and the triangle inequality.</p>
+        <p class="isomorphism-rule">‖x‖₁ = (∑ⱼ |xⱼ|²)¹ᐟ², ‖x‖₂ = ∑ⱼ |xⱼ|/j ≤ (∑ⱼ 1/j²)¹ᐟ² ‖x‖₁.</p>
+      </div>
+      <div data-week-step hidden data-scene="path" data-labels="Slot 1|Slot 2|Slot 3, then keep moving" data-tokens="1|1|1">
+        <h4>Move the single 1. Keep its height.</h4>
+      <figure class="fa20-example" aria-label="A single 1 moves from slot 1 to slot 4. The weight under the active slot falls from 1 to one quarter.">
+        <div class="fa20-slots" aria-hidden="true">
+          <span>Slot 1<br>1</span><span>Slot 2<br>½</span><span>Slot 3<br>⅓</span><span>Slot 4<br>¼</span>
+          <b class="fa20-slot-token">1</b>
+        </div>
+        <figcaption>The moving 1 keeps its height. Each slot below supplies a different weight.</figcaption>
+      </figure>
+        <p>The vector eⱼ has a 1 in slot j and zeros everywhere else. Each step of the sequence chooses a different vector. Its ordinary square-sum norm is always 1, while its weighted norm is the weight of the occupied slot.</p>
+        <p class="isomorphism-rule">‖eⱼ‖₁ = 1, ‖eⱼ‖₂ = 1/j.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="First coordinate|A later coordinate|Weights tend to zero" data-tokens="1|1/j|0">
+        <h4>The same vectors approach zero in only one norm</h4>
+        <p>The norm 2 readings tend to zero. In norm 1 every eⱼ stays one unit away from zero. A positive lower bound c would require c ≤ 1/j for every j, and some sufficiently large j defeats any proposed c.</p>
+        <p class="isomorphism-rule">c‖eⱼ‖₁ ≤ ‖eⱼ‖₂ would require c ≤ 1/j for every j.</p>
+      </div>
+      <div data-week-step hidden data-scene="outside" data-labels="Choose a new unit direction|Compare it with any earlier one|A fixed gap remains" data-tokens="eⱼ|eₖ|√2">
+        <h4>The unit directions have no convergent subsequence</h4>
+        <p>In norm 1 every distinct pair eⱼ and eₖ is at distance √2. Any convergent subsequence would be Cauchy, so such a subsequence cannot exist. This shows exactly what fails in the compactness proof. The function x ↦ ‖x‖₂ is positive at every norm 1 unit vector, but its infimum there is 0 and is never attained.</p>
+        <p class="isomorphism-rule">‖eⱼ − eₖ‖₁ = √2 when j ≠ k.</p>
+      </div>
+    </div>
+  </section>
+  <section id="lecture-20-function-norms" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Infinite dimensions · Peak height versus total squared area</h3>
+    <p class="fa-detail-links"><span data-fa-reading="20" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Keep the same continuous curve|Read its highest absolute value|Read its square-integral norm" data-tokens="f|peak|area">
+        <h4>Two ways to measure a whole curve</h4>
+        <p>In C[0,1], each vector is a continuous real-valued function. The supremum norm measures the tallest point of |f|. The integral norm squares the height, integrates, and takes a square root. Since the interval has length 1, the integral norm is at most the supremum norm.</p>
+        <p class="isomorphism-rule">‖f‖∞ = max<sub>0≤t≤1</sub>|f(t)|, ‖f‖<sub>L²</sub> = (∫₀¹ |f(t)|² dt)¹ᐟ² ≤ ‖f‖∞.</p>
+      </div>
+      <div data-week-step hidden data-scene="outside" data-labels="Hold the height at t = 1|Raise t to higher powers|The square-integral reading shrinks" data-tokens="1|tⁿ|0">
+        <h4>A fixed peak can contribute less and less area</h4>
+      <figure class="fa20-example">
+        <svg viewBox="0 0 280 106" role="img" aria-label="The curves t, t cubed, and t to the twelfth share height 1 at the right endpoint. The latter curves stay lower until close to the endpoint.">
+          <path class="fa20-axis" d="M21 10V87H260 M21 16H251"/>
+          <path class="fa20-curve" stroke="#ffb8e0" d="M21 87L251 16"/>
+          <path class="fa20-curve" stroke="#80ffe0" d="M21 87C97.7 87 174.3 87 251 16"/>
+          <path class="fa20-curve" stroke="#ffd16f" d="M21 87L90 87 136 86.98 182 86.02 205 82.12 228 66.95 240 48.6 246 33.7 251 16"/>
+          <circle cx="251" cy="16" r="4" fill="#fff3bd"/>
+          <text x="7" y="19">1</text><text x="15" y="101">0</text><text x="246" y="101">1</text>
+        </svg>
+        <figcaption>Pink t, mint t³, gold t¹². The peak at t = 1 stays put.</figcaption>
+      </figure>
+        <p>For fₙ(t) = tⁿ, the peak stays at 1. Squaring and integrating gives ∫₀¹ t²ⁿ dt = 1/(2n+1), so the integral norm approaches zero. This directly disproves a uniform lower bound. The lecture also uses the completeness argument in the following steps.</p>
+        <p class="isomorphism-rule">‖fₙ‖∞ = 1, ‖fₙ‖<sub>L²</sub> = 1/√(2n+1) → 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="Stay at height zero|Narrow the continuous ramp|Approach a jump in squared area" data-tokens="0|1/n|1">
+        <h4>A Cauchy sequence whose integral-norm limit has a jump</h4>
+      <figure class="fa20-example">
+        <svg viewBox="0 0 280 106" role="img" aria-label="Three continuous ramps starting at one half narrow toward the vertical jump. Only the interval between the jump and the end of the ramp contributes to the error.">
+          <path class="fa20-axis" d="M21 10V87H260 M136 16V87" />
+          <path fill="#ffd16f35" d="M136 87V16H182Z"/>
+          <path class="fa20-curve" stroke="#ffb8e0" d="M21 87H136L251 16"/>
+          <path class="fa20-curve" stroke="#80ffe0" d="M21 87H136L193.5 16H251"/>
+          <path class="fa20-curve" stroke="#ffd16f" d="M21 87H136L182 16H251"/>
+          <path d="M136 87V16H251" fill="none" stroke="#fff1c2" stroke-dasharray="3 4"/>
+          <text x="7" y="19">1</text><text x="15" y="101">0</text><text x="130" y="101">½</text><text x="246" y="101">1</text>
+        </svg>
+        <figcaption>The ramps narrow toward the dashed step. The shaded triangle illustrates the shrinking region of error.</figcaption>
+      </figure>
+        <p>For n ≥ 2, let gₙ be 0 up to t = 1/2, rise linearly to 1 at t = 1/2 + 1/n, and stay 1 after that. Compare it with the step h that jumps from 0 to 1 at 1/2. The error is at most 1 and lives only on an interval of length 1/n. Thus gₙ approaches h in integral norm and is Cauchy in that norm.</p>
+        <p class="isomorphism-rule">∫₀¹ |gₙ(t) − h(t)|² dt ≤ 1/n.</p>
+      </div>
+      <div data-week-step hidden data-scene="cross" data-labels="The left limit must be 0|Compare at the jump|The right limit must be 1" data-tokens="0|½|1">
+        <h4>Only the supremum norm makes C[0,1] complete</h4>
+        <p>Under the supremum norm, uniform Cauchy sequences converge uniformly to continuous functions. Under the integral norm, any continuous limit of gₙ would have to equal h almost everywhere by the triangle inequality. Continuity would then force value 0 throughout the left open half and value 1 throughout the right open half, which is impossible at the jump. Completeness differs, so the norms are inequivalent.</p>
+        <p class="isomorphism-rule">C[0,1] is complete in ‖·‖∞ and incomplete in ‖·‖<sub>L²</sub>.</p>
+      </div>
+    </div>
+  </section>
+  <section id="lecture-20-p-norms" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Finite coordinates · Why all p-norms on 𝔽ⁿ agree on convergence</h3>
+    <p class="fa-detail-links"><span data-fa-reading="20" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="4"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Measure each coordinate gap|Keep the largest gap|Compare with the p-length" data-tokens="zⱼ|d|‖z‖ₚ">
+        <h4>Set a floor and a ceiling using the largest coordinate</h4>
+        <p>Fix n, let d be the largest absolute coordinate of z, and choose 1 ≤ p &lt; ∞. At least one term in the p-power sum is dᵖ, and all n terms are at most dᵖ. Take the p-th root. For p = ∞ the norm equals d by definition.</p>
+        <p class="isomorphism-rule">d ≤ ‖z‖ₚ ≤ n¹ᐟᵖd, d = ‖z‖∞.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="Start with the vector gap|Check the finite list of coordinates|Use one cutoff for all coordinates" data-tokens="z|d|0">
+        <h4>Convergence in any p-norm is coordinatewise convergence</h4>
+        <p>If x⁽ʳ⁾ → x in a p-norm, every coordinate gap approaches zero because it is bounded above by the p-norm gap. If each coordinate gap approaches zero, choose an index cutoff for each of the finitely many coordinates. Their largest cutoff works for them all. Then d tends to zero and the upper bound gives convergence in the p-norm.</p>
+        <p class="isomorphism-rule">Every coordinate gap → 0 ⇔ d → 0 ⇔ ‖x⁽ʳ⁾ − x‖ₚ → 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Start in p|Pass through the largest gap|End in q" data-tokens="p|d|q">
+        <h4>Read off constants that work for every vector</h4>
+        <p>The estimate for p and the estimate for q share the same d. Use d ≤ ‖z‖ₚ in the q upper bound, and d ≥ n⁻¹ᐟᵖ‖z‖ₚ in the q lower bound. For an infinite exponent use n⁰ = 1. The constants depend on the fixed dimension and exponents.</p>
+        <p class="isomorphism-rule">n⁻¹ᐟᵖ‖z‖ₚ ≤ ‖z‖<sub>q</sub> ≤ n<sup>1/q</sup>‖z‖ₚ.</p>
+      </div>
+    </div>
+  </section>
   <section id="lecture-20-norm-equivalence" class="fa20-proof">
     <h3>One direction, two lengths · 3D proof</h3>
     <p>In the scene, the pink arrow has ordinary length ‖x‖₁ = √(a² + b²). The gold reading uses ‖x‖₂ = √(a² + 4b²). Both measure the same x = (a,b).</p>
@@ -3337,7 +3522,50 @@
         <p class="isomorphism-rule">‖λu‖₂ / ‖λu‖₁ = (λ‖u‖₂)/(λ‖u‖₁) = ‖u‖₂ / ‖u‖₁.</p>
       </div>
     </div>
-    <p class="fa-detail-links">The lecture gives an induction proof of the same theorem.<span class="fa17-reading" data-fa-reading="20" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="7"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="8"></span></p>
+    <p class="fa-detail-links">See the <a href="#lecture-20-induction">lecture’s induction proof</a> for a second route to the general theorem.<span class="fa17-reading" data-fa-reading="20" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="7"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="8"></span></p>
+  </section>
+  <section id="lecture-20-induction" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Finite dimensions · The lecturer’s induction proof</h3>
+    <p class="fa-detail-links"><span data-fa-reading="20" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="7"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="8"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Write the vector in a basis|Pick the largest coefficient|Sum the basis lengths" data-tokens="aⱼ|‖x‖₀|M">
+        <h4>Begin with the coordinate maximum and prove the upper bound</h4>
+        <p>Fix e₁,…,eₙ and write x = ∑ⱼ aⱼeⱼ. The coordinate maximum is a norm by the scalar triangle inequality, absolute homogeneity, and uniqueness of coordinates. For an arbitrary norm ‖·‖, apply its triangle inequality and replace each |aⱼ| by the coordinate maximum.</p>
+        <p class="isomorphism-rule">‖x‖₀ = maxⱼ |aⱼ|, ‖x‖ ≤ ∑ⱼ |aⱼ|‖eⱼ‖ ≤ M‖x‖₀, M = ∑ⱼ ‖eⱼ‖.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="One basis vector|Scale its length|Get the lower bound exactly" data-tokens="e₁|a₁|m">
+        <h4>Start the induction in dimension 1</h4>
+        <p>Every vector is a₁e₁. Its norm is |a₁|‖e₁‖, so m = ‖e₁‖ works. Now suppose the result holds for dimensions below n and choose L spanned by e₁,…,eₙ₋₁. The induction hypothesis compares the two norms on L.</p>
+        <p class="isomorphism-rule">‖a₁e₁‖ = ‖e₁‖‖a₁e₁‖₀.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="A Cauchy sequence in L|Each scalar coordinate converges|Rebuild a vector inside L" data-tokens="x⁽ʳ⁾|aⱼ|x∈L">
+        <h4>Prove the subspace L is complete and closed</h4>
+        <p>On L the two norms are equivalent by induction. A Cauchy sequence in the arbitrary norm is Cauchy in the coordinate maximum, so each coordinate has a limit in the complete scalar field. The finitely many limits define a vector of L. Convergence in the maximum transfers back to the original norm. A complete subspace is closed because any ambient limit of a sequence in it must coincide with the limit in the subspace.</p>
+        <p class="isomorphism-rule">x⁽ʳ⁾ → ∑<sub>j&lt;n</sub> aⱼeⱼ ∈ L.</p>
+      </div>
+      <div data-week-step hidden data-scene="path" data-labels="Start at the origin|An open ball stays in the complement|The translated subspace stays outside" data-tokens="0|δₙ|eₙ+L">
+        <h4>Translate the closed subspace and find a gap around zero</h4>
+        <p>Translation by eₙ preserves distances and has an inverse translation, so eₙ + L is closed. Zero lies outside eₙ + L by independence of the basis. The complement is open and contains zero, so some open ball of radius δₙ &gt; 0 about zero avoids the translated subspace.</p>
+        <p class="isomorphism-rule">‖eₙ + z‖ ≥ δₙ for every z ∈ L.</p>
+      </div>
+      <div data-week-step hidden data-scene="normalize" data-labels="Choose a nonzero last coordinate|Divide until that coordinate is 1|Apply the gap and scale back" data-tokens="aₙ|x/aₙ|δₙ">
+        <h4>Turn that gap into a bound on one coordinate</h4>
+        <p>If aₙ ≠ 0, then x/aₙ belongs to eₙ + L. Its norm is at least δₙ. Multiply by |aₙ|. When aₙ = 0 the desired bound follows from nonnegativity of the norm.</p>
+        <p class="isomorphism-rule">‖x/aₙ‖ ≥ δₙ ⇒ ‖x‖ ≥ δₙ|aₙ|.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Repeat for every basis slot|Choose the smallest positive gap|Control the largest coefficient" data-tokens="δⱼ|m|‖x‖₀">
+        <h4>A finite list of positive gaps gives the global lower bound</h4>
+        <p>For each j, repeat with the span of all basis vectors except eⱼ. Take m = minⱼ δⱼ, which is positive because the list is finite. Then ‖x‖ ≥ m|aⱼ| for every j, so ‖x‖ ≥ m‖x‖₀. Combine with the upper bound. Any two norms are equivalent by comparing each of them with this same reference norm.</p>
+        <p class="isomorphism-rule">m‖x‖₀ ≤ ‖x‖ ≤ M‖x‖₀.</p>
+      </div>
+    </div>
   </section>
 </details>
 </li>
