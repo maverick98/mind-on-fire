@@ -669,6 +669,66 @@
     60% { transform:translateZ(12px); box-shadow:0 .2rem 0 #161027,0 0 1.5rem var(--basis-color); }
   }
 }
+
+.fa20-proof { margin-block:1.1rem; scroll-margin-top:1rem; }
+.fa20-proof .stage-controls { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
+.fa20-scene {
+  --orbit:min(23%, 8rem); --length:var(--orbit); --angle:0deg;
+  position:relative; isolation:isolate; display:grid; place-items:center; margin:.8rem 0;
+  min-height:clamp(13rem, 38vw, 24rem); overflow:hidden; border:1px solid #64538a; border-radius:.9rem;
+  background:radial-gradient(ellipse at 26% 22%,#582965,transparent 55%),
+    radial-gradient(ellipse at 76% 74%,#0f575b,transparent 59%),#14112a;
+  perspective:850px;
+}
+.fa20-orbit {
+  position:absolute; inset:0; transform:rotateX(48deg) rotateZ(-12deg); transform-style:preserve-3d;
+}
+.fa20-circle {
+  position:absolute; left:50%; top:50%; width:calc(2 * var(--orbit)); aspect-ratio:1;
+  transform:translate(-50%,-50%); border:2px solid #b1c5ff; border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#9388d129 0deg .5deg,transparent .5deg 30deg),#241f51a0;
+  box-shadow:0 0 1.5rem #90a8ff9a,inset 0 0 1.4rem #788afa45;
+}
+.fa20-circle::before, .fa20-circle::after { content:""; position:absolute; background:#bab5f375; }
+.fa20-circle::before { inset:50% 0 auto; height:1px; }
+.fa20-circle::after { inset:0 auto 0 50%; width:1px; }
+.fa20-arm {
+  position:absolute; inset:0; transform:rotateZ(var(--angle)) translateZ(8px); transform-style:preserve-3d;
+}
+.fa20-shaft {
+  position:absolute; top:calc(50% - 3px); left:50%; width:var(--length); height:7px;
+  background:linear-gradient(90deg,#ffa8e8,#fff3a9); border-radius:1rem; box-shadow:0 3px 0 #b6578d,0 0 14px #ffd1ef;
+}
+.fa20-tip {
+  --flight-color:#ffd377; --flight-size:clamp(13px,3vw,24px);
+  position:absolute; top:50%; left:calc(50% + var(--length)); width:var(--flight-size); height:var(--flight-size);
+  transform:translate(-50%,-50%) rotateY(32deg); transform-style:preserve-3d;
+}
+.fa20-origin, .fa20-dot { position:absolute; border-radius:50%; }
+.fa20-origin {
+  width:.55rem; height:.55rem; left:50%; top:50%; transform:translate(-50%,-50%) translateZ(10px); background:#fff;
+}
+.fa20-cluster { position:absolute; inset:0; transform-style:preserve-3d; visibility:hidden; }
+.fa20-dot {
+  width:.55rem; height:.55rem; left:calc(50% + var(--orbit)); top:50%;
+  transform:rotate(var(--dot-angle)) translate(-50%,-50%); transform-origin:calc(-1 * var(--orbit)) center;
+  background:#7affea; box-shadow:0 0 .7rem #6effe6;
+}
+.fa20-scene[data-phase="cluster"] .fa20-cluster, .fa20-scene[data-phase="minimum"] .fa20-cluster { visibility:visible; }
+.fa20-dot:last-child { background:#fff49d; box-shadow:0 0 .8rem #fff49d; }
+.fa20-caption {
+  position:absolute; z-index:1; inset:auto .6rem .5rem; margin:0; color:#f6eaff; text-align:center;
+  background:#17122de6; padding:.3rem .5rem; border-radius:.45rem; font-size:clamp(.78rem,2vw,1rem);
+}
+.fa20-readings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; margin:.6rem 0; }
+.fa20-readings div { text-align:center; padding:.4rem .15rem; border-radius:.5rem; background:#f3e7fa; color:#2e1940; }
+.fa20-readings div:nth-child(2) { background:#ffebbc; }
+.fa20-readings div:nth-child(3) { background:#c8f8e9; }
+.fa20-readings dt { font-size:.82rem; overflow-wrap:anywhere; }
+.fa20-readings dd { margin:0; font-weight:750; font-variant-numeric:tabular-nums; }
+.fa20-controls label { display:block; margin:.4rem 0; }
+.fa20-controls input { width:min(24rem,100%); display:block; accent-color:#8e43a9; }
+@media (prefers-reduced-motion: reduce) { .fa20-proof [data-norm-play] { display:none; } }
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -736,6 +796,7 @@
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
+<p><a href="#lecture-20-norm-equivalence">Lecture 20 · Why all norms are equivalent in finite dimensions</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3207,7 +3268,79 @@
   </details>
 </details>
 </li>
-<li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span></li>
+<li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span>
+
+<details class="fa-lecture-details">
+  <summary>Lecture 20 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-20-norm-equivalence">Why all norms are equivalent in finite dimensions</a></p>
+  <section id="lecture-20-norm-equivalence" class="fa20-proof">
+    <h3>One direction, two lengths · 3D proof</h3>
+    <p>In the scene, the pink arrow has ordinary length ‖x‖₁ = √(a² + b²). The gold reading uses ‖x‖₂ = √(a² + 4b²). Both measure the same x = (a,b).</p>
+    <div class="stage-controls">
+      <button type="button" data-norm-prev disabled>Previous</button>
+      <button type="button" data-norm-next>Next step</button>
+      <button type="button" data-norm-play>Replay motion</button>
+      <span data-norm-progress role="status">Step 1 of 4</span>
+    </div>
+    <figure class="fa20-scene" data-phase="turn" aria-hidden="true">
+      <div class="fa-flight-stars"></div>
+      <div class="fa20-orbit">
+        <div class="fa20-circle"></div>
+        <div class="fa20-cluster">
+          <i class="fa20-dot" style="--dot-angle:-65deg"></i>
+          <i class="fa20-dot" style="--dot-angle:-36deg"></i>
+          <i class="fa20-dot" style="--dot-angle:-19deg"></i>
+          <i class="fa20-dot" style="--dot-angle:-9deg"></i>
+          <i class="fa20-dot" style="--dot-angle:0deg"></i>
+        </div>
+        <div class="fa20-arm">
+          <div class="fa20-shaft"></div>
+          <div class="fa20-tip"><div class="fa-flight-solid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="fa20-origin"></div>
+      </div>
+      <figcaption class="fa20-caption">The direction changes. The ordinary length stays 1.</figcaption>
+    </figure>
+    <dl class="fa20-readings">
+      <div><dt>Ordinary length ‖x‖₁</dt><dd data-norm-readout>1.00</dd></div>
+      <div><dt>Weighted length ‖x‖₂</dt><dd data-norm-readout>1.00</dd></div>
+      <div><dt>Ratio ‖x‖₂ / ‖x‖₁</dt><dd data-norm-readout>1.00</dd></div>
+    </dl>
+    <div class="fa20-controls">
+      <label data-norm-angle-label>Direction <output data-norm-angle-value>0°</output>
+        <input type="range" aria-label="Direction in degrees" min="0" max="360" value="0" data-norm-angle>
+      </label>
+      <label data-norm-scale-label hidden>Scale factor <output data-norm-scale-value>1.00×</output>
+        <input type="range" aria-label="Scale factor" min="0.5" max="1.8" step="0.01" value="1" data-norm-scale>
+      </label>
+    </div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-norm-step data-caption="The direction changes. The ordinary length stays 1.">
+        <h4>Turn the unit arrow</h4>
+        <p>Start horizontal at (1,0). Both lengths are 1. Turn to vertical at (0,1). The ordinary length is still 1, while the weighted length is 2. Every other direction has a reading between them because a² + b² ≤ a² + 4b² ≤ 4(a² + b²).</p>
+        <p class="isomorphism-rule">‖u‖₁ = 1 ⇒ 1 ≤ ‖u‖₂ ≤ 2.</p>
+      </div>
+      <div data-norm-step hidden data-caption="The mint sample points approach a point on the circle.">
+        <h4>Follow sample directions to a point on the circle</h4>
+        <p>The dots illustrate what a convergent subsequence can look like. In the general proof, suppose there are unit directions uₙ whose readings in some norm p tend to zero. The Euclidean reference sphere is compact in finite dimensions, so some subsequence of uₙ converges to a point u on that same sphere.</p>
+        <p class="isomorphism-rule">Along the subsequence, uₙₖ → u and r(u) = 1.</p>
+      </div>
+      <div data-norm-step hidden data-caption="The gold dot is a unit vector. Its norm is positive.">
+        <h4>Why the minimum is strictly positive</h4>
+        <p>The sample norm achieves its minimum 1 at a horizontal unit arrow. For an arbitrary norm p, the triangle inequality in a fixed basis gives p(x) ≤ M r(x) for some finite M, where r is the Euclidean coordinate norm. Thus |p(u) − p(v)| ≤ M r(u − v), so the readings are continuous on the reference sphere.</p>
+        <p>Compactness makes p reach its minimum at some unit vector u. This means the minimum is an actual norm reading. Because r(u) = 1, u is nonzero and p(u) is positive. In the preceding subsequence argument, continuity would force p(u) = 0, giving the same contradiction.</p>
+        <p class="isomorphism-rule">m = min<sub>r(u)=1</sub> p(u) &gt; 0.</p>
+      </div>
+      <div data-norm-step hidden data-caption="The direction is fixed. Both lengths scale. The ratio stays put.">
+        <h4>Stretch the arrow and watch what stays fixed</h4>
+        <p>Hold a direction u fixed and write x = λu for a positive scale λ. Homogeneity multiplies both readings by λ, which cancels from the ratio. For any pair of norms, each has its own positive minimum and finite maximum on the same compact reference sphere. Divide the second minimum by the first maximum for a lower bound, and the second maximum by the first minimum for an upper bound. The same bounds hold after scaling to any nonzero vector.</p>
+        <p class="isomorphism-rule">‖λu‖₂ / ‖λu‖₁ = (λ‖u‖₂)/(λ‖u‖₁) = ‖u‖₂ / ‖u‖₁.</p>
+      </div>
+    </div>
+    <p class="fa-detail-links">The lecture gives an induction proof of the same theorem.<span class="fa17-reading" data-fa-reading="20" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="7"></span><span class="fa17-reading" data-fa-reading="20" data-fa-page="8"></span></p>
+  </section>
+</details>
+</li>
 </ol></section>
 <section class="panel chapter-section" id="week-5"><h2>Week 5 · Finite-dimensional norms and sequence-space duals</h2>
 <section id="animate-week-5" class="functional-week-demo"><h3>Recover a coefficient from a functional</h3><div aria-live="polite"><p data-week-step>Apply the functional to the coordinate vector eⱼ.</p><p data-week-step hidden>This gives the coefficient of the functional at position j.</p><p data-week-step hidden>The duality theorem identifies which coefficient sequences give bounded functionals.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
@@ -3641,6 +3774,87 @@
     else stop();
   });
   show();
+})();
+</script>
+
+<script>
+(() => {
+  const demo = document.getElementById("lecture-20-norm-equivalence");
+  const scene = demo.querySelector(".fa20-scene");
+  const caption = scene.querySelector("figcaption");
+  const steps = [...demo.querySelectorAll("[data-norm-step]")];
+  const prev = demo.querySelector("[data-norm-prev]");
+  const next = demo.querySelector("[data-norm-next]");
+  const progress = demo.querySelector("[data-norm-progress]");
+  const angle = demo.querySelector("[data-norm-angle]");
+  const scale = demo.querySelector("[data-norm-scale]");
+  const angleValue = demo.querySelector("[data-norm-angle-value]");
+  const scaleValue = demo.querySelector("[data-norm-scale-value]");
+  const readings = demo.querySelectorAll("[data-norm-readout]");
+  const phases = ["turn", "cluster", "minimum", "scale"];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let index = 0;
+  let frame;
+
+  function draw(degrees, factor) {
+    const radians = degrees * Math.PI / 180;
+    const ratio = Math.hypot(Math.cos(radians), 2 * Math.sin(radians));
+    scene.style.setProperty("--angle", -degrees + "deg");
+    scene.style.setProperty("--length", "calc(var(--orbit) * " + factor + ")");
+    [factor, factor * ratio, ratio].forEach((value, i) => {
+      readings[i].textContent = value.toFixed(2);
+    });
+    angleValue.value = Math.round(degrees) + "°";
+    scaleValue.value = factor.toFixed(2) + "×";
+  }
+
+  function replay() {
+    cancelAnimationFrame(frame);
+    if (reduce.matches) return;
+    const start = performance.now();
+    const duration = [7000, 3500, 1800, 4000][index];
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      if (index === 3) {
+        scale.value = (1 + .8 * (1 - Math.cos(t * Math.PI)) / 2).toFixed(2);
+      } else {
+        const degrees = index === 0 ? 360 * t : index === 1 ? 65 * (1 - t) ** 2 : 18 * (1 - t);
+        angle.value = Math.round(degrees);
+      }
+      draw(Number(angle.value), Number(scale.value));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function select(newIndex, animate = false) {
+    cancelAnimationFrame(frame);
+    index = newIndex;
+    steps.forEach((step, i) => { step.hidden = i !== index; });
+    scene.dataset.phase = phases[index];
+    caption.textContent = steps[index].dataset.caption;
+    progress.textContent = "Step " + (index + 1) + " of " + steps.length;
+    prev.disabled = index === 0;
+    next.textContent = index === steps.length - 1 ? "Start over" : "Next step";
+    angle.closest("label").hidden = index !== 0;
+    scale.closest("label").hidden = index !== 3;
+    angle.value = index === 3 ? "36" : "0";
+    scale.value = "1";
+    draw(Number(angle.value), 1);
+    if (animate) replay();
+  }
+
+  for (const input of [angle, scale]) {
+    input.addEventListener("input", () => {
+      cancelAnimationFrame(frame);
+      draw(Number(angle.value), Number(scale.value));
+    });
+  }
+  reduce.addEventListener("change", () => cancelAnimationFrame(frame));
+  prev.addEventListener("click", () => select(index - 1, true));
+  next.addEventListener("click", () => select((index + 1) % steps.length, true));
+  demo.querySelector("[data-norm-play]").addEventListener("click", replay);
+  select(0);
 })();
 </script>
 </body></html>
