@@ -103,6 +103,7 @@ export function buildTutorContexts(directory, studyPdfs) {
     "engineering-math.html": [page("p", 316, "Performance and queueing")],
     "quantum-physics.html": [],
     "quantum-griffiths.html": [],
+    "reinforcement-learning.html": [{ title: "Sutton & Barto · The reinforcement learning problem", page: 15, href: "/study-pdf/sutton-barto-rl.pdf#page=15" }],
     "quantum-mechanics.html": [{ title: "Shankar · quantum postulates, print p. 115", page: 127, href: "/study-pdf/shankar-quantum.pdf#page=127" }],
     "runtime-networking.html": [page("p2", 31, "Networking"), page("p", 166, "Clients and services")],
     "frameworks-persistence.html": [page("d", 243, "Transactions")],

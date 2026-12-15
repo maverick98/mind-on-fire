@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinforcement Learning with Sutton &amp; Barto · Mindfire</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="study-journal.js"></script>
+<script defer src="course-tutor.js"></script>
+<style>
+.rl-hero { padding:clamp(1.25rem,5vw,3rem); border-radius:1rem; color:#e6f9ec; background:radial-gradient(ellipse at 75% 5%,#41672f,transparent 61%),linear-gradient(125deg,#192437,#183831); }
+.rl-hero h1 { color:#fff7dd; max-width:24ch; }
+.rl-hero a:not(.button) { color:#e5ffc1; }
+.rl-lab { background:#162738; color:#ebf7ee; border-radius:1rem; padding:clamp(.75rem,2.5vw,1.5rem); }
+.rl-lab h3,.rl-lab h4 { color:#fff4ca; }
+.rl-lab button { border-color:#c3ed9c; }
+.rl-controls { display:flex; flex-wrap:wrap; gap:.5rem; margin:.7rem 0; }
+.rl-score { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; margin:.6rem 0; }
+.rl-score div { border-radius:.55rem; padding:.45rem; background:#254454; text-align:center; }
+.rl-score dt { font-size:.8rem; }
+.rl-score dd { margin:0; color:#ffe3a2; font-size:1.15rem; font-weight:750; }
+.rl-field { position:relative; display:grid; place-items:center; height:clamp(8rem,23vw,13rem); overflow:hidden; isolation:isolate; border-radius:.65rem; background:radial-gradient(ellipse at 50% 80%,#336d46,#152534 71%); perspective:600px; }
+.rl-field::before { content:""; position:absolute; width:90%; height:165%; top:15%; border:1px solid #95e69c80; border-radius:50%; transform:rotateX(59deg); background:repeating-linear-gradient(90deg,#83d88b22 0 10%,transparent 10% 20%); }
+.rl-pitch { position:absolute; width:72%; height:30%; transform:rotateX(28deg) rotateZ(-8deg); border:2px solid #eed998; border-radius:.25rem; box-shadow:0 .44rem 0 #4b5132,0 .75rem 1.3rem #101e24; background:linear-gradient(90deg,transparent 11%,#fff4cb 11% 12%,transparent 12% 88%,#fff4cb 88% 89%,transparent 89%),#a68550; }
+.rl-ball { position:absolute; top:47%; left:19%; width:1rem; aspect-ratio:1; border-radius:50%; z-index:1; background:radial-gradient(circle at 32% 26%,#fff0dc,#ff7970 33%,#9f2036 82%); box-shadow:.15rem .3rem .4rem #081627a0; }
+.rl-field[data-phase="result"] .rl-ball { left:79%; top:38%; }
+.rl-field[data-phase="update"] .rl-ball { display:none; }
+.rl-field[data-terminal="win"] { box-shadow:inset 0 0 3rem #eac84995; }
+.rl-loop { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.4rem; margin:.6rem 0; }
+.rl-loop div { border:1px solid #53778a; padding:.5rem; border-radius:.45rem; background:#1f3647; }
+.rl-loop div[data-active] { border-color:#ffee9c; background:#514527; }
+.rl-loop dt { font-weight:750; color:#baf3cc; }
+.rl-loop dd { margin:0; }
+.rl-lab table { width:100%; min-width:0; table-layout:fixed; border-collapse:collapse; margin:.75rem 0; }
+.rl-lab th,.rl-lab td { border-bottom:1px solid #53778a; padding:.38rem; text-align:left; overflow-wrap:anywhere; }
+.rl-lab caption { text-align:left; font-weight:750; color:#fff4ca; }
+.rl-lab meter { width:min(100%,6rem); display:block; accent-color:#aee987; }
+.rl-map li { margin-block:.35rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .rl-field[data-phase="action"] .rl-ball { animation:rl-bowl .85s ease-out both; }
+  .rl-field[data-phase="result"] .rl-ball { animation:rl-shot .8s ease-out both; }
+  @keyframes rl-bowl { from { transform:translateX(60vw) translateY(-1.5rem) scale(.55); } to { transform:translate(0) scale(1); } }
+  @keyframes rl-shot { from { left:19%; top:47%; } 55% { top:18%; } to { left:79%; top:38%; } }
+}
+
+.mc-stage {
+  position:relative; min-height:clamp(11rem,27vw,16rem); overflow:hidden; isolation:isolate;
+  border-radius:.75rem; perspective:680px;
+  background:radial-gradient(ellipse at 55% 65%,#4b3472,#182b4f 55%,#171b32);
+}
+.mc-grid {
+  position:absolute; inset:10% -10% -50%; transform:rotateX(54deg); transform-origin:50% 100%;
+  background:repeating-linear-gradient(90deg,#93d6ff50 0 1px,transparent 1px 30px),
+    repeating-linear-gradient(0deg,#93d6ff55 0 1px,transparent 1px 25px);
+}
+.mc-stops { position:absolute; inset:auto .5rem .55rem; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
+.mc-stops span {
+  padding:.35rem; text-align:center; overflow-wrap:anywhere; font-size:clamp(.7rem,1.8vw,.98rem);
+  color:#f9f1fb; background:#152038; border:1px solid #7c96c8; border-radius:.45rem;
+}
+.mc-traveler {
+  --cube-size:clamp(18px,4vw,37px); width:var(--cube-size); height:var(--cube-size);
+  position:absolute; left:76%; top:46%; transform:translate(-50%,-50%); transform-style:preserve-3d;
+}
+.mc-cube { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(27deg) rotateY(36deg); }
+.mc-cube i { position:absolute; inset:0; background:#f5c667bb; border:1px solid #ffedb8; box-shadow:inset 0 0 .45rem #fefab9; }
+.mc-cube i:nth-child(1) { transform:translateZ(calc(var(--cube-size) / 2)); }
+.mc-cube i:nth-child(2) { transform:rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+.mc-cube i:nth-child(3) { transform:rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); background:#7eebd7bb; }
+.mc-cube i:nth-child(4) { transform:rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); background:#7eebd7bb; }
+.mc-cube i:nth-child(5) { transform:rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); background:#f8a9ddbb; }
+.mc-cube i:nth-child(6) { transform:rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); background:#f8a9ddbb; }
+.mc-traveler b {
+  position:absolute; left:50%; bottom:calc(100% + .55rem); transform:translateX(-50%) translateZ(25px);
+  white-space:nowrap; padding:.18rem .4rem; color:#352343; background:#ffe2a7; border-radius:.3rem; font-size:.8rem;
+}
+.mc-stage[data-reverse] .mc-traveler { left:22%; }
+.mc-stage[data-reverse] .mc-traveler b { bottom:calc(100% + .6rem); }
+.mc-equation { background:#2d3e59; border-inline-start:3px solid #ffdb85; padding:.5rem .7rem; overflow-wrap:anywhere; }
+.mc-steps a { color:#c0f9dc; }
+@media (prefers-reduced-motion:no-preference) {
+  .mc-stage[data-playing] .mc-traveler { animation:mc-travel 2.1s ease-in-out both; }
+  .mc-stage[data-playing][data-reverse] .mc-traveler { animation-direction:reverse; }
+  .mc-stage[data-playing] .mc-cube { animation:mc-tumble 2.1s ease-out both; }
+  @keyframes mc-travel { 0% { left:22%; } 50% { top:31%; } 100% { left:76%; } }
+  @keyframes mc-tumble { from { transform:rotateX(-30deg) rotateY(0); } to { transform:rotateX(27deg) rotateY(396deg); } }
+}
+@media (prefers-reduced-motion:reduce) { [data-mc-replay] { display:none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="frame header-inner">
+  <a class="wordmark" href="index.html#home">Mind on Fire</a>
+  <nav aria-label="Course navigation"><a href="#chapter-1">Chapter 1</a><a href="#cricket-chase">Cricket lab</a><a href="#chapter-5">Chapter 5</a><a href="#chapter-map">Chapter map</a><a href="study-journal.html">Study journal</a></nav>
+</div></header>
+<main class="frame" id="main">
+  <header class="rl-hero">
+    <h1>Reinforcement Learning with Sutton &amp; Barto</h1>
+    <p>A chapter-by-chapter reading path for Richard S. Sutton and Andrew G. Barto’s <cite>Reinforcement Learning: An Introduction</cite>. Page links follow the second-edition draft in your Mindfire library.</p>
+    <a class="button" href="#chapter-1">Start Chapter 1</a> · <a href="#chapter-map">See the chapter map</a>
+  </header>
+  <section class="panel chapter-section" id="chapter-1">
+    <h2>1. The reinforcement learning problem</h2>
+    <p>Imagine chasing <strong>12 runs from 6 balls</strong>. Should you place the ball or try for a boundary? The simulator tells you what happened after each shot. Learning which shot to choose takes experience across several chases.</p>
+    <dl>
+      <dt><strong>Agent</strong></dt><dd>The batter’s decision-making program. It chooses shots and keeps estimates from previous chases.</dd>
+      <dt><strong>State</strong></dt><dd>What the program uses to decide. In this small replay, it is the runs needed and balls left. The batting conditions are fixed and wickets are outside the model.</dd>
+      <dt><strong>Action</strong></dt><dd>The shot the program selects. We compare placing the ball and attacking on the opening delivery.</dd>
+      <dt><strong>Environment and reward</strong></dt><dd>The simulator supplies the next scoreboard. Runs move the scoreboard. The reward is <strong>0 on each nonfinal delivery</strong> and <strong>+1 for a win or 0 for a loss</strong> when the chase ends.</dd>
+    </dl>
+    <section id="cricket-chase" class="rl-lab" aria-labelledby="cricket-title">
+      <h3 id="cricket-title">Cricket lab · 12 from 6</h3>
+      <p>Replay five illustrative chases that all start from the same state. The later balls use the same continuation policy, so the comparison is about the <strong>opening shot</strong>. The runs in each replay are fixed for teaching.</p>
+      <div class="rl-controls">
+        <button type="button" id="rl-next">Show the shot</button>
+        <button type="button" id="rl-finish">Finish this chase</button>
+        <button type="button" id="rl-replay">Replay from the start</button>
+      </div>
+      <p id="rl-status" role="status">Chase 1 of 5 · Read the opening state.</p>
+      <dl class="rl-score">
+        <div><dt>Runs needed</dt><dd id="rl-needed">12</dd></div>
+        <div><dt>Balls left</dt><dd id="rl-balls">6</dd></div>
+        <div><dt>Reward this ball</dt><dd id="rl-reward">—</dd></div>
+      </dl>
+      <div class="rl-field" id="rl-field" data-phase="state" aria-hidden="true"><div class="rl-pitch"></div><span class="rl-ball"></span></div>
+      <dl class="rl-loop">
+        <div id="rl-state-card" data-active><dt>State</dt><dd id="rl-state">12 runs needed, 6 balls left</dd></div>
+        <div id="rl-action-card"><dt>Agent’s action</dt><dd id="rl-action">Waiting for the shot</dd></div>
+        <div id="rl-outcome-card"><dt>Environment response</dt><dd id="rl-outcome">Waiting for the delivery</dd></div>
+        <div id="rl-return-card"><dt>Chase return</dt><dd id="rl-return">Pending</dd></div>
+      </dl>
+      <table>
+        <caption>What the agent has learned about the opening shot</caption>
+        <thead><tr><th scope="col">Opening shot</th><th scope="col">Wins / chases</th><th scope="col">Mean return</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Place it</th><td id="rl-place-count">0 / 0</td><td><span id="rl-place-value">Untried</span><meter id="rl-place-meter" aria-label="Mean return for Place it" min="0" max="1" value="0" hidden></meter></td></tr>
+          <tr><th scope="row">Attack</th><td id="rl-attack-count">0 / 0</td><td><span id="rl-attack-value">Untried</span><meter id="rl-attack-meter" aria-label="Mean return for Attack" min="0" max="1" value="0" hidden></meter></td></tr>
+        </tbody>
+      </table>
+      <p id="rl-policy" role="status">Try both opening shots to compare them.</p>
+    </section>
+    <h3>How the last ball teaches the first shot</h3>
+    <p>When a chase ends, add its rewards to get its <strong>return</strong>. Here we give every future reward equal weight, so the return is just the final 0 or +1. Store that return under the opening shot and average it with earlier results for the same shot from the same starting state. This is a small example of learning from completed episodes, an idea we’ll revisit in Monte Carlo methods.</p>
+    <p>The <strong>value estimate</strong> answers “What return do I expect if I open with this shot and follow the continuation policy?” A <strong>policy</strong> answers “Which shot will I pick?” After both shots have been tried, the agent can favor the one with the higher estimate and still explore the other. A few replays give a tentative preference. One boundary, or even one win, tells us little by itself.</p>
+    <details><summary>Check your understanding</summary><p>The agent hits a four on ball one and loses the chase. What goes into the estimate for that opening shot?</p><details><summary>Show the answer</summary><p>The return is 0. The four changes the next state by reducing the runs needed. In this simulator the final loss supplies the reward used for learning.</p></details></details>
+    <p>Read the book alongside the lab. <a href="study-pdf/sutton-barto-rl.pdf#page=15">Chapter opening · PDF p. 15</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=16">Trial and error and delayed reward · PDF p. 16</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=21">Elements of reinforcement learning · PDF p. 21</a>.</p>
+  </section>
+
+  <section class="panel chapter-section" id="chapter-5">
+    <h2>5. Monte Carlo methods</h2>
+    <p>We already learned to take a final cricket result and credit an opening shot. Now we’ll turn that result into an estimate, decide which action to try, and learn from games played with a different policy.</p>
+    <p><a href="#monte-carlo-lab">Start the 3D walkthrough</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=127">Open Chapter 5 in the PDF</a>.</p>
+    <section class="rl-lab" id="monte-carlo-lab" aria-labelledby="mc-title">
+      <h3 id="mc-title">From one finished chase to a better policy</h3>
+      <div class="rl-controls">
+        <button type="button" data-mc-prev disabled>Previous</button>
+        <button type="button" data-mc-next>Next step</button>
+        <button type="button" data-mc-replay>Replay flight</button>
+      </div>
+      <p data-mc-progress role="status">Step 1 of 14</p>
+      <div class="mc-stage" aria-hidden="true">
+        <div class="mc-grid"></div>
+        <div class="mc-stops"><span></span><span></span><span></span></div>
+        <div class="mc-traveler"><div class="mc-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><b data-mc-package></b></div>
+      </div>
+      <div class="mc-steps" aria-live="polite" aria-atomic="true">
+        <div data-mc-step data-mc-labels="A played chase|Terminal reward|Opening estimate" data-mc-token="12 from 6 → +1">
+          <h4>Why wait for the end?</h4>
+          <p>Play a whole chase. Each ordinary ball changes the state and pays zero. At the last ball, winning pays +1 and losing pays 0. With no discount, a chase that wins contributes a return of 1 to the opening decision. We can learn from match logs or a simulator that generates outcomes. Monte Carlo needs sampled episodes, whereas dynamic programming uses an explicit model of transition probabilities.</p>
+          <p class="mc-equation">R₁,…,R₆ = (0,0,0,0,0,1) ⇒ G₀ = 1.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=127">Deep dive in the draft · PDF p. 127</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Last decision|One decision earlier|Opening decision" data-mc-token="G moves backward">
+          <h4>Work out the return backward</h4>
+          <p>Start at the end with G = 0. Read one transition backward at a time, adding its reward and discounting the return you already computed. If γ = 1, a last-ball win gives return 1 at every earlier ball. If γ = ½, a +1 one transition away from a decision counts 1, two transitions away counts ½, and three transitions away counts ¼.</p>
+          <p class="mc-equation">Gₜ = Rₜ₊₁ + γGₜ₊₁, with G at the terminal state equal to zero.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=128">Deep dive in the draft · PDF p. 128</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Fix the batting policy|Collect finished chases|Average the returns" data-mc-token="1, 0, 1 → 2/3">
+          <h4>Prediction: hold the policy still</h4>
+          <p>Suppose the policy π is fixed for every shot. The value vπ(s) is the expected return starting from state s and using π. If three independent visits to the opening state produce returns 1, 0 and 1, the sample estimate is 2/3. With enough representative samples, the average approaches the expected return. In this 0-or-1 example and γ = 1, that expected return is the win probability under π.</p>
+          <p class="mc-equation">V(s) = sum of the sampled returns from s / number of samples.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=129">Deep dive in the draft · PDF p. 129</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="First visit to s|Second visit to s|Terminal +1" data-mc-token="¼ and ½">
+          <h4>First-visit and every-visit average different samples</h4>
+          <p>Runs needed and balls left prevent a state from repeating in our cricket model, so use a small practice game where an episode visits s at times 0 and 1, another state at time 2, and ends at time 3. With rewards 0, 0, 1 and γ = ½, the two returns for s are ¼ and ½. First-visit MC records only ¼ in this episode. Every-visit MC records both and gives ⅜ if this is the only episode so far. Returns from one episode can be correlated.</p>
+          <p class="mc-equation">First visit means earliest in time, even if the return calculation runs backward.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=129">Deep dive in the draft · PDF p. 129</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Same opening state|Choose the first shot|Follow π afterward" data-mc-token="Q(s,a)">
+          <h4>From state values to shot values</h4>
+          <p>V blends the returns from whatever first shots π takes. To compare shots, keep separate buckets for (s, place it) and (s, attack). The quantity qπ(s,a) means choose a now and follow π afterward. This makes a comparison possible from experience even when we cannot calculate transition probabilities.</p>
+          <p class="mc-equation">qπ(s,a) = Eπ[Gₜ | Sₜ = s, Aₜ = a].</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=133">Deep dive in the draft · PDF p. 133</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Current estimate|Observe a new return|Move toward the sample" data-mc-token="2/3 → 1/2">
+          <h4>Store the mean without storing every match</h4>
+          <p>If three returns gave Q = 2/3, and the fourth is a loss with G = 0, take one quarter of the gap from Q to G. The result is 1/2, exactly the average of 1, 0, 1, 0. Each state or state–action pair keeps its own count.</p>
+          <p class="mc-equation">Q ← Q + (G − Q)/N, where N includes the new sample.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=147">Deep dive in the draft · PDF p. 147</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Play an episode|Update Q from its return|Improve shot choice" data-mc-token="Evaluate ↔ improve">
+          <h4>Control: estimate and improve</h4>
+          <p>Prediction asks how a fixed policy performs. Control asks how to improve it. Generalized policy iteration alternates estimating action values and changing the policy to favor high-value actions. In the opening-shot lab, 2 wins from 3 attacks and 1 win from 2 placements favor attacking in that sample. Those numbers are estimates, and the later policy matters to the comparison.</p>
+          <p class="mc-equation">Greedy choice at s: choose an action with the highest current Q(s,a).</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=135">Deep dive in the draft · PDF p. 135</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Lucky placement|Attack remains untried|Keep exploring" data-mc-token="ε-soft policy">
+          <h4>Why a greedy learner can get stuck</h4>
+          <p>If the first placement happens to win, a greedy learner can keep placing and never collect evidence about attacking. Exploring starts is the book’s idealized assumption that every state–action pair can start an episode with positive probability. When you cannot arrange that, an ε-greedy policy reserves ε probability for a uniformly random action. With two shots and ε = 0.2, the current greedy shot has probability 0.9 and the other has 0.1. Reachable states still need to be visited.</p>
+          <p class="mc-equation">Greedy probability = 1 − ε + ε/|A(s)|. Each other probability = ε/|A(s)|.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=137">Deep dive in the draft · PDF p. 137</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Behavior policy μ|A recorded episode|Target policy π" data-mc-token="μ ≠ π">
+          <h4>Off-policy learning: whose matches were these?</h4>
+          <p>On-policy learning evaluates or improves the policy it uses to play. Off-policy learning uses episodes from a behavior policy μ to learn about a target policy π. For the next three steps, suppose the two policies differ only in the opening shot. μ attacks 1 time in 4, while π always attacks. Coverage requires μ to give positive probability to every action π can choose in the situations we evaluate.</p>
+          <p class="mc-equation">If π(a|s) &gt; 0, then μ(a|s) must be &gt; 0.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=141">Deep dive in the draft · PDF p. 141</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="μ: Attack ¼|π: Attack 1|Attack replay counts ×4" data-mc-token="Attack ×4 · Place ×0">
+          <h4>Give each trajectory the weight it deserves</h4>
+          <p>An attack was only one quarter as likely under μ as under π, so its likelihood ratio is 1/(1/4) = 4. A placed shot has weight 0 because π would never choose it. If policies differ at multiple decisions, multiply a probability ratio for each observed action. The common environment probabilities cancel. For a state value start at the current action. For a state–action value with the first action already specified, start after it.</p>
+          <p class="mc-equation">ρ = product over relevant decisions of π(observed action | state) / μ(observed action | state).</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=142">Deep dive in the draft · PDF p. 142</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Multiply returns by ρ|Choose the denominator|Estimate the target value" data-mc-token="÷ N or ÷ Σρ">
+          <h4>Ordinary and weighted importance sampling</h4>
+          <p>Suppose four behavior games contain two attacks, one win and one loss, plus two placements. The weighted returns are 4, 0, 0, 0, so ordinary importance sampling divides 4 by 4 and gives 1. Weighted importance sampling divides 4 by the total weight of 8 and gives 1/2. The ordinary estimate can fall outside the reward range in a small sample. The weighted estimate is a convex average whenever its denominator is positive. It is generally biased at finite sample size, but often much less noisy. If no episode has positive weight, we have no weighted estimate yet.</p>
+          <p class="mc-equation">Ordinary: ΣρG/N. Weighted: ΣρG/Σρ.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=143">Deep dive in the draft · PDF p. 143</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Old total weight|Add the new weight W|Move toward return G" data-mc-token="W/C">
+          <h4>Update weighted estimates one replay at a time</h4>
+          <p>For each state–action pair keep the total weight C and its current estimate Q. When a replay contributes return G with weight W, first add W to C and then take W/C of the gap between G and Q. For example, if Q = 0.5, C was 8, and a win arrives with W = 4, the weight becomes 12 and Q becomes 2/3. Skip a zero-weight sample when the total weight is zero.</p>
+          <p class="mc-equation">C ← C + W. Q ← Q + (W/C)(G − Q).</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=147">Deep dive in the draft · PDF p. 147</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Generate with μ|Update Q backward|Improve the greedy target" data-mc-token="Learn π from μ">
+          <h4>Off-policy control learns a greedy target from exploratory matches</h4>
+          <p>Use an exploratory behavior policy for experience and a greedy target formed from Q. Sweep backward through each episode, updating Q for the observed state–action pair, then recompute the greedy shot there. If the actual shot disagrees with the resulting deterministic target, its target probability is zero. It can update its own action value, but earlier pairs get no weight from this suffix. When the shots agree, the next backward step includes the factor 1/μ(a|s).</p>
+          <p class="mc-equation">Update the current pair first. Then include its probability ratio for the earlier pair.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=149">Deep dive in the draft · PDF p. 149</a></p>
+        </div>
+        <div data-mc-step hidden data-mc-labels="Early rewards|Shorter weighted prefixes|Discount the longer prefixes" data-mc-token="Only weight what was used">
+          <h4>Why the chapter also truncates discounted returns</h4>
+          <p>Long products of importance ratios can make full-episode estimates very noisy. The optional section rewrites a discounted return as a mixture of partial sums of rewards ending at different times. Each partial sum only needs the importance ratios for actions in its own prefix. This leaves the discounting intact and avoids charging an early reward for decisions that happened after it.</p>
+          <p class="mc-equation">For 0 ≤ γ &lt; 1, prefix lengths have geometric weights, with the remaining mass at episode termination.</p>
+          <p><a href="study-pdf/sutton-barto-rl.pdf#page=150">Deep dive in the draft · PDF p. 150</a></p>
+        </div>
+      </div>
+    </section>
+    <h3>Read the book’s worked examples</h3>
+    <ul>
+      <li>In blackjack, each game ends with win, loss or draw. The book compares estimates with and without a usable ace and shows the effect of collecting more games. <a href="study-pdf/sutton-barto-rl.pdf#page=130">Blackjack prediction · PDF p. 130</a>.</li>
+      <li>In the soap-bubble example, random walks stop at the wire boundary. The mean boundary height estimates the surface height at the starting point. <a href="study-pdf/sutton-barto-rl.pdf#page=132">Soap bubble · PDF p. 132</a>.</li>
+      <li>To improve the blackjack policy, exploring starts vary the initial hand, dealer card and first action. <a href="study-pdf/sutton-barto-rl.pdf#page=137">Blackjack control · PDF p. 137</a>.</li>
+    </ul>
+    <details><summary>Check your understanding</summary><p>The same state appears twice in one episode. Rewards are 0, 0, 1, γ = ½, and visits are at times 0 and 1. What does each visit rule add to its estimate?</p><details><summary>Show the answer</summary><p>First-visit adds ¼ as one sample. Every-visit adds both ¼ and ½ as two separate samples. In both cases the return is computed from the visit rather than from a later estimate.</p></details></details>
+  </section>
+  <section class="panel rl-map" id="chapter-map">
+    <h2>Chapter map</h2>
+    <p>Chapters 1 and 5 open as Mindfire lessons. The other entries open the corresponding chapter in the local draft.</p>
+    <ol>
+      <li><a href="#chapter-1">The reinforcement learning problem</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=15">Read PDF p. 15</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=45">Multi-arm Bandits · PDF p. 45</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=67">Finite Markov Decision · PDF p. 67</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=103">Dynamic Programming · PDF p. 103</a></li>
+      <li><a href="#chapter-5">Monte Carlo methods</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=127">Read PDF p. 127</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=157">Temporal-Diﬀerence Learning · PDF p. 157</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=181">Eligibility Traces · PDF p. 181</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=209">Planning and Learning with · PDF p. 209</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=239">On-policy Approximation of · PDF p. 239</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=269">Oﬀ-policy Approximation of · PDF p. 269</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=271">Policy Approximation · PDF p. 271</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=283">Psychology · PDF p. 283</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=285">Neuroscience · PDF p. 285</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=287">Applications and Case Studies · PDF p. 287</a></li>
+      <li><a href="study-pdf/sutton-barto-rl.pdf#page=317">Prospects · PDF p. 317</a></li>
+    </ol>
+  </section>
+</main>
+<script>
+(() => {
+  const chases = [
+    { shot:"place", runs:[1,2,1,2,1,2] },
+    { shot:"attack", runs:[4,1,2,1,2,2] },
+    { shot:"attack", runs:[0,1,2,1,2,2] },
+    { shot:"place", runs:[2,2,2,2,2,2] },
+    { shot:"attack", runs:[6,1,1,1,1,2] },
+  ];
+  const names = { place:"Place it", attack:"Attack" };
+  const ui = Object.fromEntries(Array.from(document.querySelectorAll('[id^="rl-"]'), element => [element.id.slice(3), element]));
+  let trial, ball, phase, scored, history;
+
+  function reset() {
+    trial = 0;
+    history = { place:[], attack:[] };
+    begin();
+  }
+
+  function begin() {
+    ball = 0;
+    scored = 0;
+    phase = "state";
+    render();
+  }
+
+  function advance() {
+    const match = chases[trial];
+    if (phase === "state") phase = "action";
+    else if (phase === "action") {
+      scored += match.runs[ball];
+      phase = "result";
+    } else if (phase === "result") {
+      if (ball + 1 === match.runs.length) {
+        history[match.shot].push(Number(scored >= 12));
+        phase = "update";
+      } else {
+        ball++;
+        phase = "state";
+      }
+    } else if (trial + 1 < chases.length) {
+      trial++;
+      begin();
+      return;
+    }
+    render();
+  }
+
+  function finish() {
+    if (phase === "update") return;
+    const match = chases[trial];
+    ball = match.runs.length - 1;
+    scored = match.runs.reduce((sum, runs) => sum + runs, 0);
+    phase = "result";
+    render();
+  }
+
+  function render() {
+    const match = chases[trial];
+    const revealed = phase === "result" || phase === "update";
+    const terminal = revealed && ball + 1 === match.runs.length;
+    const won = terminal && scored >= 12;
+    const runs = match.runs[ball];
+    const before = scored - (revealed ? runs : 0);
+    const shot = ball === 0 ? names[match.shot] : "Place it (continuation)";
+    ui.needed.textContent = Math.max(0,12 - scored);
+    ui.balls.textContent = match.runs.length - ball - Number(revealed);
+    ui.reward.textContent = revealed ? (won ? "+1" : "0") : "—";
+    ui.state.textContent = (12 - before) + " runs needed, " + (match.runs.length - ball) + " balls left before this shot";
+    ui.action.textContent = phase === "state" ? "Waiting for the shot" : shot;
+    ui.outcome.textContent = revealed ? runs + (runs === 1 ? " run" : " runs") + " scored" : "Waiting for the delivery";
+    ui.return.textContent = terminal ? (won ? "+1 · won" : "0 · lost") + (phase === "result" ? " · ready to learn" : " · recorded") : "Pending";
+    ui.field.dataset.phase = phase;
+    ui.field.dataset.terminal = terminal ? (won ? "win" : "loss") : "";
+    for (const [card,current] of [["state",phase === "state"],["action",phase === "action"],["outcome",phase === "result"],["return",phase === "update"]]) {
+      ui[card+"-card"].toggleAttribute("data-active",current);
+    }
+    const notes = {
+      state:"Read the state before choosing.",
+      action:"The agent chooses " + shot.toLowerCase() + ".",
+      result:terminal ? "Chase over. Read the terminal reward before updating the estimate." : "The score changes. The reward is 0.",
+      update:"The final return updates the estimate for " + names[match.shot].toLowerCase() + " from the opening state.",
+    };
+    ui.status.textContent = "Chase " + (trial+1) + " of " + chases.length + " · Ball " + (ball+1) + " · " + notes[phase];
+    ui.next.textContent = {state:"Show the shot",action:"Reveal the outcome",result:terminal?"Update the opening estimate":"Next ball",update:"Start next chase"}[phase];
+    ui.next.disabled = phase === "update" && trial + 1 === chases.length;
+    if (ui.next.disabled) ui.next.textContent = "All chases complete";
+    ui.finish.disabled = terminal;
+    const means = {};
+    for (const [name, samples] of Object.entries(history)) {
+      const wins = samples.reduce((sum, value) => sum + value,0);
+      means[name] = samples.length ? wins / samples.length : null;
+      ui[name+"-count"].textContent = wins + " / " + samples.length;
+      ui[name+"-value"].textContent = means[name] === null ? "Untried" : means[name].toFixed(2);
+      ui[name+"-meter"].hidden = means[name] === null;
+      ui[name+"-meter"].value = means[name] ?? 0;
+    }
+    const ready = means.place !== null && means.attack !== null;
+    const preference = means.place > means.attack ? "Place it" : "Attack";
+    ui.policy.textContent = !ready ? "Try both opening shots to compare them." :
+      means.place === means.attack ? "The two opening estimates are tied. More chases can give us more evidence." :
+      "Current preference: " + preference + ". It has the higher mean return in these replays.";
+  }
+
+  ui.next.addEventListener("click",advance);
+  ui.finish.addEventListener("click",finish);
+  ui.replay.addEventListener("click",reset);
+  reset();
+})();
+</script>
+
+<script>
+(() => {
+  const lab = document.getElementById("monte-carlo-lab");
+  const stage = lab.querySelector(".mc-stage");
+  const steps = [...lab.querySelectorAll("[data-mc-step]")];
+  const labels = stage.querySelectorAll(".mc-stops span");
+  const token = stage.querySelector("[data-mc-package]");
+  const previous = lab.querySelector("[data-mc-prev]");
+  const next = lab.querySelector("[data-mc-next]");
+  const status = lab.querySelector("[data-mc-progress]");
+  let index = 0;
+
+  function replay() {
+    stage.removeAttribute("data-playing");
+    void stage.offsetWidth;
+    stage.setAttribute("data-playing","");
+  }
+
+  function select(newIndex) {
+    index = newIndex;
+    steps.forEach((step,i) => { step.hidden = i !== index; });
+    const step = steps[index];
+    const names = step.dataset.mcLabels.split("|");
+    stage.toggleAttribute("data-reverse",index === 1);
+    if (index === 1) names.reverse();
+    labels.forEach((label,i) => { label.textContent = names[i]; });
+    token.textContent = step.dataset.mcToken;
+    previous.disabled = index === 0;
+    next.textContent = index === steps.length - 1 ? "Start over" : "Next step";
+    status.textContent = "Step " + (index + 1) + " of " + steps.length;
+    replay();
+  }
+
+  previous.addEventListener("click",() => select(index - 1));
+  next.addEventListener("click",() => select((index + 1) % steps.length));
+  lab.querySelector("[data-mc-replay]").addEventListener("click",replay);
+  select(0);
+})();
+</script>
+</body>
+</html>
