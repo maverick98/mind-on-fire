@@ -141,6 +141,36 @@
   }
 }
 @media (prefers-reduced-motion:reduce) { [data-soap-replay] { display:none; } }
+
+.fig51 { scroll-margin-top:1rem; margin-block:1rem; }
+.fig51 a { color:#b1f9de; }
+.fig51-code { margin:.6rem 0; padding:0; list-style:none; display:grid; gap:.25rem; }
+.fig51-code li {
+  padding:.4rem .6rem; border-radius:.4rem; background:#20384b; border:1px solid transparent;
+  font-family:ui-monospace,monospace; overflow-wrap:anywhere;
+}
+.fig51-code li[aria-current="step"] { color:#241a31; background:#ffe099; border-color:#fff1c2; font-weight:750; }
+.fig51-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.45rem; margin:.55rem 0; }
+.fig51-values div { padding:.5rem .65rem; border-radius:.45rem; background:#214a50; }
+.fig51-values div:nth-child(2) { background:#473658; }
+.fig51-values div:nth-child(3) { background:#554325; }
+.fig51-values dt { font-weight:750; color:#fff6d7; }
+.fig51-values dd { margin:.15rem 0 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.fig51-precision { position:relative; isolation:isolate; min-height:9rem; margin:.65rem 0; padding:.8rem; border-radius:.65rem; background:radial-gradient(ellipse at 50% 44%,#434078,#182840 74%); }
+.fig51-traces { height:3.4rem; position:relative; display:grid; place-items:center; overflow:hidden; }
+.fig51-traces::after { position:absolute; content:""; left:50%; height:100%; width:2px; background:#fff2b8; }
+.fig51-band {
+  width:var(--band,82%); height:1.55rem; border-radius:1rem; border:1px solid #d3ffed;
+  background:linear-gradient(90deg,#fb9add,#a8fbe2,#fb9add); box-shadow:0 0 1.25rem #a8fbe280;
+}
+.fig51-precision p { margin:.4rem auto 0; text-align:center; }
+.fig51 [data-fig-precision][hidden],.fig51 .mc-stage[hidden] { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .fig51-band { transition:width .8s cubic-bezier(.22,.8,.31,1); }
+  .fig51-precision[data-pulse] .fig51-band { animation:fig51-glow .85s ease-out both; }
+  @keyframes fig51-glow { 55% { box-shadow:0 0 1.8rem #ffdbaf; } }
+}
+@media (prefers-reduced-motion:reduce) { [data-fig-replay] { display:none; } }
 </style>
 </head>
 <body>
@@ -205,7 +235,7 @@
   <section class="panel chapter-section" id="chapter-5">
     <h2>5. Monte Carlo methods</h2>
     <p>We already learned to take a final cricket result and credit an opening shot. Now we’ll turn that result into an estimate, decide which action to try, and learn from games played with a different policy.</p>
-    <p><a href="#monte-carlo-lab">Start the 3D walkthrough</a> · <a href="#soap-bubble-lab">First-visit vs. every-visit soap-bubble lab</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=127">Open Chapter 5 in the PDF</a>.</p>
+    <p><a href="#monte-carlo-lab">Start the 3D walkthrough</a> · <a href="#soap-bubble-lab">First-visit vs. every-visit soap-bubble lab</a> · <a href="#figure-5-1">Figure 5.1 line by line</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=127">Open Chapter 5 in the PDF</a>.</p>
     <section class="rl-lab" id="monte-carlo-lab" aria-labelledby="mc-title">
       <h3 id="mc-title">From one finished chase to a better policy</h3>
       <div class="rl-controls">
@@ -240,7 +270,7 @@
         </div>
         <div data-mc-step hidden data-mc-labels="First visit to s|Second visit to s|Terminal +1" data-mc-token="¼ and ½">
           <h4>First-visit and every-visit average different samples</h4>
-          <p>Runs needed and balls left prevent a state from repeating in our cricket model, so use a small practice game where an episode visits s at times 0 and 1, another state at time 2, and ends at time 3. With rewards 0, 0, 1 and γ = ½, the two returns for s are ¼ and ½. First-visit MC records only ¼ in this episode. Every-visit MC records both and gives ⅜ if this is the only episode so far. Returns from one episode can be correlated. <a href="#soap-bubble-lab">Follow both visits in the soap-bubble lab</a>.</p>
+          <p>Runs needed and balls left prevent a state from repeating in our cricket model, so use a small practice game where an episode visits s at times 0 and 1, another state at time 2, and ends at time 3. With rewards 0, 0, 1 and γ = ½, the two returns for s are ¼ and ½. First-visit MC records only ¼ in this episode. Every-visit MC records both and gives ⅜ if this is the only episode so far. Returns from one episode can be correlated. <a href="#soap-bubble-lab">Follow both visits in the soap-bubble lab</a>, or <a href="#figure-5-1">run Figure 5.1 line by line</a>.</p>
           <p class="mc-equation">First visit means earliest in time, even if the return calculation runs backward.</p>
           <p><a href="study-pdf/sutton-barto-rl.pdf#page=129">Deep dive in the draft · PDF p. 129</a></p>
         </div>
@@ -344,6 +374,47 @@
         </div>
       </div>
       <p>These are two estimates from a tiny sample. The textbook’s argument is that the expected height at the exit is the height of the soap film at the starting point. <a href="study-pdf/sutton-barto-rl.pdf#page=132">Textbook setup · PDF p. 132</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=133">Why the average estimates height · PDF p. 133</a>.</p>
+    </section>
+
+    <section class="rl-lab fig51" id="figure-5-1" aria-labelledby="fig51-title">
+      <h3 id="fig51-title">Figure 5.1 · First-visit Monte Carlo, line by line</h3>
+      <p>Run the pseudocode on two soap-film walks. The estimate <var>V(A)</var> changes only when the highlighted line computes the average. The true expected height <var>v<sub>π</sub>(A)</var> is fixed throughout.</p>
+      <div class="rl-controls">
+        <button type="button" data-fig-prev disabled>Previous</button>
+        <button type="button" data-fig-next>Next step</button>
+        <button type="button" data-fig-replay>Replay motion</button>
+      </div>
+      <p data-fig-progress role="status">Step 1 of 22</p>
+      <ol class="fig51-code" aria-label="First-visit Monte Carlo algorithm">
+        <li data-fig-line aria-current="step">Choose the fixed policy π.</li>
+        <li data-fig-line>Initialize V.</li>
+        <li data-fig-line>Start an empty Returns(s) list for each state s.</li>
+        <li data-fig-line>Generate a complete episode using π.</li>
+        <li data-fig-line>For each distinct state s in the episode:</li>
+        <li data-fig-line>Find G from the first occurrence of s.</li>
+        <li data-fig-line>Append G to Returns(s).</li>
+        <li data-fig-line>Set V(s) to the average of Returns(s). Then repeat with a new episode.</li>
+      </ol>
+      <div class="mc-stage" data-fig-scene aria-hidden="true">
+        <div class="mc-grid"></div>
+        <div class="mc-stops"><span>Play a walk</span><span>Record a first visit</span><span>Recompute the mean</span></div>
+        <div class="mc-traveler"><div class="mc-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><b data-fig-token>π fixed</b></div>
+      </div>
+      <dl class="fig51-values">
+        <div><dt>Current walk</dt><dd data-fig-path>—</dd></div>
+        <div><dt>Returns(A)</dt><dd data-fig-returns>—</dd></div>
+        <div><dt>V(A)</dt><dd data-fig-value>—</dd></div>
+      </dl>
+      <div class="fig51-precision" data-fig-precision hidden>
+        <div class="fig51-traces" aria-hidden="true"><div class="fig51-band"></div></div>
+        <p data-fig-band-label></p>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h4 data-fig-heading>Fix the walking rule</h4>
+        <p data-fig-note>Keep π fixed across walks. Here it selects a neighboring point uniformly at random.</p>
+        <p class="mc-equation" data-fig-equation>Our target is the expected exit height vπ(A).</p>
+      </div>
+      <p><a href="#soap-bubble-lab">Revisit the two soap-film walks</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=129">Figure 5.1 and the error discussion · PDF p. 129</a>.</p>
     </section>
     <h3>Read the book’s worked examples</h3>
     <ul>
@@ -617,6 +688,84 @@
   previous.addEventListener("click",() => select(index - 1));
   next.addEventListener("click",() => select((index + 1) % steps.length));
   q("[data-soap-replay]").addEventListener("click",replay);
+  select(0);
+})();
+</script>
+
+<script>
+(() => {
+  const lab = document.getElementById("figure-5-1");
+  const q = selector => lab.querySelector(selector);
+  const lines = Array.from(lab.querySelectorAll("[data-fig-line]"));
+  const scene = q("[data-fig-scene]");
+  const precision = q("[data-fig-precision]");
+  const prev = q("[data-fig-prev]");
+  const next = q("[data-fig-next]");
+  const first = "A → B → A → C → wire (height 6)";
+  const second = "A → D → wire (height 3)";
+  const steps = [
+    [0,"Fix the walking rule","Keep π fixed across walks. Here it selects a neighboring point uniformly at random.","Our target is the expected exit height vπ(A).","π fixed"],
+    [1,"Choose an initial estimate","Use 0 for this demonstration. This arbitrary guess sits in V(A) and does not go in the notebook.","V(A) = 0 as an initial guess.","guess 0"],
+    [2,"Open an empty notebook","There is a separate list for each state. We watch the one for A. No walk has supplied a sample yet.","Returns(A) = [ ].","[ ]"],
+    [3,"Generate Walk 1 and wait for the wire","The walker visits A twice and ends at height 6. The terminal reward is now known. The notebook and estimate have not changed yet.","Walk 1 ends with one reward of 6.","exit 6"],
+    [4,"Choose A once in the state loop","A is one distinct state in the walk, even though it appears twice. B and C have their own entries. We follow A.","A → B → A → C → wire. Process A once.","A"],
+    [5,"Read G from the earliest A","Find the first A in time. From there, all intermediate rewards are zero and the exit height is 6. The later A has the same return in this example, but it is not selected.","G = 6 from the first A in Walk 1.","G = 6"],
+    [6,"Append the sample","Write one 6 into the list for A. At this line only Returns(A) changes. V(A) is still the initial guess.","Returns(A) = [6].","append 6"],
+    [7,"Update the mean after one sample","Now average the notebook. The arbitrary guess is replaced by the average of actual returns.","V(A) = 6/1 = 6.","V = 6"],
+    [3,"Generate Walk 2 with the same policy","Start a fresh walk and follow π again. This one ends at height 3. The stored estimate remains 6 for now.","Walk 2 ends with one reward of 3.","exit 3"],
+    [4,"Choose A in the new episode","First-visit starts over for each episode. A is eligible again because this is a different walk.","A → D → wire. Process A once.","A again"],
+    [5,"Read G from the first A of Walk 2","The second walk visits A once. Looking ahead from that A gives its eventual terminal reward of 3.","G = 3 from the first A in Walk 2.","G = 3"],
+    [6,"Append 3 beside the 6","Keep the first walk’s sample and add the second walk’s sample. The estimate is still 6 until the next line runs.","Returns(A) = [6, 3].","append 3"],
+    [7,"Average the two observed returns","The notebook now contains two samples, so divide the sum by two. A walk that never visits A would add no sample for A.","V(A) = (6 + 3)/2 = 4.5.","V = 4.5"],
+    [null,"Why the sample mean is centered on the truth","Use independent episodes and keep π fixed. The Markov property gives each first visit to A the same distribution of future returns. Each sample has expected value vπ(A), so the expected value of their mean is also vπ(A). Different notebooks give different V(A) values.","E[Gᵢ] = vπ(A), so E[Vₙ(A)] = vπ(A).","centered"],
+    [null,"Why the average converges","With independent, identically distributed first-visit returns of finite variance, the law of large numbers sends the running mean to vπ(A) as the number of sampled first visits grows. Here n counts notebook entries, not all walks or all visits.","Vₙ(A) = (G₁ + ⋯ + Gₙ)/n → vπ(A).","more data"],
+    [null,"First add the independent variances","Let σ² be the variance of one first-visit return from A. Independence makes the covariance terms vanish, so the variance of the sum is n times the variance of one return.","Var(G₁ + ⋯ + Gₙ) = nσ².","nσ²"],
+    [null,"Then divide the variance by n²","The average divides the sum by n. Variance scales with the square of that factor. The result is σ²/n. Take the square root to read the standard deviation of the estimation error, also called the standard error.","Var(Vₙ(A)) = nσ²/n² = σ²/n. SD(Vₙ(A) − vπ(A)) = σ/√n.","σ/√n"],
+    [null,"Start with four independent returns","Switch to an illustrative population with single-return standard deviation σ = 2. The glowing band is one standard error on either side of the fixed expected height. It is a measure of spread across repeated samples, not a guaranteed error bound.","n = 4 ⇒ standard error = 2/√4 = 1.","",4],
+    [null,"Four times the samples, half the spread","Increase the number of independent returns from 4 to 16. The center remains the true expected height. Only the width of the sampling-error band changes.","n = 16 ⇒ standard error = 2/√16 = ½.","",16],
+    [null,"Do it again with 64 returns","Going from 16 to 64 multiplies the sample count by four again. The standard error drops by another factor of two.","n = 64 ⇒ standard error = 2/√64 = ¼.","",64],
+    [null,"One more fourfold increase","With 256 independent first-visit returns the standard error is one eighth. The smaller band describes the distribution of estimates over repeated experiments, so one particular run can still miss the center.","n = 256 ⇒ standard error = 2/√256 = ⅛.","",256],
+    [null,"Why the same independence argument does not cover every-visit","Both visits to A in Walk 1 share the same exit height. If that height changed, both samples would change together. Every-visit can also converge under the usual conditions, but this independent-return variance calculation alone does not prove its behavior.","One walk ending at 6: first-visit adds [6]; every-visit adds [6, 6].","shared exit"],
+  ];
+  let index = 0;
+
+  function replay() {
+    scene.removeAttribute("data-playing");
+    precision.removeAttribute("data-pulse");
+    void lab.offsetWidth;
+    scene.setAttribute("data-playing","");
+    precision.setAttribute("data-pulse","");
+  }
+
+  function select(newIndex) {
+    index = newIndex;
+    const [line,heading,note,equation,token,count] = steps[index];
+    lines.forEach((item,i) => {
+      if (i === line) item.setAttribute("aria-current","step");
+      else item.removeAttribute("aria-current");
+    });
+    q("[data-fig-heading]").textContent = heading;
+    q("[data-fig-note]").textContent = note;
+    q("[data-fig-equation]").textContent = equation;
+    q("[data-fig-token]").textContent = token;
+    q("[data-fig-path]").textContent = index < 3 ? "—" : index < 8 ? first : index < 13 ? second : "Completed both walks";
+    q("[data-fig-returns]").textContent = index < 2 ? "—" : index < 6 ? "[ ]" : index < 11 ? "[6]" : "[6, 3]";
+    q("[data-fig-value]").textContent = index === 0 ? "—" : index < 7 ? "0 (initial guess)" : index < 12 ? "6" : "4.5";
+    q("[data-fig-progress]").textContent = "Step " + (index+1) + " of " + steps.length;
+    prev.disabled = index === 0;
+    next.textContent = index === steps.length - 1 ? "Start over" : "Next step";
+    precision.hidden = count === undefined;
+    scene.hidden = count !== undefined;
+    if (count !== undefined) {
+      const error = 2 / Math.sqrt(count);
+      precision.style.setProperty("--band",(82 * error) + "%");
+      q("[data-fig-band-label]").textContent = "n = " + count + " · standard error = " + error;
+    }
+    replay();
+  }
+  prev.addEventListener("click",() => select(index-1));
+  next.addEventListener("click",() => select((index+1) % steps.length));
+  q("[data-fig-replay]").addEventListener("click",replay);
   select(0);
 })();
 </script>
