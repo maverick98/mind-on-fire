@@ -86,6 +86,61 @@
   @keyframes mc-tumble { from { transform:rotateX(-30deg) rotateY(0); } to { transform:rotateX(27deg) rotateY(396deg); } }
 }
 @media (prefers-reduced-motion:reduce) { [data-mc-replay] { display:none; } }
+
+.soap-lab { margin-block:1rem; scroll-margin-top:1rem; }
+.soap-lab a { color:#b1f9de; }
+.soap-surface {
+  position:relative; isolation:isolate; height:clamp(12rem,30vw,18rem); overflow:hidden;
+  border-radius:.75rem; perspective:700px;
+  background:radial-gradient(ellipse at 55% 48%,#514887,#172941 68%);
+}
+.soap-surface::before {
+  content:""; position:absolute; inset:9% 6%; border:2px solid #90f9e1; border-radius:48% 46% 49% 45%;
+  transform:rotateX(29deg) rotateZ(-8deg);
+  background:radial-gradient(ellipse at 20% 70%,#fa9ed655,transparent 55%),radial-gradient(ellipse at 78% 25%,#60f8d76c,transparent 56%),
+    repeating-linear-gradient(90deg,#bbd7fa35 0 1px,transparent 1px 11%),
+    repeating-linear-gradient(0deg,#bbd7fa35 0 1px,transparent 1px 15%);
+  box-shadow:0 .35rem 0 #307878,0 0 1.7rem #8afbea60,inset 0 0 1.7rem #b3fcef61;
+}
+.soap-route { position:absolute; inset:0; width:100%; height:100%; }
+.soap-route polyline { fill:none; stroke:#ffcd89; stroke-width:2px; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+.soap-surface[data-walk="2"] .soap-route polyline { stroke:#7dffe2; }
+.soap-point {
+  position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-50%);
+  color:#fcf4fd; background:#192643; border:1px solid #9bafd0;
+  padding:.14rem .3rem; border-radius:.45rem; font-size:clamp(.69rem,1.7vw,.94rem); white-space:nowrap;
+}
+.soap-point[data-current] { color:#25183a; background:#ffdd9f; box-shadow:0 0 .9rem #ffe3ab; font-weight:750; }
+.soap-walker {
+  --cube-size:clamp(13px,2.6vw,25px);
+  width:var(--cube-size); height:var(--cube-size); position:absolute; left:var(--to-x); top:var(--to-y);
+  transform:translate(-50%,-132%) translateZ(14px); transform-style:preserve-3d; pointer-events:none;
+}
+.soap-surface[data-walk="2"] .soap-walker i { background:#8af9d3c9; border-color:#d7ffee; }
+.soap-ledgers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.55rem; margin:.7rem 0; }
+.soap-ledger { min-width:0; border:1px solid #8b76a2; border-radius:.55rem; padding:.6rem; background:#322949; }
+.soap-ledger + .soap-ledger { border-color:#548a84; background:#23434a; }
+.soap-ledger h4, .soap-ledger p { margin:.2rem 0; }
+.soap-samples { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.35rem; list-style:none; margin:.45rem 0; padding:0; min-height:2rem; }
+.soap-samples li { padding:.14rem .44rem; background:#ffe0a0; color:#352144; border-radius:.35rem; box-shadow:0 .18rem 0 #775271; }
+.soap-ledger + .soap-ledger li { background:#b1f9de; }
+.soap-ledger .soap-average { font-weight:750; color:#fff2c7; }
+.soap-lab .soap-stage-notes p { margin:.38rem 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .soap-lab[data-playing] .soap-walker { animation:soap-hop .9s ease-out both; }
+  .soap-lab[data-playing] .soap-walker .mc-cube { animation:mc-tumble .9s ease-out both; }
+  .soap-lab[data-playing] [data-soap-new] { animation:soap-sample .65s ease-out both; }
+  @keyframes soap-hop {
+    from { left:var(--from-x); top:var(--from-y); }
+    50% { transform:translate(-50%,-185%) translateZ(38px); }
+    to { left:var(--to-x); top:var(--to-y); }
+  }
+  @keyframes soap-sample {
+    from { opacity:.24; transform:translateY(-.7rem) rotateX(48deg); }
+    to { opacity:1; transform:translateY(0); }
+  }
+}
+@media (prefers-reduced-motion:reduce) { [data-soap-replay] { display:none; } }
 </style>
 </head>
 <body>
@@ -150,7 +205,7 @@
   <section class="panel chapter-section" id="chapter-5">
     <h2>5. Monte Carlo methods</h2>
     <p>We already learned to take a final cricket result and credit an opening shot. Now we’ll turn that result into an estimate, decide which action to try, and learn from games played with a different policy.</p>
-    <p><a href="#monte-carlo-lab">Start the 3D walkthrough</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=127">Open Chapter 5 in the PDF</a>.</p>
+    <p><a href="#monte-carlo-lab">Start the 3D walkthrough</a> · <a href="#soap-bubble-lab">First-visit vs. every-visit soap-bubble lab</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=127">Open Chapter 5 in the PDF</a>.</p>
     <section class="rl-lab" id="monte-carlo-lab" aria-labelledby="mc-title">
       <h3 id="mc-title">From one finished chase to a better policy</h3>
       <div class="rl-controls">
@@ -185,7 +240,7 @@
         </div>
         <div data-mc-step hidden data-mc-labels="First visit to s|Second visit to s|Terminal +1" data-mc-token="¼ and ½">
           <h4>First-visit and every-visit average different samples</h4>
-          <p>Runs needed and balls left prevent a state from repeating in our cricket model, so use a small practice game where an episode visits s at times 0 and 1, another state at time 2, and ends at time 3. With rewards 0, 0, 1 and γ = ½, the two returns for s are ¼ and ½. First-visit MC records only ¼ in this episode. Every-visit MC records both and gives ⅜ if this is the only episode so far. Returns from one episode can be correlated.</p>
+          <p>Runs needed and balls left prevent a state from repeating in our cricket model, so use a small practice game where an episode visits s at times 0 and 1, another state at time 2, and ends at time 3. With rewards 0, 0, 1 and γ = ½, the two returns for s are ¼ and ½. First-visit MC records only ¼ in this episode. Every-visit MC records both and gives ⅜ if this is the only episode so far. Returns from one episode can be correlated. <a href="#soap-bubble-lab">Follow both visits in the soap-bubble lab</a>.</p>
           <p class="mc-equation">First visit means earliest in time, even if the return calculation runs backward.</p>
           <p><a href="study-pdf/sutton-barto-rl.pdf#page=129">Deep dive in the draft · PDF p. 129</a></p>
         </div>
@@ -250,6 +305,45 @@
           <p><a href="study-pdf/sutton-barto-rl.pdf#page=150">Deep dive in the draft · PDF p. 150</a></p>
         </div>
       </div>
+    </section>
+
+    <section class="rl-lab soap-lab" id="soap-bubble-lab" aria-labelledby="soap-title">
+      <h3 id="soap-title">Soap bubble · What counts as a visit?</h3>
+      <p>In Sutton and Barto’s example, a random walk moves across a soap film until it hits the wire. Each walk delivers one terminal reward, the height of the wire where it stops. The two walks below are illustrative. We use no discount, so a visit to A gets the height at the end of its walk.</p>
+      <div class="rl-controls">
+        <button type="button" data-soap-prev disabled>Previous</button>
+        <button type="button" data-soap-next>Next step</button>
+        <button type="button" data-soap-replay>Replay motion</button>
+      </div>
+      <p data-soap-progress role="status">Walk 1 · Step 1 of 12</p>
+      <div class="soap-surface" data-walk="1" aria-hidden="true">
+        <svg class="soap-route" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="40,55"/></svg>
+        <span class="soap-point" data-soap-point="A" style="--x:40%;--y:55%" data-current>A</span>
+        <span class="soap-point" data-soap-point="B" style="--x:24%;--y:32%">B</span>
+        <span class="soap-point" data-soap-point="C" style="--x:64%;--y:32%">C</span>
+        <span class="soap-point" data-soap-point="D" style="--x:60%;--y:74%">D</span>
+        <span class="soap-point" data-soap-point="high" style="--x:84%;--y:25%">Wire · 6</span>
+        <span class="soap-point" data-soap-point="low" style="--x:81%;--y:81%">Wire · 3</span>
+        <div class="soap-walker" style="--to-x:40%;--to-y:55%"><div class="mc-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="soap-stage-notes" aria-live="polite" aria-atomic="true">
+        <h4 data-soap-heading>Walk 1 · Start at A</h4>
+        <p data-soap-note>Mark the first visit to A. The wire has not been reached, so the return is still unknown.</p>
+        <p data-soap-path>Path so far: A</p>
+      </div>
+      <div class="soap-ledgers">
+        <div class="soap-ledger">
+          <h4>First-visit samples</h4>
+          <ul class="soap-samples" data-soap-first aria-label="First-visit samples"></ul>
+          <p class="soap-average" data-soap-first-average>Waiting for a completed walk.</p>
+        </div>
+        <div class="soap-ledger">
+          <h4>Every-visit samples</h4>
+          <ul class="soap-samples" data-soap-every aria-label="Every-visit samples"></ul>
+          <p class="soap-average" data-soap-every-average>Waiting for a completed walk.</p>
+        </div>
+      </div>
+      <p>These are two estimates from a tiny sample. The textbook’s argument is that the expected height at the exit is the height of the soap film at the starting point. <a href="study-pdf/sutton-barto-rl.pdf#page=132">Textbook setup · PDF p. 132</a> · <a href="study-pdf/sutton-barto-rl.pdf#page=133">Why the average estimates height · PDF p. 133</a>.</p>
     </section>
     <h3>Read the book’s worked examples</h3>
     <ul>
@@ -428,6 +522,101 @@
   previous.addEventListener("click",() => select(index - 1));
   next.addEventListener("click",() => select((index + 1) % steps.length));
   lab.querySelector("[data-mc-replay]").addEventListener("click",replay);
+  select(0);
+})();
+</script>
+
+<script>
+(() => {
+  const lab = document.getElementById("soap-bubble-lab");
+  const surface = lab.querySelector(".soap-surface");
+  const marker = lab.querySelector(".soap-walker");
+  const route = lab.querySelector("polyline");
+  const coords = { A:[40,55], B:[24,32], C:[64,32], D:[60,74], high:[84,25], low:[81,81] };
+  const names = { A:"A", B:"B", C:"C", D:"D", high:"wire (height 6)", low:"wire (height 3)" };
+  const walks = [["A","B","A","C","high"],["A","D","low"]];
+  const samples = [
+    { value:6, label:"Walk 1, first A" },
+    { value:6, label:"Walk 1, second A" },
+    { value:3, label:"Walk 2, only A" },
+  ];
+  const steps = [
+    ["Walk 1 · Start at A","Mark the first visit to A. The wire has not been reached, so the return is still unknown."],
+    ["Step from A to B","The walker is still on the film. It has received zero reward so far."],
+    ["Come back to A","This is a second visit to the exact same point A during the same walk. Keep walking. We’ll assign a return to each visit after the walk ends."],
+    ["Step from the second A to C","The walk continues from A through C. There has still been no terminal reward."],
+    ["Touch the wire at height 6","Walk 1 ends and pays one reward of 6. With zero reward along the way and no discount, the return from either visit to A is 6."],
+    ["Record the first A from Walk 1","It is the first visit in this walk, so both methods put one 6 into their samples."],
+    ["Record the second A from Walk 1","First-visit has already counted an A in this walk. Only every-visit adds this second 6. Both 6s come from the same terminal reward."],
+    ["Walk 2 · Start at A again","This is a new walk. The first-visit rule starts counting afresh for the new episode."],
+    ["Step from A to D","This walk leaves A and does not return. We will count just one visit to A for this episode."],
+    ["Touch the wire at height 3","Walk 2 ends and pays one reward of 3. The return from its only visit to A is 3."],
+    ["Record the only A from Walk 2","Both methods add 3. Count the samples in each row before taking the averages."],
+    ["Now divide by the number of samples","First-visit divides by two because it recorded one return from each walk. Every-visit divides by three because it also counted the second A in Walk 1."],
+  ];
+  const q = selector => lab.querySelector(selector);
+  const previous = q("[data-soap-prev]");
+  const next = q("[data-soap-next]");
+  let index = 0;
+
+  function replay() {
+    lab.removeAttribute("data-playing");
+    void marker.offsetWidth;
+    lab.setAttribute("data-playing","");
+  }
+
+  function ledger(list, output, entries, added) {
+    list.replaceChildren(...entries.map(sampleIndex => {
+      const {value,label} = samples[sampleIndex];
+      const item = document.createElement("li");
+      item.textContent = value + " · " + label;
+      item.toggleAttribute("data-soap-new", sampleIndex === added);
+      return item;
+    }));
+    if (index === steps.length - 1) {
+      const values = entries.map(i => samples[i].value);
+      const mean = values.reduce((sum,v) => sum + v,0) / values.length;
+      output.textContent = "(" + values.join(" + ") + ") / " + values.length + " = " + mean;
+    } else {
+      output.textContent = entries.length ? entries.length + (entries.length === 1 ? " sample" : " samples") + " so far. We’ll average after both walks." : "Waiting for a completed walk.";
+    }
+  }
+
+  function select(newIndex) {
+    index = newIndex;
+    const walkIndex = index < 7 ? 0 : 1;
+    const walk = walks[walkIndex];
+    const position = Math.min(index - (walkIndex ? 7 : 0), walk.length - 1);
+    const current = walk[position];
+    const movement = (index > 0 && index < 5) || index === 8 || index === 9;
+    const origin = movement ? walk[position - 1] : current;
+    surface.dataset.walk = walkIndex + 1;
+    for (const label of lab.querySelectorAll("[data-soap-point]")) {
+      label.toggleAttribute("data-current",label.dataset.soapPoint === current);
+    }
+    for (const [key,point] of [["from",origin],["to",current]]) {
+      const [x,y] = coords[point];
+      marker.style.setProperty("--"+key+"-x",x+"%");
+      marker.style.setProperty("--"+key+"-y",y+"%");
+    }
+    const path = walk.slice(0,position+1);
+    route.setAttribute("points",path.map(point => coords[point].join(",")).join(" "));
+    q("[data-soap-path]").textContent = "Path so far: " + path.map(point => names[point]).join(" → ");
+    q("[data-soap-heading]").textContent = steps[index][0];
+    q("[data-soap-note]").textContent = steps[index][1];
+    q("[data-soap-progress]").textContent = "Walk " + (walkIndex+1) + " · Step " + (index+1) + " of " + steps.length;
+    previous.disabled = index === 0;
+    next.textContent = index === steps.length-1 ? "Start over" : "Next step";
+    const first = index < 5 ? [] : index < 10 ? [0] : [0,2];
+    const every = index === 5 ? [0] : index >= 6 && index < 10 ? [0,1] : index >= 10 ? [0,1,2] : [];
+    ledger(q("[data-soap-first]"),q("[data-soap-first-average]"),first,index === 5 ? 0 : index === 10 ? 2 : -1);
+    ledger(q("[data-soap-every]"),q("[data-soap-every-average]"),every,index === 5 ? 0 : index === 6 ? 1 : index === 10 ? 2 : -1);
+    replay();
+  }
+
+  previous.addEventListener("click",() => select(index - 1));
+  next.addEventListener("click",() => select((index + 1) % steps.length));
+  q("[data-soap-replay]").addEventListener("click",replay);
   select(0);
 })();
 </script>
