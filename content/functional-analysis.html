@@ -873,7 +873,7 @@
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
-<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a></p>
+<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3757,7 +3757,7 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 21 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
+  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
   <section id="lecture-21-completeness" class="functional-week-demo fa-cinema" data-lecture="21">
     <h3>Why finite-dimensional normed spaces are complete · 3D proof</h3>
     <p>Every Cauchy sequence in a finite-dimensional normed space N over ℝ or ℂ converges to a vector in N. A complete normed space is called a Banach space. <a href="#lecture-21-cauchy-56">See the proof with actual numbers</a>.</p>
@@ -3892,6 +3892,59 @@
       </div>
     </div>
     <p class="fa-detail-links"><a href="#lecture-21-completeness">Return to the general completeness proof</a></p>
+  </section>
+
+  <section id="lecture-21-linear-continuity" class="functional-week-demo fa-cinema" data-lecture="21">
+    <h3>Why linear maps out of finite-dimensional spaces are continuous</h3>
+    <p>Follow the basis vectors to their images, add their lengths to get M, then use Lecture 20 to turn that into a bound in the original input norm.</p>
+    <p class="fa-detail-links"><span data-fa-reading="21" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="21" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="21" data-fa-page="5"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Input space N|Choose its basis|The output lies in N′" data-tokens="x|eⱼ|T(x)">
+        <h4>Choose a basis on the input side</h4>
+        <p>Let T : N → N′ be linear, where N and N′ are normed spaces over the same field. Let the input space N have finite dimension n and basis e₁,…,eₙ. The output space N′ can have infinitely many dimensions. Our aim is a single constant K that bounds the output for every input.</p>
+        <p class="isomorphism-rule">x = ∑<sub>j=1</sub><sup>n</sup> aⱼeⱼ ∈ N. We want ‖T(x)‖<sub>N′</sub> ≤ K p(x).</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Decompose x in its basis|Apply T to each basis vector|Keep the same coefficients" data-tokens="aⱼ|T(eⱼ)|T(x)">
+        <h4>Use the same coefficients on the basis images</h4>
+        <ul class="fa21-coordinates" aria-label="Quantities in the proof"><li><small>Input basis</small><span>e₁, e₂</span></li><li><small>Output vectors</small><span>T(e₁), T(e₂)</span></li><li><small>Same coefficients</small><span>5 and 6</span></li></ul>
+        <p>Linearity lets T distribute over the finite sum and move each coefficient outside. For x = (5,6), this reads T(x) = 5T(e₁) + 6T(e₂). In our example T(a,b) = (2a+b,a+3b), the two basis images are (2,1) and (1,3), giving output (16,23).</p>
+        <p class="isomorphism-rule">T(x) = ∑<sub>j=1</sub><sup>n</sup> aⱼT(eⱼ).</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Measure each scaled image|Bound every coefficient by ‖x‖₀|Add the basis image lengths" data-tokens="aⱼ|max|M">
+        <h4>Add finitely many lengths to get M</h4>
+        <ul class="fa21-coordinates" aria-label="Quantities in the proof"><li><small>First image</small><span>‖T(e₁)‖</span></li><li><small>Each middle image</small><span>‖T(eⱼ)‖</span></li><li><small>Last image</small><span>‖T(eₙ)‖</span></li></ul>
+        <p>Apply the triangle inequality in N′. Each term has size |aⱼ|‖T(eⱼ)‖. Every |aⱼ| is at most the coordinate maximum ‖x‖₀, so pull that maximum outside the sum. The sum M involves only the fixed n basis images. It is finite and the same for every x.</p>
+        <p class="isomorphism-rule">‖T(x)‖<sub>N′</sub> ≤ ∑<sub>j</sub> |aⱼ|‖T(eⱼ)‖<sub>N′</sub> ≤ ‖x‖₀ M, M = ∑<sub>j=1</sub><sup>n</sup> ‖T(eⱼ)‖<sub>N′</sub>.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Two input directions|Two fixed output vectors|Measure their lengths in N′" data-tokens="e₁,e₂|u,v|M">
+        <h4>Why N′ can be infinite-dimensional</h4>
+        <p>For input (5,6), write u = T(e₁) and v = T(e₂). Even if u and v are vectors with infinitely many coordinates, T(5,6) is still the sum 5u + 6v. The norm on N′ measures each vector as a finite number. The triangle inequality only needs those two numbers.</p>
+        <p class="isomorphism-rule">‖5u + 6v‖<sub>N′</sub> ≤ 5‖u‖<sub>N′</sub> + 6‖v‖<sub>N′</sub> ≤ 6M.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Original input norm p|Switch to the max norm using 1/c|Apply the bound M" data-tokens="p(x)|1/c|M/c">
+        <h4>Lecture 20 changes the factor to M/c</h4>
+        <ul class="fa21-coordinates" aria-label="Quantities in the proof"><li><small>Enter in the given norm</small><span>p(x)</span></li><li><small>Change input ruler</small><span>p(x)/c</span></li><li><small>Bound the output</small><span>(M/c)p(x)</span></li></ul>
+        <p>So far M bounds the output in terms of the coordinate max norm. We need a bound using the given input norm p. Since N is finite-dimensional, Lecture 20 gives c‖x‖₀ ≤ p(x) with a fixed c &gt; 0. Divide by c, then substitute into M‖x‖₀.</p>
+        <p class="isomorphism-rule">‖T(x)‖<sub>N′</sub> ≤ M‖x‖₀ ≤ (M/c)p(x).</p>
+      </div>
+      <div data-week-step hidden data-scene="direct" data-labels="Take the input gap x−y|Apply T with fixed K = M/c|The output gap goes to zero" data-tokens="x−y|M/c|gap">
+        <h4>Use M/c on the difference of two inputs</h4>
+        <p>By linearity, T(x) − T(y) = T(x−y). Put x−y into the bound just proved. When x approaches y in the original norm, p(x−y) tends to zero. The same fixed factor M/c works for every input gap, so the output gap tends to zero. This proves continuity at y, and y was arbitrary.</p>
+        <p class="isomorphism-rule">‖T(x) − T(y)‖<sub>N′</sub> ≤ (M/c)p(x−y) → 0.</p>
+      </div>
+    </div>
+    <details class="fa18-notes">
+      <summary>Two consequences of the theorem</summary>
+      <p>Any linear map between finite-dimensional normed spaces is continuous. The theorem also applies to a linear map from the space of n-tuples with any ℓᵖ norm into an arbitrary normed space. In both cases, it is the domain that supplies the finite basis.</p>
+    </details>
+    <p class="fa-detail-links"><a href="#lecture-20-square-boundary">Revisit Lecture 20’s norm comparison</a></p>
   </section>
 </details>
 </li>
