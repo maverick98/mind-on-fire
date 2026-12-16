@@ -214,6 +214,8 @@
 
   window.StudyJournal = { recordAttempt, profileFor, syncChatTopics, refreshSnapshot, get ready() { return ready; },
     snapshot: () => structuredClone(read()),
+    get connected() { return connected; },
+    get signedIn() { return Boolean(learner); },
     storageKey: root => learner ? root + "." + learner : root,
     topic: id => {
       const topics = read().topics;
@@ -223,7 +225,8 @@
 
   const onJournal = location.pathname.endsWith("/study-journal.html");
   const onAccount = location.pathname.endsWith("/study-account.html");
-  const focus = () => document.visibilityState === "visible" && document.hasFocus() && !onJournal && !onAccount;
+  const onDailyJournal = location.pathname.endsWith("/daily-journal.html");
+  const focus = () => document.visibilityState === "visible" && document.hasFocus() && !onJournal && !onAccount && !onDailyJournal;
   const rootHash = ["", "#home", "#materials", "#topics", "#cases", "#systems-tracks", "#data-tracks", "#learning-report", "#teacher-materials"];
   const studyPlace = () => {
     const path = location.pathname === "/" ? "/index.html" : location.pathname;
@@ -325,7 +328,7 @@
   }
 
   function mountLessonDates() {
-    if (onJournal || onAccount) return;
+    if (onJournal || onAccount || onDailyJournal) return;
     for (const [section] of lessonPanels) {
       if (!section.isConnected) lessonPanels.delete(section);
     }
@@ -375,7 +378,7 @@
 
   const visitsPending = new Set();
   function noteVisit() {
-    if (!learner || onAccount || document.hidden) return;
+    if (!learner || onAccount || onDailyJournal || document.hidden) return;
     const path = location.pathname === "/" ? "/index.html" : location.pathname;
     if (path === "/index.html" && ["", "#home", "#study-next", "#study-workspace", "#teacher-quiz", "#teacher-materials", "#learning-report"].includes(location.hash)) return;
     const href = cleanLink(path + location.hash);

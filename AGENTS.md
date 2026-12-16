@@ -9,3 +9,5 @@ Give longer visual sequences step controls and a replay button. Provide an intel
 ## Lecture study dates
 
 When the learner studies or revisits a lecture, record the confirmed local calendar date in the learner’s private Mindfire study journal. Keep all earlier dates and add each date once per lecture. Chapter and lecture links should use stable anchors so revisits can be grouped. Never use a Git author date as evidence of study or commit personal study history to the repository.
+
+For the Daily Journal, save concise summaries of what was covered in confirmed learning discussions under the local date and subject, with links to the relevant lessons. Keep these summaries in the private study journal. Course visits and practice events are handled by Mindfire.

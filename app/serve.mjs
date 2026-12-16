@@ -22,7 +22,7 @@ const browserDirectory = resolve(appDirectory, "browser");
 const browserFiles = new Set([
   "app.js", "career-plan.html", "career-plan.js", "codex-progress.js", "course-tutor.js", "course.css", "mindfire-eclipse.jpg",
   "interview.js", "material-library.html", "material-library.js", "study-account.html", "study-account.js",
-  "study-journal.html", "study-journal.js", "study-coach.js", "chat-feed.html", "chat-feed.js"
+  "study-journal.html", "study-journal.js", "daily-journal.html", "daily-journal.js", "study-coach.js", "chat-feed.html", "chat-feed.js"
 ]);
 const courseFiles = [
   "index.html", "sse-websocket.html", "tls-handshake.html", "technology-choices.html", "catalog.js", "foundations.js",
