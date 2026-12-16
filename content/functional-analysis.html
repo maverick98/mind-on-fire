@@ -688,6 +688,27 @@
   @keyframes fa20-slot-travel { from { left:12.5%; } to { left:87.5%; } }
   @keyframes fa20-curve-reveal { from { opacity:0; } to { opacity:1; } }
 }
+
+.fa20-limit-square {
+  width:clamp(5rem,22vw,8rem); aspect-ratio:1; margin:1.9rem auto .75rem;
+  position:relative; perspective:400px; border:2px solid #b5e7ed;
+  background:repeating-linear-gradient(90deg,#b5e7ed25 0 1px,transparent 1px 25%),#402d57;
+  box-shadow:.28rem .35rem 0 #796190;
+}
+.fa20-limit-square i,.fa20-limit-square b {
+  position:absolute; top:0; transform:translate(-50%,-50%); border-radius:50%;
+}
+.fa20-limit-square i { left:var(--position); width:.55rem; height:.55rem; background:#8ef5dd; }
+.fa20-limit-square b {
+  left:77%; min-width:1.4rem; padding:.07rem .18rem; text-align:center; color:#302044; background:#ffe4a1;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fa20-limit-square i { animation:fa20-limit-dot .5s var(--delay) ease-out both; }
+  @keyframes fa20-limit-dot {
+    from { opacity:0; transform:translate(-50%,-185%) translateZ(14px); }
+    to { opacity:1; transform:translate(-50%,-50%); }
+  }
+}
 .fa20-proof { margin-block:1.1rem; scroll-margin-top:1rem; }
 .fa20-proof .stage-controls { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
 .fa20-scene {
@@ -838,7 +859,7 @@
 <p>Norms and Banach spaces · <a href="#lecture-6-cinematic">Lecture 6</a> · <a href="#lecture-7-cinematic">Lecture 7</a> · <a href="#lecture-8-cinematic">Lecture 8</a> · <a href="#lecture-9-cinematic">Lecture 9</a> · <a href="#lecture-10-cinematic">Lecture 10</a></p>
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
-<p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+<p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 <p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
@@ -3315,7 +3336,7 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 20 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+  <p class="fa-detail-links"><a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 
   <section id="lecture-20-intuition" class="functional-week-demo fa-cinema" data-lecture="20">
     <h3>Start here · Two rulers for the same arrow</h3>
@@ -3548,6 +3569,62 @@
       </div>
     </div>
   </section>
+
+  <section id="lecture-20-square-boundary" class="functional-week-demo fa-cinema" data-lecture="20">
+    <h3>Where compactness enters · The (5,6) arrow</h3>
+    <p>We’re proving that any two norms on the same finite-dimensional real or complex vector space are equivalent. The max norm normalizes the arrow. An arbitrary norm p measures it.</p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Original arrow|Divide both coordinates by 6|The tip is on the top edge" data-tokens="(5,6)|÷6|y=1">
+        <h4>Normalize one arrow with the max norm</h4>
+        <p>The vector x = (5,6) has max-norm length 6. Divide both coordinates by 6 to make u = (5/6,1). The second coordinate supplied the 6, so that coordinate becomes 1. In general, at least one coordinate of a max-norm unit vector has magnitude 1. In two dimensions the tips form the square boundary.</p>
+        <p class="isomorphism-rule">‖x‖₀ = 6  u = x/6 = (5/6,1)  ‖u‖₀ = 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Fix the coordinate directions|Add the bounds for the legs|One finite constant M" data-tokens="eⱼ|p(eⱼ)|M">
+        <h4>Prove an upper bound using the norm axioms</h4>
+        <p>Let p be any norm. For our arrow, the triangle inequality and homogeneity give p(5,6) ≤ 5p(1,0) + 6p(0,1) ≤ 6[p(1,0) + p(0,1)]. For a fixed basis with n vectors, sum their p-readings to get M. Replacing each absolute coordinate by the largest one proves the same bound for every vector.</p>
+        <p class="isomorphism-rule">p(z) ≤ M‖z‖₀, where M = ∑<sub>j=1</sub><sup>n</sup> p(eⱼ).</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="Two tips on the boundary|Measure their difference|Their p-readings get close" data-tokens="u|w|gap">
+        <h4>The upper bound makes the other norm continuous</h4>
+        <p>The triangle inequality gives p(u) ≤ p(u−w) + p(w), and exchanging the two arrows gives the reverse comparison of their readings. Together they bound the absolute difference. Apply the upper bound to u−w. If the coordinate gap approaches zero, the difference between the readings approaches zero.</p>
+        <p class="isomorphism-rule">|p(u) − p(w)| ≤ p(u−w) ≤ M‖u−w‖₀.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="A finite list of coordinates|Closed and bounded boundary|Heine–Borel gives compactness" data-tokens="n|S|compact">
+        <h4>This is where finite dimension enters</h4>
+        <p>In a fixed finite basis, the coordinates live in ℝⁿ or ℂⁿ. The unit boundary S is closed because the coordinate maximum is continuous, and it is bounded because each coordinate has magnitude at most 1. Heine–Borel now gives compactness in the usual coordinate topology. Over ℂ use ℝ²ⁿ. The finite basis also made the earlier sum for M finite.</p>
+        <p class="isomorphism-rule">S = {u : ‖u‖₀ = 1} is compact in finite dimensions.</p>
+      </div>
+      <div data-week-step hidden data-scene="outside" data-labels="Assume readings approach zero|Pick a convergent subsequence|The limit stays on the boundary" data-tokens="uⱼ|u*|p(u*)">
+        <h4>Compactness keeps the limiting tip on the boundary</h4>
+        <figure class="fa20-example">
+          <div class="fa20-limit-square" role="img" aria-label="Illustrative unit-square boundary with selected points on the top edge getting closer to a marked limit point">
+            <i style="--position:10%;--delay:0s"></i>
+            <i style="--position:36%;--delay:.25s"></i>
+            <i style="--position:54%;--delay:.5s"></i>
+            <i style="--position:65%;--delay:.75s"></i>
+            <b>u*</b>
+          </div>
+          <figcaption>Selected tips approach a limit that stays on the boundary.</figcaption>
+        </figure>
+        <p>If no positive floor worked, we could choose unit arrows uⱼ with p(uⱼ) &lt; 1/j. Compactness gives a subsequence converging to u* still on S. Continuity forces p(u*) = 0. But the max-norm reading of u* is 1, so it is a nonzero vector. The norm axiom gives p(u*) &gt; 0. This contradiction proves that there is a positive floor m. Equivalently, p attains its minimum on S and that minimum is positive.</p>
+        <p class="isomorphism-rule">Compactness gives u* ∈ S. Definiteness gives p(u*) &gt; 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Start with u on the boundary|Stretch by 6|Carry the lower bound back" data-tokens="u|×6|6m">
+        <h4>Stretch the arrow back and finish the theorem</h4>
+        <p>Since our original arrow is x = 6u, the same norm p reads p(x) = 6p(u) ≥ 6m. For any nonzero vector use its own max-norm length in place of 6. This proves the lower inequality. Every norm can be compared with the same coordinate maximum norm, so any two norms are equivalent. The zero vector satisfies the bounds as well.</p>
+        <p class="isomorphism-rule">m‖x‖₀ ≤ p(x) ≤ M‖x‖₀.</p>
+      </div>
+    </div>
+    <p class="fa-detail-links"><a href="#lecture-20-norm-equivalence">Replay the rotating unit arrow</a> · <a href="#lecture-20-sequence-norms">See what can fail in infinite dimensions</a> · <a href="#lecture-20-induction">Read the lecture’s induction proof</a></p>
+  </section>
+
   <section id="lecture-20-norm-equivalence" class="fa20-proof">
     <h3>One direction, two lengths · 3D proof</h3>
     <p>In the scene, the pink arrow has ordinary length ‖x‖₁ = √(a² + b²). The gold reading uses ‖x‖₂ = √(a² + 4b²). Both measure the same x = (a,b).</p>
