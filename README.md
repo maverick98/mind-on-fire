@@ -86,13 +86,23 @@ Study the application’s own data layer in [SQLite Internals](http://127.0.0.1:
 
 Clone the project, install Node.js, then follow **Run locally** and point the new clone at your private Google Drive library. The repository includes the [SQLite schema](app/study-schema.sql). The app creates a local study database on first use.
 
-For a one-time move of your existing progress and account, create a consistent backup on the original computer:
+### Restore from the encrypted GitHub snapshot
+
+Use a fresh clone before starting Mindfire. The snapshot includes your account, progress, and Daily Journal up to the time it was created.
+
+1. Copy `study-backup.key` to `~/.mindfire-backup/` on the new computer through a private transfer. On Windows, this folder is under your user profile. You can set `MIND_ON_FIRE_BACKUP_KEY` to use a different path.
+2. In the new checkout, run `node app/study-vault.mjs restore`. The command authenticates the snapshot and creates `.study-data/progress.sqlite`. It refuses to replace an existing database.
+3. Start Mindfire and sign in with your existing account. A restored copy requires a fresh sign-in.
+
+To refresh the GitHub snapshot on your study computer, run `node app/study-vault.mjs backup` and commit `backups/study-progress.sqlite.enc`. The first backup creates a random key in the private profile folder. Keep a separate copy of that key. Anyone who obtains both the key and the snapshot can open it. Each snapshot is a point-in-time copy. Changes made on two computers do not merge automatically.
+
+For a private one-time transfer without GitHub, create a consistent backup on the original computer:
 
 ```sh
 node app/backup-study.mjs "/path/to/private/mindfire-backup.sqlite"
 ```
 
-Transfer the backup privately. With Mindfire stopped on the new computer, place the backup at `.study-data/progress.sqlite` in the fresh clone before starting it. Use a fresh clone for this restore so an existing learner database stays intact. The backup contains credentials in hashed form and personal study history. Keep it out of Git and use one working database per computer. Changes do not sync automatically.
+Transfer the backup privately. With Mindfire stopped on the new computer, place the backup at `.study-data/progress.sqlite` in the fresh clone before starting it. Use a fresh clone for this restore so an existing learner database stays intact. The backup contains credentials in hashed form and personal study history. Keep the unencrypted backup out of Git and use one working database per computer. Changes do not sync automatically.
 
 ## Add learning material
 

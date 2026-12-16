@@ -3,6 +3,7 @@
 /Library/
 /.course-tutor/
 /.study-data/
+study-backup.key
 /mind-on-fire.local.json
 /.env
 /.env.*
