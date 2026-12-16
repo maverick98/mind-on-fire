@@ -781,6 +781,19 @@
 }
 .fa21-coordinates li:nth-child(2) { color:#4c2e0b; background:#ffe09f; box-shadow:0 .2rem 0 #b78845; }
 .fa21-coordinates li:nth-child(3) { color:#143f3b; background:#bdffec; box-shadow:0 .2rem 0 #629f96; }
+
+.fa21-number-table {
+  width:100%; min-width:0; table-layout:fixed; border-spacing:.25rem;
+  border-collapse:separate; perspective:480px; font-variant-numeric:tabular-nums;
+}
+.fa21-number-table :is(th,td) { padding:.32rem; text-align:center; border:0; overflow-wrap:anywhere; }
+.fa21-number-table tbody th { color:#402f10; background:#ffe3a5; border-radius:.34rem; }
+.fa21-number-table td:nth-child(2) { color:#451d4f; background:#f6cef1; box-shadow:0 .15rem 0 #aa6ea8; }
+.fa21-number-table td:nth-child(3) { color:#153c3a; background:#bdffec; box-shadow:0 .15rem 0 #629f96; }
+@media (prefers-reduced-motion:no-preference) {
+  .fa21-number-table td { animation:fa21-slot-enter .65s ease-out both; }
+  .fa21-number-table td:nth-child(3) { animation-delay:.15s; }
+}
 .fa21-coordinates small { display:block; }
 .fa21-coordinates span { font-weight:750; }
 @media (prefers-reduced-motion:no-preference) {
@@ -860,7 +873,7 @@
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
-<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a></p>
+<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3744,10 +3757,10 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 21 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
+  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
   <section id="lecture-21-completeness" class="functional-week-demo fa-cinema" data-lecture="21">
     <h3>Why finite-dimensional normed spaces are complete · 3D proof</h3>
-    <p>Every Cauchy sequence in a finite-dimensional normed space N over ℝ or ℂ converges to a vector in N. A complete normed space is called a Banach space.</p>
+    <p>Every Cauchy sequence in a finite-dimensional normed space N over ℝ or ℂ converges to a vector in N. A complete normed space is called a Banach space. <a href="#lecture-21-cauchy-56">See the proof with actual numbers</a>.</p>
     <p class="fa-detail-links"><span data-fa-reading="21" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="21" data-fa-page="2"></span></p>
     <div class="stage-controls">
       <button type="button" data-week-prev>Previous</button>
@@ -3809,6 +3822,76 @@
       <details><summary>Show the answer</summary><p>Use ‖z‖₀ ≤ ‖z‖/c on differences between two late terms. After building y, use ‖z‖ ≤ C‖z‖₀ on the difference between one term and y.</p></details>
       <p>If N has dimension zero, every term is zero and converges to zero.</p>
     </details>
+  </section>
+
+  <section id="lecture-21-cauchy-56" class="functional-week-demo fa-cinema" data-lecture="21">
+    <h3>Build the limit (5,6) one coordinate at a time</h3>
+    <p>Follow the two slots separately. First compare two late terms, then assemble the limit and compare a term with it.</p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Starting terms|First coordinate|Second coordinate" data-tokens="r|5+1/r|6−1/r">
+        <h4>Start with one sequence of arrows</h4>
+        <table class="fa21-number-table">
+          <thead><tr><th scope="col">Index</th><th scope="col">First slot</th><th scope="col">Second slot</th></tr></thead>
+          <tbody><tr><th scope="row">1</th><td>6</td><td>5</td></tr><tr><th scope="row">2</th><td>5.5</td><td>5.5</td></tr><tr><th scope="row">10</th><td>5.10</td><td>5.90</td></tr></tbody>
+        </table>
+        <p>At index r, put the first coordinate 1/r above 5 and the second coordinate 1/r below 6. The index r picks a term of the sequence. The two coordinate slots keep their roles from term to term.</p>
+        <p class="isomorphism-rule">y⁽ʳ⁾ = (5 + 1/r, 6 − 1/r).</p>
+      </div>
+      <div data-week-step hidden data-scene="direct" data-labels="Compare terms 10 and 20|Subtract each coordinate|Take the larger gap" data-tokens="10|20|0.05">
+        <h4>Compare two late terms, slot by slot</h4>
+        <table class="fa21-number-table">
+          <thead><tr><th scope="col">Index</th><th scope="col">First slot</th><th scope="col">Second slot</th></tr></thead>
+          <tbody><tr><th scope="row">10</th><td>5.10</td><td>5.90</td></tr><tr><th scope="row">20</th><td>5.05</td><td>5.95</td></tr></tbody>
+        </table>
+        <p>In the first slot the gap is the absolute difference between 5.10 and 5.05. In the second it is the absolute difference between 5.90 and 5.95. Both are 0.05, so their maximum is 0.05 too.</p>
+        <p class="isomorphism-rule">First gap: |5.10 − 5.05| = 0.05. Second gap: |5.90 − 5.95| = 0.05.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Compare terms 100 and 200|Read both coordinate gaps|Each gap is ten times smaller" data-tokens="100|200|0.005">
+        <h4>Go farther out and compare again</h4>
+        <table class="fa21-number-table">
+          <thead><tr><th scope="col">Index</th><th scope="col">First slot</th><th scope="col">Second slot</th></tr></thead>
+          <tbody><tr><th scope="row">100</th><td>5.010</td><td>5.990</td></tr><tr><th scope="row">200</th><td>5.005</td><td>5.995</td></tr></tbody>
+        </table>
+        <p>The gap in the first slot is now 0.005, and the second slot has the same gap. These two comparisons give us a picture. The Cauchy condition asks for a bound that works for every pair of terms beyond a cutoff.</p>
+        <p class="isomorphism-rule">|5.010 − 5.005| = |5.990 − 5.995| = 0.005.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Choose any two indices at least R|Both offsets are at most 1/R|Both gaps fit under the same bound" data-tokens="r,s|1/R|max">
+        <h4>One cutoff makes both slots Cauchy</h4>
+        <p>If r and s are at least R, both offsets 1/r and 1/s fit between 0 and 1/R. So their absolute difference is at most 1/R. This is the gap in either slot. At R = 1000, every later pair has both gaps at most 0.001. Make R as large as needed to get below any prescribed positive tolerance.</p>
+        <p class="isomorphism-rule">|first(r) − first(s)| = |second(r) − second(s)| = |1/r − 1/s| ≤ 1/R.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="First coordinate approaches 5|Second coordinate approaches 6|Each scalar limit has its own slot" data-tokens="5|6|limits">
+        <h4>Let the two scalar sequences reach their limits</h4>
+        <table class="fa21-number-table">
+          <thead><tr><th scope="col">Index</th><th scope="col">First slot</th><th scope="col">Second slot</th></tr></thead>
+          <tbody><tr><th scope="row">10</th><td>5.10</td><td>5.90</td></tr><tr><th scope="row">100</th><td>5.010</td><td>5.990</td></tr><tr><th scope="row">1000</th><td>5.001</td><td>5.999</td></tr><tr><th scope="row">Limit</th><td>5</td><td>6</td></tr></tbody>
+        </table>
+        <p>The offset 1/r goes to zero. The first slot approaches 5 from above and the second approaches 6 from below. In the general proof, completeness of the real or complex scalars supplies the limits of the Cauchy coordinates.</p>
+        <p class="isomorphism-rule">5 + 1/r → 5. 6 − 1/r → 6.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Put 5 in the first slot|Put 6 in the second slot|Assemble the vector y" data-tokens="5|6|(5,6)">
+        <h4>Build the vector from the two limits</h4>
+        <table class="fa21-number-table">
+          <thead><tr><th scope="col">Index</th><th scope="col">First slot</th><th scope="col">Second slot</th></tr></thead>
+          <tbody><tr><th scope="row">Limit</th><td>5</td><td>6</td></tr></tbody>
+        </table>
+        <p>Keep the slots in the same order. The first limit gives the coefficient of the first basis vector and the second gives the coefficient of the second. Together they give y = (5,6). This vector belongs to ℝ².</p>
+        <p class="isomorphism-rule">y = 5(1,0) + 6(0,1) = (5,6).</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Compare one term with the assembled vector|The max-norm gap is 1/r|Use Lecture 20 in the original norm" data-tokens="y⁽ʳ⁾|y|1/r">
+        <h4>Measure the final gap and return to the original norm</h4>
+        <p>We now compare a term with y. The largest absolute difference is 1/r, which tends to zero. If p is the original norm, Lecture 20 gives p(y⁽ʳ⁾ − y) ≤ C/r. For the earlier ruler p(a,b) = |a| + 2|b|, the reading is exactly 3/r.</p>
+        <p class="isomorphism-rule">Cauchy gap between two terms: |1/r − 1/s|. Gap to y in the max norm: 1/r.</p>
+      </div>
+    </div>
+    <p class="fa-detail-links"><a href="#lecture-21-completeness">Return to the general completeness proof</a></p>
   </section>
 </details>
 </li>
