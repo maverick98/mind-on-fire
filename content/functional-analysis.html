@@ -873,7 +873,7 @@
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
-<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a></p>
+<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-closed-subspace">Closed subspaces</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-21-discontinuous-map">Infinite-dimensional counterexample</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3757,7 +3757,7 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 21 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
+  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-closed-subspace">Closed subspaces</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-21-discontinuous-map">Infinite-dimensional counterexample</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
   <section id="lecture-21-completeness" class="functional-week-demo fa-cinema" data-lecture="21">
     <h3>Why finite-dimensional normed spaces are complete · 3D proof</h3>
     <p>Every Cauchy sequence in a finite-dimensional normed space N over ℝ or ℂ converges to a vector in N. A complete normed space is called a Banach space. <a href="#lecture-21-cauchy-56">See the proof with actual numbers</a>.</p>
@@ -3894,6 +3894,49 @@
     <p class="fa-detail-links"><a href="#lecture-21-completeness">Return to the general completeness proof</a></p>
   </section>
 
+
+  <section id="lecture-21-closed-subspace" class="functional-week-demo fa-cinema" data-lecture="21">
+    <h3>Why a finite-dimensional subspace is closed</h3>
+    <p>Follow one sequence of points in M. Completeness gives its limit inside M, and uniqueness identifies that limit with its limit in N.</p>
+    <p class="fa-detail-links"><span data-fa-reading="21" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="21" data-fa-page="3"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="path" data-labels="Start with terms in M|Let them approach x in N|Ask whether x belongs to M" data-tokens="mᵣ|x|M">
+        <h4>Start with an ambient limit</h4>
+        <p>Take a sequence whose terms all belong to M. Assume they converge to x in the larger normed space N. To prove M is closed, we need to place x inside M.</p>
+        <p class="isomorphism-rule">mᵣ ∈ M, mᵣ → x in N.</p>
+      </div>
+      <div data-week-step hidden data-scene="direct" data-labels="Two late terms|Measure their distance using x|The pairwise gaps shrink" data-tokens="mᵣ|x|mₛ">
+        <h4>The sequence is Cauchy in the inherited norm</h4>
+        <p>Both late terms are close to x. The triangle inequality makes them close to each other. Their distance is measured by the same norm in M and N, so the Cauchy condition holds inside M.</p>
+        <p class="isomorphism-rule">‖mᵣ − mₛ‖ ≤ ‖mᵣ − x‖ + ‖mₛ − x‖ → 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="Keep the Cauchy sequence in M|Use finite-dimensional completeness|Find its limit in M" data-tokens="mᵣ|complete|m∈M">
+        <h4>Completeness supplies a limit inside M</h4>
+        <p>Finite-dimensional M is complete under the inherited norm. Therefore the Cauchy sequence converges to a vector m inside M. It also converges to m in N, where the norm gives the same distances.</p>
+        <p class="isomorphism-rule">mᵣ → m ∈ M ⇒ mᵣ → m in N.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Ambient limit x|Limit m inside M|Uniqueness gives x = m" data-tokens="x|m|x=m">
+        <h4>One sequence has only one limit</h4>
+        <p>We now have two limits for the same sequence in N. The triangle inequality shows their distance is zero. Thus x equals the limit that belongs to M, proving that M is closed even when N is incomplete.</p>
+        <p class="isomorphism-rule">‖x − m‖ ≤ ‖x − mᵣ‖ + ‖mᵣ − m‖ → 0, so x = m ∈ M.</p>
+      </div>
+    </div>
+    <details class="fa18-notes">
+      <summary>Read the complete proof</summary>
+      <p>Let M be a finite-dimensional subspace of a normed space N, and give M the norm inherited from N. To prove M is closed, take a sequence (mᵣ) in M that converges to a point x in N. We must show x belongs to M.</p>
+      <p>By the triangle inequality, ‖mᵣ − mₛ‖ ≤ ‖mᵣ − x‖ + ‖mₛ − x‖ → 0 as both indices grow. The distance between mᵣ and mₛ is the same whether measured in M or in N, so (mᵣ) is Cauchy in M.</p>
+      <p>By the preceding completeness proposition, finite-dimensional M is complete. Therefore (mᵣ) converges to some m ∈ M. Convergence to m also holds in N because M uses the inherited norm. Since ‖x − m‖ ≤ ‖x − mᵣ‖ + ‖mᵣ − m‖ → 0, we get x = m ∈ M. Every ambient limit of a sequence from M therefore belongs to M. This proves M is closed. The ambient space N may be incomplete.</p>
+
+    </details>
+  </section>
+
   <section id="lecture-21-linear-continuity" class="functional-week-demo fa-cinema" data-lecture="21">
     <h3>Why linear maps out of finite-dimensional spaces are continuous</h3>
     <p>Follow the basis vectors to their images, add their lengths to get M, then use Lecture 20 to turn that into a bound in the original input norm.</p>
@@ -3940,12 +3983,62 @@
         <p class="isomorphism-rule">‖T(x) − T(y)‖<sub>N′</sub> ≤ (M/c)p(x−y) → 0.</p>
       </div>
     </div>
+
+    <details class="fa18-notes">
+      <summary>Read the complete continuity proof</summary>
+      <p>Let T : N → N′ be linear, with N finite-dimensional. Write p for the given input norm and choose a basis e₁,…,eₙ of N. If x = ∑ⱼ aⱼeⱼ, then T(x) = ∑ⱼ aⱼT(eⱼ).</p>
+      <p>By the triangle inequality and homogeneity in N′, ‖T(x)‖ ≤ ∑ⱼ |aⱼ|‖T(eⱼ)‖ ≤ M‖x‖₀, where M = ∑ⱼ ‖T(eⱼ)‖ and ‖x‖₀ = maxⱼ |aⱼ|. M is a finite constant because the input basis has finitely many vectors. The output space only supplies the norms of those image vectors.</p>
+      <p>Lecture 20 gives c‖x‖₀ ≤ p(x) for a fixed c &gt; 0. Hence ‖T(x)‖ ≤ (M/c)p(x) for every x. Apply this to x−y. Linearity gives ‖T(x) − T(y)‖ ≤ (M/c)p(x−y) → 0 as x → y. Thus T is continuous at every y. In the zero-dimensional case, T is the zero map and is continuous.</p>
+    </details>
     <details class="fa18-notes">
       <summary>Two consequences of the theorem</summary>
       <p>Any linear map between finite-dimensional normed spaces is continuous. The theorem also applies to a linear map from the space of n-tuples with any ℓᵖ norm into an arbitrary normed space. In both cases, it is the domain that supplies the finite basis.</p>
     </details>
     <p class="fa-detail-links"><a href="#lecture-20-square-boundary">Revisit Lecture 20’s norm comparison</a></p>
   </section>
+
+  <section id="lecture-21-discontinuous-map" class="functional-week-demo fa-cinema" data-lecture="21">
+    <h3>Build one discontinuous linear map</h3>
+    <p>Use the infinite-dimensional input to assign growing output factors to independent unit vectors, all within one fixed linear map.</p>
+    <p class="fa-detail-links"><span data-fa-reading="21" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="21" data-fa-page="6"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Keep choosing directions|Leave the previous finite span|Normalize every chosen vector" data-tokens="e₁|e₂|eⱼ">
+        <h4>Choose infinitely many independent unit vectors</h4>
+        <p>At every stage the span of the directions chosen so far is finite-dimensional. The infinite-dimensional input contains a vector outside that span. Normalize it to obtain the next unit vector.</p>
+        <p class="isomorphism-rule">‖eⱼ‖ = 1 for j = 1,2,… .</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Extend to a Hamel basis|Assign every chosen direction|Use one fixed nonzero u" data-tokens="eⱼ|j|ju">
+        <h4>Define the map once on the whole basis</h4>
+        <p>Extend the independent directions to a Hamel basis. Send eⱼ to ju for every j and give all remaining basis vectors output zero. Every input has a unique finite basis expansion, so extending by linearity defines one fixed map.</p>
+        <p class="isomorphism-rule">T(eⱼ) = ju for every j ≥ 1, with u ≠ 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Choose eⱼ|Divide by j|The inputs approach zero" data-tokens="eⱼ|÷j|0">
+        <h4>Shrink the test inputs</h4>
+        <p>Choose xⱼ = eⱼ/j. Each chosen basis vector has norm one, so the norm of the new input is 1/j. These inputs approach the zero vector.</p>
+        <p class="isomorphism-rule">‖xⱼ‖ = ‖eⱼ/j‖ = 1/j → 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="outside" data-labels="Pull out the scalar 1/j|Substitute T(eⱼ) = ju|Every output stays at u" data-tokens="1/j|ju|u">
+        <h4>The two factors cancel in every output</h4>
+        <p>Linearity pulls the factor 1/j through T. It cancels the j that was built into the basis assignment. The output is u for each input xⱼ. Continuity at zero would instead require the outputs to approach T(0) = 0.</p>
+        <p class="isomorphism-rule">T(xⱼ) = T(eⱼ)/j = (ju)/j = u ≠ 0.</p>
+      </div>
+    </div>
+    <details class="fa18-notes">
+      <summary>Read the complete proof</summary>
+      <p>Let N be infinite-dimensional and N′ contain a nonzero vector u, with both normed spaces over the same scalar field. Inductively choose independent unit vectors e₁,e₂,… in N. At each stage choose a vector outside the span of the previous ones and normalize it. Extend the independent set to a Hamel basis, so each input has a unique finite basis expansion.</p>
+      <p>Assign T(eⱼ) = ju for every j ≥ 1. Assign zero to every remaining basis vector. Extend by taking the same finite linear combinations of the assigned outputs. Uniqueness of the basis expansion makes this one well-defined linear map on all of N.</p>
+      <p>For xⱼ = eⱼ/j we have ‖xⱼ‖ = 1/j → 0. By linearity T(xⱼ) = T(eⱼ)/j = u for every j. This constant sequence cannot approach T(0) = 0 because u is nonzero. Thus T is discontinuous at zero.</p>
+
+    </details>
+  </section>
+
 </details>
 </li>
 <li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"></span></li>
