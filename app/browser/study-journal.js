@@ -236,6 +236,143 @@
     return href ? { href, title } : null;
   };
 
+
+  // A subtopic link belongs to its enclosing lecture. Existing visit and
+  // activity records can therefore contribute dates without changing their URLs.
+  const lessonSelector = "li.lecture[id], section.chapter-section[id]";
+  const currentPath = location.pathname === "/" ? "/index.html" : location.pathname;
+  const lessonPanels = new Map();
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const pendingStudyDates = new Set();
+
+  const numberedLesson = hash => /^#(lesson-\d+|chapter-\d+)(?:-trace|-section-\d+)?$/.exec(hash)?.[1];
+
+  function lessonFor(href) {
+    const url = new URL(href, location.origin);
+    if (url.origin !== location.origin || url.pathname !== currentPath) return null;
+    if (currentPath === "/index.html") {
+      const numbered = numberedLesson(url.hash);
+      return numbered ? [...lessonPanels.keys()].find(section => lessonPanels.get(section).anchor === numbered) || null : null;
+    }
+    let target;
+    try { target = document.getElementById(decodeURIComponent(url.hash.slice(1))); }
+    catch { return null; }
+    if (lessonPanels.has(target)) return target;
+    const section = target?.closest(lessonSelector);
+    if (section && lessonPanels.has(section)) return section;
+    if (lessonPanels.size !== 1) return null;
+    const only = lessonPanels.keys().next().value;
+    return !url.hash || only.matches("h1") ? only : null;
+  }
+
+  function lessonKey(section) {
+    const anchor = lessonPanels.get(section)?.anchor;
+    return cleanLink(currentPath + (anchor ? "#" + encodeURIComponent(anchor) : ""));
+  }
+
+  function saveStudyDate(section, date = localDay(Date.now())) {
+    const href = lessonKey(section);
+    const panel = lessonPanels.get(section);
+    const requestKey = href + "@" + date;
+    if (!href || !panel || read().studyDates?.[href]?.dates?.includes(date) || pendingStudyDates.has(requestKey)) {
+      return Promise.resolve(false);
+    }
+    pendingStudyDates.add(requestKey);
+    return update(journal => {
+      journal.studyDates ??= {};
+      const entry = journal.studyDates[href] ??= { title: panel.title, dates: [] };
+      entry.title = panel.title;
+      const dates = new Set([...entry.dates, date]);
+      for (const [visited, visitedOn] of Object.entries(journal.visits || {})) {
+        if (datePattern.test(visitedOn) && lessonFor(visited) === section) dates.add(visitedOn);
+      }
+      for (const [studiedOn, day] of Object.entries(journal.days)) {
+        if (datePattern.test(studiedOn) && Object.keys(day.places || {}).some(place => lessonFor(place) === section)) {
+          dates.add(studiedOn);
+        }
+      }
+      entry.dates = [...dates].sort();
+    }).finally(() => pendingStudyDates.delete(requestKey));
+  }
+
+  function renderLessonDates() {
+    if (!lessonPanels.size) return;
+    const journal = read();
+    const datesByLesson = new Map();
+    function include(href, date) {
+      if (!datePattern.test(date)) return;
+      const section = lessonFor(href);
+      if (!section) return;
+      if (!datesByLesson.has(section)) datesByLesson.set(section, new Set());
+      datesByLesson.get(section).add(date);
+    }
+    for (const [href, record] of Object.entries(journal.studyDates || {})) {
+      for (const date of record.dates) include(href, date);
+    }
+    for (const [href, date] of Object.entries(journal.visits || {})) include(href, date);
+    for (const [date, day] of Object.entries(journal.days)) {
+      for (const href of Object.keys(day.places || {})) include(href, date);
+    }
+    const today = localDay(Date.now());
+    for (const [section, panel] of lessonPanels) {
+      const dates = [...(datesByLesson.get(section) || [])].sort().reverse();
+      panel.details.hidden = connected && !learner;
+      panel.summary.textContent = dates.length ? "Study dates · " + dates.length : "Study dates";
+      panel.list.textContent = dates.length ? dates.join(", ") : "No study dates recorded yet.";
+      panel.button.disabled = dates.includes(today);
+      panel.button.textContent = panel.button.disabled ? "Today recorded" : "Log today";
+    }
+  }
+
+  function mountLessonDates() {
+    if (onJournal || onAccount) return;
+    for (const [section] of lessonPanels) {
+      if (!section.isConnected) lessonPanels.delete(section);
+    }
+    const dynamic = currentPath === "/index.html";
+    const numbered = dynamic ? numberedLesson(location.hash) : "";
+    if (dynamic && !numbered) return;
+    const sections = dynamic ? [] : [...document.querySelectorAll(lessonSelector)]
+      .filter(section => !section.querySelector(lessonSelector));
+    if (!sections.length) {
+      const title = document.querySelector(dynamic ? "main .lesson-heading h1" : "main h1");
+      if (title) sections.push(title);
+    }
+    for (const section of sections) {
+      if (lessonPanels.has(section)) continue;
+      const label = section.matches("h1") ? section : section.querySelector(":scope > h2, :scope > h3, :scope > a");
+      if (!label) continue;
+      const details = document.createElement("details");
+      details.className = "lesson-study-dates";
+      details.hidden = true;
+      const summary = document.createElement("summary");
+      const list = document.createElement("p");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", "Log today for " + label.textContent.trim());
+      const status = document.createElement("p");
+      status.setAttribute("role", "status");
+      details.append(summary, list, button, status);
+      if (section.matches("li")) section.append(details);
+      else label.after(details);
+      const title = bounded(label.textContent, 140);
+      lessonPanels.set(section, { details, summary, list, button, title, anchor: numbered || section.id });
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        const saved = await saveStudyDate(section);
+        renderLessonDates();
+        status.textContent = saved || button.disabled ? "" : "Study date could not be saved.";
+      });
+    }
+    renderLessonDates();
+  }
+
+  function noteLessonDate() {
+    if (!learner || document.hidden) return;
+    const section = lessonFor(currentPath + location.hash);
+    if (section) void saveStudyDate(section);
+  }
+
   const visitsPending = new Set();
   function noteVisit() {
     if (!learner || onAccount || document.hidden) return;
@@ -307,6 +444,12 @@
     const currentMs = Math.min(ms, sinceMidnight);
     const spans = currentMs === ms ? [[localDay(end), ms]] :
       [[localDay(end - ms), ms - currentMs], [localDay(end), currentMs]];
+    const section = lessonFor(active.href);
+    if (section) {
+      for (const [date, duration] of spans) {
+        if (duration) void saveStudyDate(section, date);
+      }
+    }
     void update(journal => {
       for (const [date, duration] of spans) {
         if (!duration) continue;
@@ -338,6 +481,17 @@
     flushTime();
     reportSession(0, true);
   });
+  mountLessonDates();
+  addEventListener("study-journal-change", renderLessonDates);
+  addEventListener("study-page-ready", mountLessonDates);
+  for (const event of ["focus", "hashchange", "study-page-ready"]) addEventListener(event, noteLessonDate);
+  document.addEventListener("visibilitychange", noteLessonDate);
+  document.addEventListener("toggle", event => {
+    if (!learner || document.hidden || !event.target.matches?.(".fa-lecture-details[open]")) return;
+    const section = event.target.closest(lessonSelector);
+    if (section) void saveStudyDate(section);
+  }, true);
+  void ready.then(noteLessonDate);
   void ready.then(noteVisit);
   addEventListener("focus", noteVisit);
   addEventListener("hashchange", noteVisit);
@@ -457,6 +611,14 @@
       return item;
     }));
     get("journal-empty-days").hidden = days.length > 0;
+    const recordedLessons = Object.entries(data.studyDates || {}).filter(([, entry]) => entry.dates?.length)
+      .sort(([, a], [, b]) => [...b.dates].sort().at(-1).localeCompare([...a.dates].sort().at(-1)));
+    get("journal-empty-study-dates").hidden = recordedLessons.length > 0;
+    get("journal-study-dates").replaceChildren(...recordedLessons.map(([href, entry]) => {
+      const item = child("li");
+      item.append(go(href, entry.title), child("p", [...entry.dates].sort().reverse().join(", ")));
+      return item;
+    }));
     const search = get("journal-search").value.trim().toLowerCase();
     const reviewTopics = Object.entries(data.topics).filter(([, topic]) => !search ||
       [topic.label, ...topic.notes.map(note => note.detail), ...(topic.discussions || []).map(item => item.question)]

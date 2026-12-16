@@ -5,3 +5,7 @@
 Use cinematic, colorful, learner-paced visuals by default when creating or expanding Mindfire lessons, especially proofs and walkthroughs. Use lively 3D objects and motion where they can show what stays fixed, what changes, and what reaches a bound or limit. Make the motion carry a mathematical or technical idea. Keep the equations, explanations, and labels readable alongside it.
 
 Give longer visual sequences step controls and a replay button. Provide an intelligible static view for reduced motion. Keep lessons and their visuals usable offline, and link detailed walkthroughs from the course index or lesson summary.
+
+## Lecture study dates
+
+When the learner studies or revisits a lecture, record the confirmed local calendar date in the learner’s private Mindfire study journal. Keep all earlier dates and add each date once per lecture. Chapter and lecture links should use stable anchors so revisits can be grouped. Never use a Git author date as evidence of study or commit personal study history to the repository.
