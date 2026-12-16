@@ -747,6 +747,30 @@
 .fa20-controls label { display:block; margin:.4rem 0; }
 .fa20-controls input { width:min(24rem,100%); display:block; accent-color:#8e43a9; }
 @media (prefers-reduced-motion: reduce) { .fa20-proof [data-norm-play] { display:none; } }
+
+.fa-cinema[data-lecture="21"] .fa-cine-stage { --cine-glow:#633c80; --cine-target:#155b66; }
+.fa-cinema[data-lecture="21"] .fa-cine-piece span { white-space:nowrap; }
+.fa21-coordinates {
+  list-style:none; padding:0; margin:.65rem 0; display:grid; gap:.45rem;
+  grid-template-columns:repeat(3,minmax(0,1fr)); perspective:490px;
+}
+.fa21-coordinates li {
+  min-width:0; padding:.35rem; text-align:center; overflow-wrap:anywhere; border-radius:.45rem;
+  color:#411c4a; background:#f6cef1; box-shadow:0 .2rem 0 #aa6ea8;
+}
+.fa21-coordinates li:nth-child(2) { color:#4c2e0b; background:#ffe09f; box-shadow:0 .2rem 0 #b78845; }
+.fa21-coordinates li:nth-child(3) { color:#143f3b; background:#bdffec; box-shadow:0 .2rem 0 #629f96; }
+.fa21-coordinates small { display:block; }
+.fa21-coordinates span { font-weight:750; }
+@media (prefers-reduced-motion:no-preference) {
+  .fa21-coordinates li { animation:fa21-slot-enter .75s ease-out both; }
+  .fa21-coordinates li:nth-child(2) { animation-delay:.15s; }
+  .fa21-coordinates li:nth-child(3) { animation-delay:.3s; }
+  @keyframes fa21-slot-enter {
+    from { opacity:.35; transform:rotateX(36deg) translateY(.5rem) translateZ(11px); }
+    to { opacity:1; transform:rotateX(0) translateY(0) translateZ(0); }
+  }
+}
 </style>
 <style>
 #functional-lectures ol { padding-inline-start:2.65rem; }
@@ -815,6 +839,7 @@
 <p>Quotients and bounded operators · <a href="#lecture-11-cinematic">Lecture 11</a> · <a href="#lecture-12-cinematic">Lecture 12</a> · <a href="#lecture-13-cinematic">Lecture 13</a> · <a href="#lecture-14-cinematic">Lecture 14</a> · <a href="#lecture-15-cinematic">Lecture 15</a> · <a href="#lecture-16-cinematic">Lecture 16</a> · <a href="#lecture-17-cinematic">Lecture 17 composition</a> · <a href="#lecture-17-continuity">Lecture 17 boundedness</a> · <a href="#lecture-18-cinematic">Lecture 18 dual space</a> · <a href="#dual-space-table">Dual-space table</a> · <a href="#dual-functional-uniqueness">Uniqueness proof</a> · <a href="#dual-basis-proof">Dual basis proof</a></p>
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
+<p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -3638,7 +3663,78 @@
 <section class="panel chapter-section" id="week-5"><h2>Week 5 · Finite-dimensional norms and sequence-space duals</h2>
 <section id="animate-week-5" class="functional-week-demo"><h3>Recover a coefficient from a functional</h3><div aria-live="polite"><p data-week-step>Apply the functional to the coordinate vector eⱼ.</p><p data-week-step hidden>This gives the coefficient of the functional at position j.</p><p data-week-step hidden>The duality theorem identifies which coefficient sequences give bounded functionals.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="21">
-<li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"></span></li>
+<li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"></span>
+
+<details class="fa-lecture-details">
+  <summary>Lecture 21 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-21-completeness">Finite-dimensional completeness</a> · <a href="#lecture-20-norm-equivalence">Review norm equivalence from Lecture 20</a></p>
+  <section id="lecture-21-completeness" class="functional-week-demo fa-cinema" data-lecture="21">
+    <h3>Why finite-dimensional normed spaces are complete · 3D proof</h3>
+    <p>Every Cauchy sequence in a finite-dimensional normed space N over ℝ or ℂ converges to a vector in N. A complete normed space is called a Banach space.</p>
+    <p class="fa-detail-links"><span data-fa-reading="21" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="21" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="direct" data-labels="Two late vectors|Measure their gap|Use the original norm" data-tokens="y⁽ʳ⁾|y⁽ˢ⁾|gap">
+        <h4>Start with a Cauchy sequence of vectors</h4>
+        <p>Take any Cauchy sequence in N under its given norm. Pick two late terms, with indices r and s. Their distance becomes small when both indices are large. Our goal is to build a vector y inside N and show that the sequence converges to it.</p>
+        <p class="isomorphism-rule">‖y⁽ʳ⁾ − y⁽ˢ⁾‖ → 0 as r,s → ∞.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Choose a fixed basis|Read the coordinates|Take the largest absolute coordinate" data-tokens="xₖ|αₖ|max">
+        <h4>Read a vector in the fixed basis</h4>
+        <ul class="fa21-coordinates" aria-label="Selected basis slots"><li><small>Slot 1</small><span>α₁⁽ʳ⁾</span></li><li><small>Slot k</small><span>αₖ⁽ʳ⁾</span></li><li><small>Slot n</small><span>αₙ⁽ʳ⁾</span></li></ul>
+        <p>Choose x₁,…,xₙ as a basis. The index r picks a term of the sequence. The index k picks the coordinate of that term. The reference norm ‖·‖₀ reads the largest absolute coordinate in this basis.</p>
+        <p class="isomorphism-rule">y⁽ʳ⁾ = ∑<sub>k=1</sub><sup>n</sup> αₖ⁽ʳ⁾xₖ and ‖y⁽ʳ⁾‖₀ = max<sub>1≤k≤n</sub>|αₖ⁽ʳ⁾|.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Original norm gap|Apply the factor 1/c|Coordinate maximum gap" data-tokens="original|1/c|max">
+        <h4>Use Lecture 20 to enter the coordinate norm</h4>
+        <p>Lecture 20 gives fixed c,C > 0 with c‖z‖₀ ≤ ‖z‖ ≤ C‖z‖₀ for every z in N. Apply the left-hand estimate to the difference of the two sequence terms. The same constant works for every pair of indices, so the coordinate maximum gap also goes to zero.</p>
+        <p class="isomorphism-rule">‖y⁽ʳ⁾ − y⁽ˢ⁾‖₀ ≤ (1/c)‖y⁽ʳ⁾ − y⁽ˢ⁾‖ → 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Subtract the two vectors|Take the largest coordinate gap|Read one coordinate gap" data-tokens="Δα₁|Δαₖ|Δαₙ">
+        <h4>Hold one coordinate slot k fixed</h4>
+        <ul class="fa21-coordinates" aria-label="Selected basis slots"><li><small>Slot 1</small><span>|Δα₁|</span></li><li><small>Slot k</small><span>|Δαₖ|</span></li><li><small>Slot n</small><span>|Δαₙ|</span></li></ul>
+        <p>Subtract the two vectors in the basis. Each difference coefficient is αₖ⁽ʳ⁾ − αₖ⁽ˢ⁾. Its absolute value is at most the largest gap among the coordinates. Since the largest gap tends to zero, the differences in slot k tend to zero too. This is the scalar Cauchy condition in slot k.</p>
+        <p class="isomorphism-rule">|αₖ⁽ʳ⁾ − αₖ⁽ˢ⁾| ≤ max<sub>j</sub>|αⱼ⁽ʳ⁾ − αⱼ⁽ˢ⁾| = ‖y⁽ʳ⁾ − y⁽ˢ⁾‖₀ → 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="First scalar sequence|A fixed middle slot|Last scalar sequence" data-tokens="α₁|αₖ|αₙ">
+        <h4>Let each scalar sequence converge in its field</h4>
+        <ul class="fa21-coordinates" aria-label="Selected basis slots"><li><small>Slot 1</small><span>α₁⁽ʳ⁾ → α₁</span></li><li><small>Slot k</small><span>αₖ⁽ʳ⁾ → αₖ</span></li><li><small>Slot n</small><span>αₙ⁽ʳ⁾ → αₙ</span></li></ul>
+        <p>The preceding argument works for each k. Every coordinate sequence is Cauchy in ℝ or ℂ. These fields are complete, so each sequence has a limit αₖ in the same field. At this stage the limits are scalars.</p>
+        <p class="isomorphism-rule">αₖ⁽ʳ⁾ → αₖ for each k = 1,…,n.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Pair each limit with its basis vector|Add the finitely many terms|Build y inside N" data-tokens="αₖ|xₖ|y">
+        <h4>Build the limit vector inside N</h4>
+        <ul class="fa21-coordinates" aria-label="Selected basis slots"><li><small>Slot 1</small><span>α₁x₁</span></li><li><small>Slot k</small><span>αₖxₖ</span></li><li><small>Slot n</small><span>αₙxₙ</span></li></ul>
+        <p>Put the scalar limits back into the same basis. Each αₖxₖ belongs to N because N is closed under scalar multiplication. Their finite sum belongs to N because it is closed under addition. This constructs the candidate limit.</p>
+        <p class="isomorphism-rule">y = ∑<sub>k=1</sub><sup>n</sup> αₖxₖ ∈ N.</p>
+      </div>
+      <div data-week-step hidden data-scene="limit" data-labels="Each coordinate has its own cutoff|Take the largest cutoff|All gaps are small together" data-tokens="Rₖ|max Rₖ|ε">
+        <h4>Find one index that works for every coordinate</h4>
+        <ul class="fa21-coordinates" aria-label="Selected basis slots"><li><small>Slot 1</small><span>error₁ &lt; ε</span></li><li><small>Slot k</small><span>errorₖ &lt; ε</span></li><li><small>Slot n</small><span>errorₙ &lt; ε</span></li></ul>
+        <p>Fix ε > 0. Each coordinate has a cutoff Rₖ beyond which its error is less than ε. There are finitely many cutoffs, so their maximum R works for all coordinates at once. Beyond R, the maximum error is less than ε, which proves convergence in ‖·‖₀.</p>
+        <p class="isomorphism-rule">R = max<sub>k</sub> Rₖ ⇒ r ≥ R gives ‖y⁽ʳ⁾ − y‖₀ = max<sub>k</sub>|αₖ⁽ʳ⁾ − αₖ| &lt; ε.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Coordinate maximum gap|Apply the factor C|Converge in the original norm" data-tokens="max|C|original">
+        <h4>Use Lecture 20 to return to the original norm</h4>
+        <p>Apply the right-hand estimate to the difference between y⁽ʳ⁾ and the vector y we built. The coordinate maximum gap tends to zero, so the original distance tends to zero as well. Our starting Cauchy sequence was arbitrary. This proves that N is complete in its original norm.</p>
+        <p class="isomorphism-rule">‖y⁽ʳ⁾ − y‖ ≤ C‖y⁽ʳ⁾ − y‖₀ → 0.</p>
+      </div>
+    </div>
+    <details class="fa18-notes">
+      <summary>Check the two norm switches</summary>
+      <p>Which bound moves a Cauchy sequence into the coordinate norm? Which bound moves its convergence back to the original norm?</p>
+      <details><summary>Show the answer</summary><p>Use ‖z‖₀ ≤ ‖z‖/c on differences between two late terms. After building y, use ‖z‖ ≤ C‖z‖₀ on the difference between one term and y.</p></details>
+      <p>If N has dimension zero, every term is zero and converges to zero.</p>
+    </details>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"></span></li>
 <li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"></span></li>
 <li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"></span></li>
