@@ -276,6 +276,7 @@
 }
 .fa-cinema[data-lecture="14"] .fa-cine-stage { --cine-glow:#785132; --cine-target:#3a4187; }
 .fa-cinema[data-lecture="16"] .fa-cine-stage { --cine-glow:#274f92; --cine-target:#126a61; }
+.fa-cinema[data-lecture="27"] .fa-cine-stage { --cine-glow:#7128a0; --cine-target:#0c726b; }
 .fa-cine-sites, .fa-cine-lanes, .fa-cine-labels { position:absolute; inset:0; }
 .fa-cine-sites { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; justify-items:center; }
 .fa-cine-sites > div {
@@ -4493,6 +4494,7 @@
 </li>
 </ol></section>
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
+<p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -4541,7 +4543,67 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-27"><a data-nptel-video href="https://www.youtube.com/watch?v=Qn7LkQLCGqU">Inner Product Space with Examples</a><span data-pdf-lecture="27"></span></li>
+<li class="lecture" id="lecture-27"><a data-nptel-video href="https://www.youtube.com/watch?v=Qn7LkQLCGqU">Inner Product Space with Examples</a><span data-pdf-lecture="27"></span>
+
+<details class="fa-lecture-details">
+  <summary>Lecture 27 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">The four inner-product rules and complex conjugation</a></p>
+  <section id="lecture-27-inner-product-rules" class="functional-week-demo fa-cinema" data-lecture="27">
+    <h3>Four inner-product rules with (5,6)</h3>
+    <p>Follow the same vector from the real dot product to the complex inner product. The lecture keeps the first slot linear.</p>
+    <p class="fa-detail-links"><span data-fa-reading="27" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="27" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="27" data-fa-page="3"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="First vector|Second vector|Read the scalar" data-tokens="(5,6)|(6,−5)|0">
+        <h4>Pair two vectors</h4>
+        <p>An inner product takes two vectors and returns a scalar. With real pairs, multiply matching coordinates and add. A zero result means the vectors are orthogonal.</p>
+        <p class="isomorphism-rule">⟨(5,6),(6,−5)⟩ = 30 − 30 = 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Square 5|Square 6|Add for squared length" data-tokens="25|36|61">
+        <h4>Rule 1 · Positive definiteness</h4>
+        <p>Put x = (5,6) in both slots. Each coordinate contributes its square. The sum is nonnegative and equals zero only when all coordinates are zero.</p>
+        <p class="isomorphism-rule">⟨x,x⟩ = 5² + 6² = 61. ‖x‖₂ = √61.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Pair x with x+w|Swap the two vectors|Read the same real result" data-tokens="(5,6)|(11,1)|61">
+        <h4>Rule 2 · Conjugate symmetry</h4>
+        <p>Let w = (6,−5), so x+w = (11,1). Swapping the two vectors keeps the same real result, 55 + 6. With complex scalars, swapping conjugates the result.</p>
+        <p class="isomorphism-rule">⟨x,x+w⟩ = ⟨x+w,x⟩ = 61. In general, ⟨u,v⟩ = <span style="text-decoration:overline">⟨v,u⟩</span>.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Start with x|Double the first vector|Double the output" data-tokens="(5,6)|(10,12)|122">
+        <h4>Rule 3 · Scaling in the first slot</h4>
+        <p>Double x in the first slot while keeping x in the second. Both coordinate products double. A scalar in the first slot comes out unchanged.</p>
+        <p class="isomorphism-rule">⟨2x,x⟩ = 10·5 + 12·6 = 122 = 2⟨x,x⟩.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Pair x with x|Pair w with x|Add the outputs" data-tokens="61|0|61">
+        <h4>Rule 4 · Addition in the first slot</h4>
+        <p>Keep x in the second slot. Add x and w first, or pair each with x and add the scalar outputs. The two routes agree.</p>
+        <p class="isomorphism-rule">⟨x+w,x⟩ = 11·5 + 1·6 = 61 = ⟨x,x⟩ + ⟨w,x⟩ = 61 + 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Both slots supply i|Each product becomes negative|Squared length would be negative" data-tokens="i² = −1|−25 −36|−61">
+        <h4>Try the ordinary dot-product formula with i</h4>
+        <p>Multiply x by i to get z = (5i,6i). If both slots contribute i in each product, i² makes both squares negative. The result violates Rule 1.</p>
+        <p class="isomorphism-rule">(5i)(5i) + (6i)(6i) = 25i² + 36i² = −61.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Keep i in the first slot|Turn i into −i in the second|Recover squared length" data-tokens="i·(−i)|25 + 36|61">
+        <h4>Conjugate the second slot</h4>
+        <p>Keep the first slot at (5i,6i). Conjugation makes the second factors −5i and −6i. Now i·(−i) = 1. In general, a complex number times its conjugate is its squared magnitude.</p>
+        <p class="isomorphism-rule">(5i)(−5i) + (6i)(−6i) = 25 + 36 = 61.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Put ix in the first slot|Move ix to the second slot|Read the conjugate output" data-tokens="61i|swap|−61i">
+        <h4>Swap the slots over the complex numbers</h4>
+        <p>The first slot brings out i. The second slot brings out its conjugate −i. The outputs are complex conjugates, as Rule 2 requires.</p>
+        <p class="isomorphism-rule">⟨ix,x⟩ = 61i. ⟨x,ix⟩ = −61i.</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span></li>
 <li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span></li>
 <li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span></li>
