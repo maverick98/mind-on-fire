@@ -277,6 +277,16 @@
 .fa-cinema[data-lecture="14"] .fa-cine-stage { --cine-glow:#785132; --cine-target:#3a4187; }
 .fa-cinema[data-lecture="16"] .fa-cine-stage { --cine-glow:#274f92; --cine-target:#126a61; }
 .fa-cinema[data-lecture="27"] .fa-cine-stage { --cine-glow:#7128a0; --cine-target:#0c726b; }
+.fa27-strips { margin:.75rem 0; padding:.65rem; border-radius:.65rem; color:#faf5ff; background:radial-gradient(ellipse at 15% 20%,#423075,#11192e 75%); }
+.fa27-strips svg { display:block; width:min(100%,34rem); margin:auto; }
+.fa27-strips figcaption { text-align:center; font-size:.88rem; }
+@media (prefers-reduced-motion:no-preference) {
+  #lecture-27-integral-inner-product:has(.fa-cine-stage[data-playing]) .fa27-blocks g {
+    transform-box:fill-box; transform-origin:bottom; animation:fa27-grow-strip .6s ease-out var(--strip-delay) both;
+  }
+  @keyframes fa27-grow-strip { from { transform:scaleY(.03); opacity:.28; } to { transform:scaleY(1); opacity:1; } }
+}
+
 .fa-cine-sites, .fa-cine-lanes, .fa-cine-labels { position:absolute; inset:0; }
 .fa-cine-sites { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; justify-items:center; }
 .fa-cine-sites > div {
@@ -4494,7 +4504,7 @@
 </li>
 </ol></section>
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
-<p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a></p>
+<p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -4547,7 +4557,7 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 27 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">The four inner-product rules and complex conjugation</a></p>
+  <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">The four inner-product rules and complex conjugation</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
   <section id="lecture-27-inner-product-rules" class="functional-week-demo fa-cinema" data-lecture="27">
     <h3>Four inner-product rules with (5,6)</h3>
     <p>Follow the same vector from the real dot product to the complex inner product. The lecture keeps the first slot linear.</p>
@@ -4602,6 +4612,92 @@
       </div>
     </div>
   </section>
+  <section id="lecture-27-integral-inner-product" class="functional-week-demo fa-cinema" data-lecture="27">
+    <h3>From a dot product to an integral</h3>
+    <p>Multiply matching values, then refine the rectangles to see what the integral adds up.</p>
+    <p class="fa-detail-links"><span data-fa-reading="27" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="27" data-fa-page="5"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="merge" data-labels="Multiply the first pair|Multiply the second pair|Add the contributions" data-tokens="30|−30|0">
+        <h4>Multiply matching coordinates</h4>
+        <p>Take x = (5,6) and y = (6,−5). Each pair of matching coordinates produces one contribution. Add the two numbers to get the dot product.</p>
+        <p class="isomorphism-rule">⟨x,y⟩ = 5·6 + 6·(−5) = 30 − 30 = 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Read f at t|Read g at the same t|Multiply the two readings" data-tokens="f(t)|g(t)|h(t)">
+        <h4>Multiply matching function values</h4>
+        <p>Let f(t) = 1 and g(t) = t on [0,1]. At t = ½, the product is ½. At t = ¾, it is ¾. Using the same t for both functions is like using the same coordinate position for both vectors.</p>
+        <p class="isomorphism-rule">h(t) = f(t)g(t) = 1·t = t.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Sample both left edges|Multiply each height by its width|Add the two areas" data-tokens="width ½|two areas|¼">
+        <h4>Start with two wide strips</h4>
+        <p>Split [0,1] in half. At the left edges, t = 0 and t = ½, the product values are 0 and ½. Multiply each height by the strip width and add the two areas.</p>
+        <figure class="fa27-strips">
+          <svg viewBox="0 0 352 154" role="img" aria-label="2 equal-width left-endpoint rectangles under h(t) = t. The first rectangle has zero height.">
+            <path d="M32 26V122H324" stroke="#d7dbf7" fill="none"/>
+            <g class="fa27-blocks"><line x1="32" y1="122" x2="176" y2="122" stroke="#5eead4" stroke-width="3"/><g style="--strip-delay:28ms"><path d="M176 74 l4 -5 h144 l-4 5Z" fill="#a5f3fc"/><path d="M320 74 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="176" y="74" width="144" height="48" fill="#9674ff" stroke="#172743"/></g></g>
+            <path d="M32 122L320 26" stroke="#ffcf70" stroke-width="2.5" fill="none"/>
+            <g fill="#f6f4ff" font-size="11"><text x="17" y="30">1</text><text x="28" y="140">0</text><text x="317" y="140">1</text><text x="334" y="140">t</text><text x="263" y="23" fill="#ffcf70">h(t) = t</text></g>
+          </svg>
+          <figcaption>2 strips. The gold line is the product function. Each strip uses the height at its left edge.</figcaption>
+        </figure>
+        <p class="isomorphism-rule">Width ½. S₂ = ½(0 + ½) = ¼.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Halve the strip width|Take four readings|Add the new areas" data-tokens="width ¼|four areas|⅜">
+        <h4>Split again to get four thinner strips</h4>
+        <p>The width is now ¼. Using four left-edge readings lets the rectangles follow the rising product more closely.</p>
+        <figure class="fa27-strips">
+          <svg viewBox="0 0 352 154" role="img" aria-label="4 equal-width left-endpoint rectangles under h(t) = t. The first rectangle has zero height.">
+            <path d="M32 26V122H324" stroke="#d7dbf7" fill="none"/>
+            <g class="fa27-blocks"><line x1="32" y1="122" x2="104" y2="122" stroke="#5eead4" stroke-width="3"/><g style="--strip-delay:28ms"><path d="M104 98 l4 -5 h72 l-4 5Z" fill="#a5f3fc"/><path d="M176 98 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="104" y="98" width="72" height="24" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:56ms"><path d="M176 74 l4 -5 h72 l-4 5Z" fill="#a5f3fc"/><path d="M248 74 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="176" y="74" width="72" height="48" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:84ms"><path d="M248 50 l4 -5 h72 l-4 5Z" fill="#a5f3fc"/><path d="M320 50 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="248" y="50" width="72" height="72" fill="#9674ff" stroke="#172743"/></g></g>
+            <path d="M32 122L320 26" stroke="#ffcf70" stroke-width="2.5" fill="none"/>
+            <g fill="#f6f4ff" font-size="11"><text x="17" y="30">1</text><text x="28" y="140">0</text><text x="317" y="140">1</text><text x="334" y="140">t</text><text x="263" y="23" fill="#ffcf70">h(t) = t</text></g>
+          </svg>
+          <figcaption>4 strips. The gold line is the product function. Each strip uses the height at its left edge.</figcaption>
+        </figure>
+        <p class="isomorphism-rule">Width ¼. S₄ = ¼(0 + ¼ + ½ + ¾) = ⅜.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Halve the width again|Follow the product more closely|Bring the sum closer to ½" data-tokens="width ⅛|eight areas|7/16">
+        <h4>Use eight thinner strips</h4>
+        <p>The left-edge heights are 0, ⅛, 2/8, and so on up to 7/8. The uncovered area between the gold line and the tops of the blocks has shrunk again.</p>
+        <figure class="fa27-strips">
+          <svg viewBox="0 0 352 154" role="img" aria-label="8 equal-width left-endpoint rectangles under h(t) = t. The first rectangle has zero height.">
+            <path d="M32 26V122H324" stroke="#d7dbf7" fill="none"/>
+            <g class="fa27-blocks"><line x1="32" y1="122" x2="68" y2="122" stroke="#5eead4" stroke-width="3"/><g style="--strip-delay:28ms"><path d="M68 110 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M104 110 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="68" y="110" width="36" height="12" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:56ms"><path d="M104 98 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M140 98 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="104" y="98" width="36" height="24" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:84ms"><path d="M140 86 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M176 86 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="140" y="86" width="36" height="36" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:112ms"><path d="M176 74 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M212 74 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="176" y="74" width="36" height="48" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:140ms"><path d="M212 62 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M248 62 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="212" y="62" width="36" height="60" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:168ms"><path d="M248 50 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M284 50 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="248" y="50" width="36" height="72" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:196ms"><path d="M284 38 l4 -5 h36 l-4 5Z" fill="#a5f3fc"/><path d="M320 38 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="284" y="38" width="36" height="84" fill="#9674ff" stroke="#172743"/></g></g>
+            <path d="M32 122L320 26" stroke="#ffcf70" stroke-width="2.5" fill="none"/>
+            <g fill="#f6f4ff" font-size="11"><text x="17" y="30">1</text><text x="28" y="140">0</text><text x="317" y="140">1</text><text x="334" y="140">t</text><text x="263" y="23" fill="#ffcf70">h(t) = t</text></g>
+          </svg>
+          <figcaption>8 strips. The gold line is the product function. Each strip uses the height at its left edge.</figcaption>
+        </figure>
+        <p class="isomorphism-rule">Width ⅛. S₈ = (0 + 1 + ··· + 7)/64 = 7/16.</p>
+      </div>
+      <div data-week-step hidden data-scene="direct" data-labels="Make each strip narrower|Let the strip count grow|Read the exact area" data-tokens="n strips|limit|½">
+        <h4>Take the limit to get the integral</h4>
+        <p>With n strips, each has width 1/n and the left-edge heights are 0, 1/n, …, (n−1)/n. The sum is (n−1)/(2n), which approaches ½. The picture is a finite approximation. The integral is the exact limit of these sums.</p>
+        <figure class="fa27-strips">
+          <svg viewBox="0 0 352 154" role="img" aria-label="16 equal-width left-endpoint rectangles under h(t) = t. The first rectangle has zero height.">
+            <path d="M32 26V122H324" stroke="#d7dbf7" fill="none"/>
+            <g class="fa27-blocks"><line x1="32" y1="122" x2="50" y2="122" stroke="#5eead4" stroke-width="3"/><g style="--strip-delay:28ms"><path d="M50 116 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M68 116 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="50" y="116" width="18" height="6" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:56ms"><path d="M68 110 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M86 110 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="68" y="110" width="18" height="12" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:84ms"><path d="M86 104 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M104 104 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="86" y="104" width="18" height="18" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:112ms"><path d="M104 98 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M122 98 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="104" y="98" width="18" height="24" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:140ms"><path d="M122 92 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M140 92 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="122" y="92" width="18" height="30" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:168ms"><path d="M140 86 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M158 86 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="140" y="86" width="18" height="36" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:196ms"><path d="M158 80 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M176 80 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="158" y="80" width="18" height="42" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:224ms"><path d="M176 74 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M194 74 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="176" y="74" width="18" height="48" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:252ms"><path d="M194 68 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M212 68 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="194" y="68" width="18" height="54" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:280ms"><path d="M212 62 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M230 62 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="212" y="62" width="18" height="60" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:308ms"><path d="M230 56 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M248 56 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="230" y="56" width="18" height="66" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:336ms"><path d="M248 50 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M266 50 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="248" y="50" width="18" height="72" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:364ms"><path d="M266 44 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M284 44 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="266" y="44" width="18" height="78" fill="#9674ff" stroke="#172743"/></g><g style="--strip-delay:392ms"><path d="M284 38 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M302 38 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="284" y="38" width="18" height="84" fill="#45d9d1" stroke="#172743"/></g><g style="--strip-delay:420ms"><path d="M302 32 l4 -5 h18 l-4 5Z" fill="#a5f3fc"/><path d="M320 32 l4 -5 V117 l-4 5Z" fill="#5172cb"/><rect x="302" y="32" width="18" height="90" fill="#9674ff" stroke="#172743"/></g></g>
+            <path d="M32 122L320 26" stroke="#ffcf70" stroke-width="2.5" fill="none"/>
+            <g fill="#f6f4ff" font-size="11"><text x="17" y="30">1</text><text x="28" y="140">0</text><text x="317" y="140">1</text><text x="334" y="140">t</text><text x="263" y="23" fill="#ffcf70">h(t) = t</text></g>
+          </svg>
+          <figcaption>16 strips. The gold line is the product function. Each strip uses the height at its left edge.</figcaption>
+        </figure>
+        <p class="isomorphism-rule">Sₙ = (0 + 1 + ··· + (n−1))/n² = (n−1)/(2n) → ½ = ∫₀¹ t dt.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Read the same function twice|Square its magnitude|Integrate to get squared length" data-tokens="g(t)|g(t)|⅓">
+        <h4>Pair a function with itself</h4>
+        <p>The same idea gives squared length. For g(t) = t, multiply g by itself and integrate t². For complex functions, conjugate the second value before multiplying. Continuity ensures a real or complex function nonzero at one point has positive squared magnitude on a small interval, so its squared length is positive.</p>
+        <p class="isomorphism-rule">⟨g,g⟩ = ∫₀¹ t² dt = ⅓. Over complex scalars, ⟨f,f⟩ = ∫₀¹ |f(t)|² dt.</p>
+      </div>
+    </div>
+  </section>
+
 </details>
 </li>
 <li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span></li>
