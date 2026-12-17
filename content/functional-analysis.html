@@ -769,6 +769,43 @@
 .fa20-controls input { width:min(24rem,100%); display:block; accent-color:#8e43a9; }
 @media (prefers-reduced-motion: reduce) { .fa20-proof [data-norm-play] { display:none; } }
 
+
+.fa-cinema[data-lecture="22"] .fa-cine-stage { --cine-glow:#653963; --cine-target:#155c63; }
+.fa22-ball { padding-top:.8rem; }
+.fa22-grid {
+  position:relative; width:min(100%,13rem); aspect-ratio:1; margin:0 auto;
+  background:linear-gradient(90deg,#b8eae92d 1px,transparent 1px),linear-gradient(#b8eae92d 1px,transparent 1px),#2d2547;
+  background-size:15% 15%; background-position:50% 50%;
+  transform:perspective(520px) rotateX(17deg) rotateZ(-5deg);
+  box-shadow:0 .4rem 0 #6a5388;
+}
+.fa22-region { position:absolute; inset:20%; }
+.fa22-region.diamond { background:#ffc686a0; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.fa22-region.square { background:#70ffdcc0; }
+.fa22-axis { position:absolute; background:#f8ebffc0; }
+.fa22-axis.a { top:50%; left:6%; right:6%; height:1px; }
+.fa22-axis.b { left:50%; top:6%; bottom:6%; width:1px; }
+.fa22-axis-label,.fa22-point-label { position:absolute; font-size:.8rem; }
+.fa22-axis-label.a { left:92%; top:52%; }
+.fa22-axis-label.b { left:53%; top:4%; }
+.fa22-point,.fa22-point-label { position:absolute; left:var(--point-left); }
+.fa22-point {
+  top:20%; width:.7rem; aspect-ratio:1; transform:translate(-50%,-50%);
+  border-radius:50%; background:#fff3b2; box-shadow:0 0 .65rem #ffd995;
+}
+.fa22-point-label {
+  top:18%; transform:translate(-50%,-100%); color:#281f3e; background:#fff3b2;
+  padding:.06rem .25rem; border-radius:.24rem; font-weight:700; white-space:nowrap;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fa22-point { animation:fa22-point-move .95s ease-out both; }
+  .fa22-point-label { animation:fa22-label-show .25s .7s both; }
+  @keyframes fa22-point-move {
+    from { left:50%; top:50%; opacity:.45; }
+    to { left:var(--point-left); top:20%; opacity:1; }
+  }
+  @keyframes fa22-label-show { from { opacity:0; } to { opacity:1; } }
+}
 .fa-cinema[data-lecture="21"] .fa-cine-stage { --cine-glow:#633c80; --cine-target:#155b66; }
 .fa-cinema[data-lecture="21"] .fa-cine-piece span { white-space:nowrap; }
 .fa21-coordinates {
@@ -874,6 +911,7 @@
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 <p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-closed-subspace">Closed subspaces</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-21-discontinuous-map">Infinite-dimensional counterexample</a></p>
+<p><a href="#lecture-22-endpoint-duals">Lecture 22 · Same functional, two input norms</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -4041,7 +4079,106 @@
 
 </details>
 </li>
-<li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"></span></li>
+<li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"></span>
+
+<details class="fa-lecture-details">
+  <summary>Lecture 22 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-22-endpoint-duals">The ℓ₁ and ℓ∞ cases with f(a,b) = 2a + 3b</a></p>
+  <section id="lecture-22-endpoint-duals" class="functional-week-demo fa-cinema" data-lecture="22">
+    <h3>Same functional, two input norms</h3>
+    <p>Compare the diamond for the ℓ₁ input norm and the square for the ℓ∞ input norm. The coefficients of f stay at 2 and 3 throughout.</p>
+    <p class="fa-detail-links"><span data-fa-reading="22" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="7"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="8"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="9"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="10"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="direct" data-labels="One input pair|Keep the same functional|Read a scalar output" data-tokens="(a,b)|f|2a+3b">
+        <h4>Keep the rule fixed</h4>
+        <p>The input is a pair (a,b). The rule f multiplies the first coordinate by 2 and the second by 3, then adds. The norm of f is the largest absolute output over inputs whose length is at most 1. We will change how we measure input length.</p>
+        <p class="isomorphism-rule">f(a,b) = 2a + 3b. Find the largest |f(a,b)| on the chosen unit ball.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="First allowance|Second allowance|Share one unit" data-tokens="a|b|ℓ₁">
+        <h4>ℓ₁ gives the two coordinates one shared allowance</h4>
+        <figure class="fa20-example fa22-ball">
+          <div class="fa22-grid" aria-hidden="true">
+            <div class="fa22-region diamond"></div>
+            <span class="fa22-axis a"></span><span class="fa22-axis b"></span>
+            <span class="fa22-axis-label a">a</span><span class="fa22-axis-label b">b</span>
+          </div>
+          <figcaption>Allowed inputs share a total of 1.</figcaption>
+        </figure>
+        <p>Under ℓ₁, the two absolute coordinate sizes add up to at most 1. If the first coordinate uses 1, the second must use 0. If the second uses 1, the first must use 0. In the grid, the diamond contains all the allowed pairs.</p>
+        <p class="isomorphism-rule">‖(a,b)‖₁ = |a| + |b| ≤ 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="First coordinate contributes zero|Use the full unit in the second slot|Read the output" data-tokens="0|1|3">
+        <h4>Put the whole unit into the second coordinate</h4>
+        <figure class="fa20-example fa22-ball">
+          <div class="fa22-grid" aria-hidden="true">
+            <div class="fa22-region diamond"></div>
+            <span class="fa22-axis a"></span><span class="fa22-axis b"></span>
+            <span class="fa22-axis-label a">a</span><span class="fa22-axis-label b">b</span>
+            <span class="fa22-point" style="--point-left:50%"></span><span class="fa22-point-label" style="--point-left:50%">(0,1)</span>
+          </div>
+          <figcaption>(0,1) is an allowed input on the boundary.</figcaption>
+        </figure>
+        <p>The first coordinate contributes 2 per unit and the second contributes 3. Try (0,1). Its ℓ₁ length is 1, so it is allowed. Substituting it into f gives 3. We have found an input that reaches 3.</p>
+        <p class="isomorphism-rule">‖(0,1)‖₁ = 0 + 1 = 1. f(0,1) = 2·0 + 3·1 = 3.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Take the absolute output|Bound both rates by 3|Use the shared allowance" data-tokens="f|3|≤3">
+        <h4>Show that every allowed input stays at or below 3</h4>
+        <p>Let (a,b) be any allowed input, including negative coordinates. The triangle inequality lets us add the two contribution magnitudes. Raising the first rate from 2 to 3 gives an upper bound. The total absolute input allowance is at most 1, so the output magnitude is at most 3.</p>
+        <p class="isomorphism-rule">|2a + 3b| ≤ 2|a| + 3|b| ≤ 3(|a| + |b|) ≤ 3.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="A bound for every input|One input reaches the bound|Read the exact norm" data-tokens="≤3|(0,1)|3">
+        <h4>The functional norm is 3 for ℓ₁ inputs</h4>
+        <p>The previous two steps fit together. Every output magnitude is at most 3, and (0,1) reaches 3. That value is the coordinate maximum of the coefficient pair (2,3).</p>
+        <p class="isomorphism-rule">‖f‖<sub>(ℓ₁²)*</sub> = 3 = max{|2|,|3|}.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="First coordinate can use 1|Second coordinate can use 1|Take the larger input size" data-tokens="a|b|ℓ∞">
+        <h4>ℓ∞ gives each coordinate its own allowance</h4>
+        <figure class="fa20-example fa22-ball">
+          <div class="fa22-grid" aria-hidden="true">
+            <div class="fa22-region square"></div>
+            <span class="fa22-axis a"></span><span class="fa22-axis b"></span>
+            <span class="fa22-axis-label a">a</span><span class="fa22-axis-label b">b</span>
+          </div>
+          <figcaption>Each coordinate can reach magnitude 1 independently.</figcaption>
+        </figure>
+        <p>Now the input length is the larger of the two absolute coordinate sizes. Each coordinate can be as large as 1 in magnitude, at the same time. In the grid, all these allowed pairs fill the square, including its corners.</p>
+        <p class="isomorphism-rule">‖(a,b)‖∞ = max{|a|,|b|} ≤ 1 means |a| ≤ 1 and |b| ≤ 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Set the first coordinate to 1|Set the second coordinate to 1|Add the two contributions" data-tokens="2|3|5">
+        <h4>Use both allowances at (1,1)</h4>
+        <figure class="fa20-example fa22-ball">
+          <div class="fa22-grid" aria-hidden="true">
+            <div class="fa22-region square"></div>
+            <span class="fa22-axis a"></span><span class="fa22-axis b"></span>
+            <span class="fa22-axis-label a">a</span><span class="fa22-axis-label b">b</span>
+            <span class="fa22-point" style="--point-left:80%"></span><span class="fa22-point-label" style="--point-left:80%">(1,1)</span>
+          </div>
+          <figcaption>(1,1) is an allowed input on the boundary.</figcaption>
+        </figure>
+        <p>The input (1,1) lies at the square’s upper-right corner. The max norm of the input is 1, so the input is allowed. The first coordinate contributes 2. The second contributes 3. They add to 5.</p>
+        <p class="isomorphism-rule">‖(1,1)‖∞ = max{1,1} = 1. f(1,1) = 2·1 + 3·1 = 5.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="The first contribution is at most 2|The second is at most 3|Add those two limits" data-tokens="≤2|≤3|≤5">
+        <h4>Show that every allowed input stays at or below 5</h4>
+        <p>The triangle inequality bounds the absolute output by the two contribution magnitudes. The first is at most 2 because |a| ≤ 1. The second is at most 3 because |b| ≤ 1. Thus any allowed input, with any signs, gives an absolute output at most 5.</p>
+        <p class="isomorphism-rule">|2a + 3b| ≤ 2|a| + 3|b| ≤ 2·1 + 3·1 = 5.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="A bound for every input|The corner reaches the bound|Read the exact norm" data-tokens="≤5|(1,1)|5">
+        <h4>The functional norm is 5 for ℓ∞ inputs</h4>
+        <p>Every output magnitude is at most 5, and (1,1) reaches 5. This time the answer is the sum of the absolute coefficients. The input norm measured (1,1), and the dual norm measures the coefficient pair (2,3).</p>
+        <p class="isomorphism-rule">‖f‖<sub>(ℓ∞²)*</sub> = 5 = |2| + |3|.</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"></span></li>
 <li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"></span></li>
 <li class="lecture" id="lecture-25"><a data-nptel-video href="https://www.youtube.com/watch?v=kWpVtPYXxdg">Dual space of c₀ is ℓ₁</a><span data-pdf-lecture="25"></span></li>
