@@ -276,13 +276,37 @@
 }
 .fa-cinema[data-lecture="14"] .fa-cine-stage { --cine-glow:#785132; --cine-target:#3a4187; }
 .fa-cinema[data-lecture="16"] .fa-cine-stage { --cine-glow:#274f92; --cine-target:#126a61; }
-.fa-cinema[data-lecture="27"] .fa-cine-stage { --cine-glow:#7128a0; --cine-target:#0c726b; }
-.fa-cinema[data-lecture="28"] .fa-cine-stage { --cine-glow:#304ba6; --cine-target:#007961; }
+
+[data-story-replay] { color:#f4eaff; background:#382951; border-color:#7652a2; }
+.fa-story-tiles,.fa-complex-plane,.fa27-pairings,.fa28-gap { margin:.7rem 0; padding:.9rem; border-radius:.7rem; }
+.fa-story-tiles { background:#221331; color:#f9edff; }
+.fa-story-tiles > div { display:flex; flex-wrap:wrap; gap:.7rem; }
+.fa-story-tiles span { flex:1 1 6.5rem; display:grid; gap:.25rem; border:1px solid #ad75ec; border-radius:.45rem; padding:.65rem; background:#3f2758; box-shadow:0 .25rem #7647a5; }
+.fa-story-tiles b { color:#81f5dd; }
+.fa-complex-plane { background:#152143; color:#fff; }
+.fa-complex-plane svg { display:block; width:min(100%,32rem); margin:auto; }
+.fa27-pairings { background:#0c3542; color:#e6ffff; }
+.fa27-pairings > div { display:grid; grid-template-columns:minmax(5rem,1fr) repeat(2,1fr); gap:.35rem; margin-bottom:.3rem; align-items:center; }
+.fa27-pairings b { text-align:center; background:#214c65; border-radius:.22rem; padding:.15rem; }
+.fa27-products b { background:#176975; box-shadow:0 .15rem #2da8a8; }
+.fa28-gap { background:#192447; color:#fff0da; }
+.fa28-length { display:grid; grid-template-columns:121fr 1fr; height:1.4rem; margin:.65rem 0; box-shadow:0 .25rem #39476b; }
+.fa28-length i:first-child { background:linear-gradient(#cbb2ff,#7453bd); }
+.fa28-length i:last-child { background:#ffda7d; }
+.fa28-gap figcaption { display:flex; flex-wrap:wrap; gap:.3rem 1rem; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-story-playing] .fa-complex-arc { stroke-dasharray:1; animation:fa-story-trace .65s ease-out both; }
+  [data-story-playing] .fa-complex-return { animation-delay:.65s; }
+  [data-story-playing] .fa28-length i:last-child { animation:fa-story-gap .65s .25s both; }
+  [data-story-playing] .fa27-products b { animation:fa-story-gap .6s .18s both; }
+  @keyframes fa-story-trace { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes fa-story-gap { from { opacity:.25; } to { opacity:1; } }
+}
 .fa28-projection { margin:.7rem 0; padding:.65rem; border-radius:.65rem; background:radial-gradient(ellipse at top left,#373264,#10182d 75%); color:#f8f2ff; }
 .fa28-projection svg { display:block; width:min(100%,30rem); margin:auto; }
 .fa28-projection figcaption { font-size:.88rem; text-align:center; }
 @media (prefers-reduced-motion:no-preference) {
-  #lecture-28-cauchy-schwarz:has(.fa-cine-stage[data-playing]) .fa28-remainder {
+  [data-story-playing] .fa28-remainder {
     stroke-dasharray:1; animation:fa28-show-remainder .65s ease-out .35s both;
   }
   @keyframes fa28-show-remainder { from { stroke-dashoffset:1; opacity:0; } to { stroke-dashoffset:0; opacity:1; } }
@@ -292,7 +316,7 @@
 .fa27-strips svg { display:block; width:min(100%,34rem); margin:auto; }
 .fa27-strips figcaption { text-align:center; font-size:.88rem; }
 @media (prefers-reduced-motion:no-preference) {
-  #lecture-27-integral-inner-product:has(.fa-cine-stage[data-playing]) .fa27-blocks g {
+  [data-story-playing] .fa27-blocks g {
     transform-box:fill-box; transform-origin:bottom; animation:fa27-grow-strip .6s ease-out var(--strip-delay) both;
   }
   @keyframes fa27-grow-strip { from { transform:scaleY(.03); opacity:.28; } to { transform:scaleY(1); opacity:1; } }
@@ -4577,49 +4601,69 @@
     <div class="stage-controls">
       <button type="button" data-week-prev>Previous</button>
       <button type="button" data-week-next>Next step</button>
-      <button type="button" data-flight-replay>Replay scene</button>
+      <button type="button" data-story-replay>Replay scene</button>
       <span data-week-progress role="status" aria-live="polite"></span>
     </div>
-    <div data-cinema-mount></div>
+
     <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
-      <div data-week-step data-scene="coordinates" data-labels="First vector|Second vector|Read the scalar" data-tokens="(5,6)|(6,−5)|0">
+      <div data-week-step>
         <h4>Pair two vectors</h4>
         <p>An inner product takes two vectors and returns a scalar. With real pairs, multiply matching coordinates and add. A zero result means the vectors are orthogonal.</p>
+        <figure class="fa-story-tiles" aria-label="Matching coordinate products"><div><span><b>5 × 6</b><small>first coordinates</small></span><span><b>6 × (−5)</b><small>second coordinates</small></span><span><b>30 − 30 = 0</b><small>orthogonal</small></span></div></figure>
         <p class="isomorphism-rule">⟨(5,6),(6,−5)⟩ = 30 − 30 = 0.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Square 5|Square 6|Add for squared length" data-tokens="25|36|61">
+      <div data-week-step hidden>
         <h4>Rule 1 · Positive definiteness</h4>
         <p>Put x = (5,6) in both slots. Each coordinate contributes its square. The sum is nonnegative and equals zero only when all coordinates are zero.</p>
+        <figure class="fa-story-tiles" aria-label="Add squares of the coordinates"><div><span><b>5² = 25</b><small>first contribution</small></span><span><b>6² = 36</b><small>second contribution</small></span><span><b>61</b><small>squared length</small></span></div></figure>
         <p class="isomorphism-rule">⟨x,x⟩ = 5² + 6² = 61. ‖x‖₂ = √61.</p>
       </div>
-      <div data-week-step hidden data-scene="fixed" data-labels="Pair x with x+w|Swap the two vectors|Read the same real result" data-tokens="(5,6)|(11,1)|61">
+      <div data-week-step hidden>
         <h4>Rule 2 · Conjugate symmetry</h4>
         <p>Let w = (6,−5), so x+w = (11,1). Swapping the two vectors keeps the same real result, 55 + 6. With complex scalars, swapping conjugates the result.</p>
+        <figure class="fa-story-tiles" aria-label="Compare the two orders"><div><span><b>(5,6) · (11,1)</b><small>55 + 6</small></span><span><b>(11,1) · (5,6)</b><small>55 + 6</small></span></div></figure>
         <p class="isomorphism-rule">⟨x,x+w⟩ = ⟨x+w,x⟩ = 61. In general, ⟨u,v⟩ = <span style="text-decoration:overline">⟨v,u⟩</span>.</p>
       </div>
-      <div data-week-step hidden data-scene="scale" data-labels="Start with x|Double the first vector|Double the output" data-tokens="(5,6)|(10,12)|122">
+      <div data-week-step hidden>
         <h4>Rule 3 · Scaling in the first slot</h4>
         <p>Double x in the first slot while keeping x in the second. Both coordinate products double. A scalar in the first slot comes out unchanged.</p>
+        <figure class="fa-story-tiles" aria-label="Double the first vector"><div><span><b>(5,6) → (10,12)</b><small>double both coordinates</small></span><span><b>61 → 122</b><small>the output doubles</small></span></div></figure>
         <p class="isomorphism-rule">⟨2x,x⟩ = 10·5 + 12·6 = 122 = 2⟨x,x⟩.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Pair x with x|Pair w with x|Add the outputs" data-tokens="61|0|61">
+      <div data-week-step hidden>
         <h4>Rule 4 · Addition in the first slot</h4>
         <p>Keep x in the second slot. Add x and w first, or pair each with x and add the scalar outputs. The two routes agree.</p>
+        <figure class="fa-story-tiles" aria-label="Add two outputs"><div><span><b>61</b><small>x paired with x</small></span><span><b>0</b><small>w paired with x</small></span><span><b>61</b><small>sum</small></span></div></figure>
         <p class="isomorphism-rule">⟨x+w,x⟩ = 11·5 + 1·6 = 61 = ⟨x,x⟩ + ⟨w,x⟩ = 61 + 0.</p>
       </div>
-      <div data-week-step hidden data-scene="bound" data-labels="Both slots supply i|Each product becomes negative|Squared length would be negative" data-tokens="i² = −1|−25 −36|−61">
+      <div data-week-step hidden>
         <h4>Try the ordinary dot-product formula with i</h4>
         <p>Multiply x by i to get z = (5i,6i). If both slots contribute i in each product, i² makes both squares negative. The result violates Rule 1.</p>
+        <figure class="fa-complex-plane"><svg viewBox="0 0 360 175" role="img" aria-label="Two positive quarter turns send one to minus one.">
+ <g stroke="#5e6894"><path d="M40 87H294M166 15V158"/><circle cx="166" cy="87" r="53" fill="none" stroke-dasharray="3 5"/></g>
+ <g fill="#e6eaff" font-size="12"><text x="226" y="83">1</text><text x="95" y="83">−1</text><text x="174" y="32">i</text><text x="174" y="154">−i</text><text x="296" y="91">Real</text><text x="174" y="16">Imaginary</text></g>
+ <path class="fa-complex-arc" pathLength="1" d="M219 87A53 53 0 0 0 166 34" stroke="#7ef8dc" stroke-width="4" fill="none"/><path class="fa-complex-arc fa-complex-return" pathLength="1" d="M166 34A53 53 0 0 0 113 87" stroke="#f7bb6a" stroke-width="2.5" fill="none"/><circle cx="113" cy="87" r="5" fill="#f7bb6a"/>
+ </svg><figcaption>Start at 1. Multiplying by i twice takes two counterclockwise quarter turns and lands at −1.</figcaption></figure>
         <p class="isomorphism-rule">(5i)(5i) + (6i)(6i) = 25i² + 36i² = −61.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Keep i in the first slot|Turn i into −i in the second|Recover squared length" data-tokens="i·(−i)|25 + 36|61">
+      <div data-week-step hidden>
         <h4>Conjugate the second slot</h4>
         <p>Keep the first slot at (5i,6i). Conjugation makes the second factors −5i and −6i. Now i·(−i) = 1. In general, a complex number times its conjugate is its squared magnitude.</p>
+        <figure class="fa-complex-plane"><svg viewBox="0 0 360 175" role="img" aria-label="Adding a quarter turn and its reflection gives zero net rotation.">
+ <g stroke="#5e6894"><path d="M40 87H294M166 15V158"/><circle cx="166" cy="87" r="53" fill="none" stroke-dasharray="3 5"/></g>
+ <g fill="#e6eaff" font-size="12"><text x="226" y="83">1</text><text x="95" y="83">−1</text><text x="174" y="32">i</text><text x="174" y="154">−i</text><text x="296" y="91">Real</text><text x="174" y="16">Imaginary</text></g>
+ <path class="fa-complex-arc" pathLength="1" d="M219 87A53 53 0 0 0 166 34" stroke="#7ef8dc" stroke-width="4" fill="none"/><path class="fa-complex-arc fa-complex-return" pathLength="1" d="M166 34A53 53 0 0 1 219 87" stroke="#f7bb6a" stroke-width="2.5" fill="none"/><circle cx="219" cy="87" r="5" fill="#f7bb6a"/>
+ </svg><figcaption>Multiply by i to turn 90° counterclockwise. Multiplying by −i turns back 90°, landing at +1.</figcaption></figure>
         <p class="isomorphism-rule">(5i)(−5i) + (6i)(−6i) = 25 + 36 = 61.</p>
       </div>
-      <div data-week-step hidden data-scene="fixed" data-labels="Put ix in the first slot|Move ix to the second slot|Read the conjugate output" data-tokens="61i|swap|−61i">
+      <div data-week-step hidden>
         <h4>Swap the slots over the complex numbers</h4>
         <p>The first slot brings out i. The second slot brings out its conjugate −i. The outputs are complex conjugates, as Rule 2 requires.</p>
+        <figure class="fa-complex-plane"><svg viewBox="0 0 360 175" role="img" aria-label="Swapping slots reflects 61i to minus 61i.">
+ <g stroke="#5e6894"><path d="M40 87H294M166 15V158"/><circle cx="166" cy="87" r="53" fill="none" stroke-dasharray="3 5"/></g>
+ <g fill="#e6eaff" font-size="12"><text x="226" y="83">1</text><text x="95" y="83">−1</text><text x="174" y="32">i</text><text x="174" y="154">−i</text><text x="296" y="91">Real</text><text x="174" y="16">Imaginary</text></g>
+ <path class="fa-complex-arc" pathLength="1" d="M166 34A53 53 0 0 1 166 140" stroke="#f7bb6a" stroke-width="4" fill="none"/><circle cx="166" cy="34" r="5" fill="#7ef8dc"/><circle cx="166" cy="140" r="5" fill="#f7bb6a"/>
+ </svg><figcaption>The diagram shows the unit directions of 61i and −61i. Their magnitudes are both 61.</figcaption></figure>
         <p class="isomorphism-rule">⟨ix,x⟩ = 61i. ⟨x,ix⟩ = −61i.</p>
       </div>
     </div>
@@ -4631,22 +4675,24 @@
     <div class="stage-controls">
       <button type="button" data-week-prev>Previous</button>
       <button type="button" data-week-next>Next step</button>
-      <button type="button" data-flight-replay>Replay scene</button>
+      <button type="button" data-story-replay>Replay scene</button>
       <span data-week-progress role="status" aria-live="polite"></span>
     </div>
-    <div data-cinema-mount></div>
+
     <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
-      <div data-week-step data-scene="merge" data-labels="Multiply the first pair|Multiply the second pair|Add the contributions" data-tokens="30|−30|0">
+      <div data-week-step>
         <h4>Multiply matching coordinates</h4>
         <p>Take x = (5,6) and y = (6,−5). Each pair of matching coordinates produces one contribution. Add the two numbers to get the dot product.</p>
+        <figure class="fa27-pairings"><div><strong>x</strong><b>5</b><b>6</b></div><div><strong>y</strong><b>6</b><b>−5</b></div><div class="fa27-products"><strong>product</strong><b>30</b><b>−30</b></div><figcaption>Add the two products to get 0.</figcaption></figure>
         <p class="isomorphism-rule">⟨x,y⟩ = 5·6 + 6·(−5) = 30 − 30 = 0.</p>
       </div>
-      <div data-week-step hidden data-scene="coordinates" data-labels="Read f at t|Read g at the same t|Multiply the two readings" data-tokens="f(t)|g(t)|h(t)">
+      <div data-week-step hidden>
         <h4>Multiply matching function values</h4>
         <p>Let f(t) = 1 and g(t) = t on [0,1]. At t = ½, the product is ½. At t = ¾, it is ¾. Using the same t for both functions is like using the same coordinate position for both vectors.</p>
+        <figure class="fa27-pairings"><div><strong>t</strong><b>½</b><b>¾</b></div><div><strong>f(t)</strong><b>1</b><b>1</b></div><div><strong>g(t)</strong><b>½</b><b>¾</b></div><div class="fa27-products"><strong>f(t)g(t)</strong><b>½</b><b>¾</b></div><figcaption>Read both functions at the same position before multiplying.</figcaption></figure>
         <p class="isomorphism-rule">h(t) = f(t)g(t) = 1·t = t.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Sample both left edges|Multiply each height by its width|Add the two areas" data-tokens="width ½|two areas|¼">
+      <div data-week-step hidden>
         <h4>Start with two wide strips</h4>
         <p>Split [0,1] in half. At the left edges, t = 0 and t = ½, the product values are 0 and ½. Multiply each height by the strip width and add the two areas.</p>
         <figure class="fa27-strips">
@@ -4660,7 +4706,7 @@
         </figure>
         <p class="isomorphism-rule">Width ½. S₂ = ½(0 + ½) = ¼.</p>
       </div>
-      <div data-week-step hidden data-scene="scale" data-labels="Halve the strip width|Take four readings|Add the new areas" data-tokens="width ¼|four areas|⅜">
+      <div data-week-step hidden>
         <h4>Split again to get four thinner strips</h4>
         <p>The width is now ¼. Using four left-edge readings lets the rectangles follow the rising product more closely.</p>
         <figure class="fa27-strips">
@@ -4674,7 +4720,7 @@
         </figure>
         <p class="isomorphism-rule">Width ¼. S₄ = ¼(0 + ¼ + ½ + ¾) = ⅜.</p>
       </div>
-      <div data-week-step hidden data-scene="scale" data-labels="Halve the width again|Follow the product more closely|Bring the sum closer to ½" data-tokens="width ⅛|eight areas|7/16">
+      <div data-week-step hidden>
         <h4>Use eight thinner strips</h4>
         <p>The left-edge heights are 0, ⅛, 2/8, and so on up to 7/8. The uncovered area between the gold line and the tops of the blocks has shrunk again.</p>
         <figure class="fa27-strips">
@@ -4688,7 +4734,7 @@
         </figure>
         <p class="isomorphism-rule">Width ⅛. S₈ = (0 + 1 + ··· + 7)/64 = 7/16.</p>
       </div>
-      <div data-week-step hidden data-scene="direct" data-labels="Make each strip narrower|Let the strip count grow|Read the exact area" data-tokens="n strips|limit|½">
+      <div data-week-step hidden>
         <h4>Take the limit to get the integral</h4>
         <p>With n strips, each has width 1/n and the left-edge heights are 0, 1/n, …, (n−1)/n. The sum is (n−1)/(2n), which approaches ½. The picture is a finite approximation. The integral is the exact limit of these sums.</p>
         <figure class="fa27-strips">
@@ -4702,9 +4748,10 @@
         </figure>
         <p class="isomorphism-rule">Sₙ = (0 + 1 + ··· + (n−1))/n² = (n−1)/(2n) → ½ = ∫₀¹ t dt.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Read the same function twice|Square its magnitude|Integrate to get squared length" data-tokens="g(t)|g(t)|⅓">
+      <div data-week-step hidden>
         <h4>Pair a function with itself</h4>
         <p>The same idea gives squared length. For g(t) = t, multiply g by itself and integrate t². For complex functions, conjugate the second value before multiplying. Continuity ensures a real or complex function nonzero at one point has positive squared magnitude on a small interval, so its squared length is positive.</p>
+        <figure class="fa27-pairings"><div><strong>t</strong><b>½</b><b>¾</b></div><div class="fa27-products"><strong>g(t)²</strong><b>¼</b><b>9/16</b></div><figcaption>Square at each position, then integrate the resulting function t².</figcaption></figure>
         <p class="isomorphism-rule">⟨g,g⟩ = ∫₀¹ t² dt = ⅓. Over complex scalars, ⟨f,f⟩ = ∫₀¹ |f(t)|² dt.</p>
       </div>
     </div>
@@ -4724,22 +4771,23 @@
     <div class="stage-controls">
       <button type="button" data-week-prev>Previous</button>
       <button type="button" data-week-next>Next step</button>
-      <button type="button" data-flight-replay>Replay scene</button>
+      <button type="button" data-story-replay>Replay scene</button>
       <span data-week-progress role="status" aria-live="polite"></span>
     </div>
-    <div data-cinema-mount></div>
+
     <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
-      <div data-week-step data-scene="bound" data-labels="Find the dot product|Square the dot product|Multiply the squared lengths" data-tokens="11|121|122">
+      <div data-week-step>
         <h4>Compare 121 with 122</h4>
         <p>Take x = (5,6) and y = (1,1). Their dot product is 11. Their squared lengths are 61 and 2. Squaring the Cauchy–Schwarz comparison gives the two numbers we’ll explain.</p>
+        <figure class="fa28-gap"><figcaption><span>121 · dot product squared</span><strong>122 · squared lengths multiplied</strong></figcaption><div class="fa28-length" aria-label="121 of 122 units, with a one-unit gap"><i></i><i></i></div></figure>
         <p class="isomorphism-rule">|⟨x,y⟩|² = 11² = 121. ‖x‖²‖y‖² = 61·2 = 122.</p>
       </div>
-      <div data-week-step hidden data-scene="coordinates" data-labels="Pick a multiple of y|Subtract it from x|Set the dot product to zero" data-tokens="(a,a)|(5−a,6−a)|0">
+      <div data-week-step hidden>
         <h4>Choose a point on the line through y</h4>
         <p>A multiple of y is (a,a). Subtract it from x. We need to choose a so the leftover is perpendicular to y, which means its dot product with (1,1) is zero.</p>
         <p class="isomorphism-rule">(5−a,6−a)·(1,1) = (5−a)+(6−a) = 11−2a = 0.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Start with x|Keep its part along y|See what remains perpendicular" data-tokens="x|p|r">
+      <div data-week-step hidden>
         <h4>See the perpendicular leftover</h4>
         <p>Solving gives a = 5.5. The projection p ends at (5.5,5.5). From there, the leftover r takes us half a unit left and half a unit up to x. Those two changes cancel in the dot product with y.</p>
         <figure class="fa28-projection">
@@ -4762,22 +4810,24 @@
         </figure>
         <p class="isomorphism-rule">x = (5.5,5.5) + (−0.5,0.5). r·y = −0.5 + 0.5 = 0.</p>
       </div>
-      <div data-week-step hidden data-scene="merge" data-labels="Square the length along y|Square the leftover length|Add the two squared lengths" data-tokens="60.5|0.5|61">
+      <div data-week-step hidden>
         <h4>Add the squared lengths</h4>
         <p>Because p and r are perpendicular, the cross terms in ⟨p+r,p+r⟩ vanish. The squared length of x is the squared length of p plus that of r.</p>
+        <figure class="fa28-gap"><div class="fa28-length" aria-hidden="true"><i></i><i></i></div><figcaption><span>60.5 along the line</span><span>0.5 from the leftover</span><strong>61 total</strong></figcaption></figure>
         <p class="isomorphism-rule">61 = (5.5² + 5.5²) + ((−0.5)² + 0.5²) = 60.5 + 0.5.</p>
       </div>
-      <div data-week-step hidden data-scene="scale" data-labels="Scale the projection contribution to 121|Scale the leftover contribution to 1|Combine them to get 122" data-tokens="60.5 × 2|0.5 × 2|122">
+      <div data-week-step hidden>
         <h4>See exactly where the gap of 1 comes from</h4>
         <p>The projection has squared length 60.5 = 11²/2. The denominator 2 is the squared length of y. Multiply the whole squared-length identity by 2. The leftover then contributes 2 × 0.5 = 1.</p>
+        <figure class="fa28-gap"><div class="fa28-length" aria-hidden="true"><i></i><i></i></div><figcaption><span>121 along the line</span><span>1 from the leftover</span><strong>122 total</strong></figcaption></figure>
         <p class="isomorphism-rule">122 = 121 + 1. ‖x‖²‖y‖² − |⟨x,y⟩|² = ‖y‖²‖r‖².</p>
       </div>
-      <div data-week-step hidden data-scene="bound" data-labels="Subtract the projection|Square the perpendicular remainder|Read the bound" data-tokens="projection|remainder|≥ 0">
+      <div data-week-step hidden>
         <h4>Read the same proof with symbols</h4>
         <p>For y ≠ 0, choose p = (⟨x,y⟩/‖y‖²)y and set r = x−p. Linearity in the first slot gives ⟨r,y⟩=0. The squared-length identity leaves a nonnegative gap. If y=0, both sides of Cauchy–Schwarz are zero.</p>
         <p class="isomorphism-rule">‖x‖²‖y‖² = |⟨x,y⟩|² + ‖y‖²‖r‖². So |⟨x,y⟩| ≤ ‖x‖‖y‖.</p>
       </div>
-      <div data-week-step hidden data-scene="fixed" data-labels="Let the leftover vanish|The gap disappears|The bound is reached" data-tokens="r = 0|gap = 0|equality">
+      <div data-week-step hidden>
         <h4>See when equality holds</h4>
         <p>For nonzero y, the gap is zero exactly when the leftover is zero. Then x already lies along y. For example, taking x = 5y gives equality. The zero-vector case also gives equality.</p>
         <p class="isomorphism-rule">r = 0 ⇔ x is a scalar multiple of y, for y ≠ 0.</p>
@@ -4970,11 +5020,18 @@
     const previous = demo.querySelector("[data-week-prev]");
     const next = demo.querySelector("[data-week-next]");
     const progress = demo.querySelector("[data-week-progress]");
+    const storyReplay = demo.querySelector("[data-story-replay]");
+    function playStory(step) {
+      step.removeAttribute("data-story-playing");
+      void step.offsetWidth;
+      step.setAttribute("data-story-playing", "");
+    }
     let index = 0;
     let motion;
     function render(animate = false) {
       steps.forEach((step,i) => { step.hidden = i !== index; });
       if (cinema) showCinemaStep(cinema, steps[index]);
+      if (storyReplay) playStory(steps[index]);
       progress.textContent = "Step " + (index + 1) + " of " + steps.length;
       previous.disabled = index === 0;
       next.textContent = index === steps.length - 1 ? "Replay" : "Next step";
@@ -4983,6 +5040,7 @@
         motion = steps[index].animate([{transform:"translateY(7px)"},{transform:"translateY(0)"}],{duration:250,easing:"ease-out"});
       }
     }
+    storyReplay?.addEventListener("click", () => playStory(steps[index]));
     previous.addEventListener("click", () => { index = Math.max(0,index - 1); render(true); });
     next.addEventListener("click", () => { index = (index + 1) % steps.length; render(true); });
     render();
