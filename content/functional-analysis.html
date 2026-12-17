@@ -3806,6 +3806,14 @@
 </ol></section>
 <section class="panel chapter-section" id="week-5"><h2>Week 5 · Finite-dimensional norms and sequence-space duals</h2>
 <section id="animate-week-5" class="functional-week-demo"><h3>Recover a coefficient from a functional</h3><div aria-live="polite"><p data-week-step>Apply the functional to the coordinate vector eⱼ.</p><p data-week-step hidden>This gives the coefficient of the functional at position j.</p><p data-week-step hidden>The duality theorem identifies which coefficient sequences give bounded functionals.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
+<aside aria-label="Guide to Lectures 21 to 25">
+  <p><strong>How Lectures 21–25 fit together.</strong> <a href="#lecture-21">Lecture 21</a> establishes completeness and automatic continuity in finite dimensions. <a href="#lecture-22">Lecture 22</a> uses that setting to represent a whole functional by its coefficients and compute its norm. Lectures 23–25 keep the same representation and add a limit step for infinite sequences.</p>
+  <ul>
+    <li><a href="#lecture-23-proof">Lecture 23</a> uses Hölder and a finite power-weighted test to find the coefficient ℓ<sub>q</sub> norm.</li>
+    <li><a href="#lecture-24-proof">Lecture 24</a> spends one unit on one slot and takes the supremum of the coefficient magnitudes.</li>
+    <li><a href="#lecture-25-proof">Lecture 25</a> uses several slots at full strength, then takes the sum of the coefficient magnitudes.</li>
+  </ul>
+</aside>
 <ol start="21">
 <li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"></span>
 
@@ -4337,9 +4345,151 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"></span></li>
-<li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"></span></li>
-<li class="lecture" id="lecture-25"><a data-nptel-video href="https://www.youtube.com/watch?v=kWpVtPYXxdg">Dual space of c₀ is ℓ₁</a><span data-pdf-lecture="25"></span></li>
+<li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 23 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-23-proof">From finitely many coordinates to ℓₚ</a></p>
+  <section id="lecture-23-proof" class="functional-week-demo fa-cinema" data-lecture="23">
+    <h3>From finitely many coordinates to ℓₚ</h3>
+    <p>Follow the cubic example, then use conjugate exponents p and q.</p>
+    <p class="fa-detail-links"><span class="fa17-reading" data-fa-reading="23" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="23" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="23" data-fa-page="6"></span><span class="fa17-reading" data-fa-reading="23" data-fa-page="8"></span><span class="fa17-reading" data-fa-reading="23" data-fa-page="9"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Start with the whole input|Keep only the first m slots|Recover the output by continuity" data-tokens="x|x⁽ᵐ⁾|f(x)">
+        <h4>Truncate the input</h4>
+        <p>Keep the first m entries of x and replace the rest with zeros. The error in ℓₚ is the p-th root of the sum of the omitted magnitudes to the p-th power, which tends to zero. Linearity handles the finite sum and continuity passes it to the limit.</p>
+        <p class="isomorphism-rule">f(x) = Σ xₖ f(eₖ).</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Match the first two coefficients|Keep only finitely many slots|Read the sum of coefficient powers" data-tokens="√2|√3|Sₘ">
+        <h4>Build a finite test with p = 3</h4>
+        <p>Write yₖ = f(eₖ). Give the first m coordinates magnitude √|yₖ| and matching signs, with zeros after m. For coefficients 2 and 3 this starts with (√2, √3).</p>
+        <p class="isomorphism-rule">Sₘ = Σₖ₌₁ᵐ |yₖ|³ᐟ². f(u) = Sₘ. ‖u‖₃ = ∛Sₘ.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Increase the cutoff|Keep the operator norm fixed|Bound the entire coefficient sum" data-tokens="Sₘ|‖f‖|ℓ³ᐟ²">
+        <h4>Use the same bound for every cutoff</h4>
+        <p>Boundedness gives Sₘ ≤ ‖f‖ Sₘ¹ᐟ³. For a positive Sₘ divide by its cube root. A zero Sₘ satisfies the bound directly. Let m grow to conclude that the coefficients belong to ℓ³ᐟ².</p>
+        <p class="isomorphism-rule">Sₘ²ᐟ³ ≤ ‖f‖ ⇒ Σ |yₖ|³ᐟ² ≤ ‖f‖³ᐟ².</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Choose the power q−1|See the same sum twice|Pass to the infinite sequence" data-tokens="q−1|Sₘ|ℓq">
+        <h4>Use the same move for general p and q</h4>
+        <p>Choose the finite input magnitudes |yₖ| to the power q−1. Since p(q−1)=q, taking its p-th power and pairing it with y both produce the same partial sum. Choose signs for real scalars, or conjugate phases for complex scalars.</p>
+        <p class="isomorphism-rule">Sₘ = Σₖ₌₁ᵐ |yₖ|ᑫ. Sₘ ≤ ‖f‖ Sₘ¹ᐟᵖ ⇒ ‖y‖q ≤ ‖f‖.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Take a finite partial sum|Apply Hölder|Keep the same ceiling as m grows" data-tokens="ℓₚ|ℓq|Hölder">
+        <h4>Build the rule from any ℓq sequence</h4>
+        <p>Apply Hölder to the first m absolute products. Their sums increase under a fixed ceiling, so the infinite pairing converges absolutely. Its operator norm is at most ‖y‖q.</p>
+        <p class="isomorphism-rule">Σ |xₖyₖ| ≤ ‖x‖ₚ‖y‖q.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Take the whole rule|Read its coefficient sequence|Preserve the norm" data-tokens="f|T(f)|‖f‖">
+        <h4>Read the isometry</h4>
+        <p>A functional is uniquely determined by its coefficients. Every sequence in ℓq gives a bounded functional. Taking coefficients respects addition and scalar multiplication, and the two bounds give equality of norms.</p>
+        <p class="isomorphism-rule">T(f) = (f(e₁), f(e₂), …).</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
+<li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 24 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-24-proof">One shared unit in ℓ₁</a></p>
+  <section id="lecture-24-proof" class="functional-week-demo fa-cinema" data-lecture="24">
+    <h3>One shared unit in ℓ₁</h3>
+    <p>Use the same 2 and 3 coefficients to see why the coefficient norm is a supremum.</p>
+    <p class="fa-detail-links"><span class="fa17-reading" data-fa-reading="24" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="24" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="24" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="24" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="24" data-fa-page="6"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Start with the whole input|Keep only the first m slots|Recover the output by continuity" data-tokens="x|x⁽ᵐ⁾|f(x)">
+        <h4>Truncate the input</h4>
+        <p>Keep the first m entries of x and replace the rest with zeros. The error in ℓ₁ is the sum of the absolute values of the omitted entries, which tends to zero. Linearity handles the finite sum and continuity passes it to the limit.</p>
+        <p class="isomorphism-rule">f(x) = Σ xₖ f(eₖ).</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Share one unit across all slots|Spend it on the larger rate|Read the output 3" data-tokens="2|3|e₂">
+        <h4>Spend the unit on one slot</h4>
+        <p>With coefficients 2 and 3, (0,1,0,…) gives 3. The input (1,1,0,…) has ℓ₁ norm 2. Every unit-budget input gives absolute output at most 3.</p>
+        <p class="isomorphism-rule">|2a+3b| ≤ 3(|a|+|b|).</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Test one slot at a time|Read each coefficient|Keep the same ceiling" data-tokens="eₖ|yₖ|‖f‖">
+        <h4>Test every basis vector</h4>
+        <p>Every eₖ has ℓ₁ norm 1. Its output is yₖ = f(eₖ), so boundedness gives the same ceiling for every |yₖ|. The supremum still works when no slot reaches it.</p>
+        <p class="isomorphism-rule">|yₖ| ≤ ‖f‖ for every k. ‖y‖∞ ≤ ‖f‖.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Bound every rate by M|Add the input magnitudes|Recover the full rule" data-tokens="M|ℓ₁|f(x)">
+        <h4>Turn a bounded list into a rule</h4>
+        <p>Let M be the supremum of the coefficient magnitudes. The sum of absolute products is bounded by M times the total ℓ₁ budget. The resulting rule is linear, bounded, and has the prescribed coefficients when tested on eₖ.</p>
+        <p class="isomorphism-rule">Σ |xₖyₖ| ≤ M‖x‖₁. ‖f‖ ≤ M.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Take the whole rule|Read its coefficient sequence|Preserve the norm" data-tokens="f|T(f)|‖f‖">
+        <h4>Read the isometry</h4>
+        <p>A functional is uniquely determined by its coefficients. Every sequence in ℓ∞ gives a bounded functional. Taking coefficients respects addition and scalar multiplication, and the two bounds give equality of norms.</p>
+        <p class="isomorphism-rule">T(f) = (f(e₁), f(e₂), …).</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
+<li class="lecture" id="lecture-25"><a data-nptel-video href="https://www.youtube.com/watch?v=kWpVtPYXxdg">Dual space of c₀ is ℓ₁</a><span data-pdf-lecture="25"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 25 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-25-proof">Several full slots in c₀</a></p>
+  <section id="lecture-25-proof" class="functional-week-demo fa-cinema" data-lecture="25">
+    <h3>Several full slots in c₀</h3>
+    <p>Use the same 2 and 3 coefficients, now with the max norm on the input.</p>
+    <p class="fa-detail-links"><span class="fa17-reading" data-fa-reading="25" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="25" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="25" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="25" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="25" data-fa-page="6"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Read the first slots|Watch the tail approach zero|Measure the largest magnitude" data-tokens="5,6|½,¼,…|6">
+        <h4>Read the tail and the norm separately</h4>
+        <p>The input (5,6,½,¼,…) belongs to c₀ because its entries approach zero. Its max norm is 6. Finitely supported sequences also belong to c₀.</p>
+        <p class="isomorphism-rule">x ∈ c₀ ⇔ xₖ → 0. ‖x‖∞ = supₖ |xₖ|.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Start with the whole input|Keep only the first m slots|Recover the output by continuity" data-tokens="x|x⁽ᵐ⁾|f(x)">
+        <h4>Truncate the input</h4>
+        <p>Keep the first m entries of x and replace the rest with zeros. The error in the max norm is the supremum of the omitted magnitudes, which tends to zero. Linearity handles the finite sum and continuity passes it to the limit.</p>
+        <p class="isomorphism-rule">f(x) = Σ xₖ f(eₖ).</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Set both input magnitudes to 1|Match any negative sign|Add both contributions" data-tokens="2|3|5">
+        <h4>Use both slots at full strength</h4>
+        <p>With coefficients 2 and 3, (1,1,0,…) has max norm 1 and gives 5. If the second coefficient is −3, choose (1,−1,0,…). Both contributions then add positively.</p>
+        <p class="isomorphism-rule">2·1 + (−3)·(−1) = 5.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Activate a finite set of slots|Collect all their magnitudes|Keep the ceiling fixed" data-tokens="m|Σ|‖f‖">
+        <h4>Increase the number of active slots</h4>
+        <p>Match the signs of the first m coefficients and set the rest of the input to zero. Over complex scalars use the conjugate unit phase for each nonzero coefficient. Every such test has max norm at most 1, so its output stays under the same ceiling.</p>
+        <p class="isomorphism-rule">Σₖ₌₁ᵐ |yₖ| ≤ ‖f‖ for every m. ‖y‖₁ ≤ ‖f‖.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Bound each input magnitude|Add the coefficient magnitudes|Recover the full rule" data-tokens="c₀|ℓ₁|f(x)">
+        <h4>Build the rule from an absolutely summable list</h4>
+        <p>Every input magnitude is bounded by the input max norm. The absolute products are therefore summable, so we get a bounded linear rule with the prescribed coefficients.</p>
+        <p class="isomorphism-rule">Σ |xₖyₖ| ≤ ‖x‖∞‖y‖₁. ‖f‖ ≤ ‖y‖₁.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Take the whole rule|Read its coefficient sequence|Preserve the norm" data-tokens="f|T(f)|‖f‖">
+        <h4>Read the isometry</h4>
+        <p>A functional is uniquely determined by its coefficients. Every sequence in ℓ₁ gives a bounded functional. Taking coefficients respects addition and scalar multiplication, and the two bounds give equality of norms.</p>
+        <p class="isomorphism-rule">T(f) = (f(e₁), f(e₂), …).</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 </ol></section>
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
