@@ -4287,8 +4287,8 @@
         <p class="isomorphism-rule">‖(a,b)‖₃ = (|a|³ + |b|³)¹ᐟ³. Unit budget: |a|³ + |b|³ ≤ 1.</p>
       </div>
       <div data-week-step hidden data-scene="bound" data-labels="Measure the input in ℓ₃|Measure the coefficients in ℓ³ᐟ²|Find the ceiling" data-tokens="p=3|q=3/2|K">
-        <h4>Hölder gives a ceiling for every allowed input</h4>
-        <p>For p = 3, the conjugate exponent is q = 3/2 because 1/3 + 2/3 = 1. Let S = 2³ᐟ² + 3³ᐟ². On the unit ball the first factor in Hölder is at most 1. So no allowed input can give an absolute output larger than K = S²ᐟ³.</p>
+        <h4>Hölder gives the upper bound ‖f‖ ≤ K</h4>
+        <p>For p = 3, the conjugate exponent is q = 3/2 because 1/3 + 2/3 = 1. Let S = 2³ᐟ² + 3³ᐟ². On the unit ball the first factor in Hölder is at most 1. So every allowed input gives |f(a,b)| ≤ K = S²ᐟ³. The operator norm ‖f‖ is the supremum of these absolute outputs. Since K bounds every absolute output, it also bounds their supremum.</p>
         <p class="isomorphism-rule">|2a + 3b| ≤ (|a|³ + |b|³)¹ᐟ³ S²ᐟ³ ≤ S²ᐟ³ = K.</p>
       </div>
       <div data-week-step hidden data-scene="fixed" data-labels="First coefficient raised to q|Second coefficient raised to q|Match those two weights in the budget" data-tokens="2³ᐟ²|3³ᐟ²|a³:b³">
@@ -4319,8 +4319,8 @@
         <p class="isomorphism-rule">a³ + b³ = 2³ᐟ²/S + 3³ᐟ²/S = S/S = 1.</p>
       </div>
       <div data-week-step hidden data-scene="merge" data-labels="Multiply the first coordinate by 2|Multiply the second coordinate by 3|The total reaches the bound" data-tokens="2a|3b|K">
-        <h4>Check that f reaches Hölder’s ceiling</h4>
-        <p>Substitute the new coordinates into the same rule. The two numerators add to S, so the output is S divided by its cube root. That equals K, the ceiling we already proved for every allowed input. This is the maximum, and the dual norm is the ℓ³ᐟ² norm of (2,3).</p>
+        <h4>One allowed input gives the lower bound ‖f‖ ≥ K</h4>
+        <p>Substitute the new coordinates into the same rule. The two numerators add to S, so the output is S divided by its cube root. That equals K. This one allowed input gives an output of K, so the supremum ‖f‖ is at least K. Together with Hölder’s upper bound, this gives ‖f‖ = K, the ℓ³ᐟ² norm of (2,3).</p>
         <p class="isomorphism-rule">f(a,b) = (2√2 + 3√3)/∛S = S/∛S = S²ᐟ³ = K.</p>
       </div>
       <div data-week-step hidden data-scene="normalize" data-labels="Conjugate exponents p and q|Choose weights with power q−1|Normalize in the p-norm" data-tokens="q−1|u|‖u‖ₚ">
