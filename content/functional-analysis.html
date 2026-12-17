@@ -3813,6 +3813,7 @@
     <li><a href="#lecture-24-proof">Lecture 24</a> spends one unit on one slot and takes the supremum of the coefficient magnitudes.</li>
     <li><a href="#lecture-25-proof">Lecture 25</a> uses several slots at full strength, then takes the sum of the coefficient magnitudes.</li>
   </ul>
+  <p><a href="#lecture-26-constant-part">Continue to Lecture 26</a> to see how a convergent sequence splits into a constant sequence and a remainder in c₀.</p>
 </aside>
 <ol start="21">
 <li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"></span>
@@ -4494,7 +4495,52 @@
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
-<li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span></li>
+<li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
+
+<details class="fa-lecture-details">
+  <summary>Lecture 26 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-26-constant-part">Split a convergent sequence into two parts</a> · <a href="#lecture-25-proof">Review the dual of c₀</a></p>
+  <section id="lecture-26-constant-part" class="functional-week-demo fa-cinema" data-lecture="26">
+    <h3>From c₀ to c · Separate the constant part</h3>
+    <p>The sequence (5, 6, 2.5, 2.25, 2.125, …) approaches 2. Follow what happens when we subtract 2 from every slot.</p>
+    <p class="fa-detail-links"><span data-fa-reading="26" data-fa-page="1"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Read the first two slots|Follow the tail|Identify the limit" data-tokens="5, 6|2.5, 2.25, …|2">
+        <h4>Read the limit and the norm separately</h4>
+        <p>Membership in c depends on whether the entries converge. Here they converge to 2. The max norm measures the largest magnitude anywhere in the sequence, which is 6.</p>
+        <p class="isomorphism-rule">x ∈ c. lim xₖ = 2. ‖x‖∞ = 6.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Name the all-ones sequence|Multiply every entry by 2|Match the limit of x" data-tokens="e|2e|2, 2, 2, …">
+        <h4>Build a sequence whose every entry is the limit</h4>
+        <p>Write e = (1, 1, 1, …). Multiplying e by 2 puts a 2 at every slot, including every slot in the tail.</p>
+        <p class="isomorphism-rule">2e = (2, 2, 2, …).</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Start with the input sequence|Subtract the same 2 in every slot|Watch the remainder tend to zero" data-tokens="x|−2e|r">
+        <h4>Subtract the constant part slot by slot</h4>
+        <p>The first slot becomes 5 − 2 = 3. The second becomes 6 − 2 = 4. Farther out, each entry is already close to 2, so subtracting 2 leaves a number close to zero.</p>
+        <p class="isomorphism-rule">r = x − 2e = (3, 4, 0.5, 0.25, 0.125, …) ∈ c₀.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Keep the constant part|Keep the remainder in c₀|Add the two parts back" data-tokens="2e|r|x">
+        <h4>Put the two parts back together</h4>
+        <p>Any x in c has some limit L. The same subtraction gives r = x − Le, whose entries converge to zero. Adding Le back recovers x coordinate by coordinate.</p>
+        <p class="isomorphism-rule">x = Le + r, where L = lim xₖ and r ∈ c₀.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Apply f to the constant part|Apply f to the remainder|Use linearity to add both outputs" data-tokens="Lf(e)|f(r)|f(x)">
+        <h4>Where to resume the proof</h4>
+        <p>Lecture 25 tells us how a bounded functional acts on r. The next step is to see how the scalar f(e) accounts for the constant part of an input in c.</p>
+        <p class="isomorphism-rule">f(x) = Lf(e) + f(r).</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-27"><a data-nptel-video href="https://www.youtube.com/watch?v=Qn7LkQLCGqU">Inner Product Space with Examples</a><span data-pdf-lecture="27"></span></li>
 <li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span></li>
 <li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span></li>
