@@ -277,6 +277,17 @@
 .fa-cinema[data-lecture="14"] .fa-cine-stage { --cine-glow:#785132; --cine-target:#3a4187; }
 .fa-cinema[data-lecture="16"] .fa-cine-stage { --cine-glow:#274f92; --cine-target:#126a61; }
 .fa-cinema[data-lecture="27"] .fa-cine-stage { --cine-glow:#7128a0; --cine-target:#0c726b; }
+.fa-cinema[data-lecture="28"] .fa-cine-stage { --cine-glow:#304ba6; --cine-target:#007961; }
+.fa28-projection { margin:.7rem 0; padding:.65rem; border-radius:.65rem; background:radial-gradient(ellipse at top left,#373264,#10182d 75%); color:#f8f2ff; }
+.fa28-projection svg { display:block; width:min(100%,30rem); margin:auto; }
+.fa28-projection figcaption { font-size:.88rem; text-align:center; }
+@media (prefers-reduced-motion:no-preference) {
+  #lecture-28-cauchy-schwarz:has(.fa-cine-stage[data-playing]) .fa28-remainder {
+    stroke-dasharray:1; animation:fa28-show-remainder .65s ease-out .35s both;
+  }
+  @keyframes fa28-show-remainder { from { stroke-dashoffset:1; opacity:0; } to { stroke-dashoffset:0; opacity:1; } }
+}
+
 .fa27-strips { margin:.75rem 0; padding:.65rem; border-radius:.65rem; color:#faf5ff; background:radial-gradient(ellipse at 15% 20%,#423075,#11192e 75%); }
 .fa27-strips svg { display:block; width:min(100%,34rem); margin:auto; }
 .fa27-strips figcaption { text-align:center; font-size:.88rem; }
@@ -4505,6 +4516,7 @@
 </ol></section>
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
 <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
+<p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Lecture 28 · Cauchy–Schwarz and the perpendicular leftover</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -4700,7 +4712,80 @@
 
 </details>
 </li>
-<li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span></li>
+<li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span>
+
+<details class="fa-lecture-details">
+  <summary>Lecture 28 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Cauchy–Schwarz with (5,6) and (1,1)</a></p>
+  <section id="lecture-28-cauchy-schwarz" class="functional-week-demo fa-cinema" data-lecture="28">
+    <h3>Why 121 is smaller than 122</h3>
+    <p>Follow the projection and its perpendicular leftover, then read the same proof in any inner product space.</p>
+    <p class="fa-detail-links"><span data-fa-reading="28" data-fa-page="2"></span><span class="fa17-reading" data-fa-reading="28" data-fa-page="3"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="bound" data-labels="Find the dot product|Square the dot product|Multiply the squared lengths" data-tokens="11|121|122">
+        <h4>Compare 121 with 122</h4>
+        <p>Take x = (5,6) and y = (1,1). Their dot product is 11. Their squared lengths are 61 and 2. Squaring the Cauchy–Schwarz comparison gives the two numbers we’ll explain.</p>
+        <p class="isomorphism-rule">|⟨x,y⟩|² = 11² = 121. ‖x‖²‖y‖² = 61·2 = 122.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Pick a multiple of y|Subtract it from x|Set the dot product to zero" data-tokens="(a,a)|(5−a,6−a)|0">
+        <h4>Choose a point on the line through y</h4>
+        <p>A multiple of y is (a,a). Subtract it from x. We need to choose a so the leftover is perpendicular to y, which means its dot product with (1,1) is zero.</p>
+        <p class="isomorphism-rule">(5−a,6−a)·(1,1) = (5−a)+(6−a) = 11−2a = 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Start with x|Keep its part along y|See what remains perpendicular" data-tokens="x|p|r">
+        <h4>See the perpendicular leftover</h4>
+        <p>Solving gives a = 5.5. The projection p ends at (5.5,5.5). From there, the leftover r takes us half a unit left and half a unit up to x. Those two changes cancel in the dot product with y.</p>
+        <figure class="fa28-projection">
+          <svg viewBox="0 0 306 194" role="img" aria-label="On a common scale, x ends at (5,6). Its projection onto y=(1,1) ends at (5.5,5.5). The arrow from the projection to x has components minus one half and one half.">
+            <defs>
+              <marker id="fa28-arrow-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#74caff"/></marker>
+              <marker id="fa28-arrow-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#c9a4ff"/></marker>
+              <marker id="fa28-arrow-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ffda7d"/></marker>
+            </defs>
+            <path d="M42 35V173H293" stroke="#7681ae" fill="none"/>
+            <path d="M42 173L176 39" stroke="#c9a4ff" stroke-opacity=".4" stroke-dasharray="4 4"/>
+            <path d="M42 173L142 53" stroke="#74caff" stroke-width="2.8" marker-end="url(#fa28-arrow-x)"/>
+            <path d="M42 173L152 63" stroke="#c9a4ff" stroke-width="2.8" marker-end="url(#fa28-arrow-p)"/>
+            <path d="M42 173L62 153" stroke="#72f5c9" stroke-width="3"/>
+            <path class="fa28-remainder" d="M152 63L142 53" pathLength="1" stroke="#ffda7d" stroke-width="2.6" marker-end="url(#fa28-arrow-r)"/>
+            <path d="M142 53L124 41H76 M152 63L178 81H192 M152 53L176 33H192" stroke="#b8b4d4" fill="none" stroke-width=".8"/>
+            <g font-size="11"><text x="76" y="35" fill="#74caff">x = (5,6)</text><text x="195" y="85" fill="#c9a4ff">p = (5.5,5.5)</text><text x="195" y="36" fill="#ffda7d">r = (−0.5,0.5)</text><text x="66" y="154" fill="#72f5c9">y = (1,1)</text><text x="30" y="186" fill="#d9deff">0</text></g>
+          </svg>
+          <figcaption>The gold arrow starts at the tip of the projection and ends at the tip of x.</figcaption>
+        </figure>
+        <p class="isomorphism-rule">x = (5.5,5.5) + (−0.5,0.5). r·y = −0.5 + 0.5 = 0.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Square the length along y|Square the leftover length|Add the two squared lengths" data-tokens="60.5|0.5|61">
+        <h4>Add the squared lengths</h4>
+        <p>Because p and r are perpendicular, the cross terms in ⟨p+r,p+r⟩ vanish. The squared length of x is the squared length of p plus that of r.</p>
+        <p class="isomorphism-rule">61 = (5.5² + 5.5²) + ((−0.5)² + 0.5²) = 60.5 + 0.5.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Scale the projection contribution to 121|Scale the leftover contribution to 1|Combine them to get 122" data-tokens="60.5 × 2|0.5 × 2|122">
+        <h4>See exactly where the gap of 1 comes from</h4>
+        <p>The projection has squared length 60.5 = 11²/2. The denominator 2 is the squared length of y. Multiply the whole squared-length identity by 2. The leftover then contributes 2 × 0.5 = 1.</p>
+        <p class="isomorphism-rule">122 = 121 + 1. ‖x‖²‖y‖² − |⟨x,y⟩|² = ‖y‖²‖r‖².</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Subtract the projection|Square the perpendicular remainder|Read the bound" data-tokens="projection|remainder|≥ 0">
+        <h4>Read the same proof with symbols</h4>
+        <p>For y ≠ 0, choose p = (⟨x,y⟩/‖y‖²)y and set r = x−p. Linearity in the first slot gives ⟨r,y⟩=0. The squared-length identity leaves a nonnegative gap. If y=0, both sides of Cauchy–Schwarz are zero.</p>
+        <p class="isomorphism-rule">‖x‖²‖y‖² = |⟨x,y⟩|² + ‖y‖²‖r‖². So |⟨x,y⟩| ≤ ‖x‖‖y‖.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Let the leftover vanish|The gap disappears|The bound is reached" data-tokens="r = 0|gap = 0|equality">
+        <h4>See when equality holds</h4>
+        <p>For nonzero y, the gap is zero exactly when the leftover is zero. Then x already lies along y. For example, taking x = 5y gives equality. The zero-vector case also gives equality.</p>
+        <p class="isomorphism-rule">r = 0 ⇔ x is a scalar multiple of y, for y ≠ 0.</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span></li>
 <li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span></li>
 </ol></section>
