@@ -771,6 +771,7 @@
 
 
 
+.fa21-coordinates.fa22-coefficients { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .fa22-shrink-row {
   display:grid; grid-template-columns:1.2rem minmax(0,1fr) auto; align-items:center;
   gap:.5rem; margin:.55rem 0; perspective:420px;
@@ -926,7 +927,7 @@
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 <p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-closed-subspace">Closed subspaces</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-21-discontinuous-map">Infinite-dimensional counterexample</a></p>
-<p><a href="#lecture-22-endpoint-duals">Lecture 22 · ℓ₁ and ℓ∞</a> · <a href="#lecture-22-holder-l3">ℓ₃ and Hölder’s bound</a></p>
+<p><a href="#lecture-22-representation">Lecture 22 · Representing functionals</a> · <a href="#lecture-22-endpoint-duals">ℓ₁ and ℓ∞</a> · <a href="#lecture-22-holder-l3">ℓ₃ and Hölder’s bound</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -4098,7 +4099,82 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 22 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-22-endpoint-duals">The ℓ₁ and ℓ∞ cases with f(a,b) = 2a + 3b</a> · <a href="#lecture-22-holder-l3">Reach Hölder’s bound with ℓ₃</a></p>
+  <p class="fa-detail-links"><a href="#lecture-22-representation">Start with the representation theorem</a> · <a href="#lecture-22-endpoint-duals">The ℓ₁ and ℓ∞ cases with f(a,b) = 2a + 3b</a> · <a href="#lecture-22-holder-l3">Reach Hölder’s bound with ℓ₃</a></p>
+
+  <section id="lecture-22-representation" class="functional-week-demo fa-cinema" data-lecture="22">
+    <h3>Represent a whole functional by its coefficients</h3>
+    <p>Start with the lecture’s representation question. Use the basis readings to turn f(a,b) = 2a + 3b into (2,3), then check which coefficient norm equals the norm of f.</p>
+    <p class="fa-detail-links"><span data-fa-reading="22" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="direct" data-labels="Choose an input vector|Apply the whole rule f|Read one scalar result" data-tokens="(5,6)|f|28">
+        <h4>Start with the representation question</h4>
+        <p>The input space L contains vectors such as (5,6). Its continuous dual L* contains whole bounded linear rules such as f(a,b) = 2a + 3b. The goal is to find a concrete space of coefficient vectors that describes those rules and preserves their norms. Here f(5,6) = 28 is one output of the rule.</p>
+        <p class="isomorphism-rule">Input x = (5,6) → apply f → output 28.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Use e₁ = (1,0)|Apply the same rule f|Store the first coefficient" data-tokens="e₁|f|2">
+        <h4>Read the first coefficient at e₁</h4>
+        <ul class="fa21-coordinates fa22-coefficients" aria-label="Stored basis readings in order">
+          <li><small>First reading, f(e₁)</small><span>2</span></li>
+          <li><small>Second reading, f(e₂)</small><span>…</span></li>
+        </ul>
+        <p>Put (1,0) into f. The first input coordinate is 1 and the second is 0. So the output reveals the first coefficient, 2. This is one basis reading that we keep.</p>
+        <p class="isomorphism-rule">f(e₁) = f(1,0) = 2·1 + 3·0 = 2.</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Use e₂ = (0,1)|Apply the same rule f|Store the second coefficient" data-tokens="e₂|f|3">
+        <h4>Read the second coefficient at e₂</h4>
+        <ul class="fa21-coordinates fa22-coefficients" aria-label="Stored basis readings in order">
+          <li><small>First reading, f(e₁)</small><span>2</span></li>
+          <li><small>Second reading, f(e₂)</small><span>3</span></li>
+        </ul>
+        <p>Put (0,1) into the same rule. The first input coordinate is 0 and the second is 1. The output reveals the second coefficient, 3. Store these readings in basis order to get the representation y = (2,3).</p>
+        <p class="isomorphism-rule">y = (f(e₁), f(e₂)) = (2,3).</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Write x as ae₁ + be₂|Use both stored readings|Recover the whole rule" data-tokens="a|b|f(x)">
+        <h4>Rebuild the whole rule from the two readings</h4>
+        <ul class="fa21-coordinates fa22-coefficients" aria-label="Stored basis readings in order">
+          <li><small>First reading, f(e₁)</small><span>2</span></li>
+          <li><small>Second reading, f(e₂)</small><span>3</span></li>
+        </ul>
+        <p>Any input (a,b) is ae₁ + be₂. Linearity gives f(a,b) = a f(e₁) + b f(e₂), so the two stored readings determine the answer for every input. Conversely, any coefficient pair defines a linear functional by this formula. It is bounded by Lecture 21 because the input is finite-dimensional.</p>
+        <p class="isomorphism-rule">f(a,b) = a·2 + b·3. For example, f(5,6) = 5·2 + 6·3 = 28.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="Add two whole rules|Read both basis values|Add their coefficient vectors" data-tokens="f|g|f+g">
+        <h4>The rules form a vector space</h4>
+        <p>Add two rules by adding their outputs at each input. Multiply a rule by a scalar by multiplying every output by that scalar. In either operation, reading the values at e₁ and e₂ gives exactly the corresponding operation on the coefficient vectors. So the representation is a linear bijection.</p>
+        <p class="isomorphism-rule">R(f) = (f(e₁),f(e₂)). R(λf + g) = λR(f) + R(g).</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Input uses ℓ₁|The functional norm is 3|Coefficients use ℓ∞" data-tokens="ℓ₁|3|ℓ∞">
+        <h4>Preserve the norm when the input uses ℓ₁</h4>
+        <p>The input pair and the coefficient pair have different roles. If ℓ₁ measures the inputs, the largest absolute output on the unit ball is 3, attained at (0,1). The coefficient pair (2,3) also has length 3 under the ℓ∞ norm. The match is between the norm of the rule and the appropriate norm of its coefficient vector.</p>
+        <p class="isomorphism-rule">‖f‖<sub>(ℓ₁²)*</sub> = 3 = ‖(2,3)‖∞.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Input uses ℓ∞|The functional norm is 5|Coefficients use ℓ₁" data-tokens="ℓ∞|5|ℓ₁">
+        <h4>Preserve the norm when the input uses ℓ∞</h4>
+        <p>Keeping the same rule, switch to the max norm on the input. The input (1,1) now has unit length and reaches the maximum absolute output 5. The coefficient pair stayed (2,3). Its matching length is now the sum 2 + 3, which is its ℓ₁ norm.</p>
+        <p class="isomorphism-rule">‖f‖<sub>(ℓ∞²)*</sub> = 5 = ‖(2,3)‖₁.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Choose the input norm ℓₚ|Hölder bounds the output|The maximizing input reaches ‖y‖q" data-tokens="ℓₚ|‖f‖|ℓq">
+        <h4>The matching coefficient norm makes this an isometry</h4>
+        <p>For general p, Hölder bounds the absolute output on the unit ball by the q-norm of the coefficient vector. A unit input attaining equality makes that bound exact. For p = 3, that is the normalized pair with proportions √2 to √3. The dual-space identity is a linear bijection that preserves lengths.</p>
+        <p class="isomorphism-rule">‖f‖ = ‖R(f)‖<sub>q</sub>, 1/p + 1/q = 1, (ℓₚⁿ)* ≅ ℓ<sub>q</sub><sup>n</sup>.</p>
+      </div>
+    </div>
+    <details class="fa18-notes">
+      <summary>Why the continuous dual is a Banach space</summary>
+      <p>The continuous dual contains bounded linear functionals. Adding and scaling the rules pointwise keeps the result linear and bounded. The zero rule belongs to this space.</p>
+      <p>Suppose (fₙ) is Cauchy in the functional norm. Fix x. The bound |fₙ(x) − fₘ(x)| ≤ ‖fₙ − fₘ‖‖x‖ makes the scalar outputs Cauchy. Since the field ℝ or ℂ is complete, define f(x) as their limit. Linearity passes to the limit. The operator-norm Cauchy bound holds for every x with the same cutoff, so passing to the limit in m gives |fₙ(x) − f(x)| ≤ ε‖x‖ for every x and sufficiently large n. Taking one such fₙ proves f is bounded, and taking the supremum over unit inputs proves fₙ → f in norm. Thus the continuous dual is complete.</p>
+      <p><a href="#lecture-19-dual">See the completeness proof in Lecture 19</a>.</p>
+    </details>
+    <p class="fa-detail-links"><a href="#lecture-22-endpoint-duals">Prove the ℓ₁ and ℓ∞ cases</a> · <a href="#lecture-22-holder-l3">Reach Hölder’s bound with ℓ₃</a></p>
+  </section>
+
   <section id="lecture-22-endpoint-duals" class="functional-week-demo fa-cinema" data-lecture="22">
     <h3>Same functional, two input norms</h3>
     <p>Compare the diamond for the ℓ₁ input norm and the square for the ℓ∞ input norm. The coefficients of f stay at 2 and 3 throughout.</p>
