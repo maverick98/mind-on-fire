@@ -770,6 +770,21 @@
 @media (prefers-reduced-motion: reduce) { .fa20-proof [data-norm-play] { display:none; } }
 
 
+
+.fa22-shrink-row {
+  display:grid; grid-template-columns:1.2rem minmax(0,1fr) auto; align-items:center;
+  gap:.5rem; margin:.55rem 0; perspective:420px;
+}
+.fa22-shrink-row i {
+  width:var(--to); height:.8rem; background:#f5aedf; border-radius:.25rem;
+  box-shadow:0 .22rem 0 #9b529a; transform:rotateX(16deg); transform-origin:left;
+}
+.fa22-shrink-row:nth-child(2) i { background:#92fce3; box-shadow:0 .22rem 0 #4c9589; }
+.fa22-shrink-row span { font-size:.86rem; white-space:nowrap; }
+@media (prefers-reduced-motion:no-preference) {
+  .fa22-shrink-row i { animation:fa22-shrink 1.3s ease-in-out both; }
+  @keyframes fa22-shrink { from { width:var(--from); } to { width:var(--to); } }
+}
 .fa-cinema[data-lecture="22"] .fa-cine-stage { --cine-glow:#653963; --cine-target:#155c63; }
 .fa22-ball { padding-top:.8rem; }
 .fa22-grid {
@@ -911,7 +926,7 @@
 <p><a href="#lecture-19">Lecture 19 · Bounded linear functionals</a> · <a href="#lecture-19-examples">Examples</a> · <a href="#lecture-19-continuity">Continuity and boundedness</a> · <a href="#lecture-19-dual">Completeness of the dual</a> · <a href="#lecture-19-norm">Four norm formulas</a></p>
 <p><a href="#lecture-20">Lecture 20 · Equivalent norms</a> · <a href="#lecture-20-intuition">Start here · Two rulers</a> · <a href="#lecture-20-criteria">Isometry and sequence tests</a> · <a href="#lecture-20-sequence-norms">Infinite sequences</a> · <a href="#lecture-20-function-norms">Peak versus area</a> · <a href="#lecture-20-p-norms">Finite p-norms</a> · <a href="#lecture-20-square-boundary">Where compactness enters</a> · <a href="#lecture-20-norm-equivalence">3D compactness proof</a> · <a href="#lecture-20-induction">NPTEL induction proof</a></p>
 <p><a href="#lecture-21-completeness">Lecture 21 · Why finite-dimensional normed spaces are complete</a> · <a href="#lecture-21-cauchy-56">Build the limit (5,6)</a> · <a href="#lecture-21-closed-subspace">Closed subspaces</a> · <a href="#lecture-21-linear-continuity">Continuity of linear maps</a> · <a href="#lecture-21-discontinuous-map">Infinite-dimensional counterexample</a></p>
-<p><a href="#lecture-22-endpoint-duals">Lecture 22 · Same functional, two input norms</a></p>
+<p><a href="#lecture-22-endpoint-duals">Lecture 22 · ℓ₁ and ℓ∞</a> · <a href="#lecture-22-holder-l3">ℓ₃ and Hölder’s bound</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
 </nav>
@@ -4083,7 +4098,7 @@
 
 <details class="fa-lecture-details">
   <summary>Lecture 22 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-22-endpoint-duals">The ℓ₁ and ℓ∞ cases with f(a,b) = 2a + 3b</a></p>
+  <p class="fa-detail-links"><a href="#lecture-22-endpoint-duals">The ℓ₁ and ℓ∞ cases with f(a,b) = 2a + 3b</a> · <a href="#lecture-22-holder-l3">Reach Hölder’s bound with ℓ₃</a></p>
   <section id="lecture-22-endpoint-duals" class="functional-week-demo fa-cinema" data-lecture="22">
     <h3>Same functional, two input norms</h3>
     <p>Compare the diamond for the ℓ₁ input norm and the square for the ℓ∞ input norm. The coefficients of f stay at 2 and 3 throughout.</p>
@@ -4176,6 +4191,73 @@
         <p class="isomorphism-rule">‖f‖<sub>(ℓ∞²)*</sub> = 5 = |2| + |3|.</p>
       </div>
     </div>
+  </section>
+
+  <section id="lecture-22-holder-l3" class="functional-week-demo fa-cinema" data-lecture="22">
+    <h3>The ℓ₃ example · Reach Hölder’s bound</h3>
+    <p>Keep f(a,b) = 2a + 3b. Choose the proportions first, then fit them to the cubic budget.</p>
+    <p class="fa-detail-links"><span data-fa-reading="22" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="5"></span><span class="fa17-reading" data-fa-reading="22" data-fa-page="6"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-flight-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div data-cinema-mount></div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-scene="coordinates" data-labels="Keep f(a,b) fixed|Cube each absolute input coordinate|The two cubes share one unit" data-tokens="a|b|ℓ₃">
+        <h4>Read the cubic budget</h4>
+        <p>Our input is a pair (a,b), and f(a,b) = 2a + 3b. The ℓ₃ input norm is the cube root of |a|³ + |b|³. An allowed input has |a|³ + |b|³ ≤ 1. Both coefficients are positive, so to maximize the absolute output we can take nonnegative coordinates.</p>
+        <p class="isomorphism-rule">‖(a,b)‖₃ = (|a|³ + |b|³)¹ᐟ³. Unit budget: |a|³ + |b|³ ≤ 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="bound" data-labels="Measure the input in ℓ₃|Measure the coefficients in ℓ³ᐟ²|Find the ceiling" data-tokens="p=3|q=3/2|K">
+        <h4>Hölder gives a ceiling for every allowed input</h4>
+        <p>For p = 3, the conjugate exponent is q = 3/2 because 1/3 + 2/3 = 1. Let S = 2³ᐟ² + 3³ᐟ². On the unit ball the first factor in Hölder is at most 1. So no allowed input can give an absolute output larger than K = S²ᐟ³.</p>
+        <p class="isomorphism-rule">|2a + 3b| ≤ (|a|³ + |b|³)¹ᐟ³ S²ᐟ³ ≤ S²ᐟ³ = K.</p>
+      </div>
+      <div data-week-step hidden data-scene="fixed" data-labels="First coefficient raised to q|Second coefficient raised to q|Match those two weights in the budget" data-tokens="2³ᐟ²|3³ᐟ²|a³:b³">
+        <h4>Match the cubes to the coefficient weights</h4>
+        <p>For these positive coefficients, equality in Hölder requires the two cubed coordinates to be proportional to 2³ᐟ² and 3³ᐟ². This tells us how to split the cubic budget. It is a ratio between the cubes of a and b.</p>
+        <p class="isomorphism-rule">a³ : b³ = 2³ᐟ² : 3³ᐟ².</p>
+      </div>
+      <div data-week-step hidden data-scene="coordinates" data-labels="Take the cube root of the first weight|Take the cube root of the second|Keep the resulting proportions" data-tokens="√2|√3|ratio">
+        <h4>Take cube roots to find √2 and √3</h4>
+        <p>A cube root multiplies each exponent by 1/3. So (2³ᐟ²)¹ᐟ³ is 2¹ᐟ² = √2, and the second weight gives √3. These are the right proportions. At this size the two cubes add to S, which is about 8.02. We have only one unit of budget.</p>
+        <p class="isomorphism-rule">a : b = (2³ᐟ²)¹ᐟ³ : (3³ᐟ²)¹ᐟ³ = √2 : √3.</p>
+      </div>
+      <div data-week-step hidden data-scene="scale" data-labels="Start at (√2, √3)|Divide both by the same ℓ₃ length|The proportions stay fixed" data-tokens="√2,√3|÷∛S|norm 1">
+        <h4>Shrink both coordinates by the same factor</h4>
+        <figure class="fa20-example fa22-shrink">
+          <div aria-hidden="true">
+            <div class="fa22-shrink-row"><span>a</span><i style="--from:70.71%;--to:35.32%"></i><span>√2 → 0.706</span></div>
+            <div class="fa22-shrink-row"><span>b</span><i style="--from:86.60%;--to:43.26%"></i><span>√3 → 0.865</span></div>
+          </div>
+          <figcaption>Divide both coordinate lengths by ∛S. The longer bar stays longer in the same ratio.</figcaption>
+        </figure>
+        <p>The ℓ₃ length of (√2,√3) is the cube root of S. So divide both coordinates by the same cube root. The bars show the two coordinates shrinking together. The ratio stays √2 : √3.</p>
+        <p class="isomorphism-rule">(a,b) = (√2/∛S, √3/∛S) ≈ (0.706, 0.865).</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Cube the normalized first coordinate|Cube the normalized second coordinate|Add to verify the budget" data-tokens="2³ᐟ²/S|3³ᐟ²/S|1">
+        <h4>Check that the new pair spends exactly one unit</h4>
+        <p>Cubing the denominator ∛S gives S. So the first coordinate now spends 2³ᐟ²/S and the second spends 3³ᐟ²/S. Their sum is exactly 1, and the input is allowed.</p>
+        <p class="isomorphism-rule">a³ + b³ = 2³ᐟ²/S + 3³ᐟ²/S = S/S = 1.</p>
+      </div>
+      <div data-week-step hidden data-scene="merge" data-labels="Multiply the first coordinate by 2|Multiply the second coordinate by 3|The total reaches the bound" data-tokens="2a|3b|K">
+        <h4>Check that f reaches Hölder’s ceiling</h4>
+        <p>Substitute the new coordinates into the same rule. The two numerators add to S, so the output is S divided by its cube root. That equals K, the ceiling we already proved for every allowed input. This is the maximum, and the dual norm is the ℓ³ᐟ² norm of (2,3).</p>
+        <p class="isomorphism-rule">f(a,b) = (2√2 + 3√3)/∛S = S/∛S = S²ᐟ³ = K.</p>
+      </div>
+      <div data-week-step hidden data-scene="normalize" data-labels="Conjugate exponents p and q|Choose weights with power q−1|Normalize in the p-norm" data-tokens="q−1|u|‖u‖ₚ">
+        <h4>See where the general power q−1 comes from</h4>
+        <p>For any 1 &lt; p &lt; ∞, Hölder’s equality condition matches the p-th powers of the input magnitudes to the q-th powers of the coefficient magnitudes. Taking a p-th root gives the power q/p, which equals q−1. With our positive coefficients this means start with (2 raised to q−1, 3 raised to q−1) and divide by its p-norm.</p>
+        <p class="isomorphism-rule">1/p + 1/q = 1 ⇒ q/p = q−1. For p = 3, q−1 = 1/2.</p>
+      </div>
+    </div>
+    <details class="fa18-notes">
+      <summary>Why matching the powers makes Hölder an equality</summary>
+      <p>Young’s inequality for t,w ≥ 0 gives tw ≤ t³/3 + 2w³ᐟ²/3. The difference factors as (t−√w)²(t+2√w)/3, so equality holds exactly when t = √w. In Hölder, apply this to each input magnitude and its normalized coefficient. For our unit input, those coefficients are 2/K and 3/K. Equality therefore asks for a = √(2/K) and b = √(3/K). Since √K = ∛S, this is the same pair we built by scaling.</p>
+    </details>
+    <p class="fa-detail-links"><a href="#lecture-22-endpoint-duals">Compare with the ℓ₁ and ℓ∞ examples</a></p>
   </section>
 </details>
 </li>
