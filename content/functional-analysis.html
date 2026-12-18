@@ -303,6 +303,31 @@
   @keyframes fa-story-gap { from { opacity:.25; } to { opacity:1; } }
 }
 
+
+.fa29-diagram { margin:.75rem 0; padding:.45rem; border-radius:.7rem; background:#142335; color:#edf7ff; }
+.fa29-diagram svg { width:min(100%,29rem); display:block; margin:auto; --border:#344a60; --muted-foreground:#acbfd2; --foreground:#edf7ff; }
+.fa29-diagram text { font:15px system-ui,sans-serif; fill:var(--foreground); }
+.fa29-diagram .fa29-axes text { fill:var(--muted-foreground); }
+.fa29-diagram .fa29-x { --ink:#78d5ff; }
+.fa29-diagram .fa29-y { --ink:#86f5bc; }
+.fa29-diagram .fa29-sum { --ink:#d5aaff; }
+.fa29-diagram .fa29-difference { --ink:#ffca78; }
+.fa29-diagram :is(.fa29-side path,.fa29-copy,.fa29-diagonal path,path.fa29-diagonal) { stroke:var(--ink); stroke-width:3; stroke-linecap:round; fill:none; }
+.fa29-diagram .fa29-copy { stroke-dasharray:5 4; opacity:.65; }
+.fa29-diagram .fa29-area { fill:#28526c; }
+.fa29-diagram .fa29-diagonal .fa29-components { stroke:var(--muted-foreground); stroke-width:1.25; stroke-dasharray:3 4; }
+.fa29-diagram [data-from] { display:none; }
+#lecture-29-parallelogram:has([data-para-step]:not([data-para-step="0"]):not([hidden])) [data-from="1"],
+#lecture-29-parallelogram:has([data-para-step="2"]:not([hidden])) [data-from="2"],
+#lecture-29-parallelogram:has([data-para-step="3"]:not([hidden])) [data-from="3"],
+#lecture-29-parallelogram:has([data-para-step="4"]:not([hidden])) [data-from="4"] { display:inline; }
+@media (prefers-reduced-motion:no-preference) {
+  #lecture-29-parallelogram:has([data-para-step="0"][data-story-playing]:not([hidden])) .fa29-side path,
+  #lecture-29-parallelogram:has([data-para-step][data-story-playing]:not([hidden])) [data-draw] { stroke-dasharray:1; animation:fa29-diagonal-trace .85s ease-out both; }
+  #lecture-29-parallelogram:has([data-para-step="1"][data-story-playing]:not([hidden])) .fa29-copy { animation:fa29-copy-side .65s ease-out both; }
+  @keyframes fa29-diagonal-trace { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes fa29-copy-side { from { opacity:0; } to { opacity:.65; } }
+}
 .fa29-switchboard, .fa29-errors { margin:.7rem 0; padding:.55rem; border-radius:.7rem; color:#f3fbff; background:#102b3b; }
 .fa29-switchboard table { width:100%; border-spacing:.2rem; border-collapse:separate; font-size:clamp(.75rem,2vw,.95rem); text-align:left; }
 .fa29-switchboard th, .fa29-switchboard td { padding:.38rem .32rem; border:0; border-radius:.25rem; background:#23465a; color:#f3fbff; }
@@ -4558,7 +4583,7 @@
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
 <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
 <p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Lecture 28 · Cauchy–Schwarz and the perpendicular leftover</a></p>
-<p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a></p>
+<p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -4857,7 +4882,7 @@
 <li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 29 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Joint continuity · Change one slot at a time</a></p>
+  <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Joint continuity · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a></p>
   <section id="lecture-29-joint-continuity" class="functional-week-demo fa-cinema" data-lecture="29">
     <h3>Why the inner product is jointly continuous</h3>
     <p>Follow the two slots from approximations of (5,6) and (1,1) to the exact dot product.</p>
@@ -4955,6 +4980,93 @@
       </div>
     </div>
   </section>
+  <section id="lecture-29-parallelogram" class="functional-week-demo fa-cinema" data-lecture="29">
+    <h3>Draw both diagonals of the parallelogram</h3>
+    <p>Build the shape on a single coordinate grid with x = (4,1) and y = (1,3).</p>
+    <p class="fa-detail-links"><span data-fa-reading="29" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="29" data-fa-page="4"></span><span class="fa17-reading" data-fa-reading="29" data-fa-page="5"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-story-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <figure class="fa29-diagram">
+<svg viewBox="0 0 410 380" role="img" aria-label="Coordinate grid for the parallelogram formed by vectors x and y">
+    <defs>
+      <pattern id="fa29-para-grid" x="60" y="304" width="49" height="49" patternUnits="userSpaceOnUse">
+        <path d="M49 0H0V49" fill="none" stroke="var(--border)" stroke-width="1"/>
+      </pattern>
+      <marker id="fa29-para-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+        <path d="M0 0L8 4L0 8Z" fill="context-stroke"/>
+      </marker>
+    </defs>
+    <path d="M60 304V59H354V304Z" fill="url(#fa29-para-grid)"/>
+    <path d="M60 56V304H359" stroke="var(--muted-foreground)" fill="none"/>
+    <g class="fa29-axes"><text x="39" y="310">0</text><text x="105" y="326">1</text><text x="252" y="326">4</text><text x="301" y="326">5</text><text x="39" y="260">1</text><text x="39" y="162">3</text><text x="39" y="113">4</text></g>
+    <polygon data-from="1" class="fa29-area" points="60,304 256,255 305,108 109,157"/>
+    <g class="fa29-side fa29-x">
+      <path d="M60 304L256 255" pathLength="1" marker-end="url(#fa29-para-arrow)"/>
+      <text x="265" y="270">x (4, 1)</text>
+    </g>
+    <g class="fa29-side fa29-y">
+      <path d="M60 304L109 157" pathLength="1" marker-end="url(#fa29-para-arrow)"/>
+      <text x="65" y="142">y (1, 3)</text>
+    </g>
+    <g data-from="1">
+      <path class="fa29-copy fa29-x" d="M109 157L305 108"/>
+      <path class="fa29-copy fa29-y" d="M256 255L305 108"/>
+      <circle cx="305" cy="108" r="4" fill="var(--foreground)"/>
+      <text x="314" y="103">(5, 4)</text>
+    </g>
+    <g data-from="2" class="fa29-diagonal fa29-sum">
+      <path data-draw d="M60 304L305 108" pathLength="1" marker-end="url(#fa29-para-arrow)"/>
+      <text x="190" y="239">x + y</text>
+    </g>
+    <g data-from="3" class="fa29-diagonal fa29-difference">
+      <path class="fa29-components" d="M109 157H256V255"/>
+      <path data-draw d="M109 157L256 255" pathLength="1" marker-end="url(#fa29-para-arrow)"/>
+      <text x="154" y="180">3 right</text>
+      <text x="264" y="209">2 down</text>
+      <text x="136" y="232">x − y</text>
+    </g>
+    <g data-from="4">
+      <path data-draw class="fa29-diagonal fa29-sum" d="M60 304L305 108" pathLength="1" marker-end="url(#fa29-para-arrow)"/>
+      <path data-draw class="fa29-diagonal fa29-difference" d="M109 157L256 255" pathLength="1" marker-end="url(#fa29-para-arrow)"/>
+      <path d="M154 187H104M230 168H267" fill="none" stroke="var(--muted-foreground)"/>
+      <text x="63" y="192" class="fa29-difference">x − y</text>
+      <text x="271" y="173" class="fa29-sum">x + y</text>
+    </g>
+  </svg>
+    </figure>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step data-para-step="0">
+        <h4>Place the two side vectors</h4>
+        <p>Draw x and y from the same origin. Their tips are (4,1) and (1,3). The two remaining sides will be copies of these arrows.</p>
+        <p class="isomorphism-rule">x = (4,1). y = (1,3).</p>
+      </div>
+      <div data-week-step data-para-step="1" hidden>
+        <h4>Copy the sides to close the shape</h4>
+        <p>Copy x from the tip of y and copy y from the tip of x. Both copies end at (5,4), so the four sides close into a parallelogram.</p>
+        <p class="isomorphism-rule">(1,3) + (4,1) = (4,1) + (1,3) = (5,4).</p>
+      </div>
+      <div data-week-step data-para-step="2" hidden>
+        <h4>Draw the sum diagonal</h4>
+        <p>Start at the origin and go to the corner where the copies meet. The displacement is 5 right and 4 up.</p>
+        <p class="isomorphism-rule">x + y = (5,4). ‖x + y‖² = 25 + 16 = 41.</p>
+      </div>
+      <div data-week-step data-para-step="3" hidden>
+        <h4>Draw the difference diagonal</h4>
+        <p>Start at the tip of y and end at the tip of x. Compute destination minus starting point. The displacement is 3 right and 2 down.</p>
+        <p class="isomorphism-rule">x − y = (4−1, 1−3) = (3,−2). ‖x − y‖² = 9 + 4 = 13.</p>
+      </div>
+      <div data-week-step data-para-step="4" hidden>
+        <h4>Check the parallelogram law</h4>
+        <p>The squared diagonal lengths add to 54. The four sides have squared lengths 17, 10, 17, and 10, which also add to 54. In general, adding the expansions for ‖x+y‖² and ‖x−y‖² cancels the two cross terms.</p>
+        <p class="isomorphism-rule">41 + 13 = 2(17 + 10) = 54. ‖x + y‖² + ‖x − y‖² = 2(‖x‖² + ‖y‖²).</p>
+      </div>
+    </div>
+  </section>
+
 </details>
 </li>
 <li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span></li>
