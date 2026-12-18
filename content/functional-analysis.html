@@ -4644,7 +4644,7 @@
 <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
 <p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Lecture 28 · Cauchy–Schwarz and the perpendicular leftover</a></p>
 <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a> &middot; <a href="#lecture-29-parallelogram-symbolic">Parallelogram · Cancel the cross terms</a> &middot; <a href="#lecture-29-polarization">Polarization · Recover the inner product</a></p>
-<p class="fa-detail-links"><a href="#lecture-30-l2-completeness">Lecture 30 · Follow the Cauchy rows in ℓ²</a></p>
+<p class="fa-detail-links"><a href="#lecture-30-source-guide">Lecture 30 · Hilbert-space examples and counterexamples</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -5329,10 +5329,21 @@
 <li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 30 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-30-l2-completeness">Completeness of ℓ² · Follow the rows and slots</a> &middot; <a href="#lecture-21-completeness">Review finite-dimensional completeness</a></p>
+  <p class="fa-detail-links"><a href="#lecture-30-source-guide">Lecture guide and PDF pages</a> &middot; <a href="#lecture-30-l2-completeness">Completeness of ℓ² · Follow the rows and slots</a> &middot; <a href="#lecture-21-completeness">Review finite-dimensional completeness</a></p>
+
+  <section id="lecture-30-source-guide">
+    <h3>Lecture 30 in transcript order</h3>
+    <p>An inner product space is Hilbert when it is complete in the norm induced by its inner product.</p>
+    <ol>
+      <li><strong>Finite tuples and square-summable sequences.</strong> The lecture starts with ℓ²ₙ and then ℓ². The usual inner product pairs each coordinate of the first vector with the conjugate of the corresponding coordinate of the second. Finite-dimensional completeness gives the first example. The transcript states the second result briefly. The <a href="#lecture-30-l2-completeness">Cauchy-row animation below</a> supplies the infinite-dimensional completeness proof. <span data-fa-reading="30" data-fa-page="1"></span> <span data-fa-reading="30" data-fa-page="2"></span></li>
+      <li><strong>The usual ℓᵖ norm for p ≠ 2.</strong> Take x = (−1,−1,0,…) and y = (−1,1,0,…). The two squared diagonal norms add to 8. The four squared side norms add to 4 × 2<sup>2/p</sup>. These agree exactly at p = 2. For other p in the lecture’s range 1 ≤ p &lt; ∞, the usual ℓᵖ norm fails the parallelogram law. <span data-fa-reading="30" data-fa-page="3"></span></li>
+      <li><strong>Continuous functions with the supremum norm.</strong> Let x(t) = 1 and y(t) = (t−a)/(b−a) on [a,b], with a &lt; b. Both have supremum norm 1. The norms of x+y and x−y are 2 and 1. The parallelogram law would require 5 = 4, so this norm cannot come from an inner product. <span data-fa-reading="30" data-fa-page="3"></span> <span data-fa-reading="30" data-fa-page="4"></span></li>
+      <li><strong>Continuous functions with the integral inner product.</strong> The lecture invokes the earlier incompleteness result. For a concrete illustration, approximate a step function by continuous ramps that differ from it only in shrinking intervals near the jump. The ramps converge in the integral norm to the step function. A continuous limit would have to agree with the step almost everywhere, which is impossible across the jump. The space is therefore incomplete in the norm induced by this inner product. <span data-fa-reading="30" data-fa-page="4"></span></li>
+    </ol>
+  </section>
   <section id="lecture-30-l2-completeness" class="functional-week-demo fa-cinema" data-lecture="30">
-    <h3>Why the limit of Cauchy rows stays in ℓ²</h3>
-    <p>Start with longer and longer truncations of (5, 6, ½, ¼, ⅛, …), then follow the same proof for an arbitrary Cauchy sequence.</p>
+    <h3>Supplement · Completeness of ℓ²</h3>
+    <p>The transcript states this example on page 2. This supplemental proof starts with longer and longer truncations of (5, 6, ½, ¼, ⅛, …), then follow the same proof for an arbitrary Cauchy sequence.</p>
     <p class="fa-detail-links"><span data-fa-reading="30" data-fa-page="2"></span></p>
     <div class="stage-controls">
       <button type="button" data-week-prev>Previous</button>
