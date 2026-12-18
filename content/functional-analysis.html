@@ -302,6 +302,23 @@
   @keyframes fa-story-trace { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
   @keyframes fa-story-gap { from { opacity:.25; } to { opacity:1; } }
 }
+
+.fa29-switchboard, .fa29-errors { margin:.7rem 0; padding:.55rem; border-radius:.7rem; color:#f3fbff; background:#102b3b; }
+.fa29-switchboard table { width:100%; border-spacing:.2rem; border-collapse:separate; font-size:clamp(.75rem,2vw,.95rem); text-align:left; }
+.fa29-switchboard th, .fa29-switchboard td { padding:.38rem .32rem; border:0; border-radius:.25rem; background:#23465a; color:#f3fbff; }
+.fa29-switchboard tr.fa29-current th { background:#513875; }
+.fa29-switchboard td.fa29-changed { background:#7ef5d6; color:#12302d; font-weight:700; box-shadow:0 .16rem #338777; }
+.fa29-switchboard figcaption, .fa29-errors figcaption { font-size:.9rem; margin:.3rem .3rem 0; }
+.fa29-error-head, .fa29-error-row { display:grid; grid-template-columns:2.2rem minmax(0,1fr) minmax(0,1fr); gap:.55rem; padding:.25rem; }
+.fa29-error-head { color:#bbf2ee; font-size:.82rem; }
+.fa29-error-row i { display:block; width:var(--error-width); height:.55rem; background:#71efce; border-radius:.2rem; box-shadow:0 .12rem #468f82; }
+.fa29-error-row div:last-child i { background:#ffcc87; box-shadow:0 .12rem #aa7953; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-story-playing] .fa29-changed { animation:fa29-switch .55s ease-out both; }
+  [data-story-playing] .fa29-error-row i { transform-origin:left; animation:fa29-errors .7s ease-out both; }
+  @keyframes fa29-switch { from { transform:translateY(-.3rem); filter:brightness(1.35); } to { transform:translateY(0); filter:brightness(1); } }
+  @keyframes fa29-errors { from { width:100%; } to { width:var(--error-width); } }
+}
 .fa28-projection { margin:.7rem 0; padding:.65rem; border-radius:.65rem; background:radial-gradient(ellipse at top left,#373264,#10182d 75%); color:#f8f2ff; }
 .fa28-projection svg { display:block; width:min(100%,30rem); margin:auto; }
 .fa28-projection figcaption { font-size:.88rem; text-align:center; }
@@ -4541,6 +4558,7 @@
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
 <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
 <p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Lecture 28 · Cauchy–Schwarz and the perpendicular leftover</a></p>
+<p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -4836,7 +4854,109 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span></li>
+<li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 29 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Joint continuity · Change one slot at a time</a></p>
+  <section id="lecture-29-joint-continuity" class="functional-week-demo fa-cinema" data-lecture="29">
+    <h3>Why the inner product is jointly continuous</h3>
+    <p>Follow the two slots from approximations of (5,6) and (1,1) to the exact dot product.</p>
+    <p class="fa-detail-links"><span data-fa-reading="29" data-fa-page="1"></span><span class="fa17-reading" data-fa-reading="29" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-story-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h4>Start with both slots moving</h4>
+        <p>Our target is x=(5,6), y=(1,1), and the target reading is 11. Take xₙ=(5+1/n,6) and yₙ=(1,1+1/n). Their dot product is 11+7/n.</p>
+        <figure class="fa29-switchboard">
+  <table>
+    <thead><tr><th scope="col">Reading</th><th scope="col">First slot</th><th scope="col">Second slot</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Start</th><td>xₙ</td><td>yₙ</td><td>11 + 7/n</td></tr>
+      <tr><th scope="row">Middle</th><td>xₙ</td><td>y</td><td>11 + 1/n</td></tr>
+      <tr><th scope="row">Finish</th><td>x</td><td>y</td><td>11</td></tr>
+    </tbody>
+  </table>
+  <figcaption>The middle reading uses the first slot from Start and the second slot from Finish.</figcaption>
+</figure>
+        <p class="isomorphism-rule">⟨xₙ,yₙ⟩ − ⟨x,y⟩ = 7/n.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Insert the middle reading</h4>
+        <p>Put xₙ in the first slot and y in the second. Add and subtract that exact same reading. The two inserted terms cancel, so the total change stays the same.</p>
+        <figure class="fa29-switchboard">
+  <table>
+    <thead><tr><th scope="col">Reading</th><th scope="col">First slot</th><th scope="col">Second slot</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Start</th><td>xₙ</td><td>yₙ</td><td>11 + 7/n</td></tr>
+      <tr><th scope="row">Middle</th><td>xₙ</td><td>y</td><td>11 + 1/n</td></tr>
+      <tr><th scope="row">Finish</th><td>x</td><td>y</td><td>11</td></tr>
+    </tbody>
+  </table>
+  <figcaption>The middle reading uses the first slot from Start and the second slot from Finish.</figcaption>
+</figure>
+        <p class="isomorphism-rule">⟨xₙ,yₙ⟩ − ⟨x,y⟩ = [⟨xₙ,yₙ⟩ − ⟨xₙ,y⟩] + [⟨xₙ,y⟩ − ⟨x,y⟩].</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Change only the second slot</h4>
+        <p>From Start to Middle, keep xₙ fixed and replace yₙ by y. Subtract the second-slot vectors inside the inner product. Here yₙ−y=(0,1/n).</p>
+        <figure class="fa29-switchboard">
+  <table>
+    <thead><tr><th scope="col">Reading</th><th scope="col">First slot</th><th scope="col">Second slot</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Start</th><td>xₙ</td><td>yₙ</td><td>11 + 7/n</td></tr>
+      <tr class="fa29-current"><th scope="row">Middle</th><td>xₙ</td><td class="fa29-changed">y</td><td>11 + 1/n</td></tr>
+      <tr><th scope="row">Finish</th><td>x</td><td>y</td><td>11</td></tr>
+    </tbody>
+  </table>
+  <figcaption>From Start to Middle, yₙ becomes y. The first slot stays xₙ.</figcaption>
+</figure>
+        <p class="isomorphism-rule">⟨xₙ,yₙ−y⟩ = (5+1/n)·0 + 6·(1/n) = 6/n.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Change only the first slot</h4>
+        <p>From Middle to Finish, keep y fixed and replace xₙ by x. Here xₙ−x=(1/n,0). Now the first-slot error accounts for the rest of the original change.</p>
+        <figure class="fa29-switchboard">
+  <table>
+    <thead><tr><th scope="col">Reading</th><th scope="col">First slot</th><th scope="col">Second slot</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Start</th><td>xₙ</td><td>yₙ</td><td>11 + 7/n</td></tr>
+      <tr><th scope="row">Middle</th><td>xₙ</td><td>y</td><td>11 + 1/n</td></tr>
+      <tr class="fa29-current"><th scope="row">Finish</th><td class="fa29-changed">x</td><td>y</td><td>11</td></tr>
+    </tbody>
+  </table>
+  <figcaption>From Middle to Finish, xₙ becomes x. The second slot stays y.</figcaption>
+</figure>
+        <p class="isomorphism-rule">⟨xₙ−x,y⟩ = (1/n)·1 + 0·1 = 1/n.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Bound each change in any inner product space</h4>
+        <p>The scalar triangle inequality bounds the total change by the sum of the magnitudes of the two changes. Apply Cauchy–Schwarz to each magnitude separately.</p>
+        <p class="isomorphism-rule">|⟨xₙ,yₙ⟩ − ⟨x,y⟩| ≤ ‖xₙ‖‖yₙ−y‖ + ‖xₙ−x‖‖y‖.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Watch both errors approach zero</h4>
+        <p>For our vectors the two changes are 6/n and 1/n. In the general bound, the error lengths ‖yₙ−y‖ and ‖xₙ−x‖ go to zero. The length ‖y‖ is fixed, and ‖xₙ‖ ≤ ‖x‖ + ‖xₙ−x‖ stays bounded. Both products tend to zero.</p>
+        <figure class="fa29-errors">
+  <div class="fa29-error-head"><b>n</b><b>Second-slot error</b><b>First-slot error</b></div>
+  <div class="fa29-error-row"><b>1</b><div><span>6</span><i style="--error-width:100%"></i></div><div><span>1</span><i style="--error-width:16.666666666666668%"></i></div></div><div class="fa29-error-row"><b>10</b><div><span>0.6</span><i style="--error-width:10%"></i></div><div><span>0.1</span><i style="--error-width:1.6666666666666667%"></i></div></div><div class="fa29-error-row"><b>100</b><div><span>0.06</span><i style="--error-width:1%"></i></div><div><span>0.01</span><i style="--error-width:0.16666666666666666%"></i></div></div>
+  <figcaption>Same scale in both columns. The bars show the exact errors for this example.</figcaption>
+</figure>
+        <p class="isomorphism-rule">0 ≤ |⟨xₙ,yₙ⟩ − ⟨x,y⟩| ≤ a bound tending to 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Read the conclusion</h4>
+        <p>The absolute change is squeezed between zero and a bound that tends to zero. This is joint continuity because the approximations in both slots can improve at the same time.</p>
+        <p class="isomorphism-rule">xₙ → x and yₙ → y ⇒ ⟨xₙ,yₙ⟩ → ⟨x,y⟩.</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span></li>
 </ol></section>
 <section class="panel chapter-section" id="week-7"><h2>Week 7 · Weak convergence and orthogonality</h2>
