@@ -8,6 +8,8 @@ Design a distinct visual story for each walkthrough. Draw the actual objects, op
 
 Give longer visual sequences step controls and a replay button. Provide an intelligible static view for reduced motion. Keep lessons and their visuals usable offline, and link detailed walkthroughs from the course index or lesson summary.
 
+When a lecture is based on a local transcript, check the transcript before describing its scope or marking a lecture complete. Preserve the source order in the lecture guide, link the relevant PDF pages, and identify worked examples or expanded proofs that supplement the transcript.
+
 ## Lecture study dates
 
 When the learner studies or revisits a lecture, record the confirmed local calendar date in the learner’s private Mindfire study journal. Keep all earlier dates and add each date once per lecture. Chapter and lecture links should use stable anchors so revisits can be grouped. Never use a Git author date as evidence of study or commit personal study history to the repository.
