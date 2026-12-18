@@ -306,6 +306,31 @@
 
 
 
+
+.fa30-window,.fa30-convergence,.fa30-membership { margin:.7rem 0; padding:.65rem; border-radius:.7rem; background:#16293b; color:#f0f7ff; }
+.fa30-indices,.fa30-membership { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.fa30-indices strong,.fa30-membership span { flex:1 1 4.6rem; padding:.4rem; border-radius:.35rem; background:#30465b; }
+.fa30-indices strong:nth-child(2) { background:#5b4167; }
+.fa30-indices strong:last-child { background:#24565c; }
+.fa30-indices small,.fa30-membership small { display:block; font-weight:400; }
+.fa30-window table { table-layout:fixed; width:100%; border-collapse:separate; border-spacing:.15rem; text-align:center; font-size:clamp(.73rem,2.7vw,.95rem); }
+.fa30-window caption { caption-side:top; text-align:left; margin:.4rem 0; }
+.fa30-window th,.fa30-window td { padding:.25rem .12rem; color:#f0f7ff; background:#25374a; border:0; }
+.fa30-window .fa30-counted { background:#23575c; }
+.fa30-window [data-tail-active]:not(.fa30-counted) { box-shadow:inset 0 -2px #d6a9ff; }
+.fa30-window figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.35rem; margin:.45rem 0; font-size:.86rem; }
+.fa30-track { background:#30465b; border-right:2px solid #ffca82; }
+.fa30-track i,.fa30-convergence i { display:block; height:.45rem; width:var(--tail-gap); background:#7ce7d1; transform-origin:left; }
+.fa30-membership span { text-align:center; }
+.fa30-membership span:last-child { background:#24565c; }
+.fa30-convergence div { display:grid; grid-template-columns:1fr 1.35fr; gap:.35rem; padding:.3rem; }
+.fa30-convergence figcaption { font-size:.86rem; padding:.3rem; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-story-playing] [data-tail-active] { animation:fa30-tail-slot .65s ease-out both; }
+  [data-story-playing] .fa30-convergence i { animation:fa30-tail-length .7s ease-out both; }
+  @keyframes fa30-tail-slot { from { filter:brightness(1.65); } to { filter:brightness(1); } }
+  @keyframes fa30-tail-length { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+}
 .fa29-pol-board,.fa29-pol-complex { margin:.65rem 0; padding:.75rem; border-radius:.7rem; background:#38243d; color:#fff5fe; }
 .fa29-pol-board { display:grid; gap:.35rem; perspective:600px; }
 .fa29-pol-terms { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; text-align:center; }
@@ -4619,6 +4644,7 @@
 <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
 <p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Lecture 28 · Cauchy–Schwarz and the perpendicular leftover</a></p>
 <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a> &middot; <a href="#lecture-29-parallelogram-symbolic">Parallelogram · Cancel the cross terms</a> &middot; <a href="#lecture-29-polarization">Polarization · Recover the inner product</a></p>
+<p class="fa-detail-links"><a href="#lecture-30-l2-completeness">Lecture 30 · Follow the Cauchy rows in ℓ²</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -5300,7 +5326,165 @@
 
 </details>
 </li>
-<li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span></li>
+<li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 30 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-30-l2-completeness">Completeness of ℓ² · Follow the rows and slots</a> &middot; <a href="#lecture-21-completeness">Review finite-dimensional completeness</a></p>
+  <section id="lecture-30-l2-completeness" class="functional-week-demo fa-cinema" data-lecture="30">
+    <h3>Why the limit of Cauchy rows stays in ℓ²</h3>
+    <p>Start with longer and longer truncations of (5, 6, ½, ¼, ⅛, …), then follow the same proof for an arbitrary Cauchy sequence.</p>
+    <p class="fa-detail-links"><span data-fa-reading="30" data-fa-page="2"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-story-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h4>Fix n and m. Start moving j.</h4>
+        <p>The reference is row n = 5, and the window ends at m = 7. Row j = 6 has one additional entry within the window. Count its square in the gap.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j = 6 <small>Other row</small></strong><strong>m = 7 <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted" data-tail-active>Slot 6</th><th scope="col" class="fa30-counted">Slot 7</th><th scope="col">Slot 8</th><th scope="col">Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted" data-tail-active>0</td><td class="fa30-counted">0</td><td>0</td><td>0</td></tr>
+              <tr><th scope="row">j = 6</th><td class="fa30-counted" data-tail-active>1/16</td><td class="fa30-counted">0</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Squared gap through slot 7: 0.003906</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:39.0625%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Move j from 6 to 7.</h4>
+        <p>Keep n = 5 and m = 7. Row 7 has a new entry in slot 7, so the gap in our window increases.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j = 7 <small>Other row</small></strong><strong>m = 7 <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted">Slot 6</th><th scope="col" class="fa30-counted" data-tail-active>Slot 7</th><th scope="col">Slot 8</th><th scope="col">Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted">0</td><td class="fa30-counted" data-tail-active>0</td><td>0</td><td>0</td></tr>
+              <tr><th scope="row">j = 7</th><td class="fa30-counted">1/16</td><td class="fa30-counted" data-tail-active>1/32</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Squared gap through slot 7: 0.004883</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:48.828125%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Move j from 7 to 8.</h4>
+        <p>Row 8 adds an entry in slot 8. The window still ends at slot 7, so the squared gap stays the same.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j = 8 <small>Other row</small></strong><strong>m = 7 <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted">Slot 6</th><th scope="col" class="fa30-counted">Slot 7</th><th scope="col" data-tail-active>Slot 8</th><th scope="col">Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td data-tail-active>0</td><td>0</td></tr>
+              <tr><th scope="row">j = 8</th><td class="fa30-counted">1/16</td><td class="fa30-counted">1/32</td><td data-tail-active>1/64</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Squared gap through slot 7: 0.004883</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:48.828125%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Let j go to infinity inside the same window.</h4>
+        <p>Follow each of the first seven columns down the rows. In this example their entries have already settled. Their values become the first seven entries of the limit row. The squared gap still has the same ceiling.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j → ∞ <small>Limit row</small></strong><strong>m = 7 <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted">Slot 6</th><th scope="col" class="fa30-counted">Slot 7</th><th scope="col">Slot 8</th><th scope="col">Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td>0</td><td>0</td></tr>
+              <tr><th scope="row">Limit</th><td class="fa30-counted">1/16</td><td class="fa30-counted">1/32</td><td>1/64</td><td>1/128</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Squared gap through slot 7: 0.004883</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:48.828125%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Freeze the limit row. Increase m to 8.</h4>
+        <p>Row 5 and the limit row both stay fixed. Slot 8 now contributes its squared difference. The ceiling still works because it came from a bound for whole rows.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j → ∞ <small>Limit row</small></strong><strong>m = 8 <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted">Slot 6</th><th scope="col" class="fa30-counted">Slot 7</th><th scope="col" class="fa30-counted" data-tail-active>Slot 8</th><th scope="col">Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td class="fa30-counted" data-tail-active>0</td><td>0</td></tr>
+              <tr><th scope="row">Limit</th><td class="fa30-counted">1/16</td><td class="fa30-counted">1/32</td><td class="fa30-counted" data-tail-active>1/64</td><td>1/128</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Squared gap through slot 8: 0.005127</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:51.26953125%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Increase m to 9.</h4>
+        <p>Slot 9 now contributes too. Each larger window adds nonnegative squares. The same ceiling applies to every finite window.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j → ∞ <small>Limit row</small></strong><strong>m = 9 <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted">Slot 6</th><th scope="col" class="fa30-counted">Slot 7</th><th scope="col" class="fa30-counted">Slot 8</th><th scope="col" class="fa30-counted" data-tail-active>Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td class="fa30-counted" data-tail-active>0</td></tr>
+              <tr><th scope="row">Limit</th><td class="fa30-counted">1/16</td><td class="fa30-counted">1/32</td><td class="fa30-counted">1/64</td><td class="fa30-counted" data-tail-active>1/128</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Squared gap through slot 9: 0.005188</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:51.8798828125%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Let m grow to cover the whole row.</h4>
+        <p>The partial sums grow under one ceiling, so they have a finite limit. For this tail the full squared gap is 1/192, below 0.01. Thus the difference between row 5 and the limit row is square-summable.</p>
+        <figure class="fa30-window">
+          <div class="fa30-indices"><strong>n = 5 <small>Reference row</small></strong><strong>j → ∞ <small>Limit row</small></strong><strong>m → ∞ <small>Last slot counted</small></strong></div>
+          <table>
+            <caption>Slots 1–5 match in both rows: 5, 6, ½, ¼, ⅛</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col" class="fa30-counted">Slot 6</th><th scope="col" class="fa30-counted">Slot 7</th><th scope="col" class="fa30-counted">Slot 8</th><th scope="col" class="fa30-counted">Slot 9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n = 5</th><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td class="fa30-counted">0</td><td class="fa30-counted">0</td></tr>
+              <tr><th scope="row">Limit</th><td class="fa30-counted">1/16</td><td class="fa30-counted">1/32</td><td class="fa30-counted">1/64</td><td class="fa30-counted">1/128</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span>Whole squared gap: 0.005208</span><strong>Fixed squared ceiling: 0.01</strong></figcaption>
+          <div class="fa30-track" aria-hidden="true"><i style="--tail-gap:52.08333333333333%"></i></div>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Put the limit row inside ℓ².</h4>
+        <p>Row 5 is in ℓ² because it has only finitely many nonzero entries. The difference row is in ℓ² because its squared sum is finite. Add them to get the limit row inside ℓ².</p>
+        <div class="fa30-membership" aria-label="Row 5 plus its square-summable difference from the limit gives the limit row">
+          <span><strong>Row 5</strong><small>in ℓ²</small></span><b>+</b><span><strong>Difference row</strong><small>in ℓ²</small></span><b>=</b><span><strong>Limit row</strong><small>in ℓ²</small></span>
+        </div>
+      </div>
+      <div data-week-step hidden>
+        <h4>Use later rows to make the gap arbitrarily small.</h4>
+        <p>Each later reference row already has one more correct entry, so only a smaller tail remains. The whole squared gap tends to zero, and taking its square root gives convergence in the ℓ² norm.</p>
+        <figure class="fa30-convergence">
+          <div><strong>Reference row</strong><strong>Whole squared gap</strong></div>
+          <div><span>Row 5</span><span><b>1/192</b><i aria-hidden="true" style="--tail-gap:100%"></i></span></div><div><span>Row 6</span><span><b>1/768</b><i aria-hidden="true" style="--tail-gap:25%"></i></span></div><div><span>Row 7</span><span><b>1/3072</b><i aria-hidden="true" style="--tail-gap:6.25%"></i></span></div>
+          <figcaption>Same scale in every row. Including one more tail entry divides the remaining squared gap by four.</figcaption>
+        </figure>
+      </div>
+      <div data-week-step hidden>
+        <h4>Apply the same argument to any Cauchy sequence.</h4>
+        <p>Each coordinate is Cauchy because its difference is bounded by the distance between whole rows. Scalar completeness gives the entries of the candidate row u. Given ε > 0, choose N so that every pair of rows n,j ≥ N has squared gap at most ε². Hold any n ≥ N and any finite m fixed while j tends to infinity. The finite-window gap to u is still at most ε². Then let m grow under that same bound. One finite bound proves membership, and every tolerance ε gives norm convergence.</p>
+        <p class="isomorphism-rule">For every ε &gt; 0, there is an N such that ‖u⁽ⁿ⁾ − u‖₂ ≤ ε for every n ≥ N.</p>
+      </div>
+    </div>
+  </section>
+</details>
+</li>
 </ol></section>
 <section class="panel chapter-section" id="week-7"><h2>Week 7 · Weak convergence and orthogonality</h2>
 <section id="animate-week-7" class="functional-week-demo"><h3>Trace strong convergence to weak convergence</h3><div aria-live="polite"><p data-week-step>Assume ‖xₙ−x‖ tends to zero.</p><p data-week-step hidden>Apply a bounded linear functional f.</p><p data-week-step hidden>|f(xₙ)−f(x)| ≤ ‖f‖‖xₙ−x‖, so every such functional converges.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
