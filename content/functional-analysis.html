@@ -304,6 +304,25 @@
 }
 
 
+
+.fa29-symbolic-board { display:grid; gap:.5rem; margin:.65rem 0; padding:.65rem; border-radius:.7rem; background:#15253a; color:#f4f9ff; }
+.fa29-symbolic-row strong { display:block; padding:.3rem .25rem; }
+.fa29-symbolic-plus strong { color:#d9b9ff; }
+.fa29-symbolic-minus strong { color:#ffcf8e; }
+.fa29-symbolic-terms { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; text-align:center; }
+.fa29-symbolic-terms span { padding:.45rem .14rem; border-radius:.3rem; background:#294058; color:#f4f9ff; font-size:clamp(.72rem,2.7vw,1rem); white-space:nowrap; }
+.fa29-symbolic-terms .fa29-symbolic-side-x { background:#245377; }
+.fa29-symbolic-terms .fa29-symbolic-side-y { background:#226453; }
+.fa29-symbolic-terms .fa29-symbolic-cross:is([data-symbolic-cancelling],[data-symbolic-cancelled]) { text-decoration:line-through; background:#513d58; }
+.fa29-symbolic-total { border-top:1px solid #66839e; padding-top:.55rem; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-story-playing] [data-symbolic-cancelling] { animation:fa29-cancel-pair .85s ease-in-out both; }
+  @keyframes fa29-cancel-pair {
+    0% { text-decoration-color:transparent; background:#66577d; }
+    55% { text-decoration-color:transparent; background:#66577d; }
+    100% { text-decoration-color:currentColor; background:#513d58; }
+  }
+}
 .fa29-diagram { margin:.75rem 0; padding:.45rem; border-radius:.7rem; background:#142335; color:#edf7ff; }
 .fa29-diagram svg { width:min(100%,29rem); display:block; margin:auto; --border:#344a60; --muted-foreground:#acbfd2; --foreground:#edf7ff; }
 .fa29-diagram text { font:15px system-ui,sans-serif; fill:var(--foreground); }
@@ -4583,7 +4602,7 @@
 <section class="panel chapter-section" id="week-6"><h2>Week 6 · Inner products and Hilbert spaces</h2>
 <p class="fa-detail-links"><a href="#lecture-27-inner-product-rules">Lecture 27 · Animate the inner-product rules</a> &middot; <a href="#lecture-27-integral-inner-product">From the dot product to an integral</a></p>
 <p class="fa-detail-links"><a href="#lecture-28-cauchy-schwarz">Lecture 28 · Cauchy–Schwarz and the perpendicular leftover</a></p>
-<p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a></p>
+<p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Lecture 29 · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a> &middot; <a href="#lecture-29-parallelogram-symbolic">Parallelogram · Cancel the cross terms</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
 <li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
@@ -4882,7 +4901,7 @@
 <li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 29 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Joint continuity · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a></p>
+  <p class="fa-detail-links"><a href="#lecture-29-joint-continuity">Joint continuity · Change one slot at a time</a> &middot; <a href="#lecture-29-parallelogram">Parallelogram · Draw both diagonals</a> &middot; <a href="#lecture-29-parallelogram-symbolic">Parallelogram · Cancel the cross terms</a></p>
   <section id="lecture-29-joint-continuity" class="functional-week-demo fa-cinema" data-lecture="29">
     <h3>Why the inner product is jointly continuous</h3>
     <p>Follow the two slots from approximations of (5,6) and (1,1) to the exact dot product.</p>
@@ -5066,6 +5085,140 @@
       </div>
     </div>
   </section>
+  <section id="lecture-29-parallelogram-symbolic" class="functional-week-demo fa-cinema" data-lecture="29">
+    <h3>The parallelogram law with x and y</h3>
+    <p class="fa-detail-links"><span data-fa-reading="29" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="29" data-fa-page="4"></span></p>
+    <div class="stage-controls">
+      <button type="button" data-week-prev>Previous</button>
+      <button type="button" data-week-next>Next step</button>
+      <button type="button" data-story-replay>Replay scene</button>
+      <span data-week-progress role="status" aria-live="polite"></span>
+    </div>
+    <div class="fa-cine-explanation" aria-live="polite" aria-atomic="true">
+      <div data-week-step>
+        <h4>Expand the sum diagonal</h4>
+        <p>Pair x+y with itself. Distributing the two slots gives four terms: the two squared lengths and the two cross terms.</p>
+        <div class="fa29-symbolic-board">
+          <div class="fa29-symbolic-row fa29-symbolic-plus">
+          <strong>‖x + y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross">+⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross">+⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+
+        </div>
+      </div>
+      <div data-week-step hidden>
+        <h4>Expand the difference diagonal</h4>
+        <p>The two cross terms change sign. The last term is still +‖y‖² because it comes from pairing −y with −y.</p>
+        <div class="fa29-symbolic-board">
+          <div class="fa29-symbolic-row fa29-symbolic-plus">
+          <strong>‖x + y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross">+⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross">+⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+        <div class="fa29-symbolic-row fa29-symbolic-minus">
+          <strong>‖x − y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross">−⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross">−⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+
+        </div>
+      </div>
+      <div data-week-step hidden>
+        <h4>Add the rows and cancel the first pair</h4>
+        <p>The first cross-term column contains +⟨x,y⟩ and −⟨x,y⟩. Their sum is zero.</p>
+        <div class="fa29-symbolic-board">
+          <div class="fa29-symbolic-row fa29-symbolic-plus">
+          <strong>‖x + y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelling>+⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross">+⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+        <div class="fa29-symbolic-row fa29-symbolic-minus">
+          <strong>‖x − y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelling>−⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross">−⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+
+        </div>
+        <p class="isomorphism-rule">⟨x,y⟩ − ⟨x,y⟩ = 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Cancel the second pair</h4>
+        <p>The next column contains +⟨y,x⟩ and −⟨y,x⟩. This column also sums to zero. Each term cancels with its own negative, so the argument works over complex numbers too.</p>
+        <div class="fa29-symbolic-board">
+          <div class="fa29-symbolic-row fa29-symbolic-plus">
+          <strong>‖x + y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelled>+⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelling>+⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+        <div class="fa29-symbolic-row fa29-symbolic-minus">
+          <strong>‖x − y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelled>−⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelling>−⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+
+        </div>
+        <p class="isomorphism-rule">⟨y,x⟩ − ⟨y,x⟩ = 0.</p>
+      </div>
+      <div data-week-step hidden>
+        <h4>Read the squared side lengths</h4>
+        <p>The first column contributes two copies of ‖x‖². The last contributes two copies of ‖y‖². These are the four squared side lengths of the parallelogram.</p>
+        <div class="fa29-symbolic-board">
+          <div class="fa29-symbolic-row fa29-symbolic-plus">
+          <strong>‖x + y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelled>+⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelled>+⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+        <div class="fa29-symbolic-row fa29-symbolic-minus">
+          <strong>‖x − y‖² =</strong>
+          <div class="fa29-symbolic-terms">
+            <span class="fa29-symbolic-side-x">‖x‖²</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelled>−⟨x,y⟩</span>
+            <span class="fa29-symbolic-cross" data-symbolic-cancelled>−⟨y,x⟩</span>
+            <span class="fa29-symbolic-side-y">+‖y‖²</span>
+          </div>
+        </div>
+          <div class="fa29-symbolic-terms fa29-symbolic-total">
+            <span class="fa29-symbolic-side-x">2‖x‖²</span><span>0</span><span>0</span><span class="fa29-symbolic-side-y">2‖y‖²</span>
+          </div>
+        </div>
+        <p class="isomorphism-rule">‖x + y‖² + ‖x − y‖² = 2‖x‖² + 2‖y‖².</p>
+      </div>
+    </div>
+  </section>
+
 
 </details>
 </li>
