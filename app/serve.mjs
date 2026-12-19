@@ -37,7 +37,7 @@ const courseFiles = [
   "load-balancing-interview.js", "load-balancing-interview-advanced.js",
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
   "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "sqlite-internals.html", "examples/sqlite/match80.py", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
-  "engineering-math.html", "functional-analysis.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
+  "engineering-math.html", "functional-analysis.html", "number-theory.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
   "quantum-physics.html", "quantum-griffiths.html", "quantum-practice.js", "reinforcement-learning.html",
   "codex-study-path.html",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",

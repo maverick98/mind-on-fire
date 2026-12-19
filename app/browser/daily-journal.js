@@ -23,7 +23,7 @@
     if (/functional-analysis\.html$/.test(path)) return "Functional Analysis";
     if (/reinforcement-learning\.html$/.test(path)) return "Reinforcement Learning";
     if (/quantum-(?:griffiths|physics|mechanics)\.html$/.test(path)) return "Quantum Mechanics";
-    if (/engineering-math\.html$/.test(path)) return "Mathematics";
+    if (/(?:engineering-math|number-theory)\.html$/.test(path)) return "Mathematics";
     if (/physical-limits\.html$/.test(path)) return "Physics";
     if (/(?:ai-production-lab|codex-study-path)\.html$/.test(path)) return "Artificial Intelligence";
     if (/(?:dual (?:space|basis)|normed space|operator norm)/i.test(title)) return "Functional Analysis";
