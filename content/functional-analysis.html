@@ -1043,6 +1043,11 @@
 :is(#fa15-continuity, #fa15-kernel) :is([data-cont-prev], [data-kernel-prev]) { background:var(--paper); color:var(--blue); }
 :is(#fa15-continuity, #fa15-kernel) .continuity-equation { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 </style>
+<style>
+:is(#fa30-two-ramps,#fa31-polarization,#fa32-uniform-circle) { --background:#162235; --foreground:#f2f7ff; --muted:#3b4d62; --muted-foreground:#acc0d8; --viz-series-1:#78caff; --viz-series-2:#f6c176; --viz-series-3:#b99afa; margin:1rem 0; padding:.85rem; border-radius:.65rem; background:var(--background); color:var(--foreground); }
+:is(#fa30-two-ramps,#fa31-polarization,#fa32-uniform-circle) :is(.viz-row,.viz-controls) { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
+:is(#fa31-polarization,#fa32-uniform-circle) .form-range { display:block; width:100%; accent-color:var(--viz-series-1); }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -5359,7 +5364,7 @@
 <li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span>
 <details class="fa-lecture-details">
   <summary>Lecture 30 details</summary>
-  <p class="fa-detail-links"><a href="#lecture-30-source-guide">Lecture guide and PDF pages</a> &middot; <a href="#lecture-30-l2-completeness">Completeness of ℓ² · Follow the rows and slots</a> &middot; <a href="#lecture-21-completeness">Review finite-dimensional completeness</a></p>
+  <p class="fa-detail-links"><a href="#lecture-30-source-guide">Lecture guide and PDF pages</a> &middot; <a href="#lecture-30-ramp-proof">Continuous ramps and the missing limit</a> &middot; <a href="#lecture-30-l2-completeness">Completeness of ℓ² · Follow the rows and slots</a> &middot; <a href="#lecture-21-completeness">Review finite-dimensional completeness</a></p>
 
   <section id="lecture-30-source-guide">
     <h3>Lecture 30 in transcript order</h3>
@@ -5370,6 +5375,149 @@
       <li><strong>Continuous functions with the supremum norm.</strong> Let x(t) = 1 and y(t) = (t−a)/(b−a) on [a,b], with a &lt; b. Both have supremum norm 1. The norms of x+y and x−y are 2 and 1. The parallelogram law would require 5 = 4, so this norm cannot come from an inner product. <span data-fa-reading="30" data-fa-page="3"></span> <span data-fa-reading="30" data-fa-page="4"></span></li>
       <li><strong>Continuous functions with the integral inner product.</strong> The lecture invokes the earlier incompleteness result. For a concrete illustration, approximate a step function by continuous ramps that differ from it only in shrinking intervals near the jump. The ramps converge in the integral norm to the step function. A continuous limit would have to agree with the step almost everywhere, which is impossible across the jump. The space is therefore incomplete in the norm induced by this inner product. <span data-fa-reading="30" data-fa-page="4"></span></li>
     </ol>
+  </section>
+
+  <section id="lecture-30-ramp-proof">
+    <h3>Supplement · Why continuous ramps can have a discontinuous limit</h3>
+    <p>Lecture 30 invokes incompleteness on page 4. This walkthrough supplies the construction and the integral estimate. <span data-fa-reading="30" data-fa-page="4"></span></p>
+    <div id="fa30-two-ramps">
+  <div class="viz-controls">
+    <button type="button" class="btn" data-previous disabled>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Next step</button>
+  </div>
+  <p data-caption aria-live="polite">1 of 4 · Two continuous transitions from x to y</p>
+  <svg viewBox="0 0 480 225" role="img" aria-label="Two ramps start at the same point c and reach y after different widths. The endpoint heights x of c and y of c stay fixed.">
+    <rect data-band x="150" y="28" width="250" height="151" hidden/>
+    <path class="fa30-jump-ticks" d="M71 139H150M71 70H150M150 139V184M36 184H465"/>
+    <text x="37" y="145">x(c)</text>
+    <text x="37" y="76">y(c)</text>
+    <text x="150" y="207" text-anchor="middle">c</text>
+    <text x="456" y="207">t</text>
+    <path data-wide class="fa30-wide-line" d="M36 157L150 139L275 106.5L400 62L465 59.92"/>
+    <path data-narrow class="fa30-narrow-line" d="M36 157L150 139L175 69.2L465 59.92"/>
+    <g data-limit hidden>
+      <path class="fa30-branches" d="M36 153L150 139M150 70L465 59.92"/>
+      <circle class="fa30-open-end" cx="150" cy="139" r="5"/>
+      <circle class="fa30-end" cx="150" cy="70" r="5"/>
+      <path class="fa30-jump-ticks" d="M150 80V129"/>
+      <text x="164" y="111">Jump at c</text>
+    </g>
+    <text x="74" y="130">x</text>
+    <text x="438" y="49">y</text>
+  </svg>
+  <div class="viz-row fa30-ramp-key">
+    <span data-wide-key><i></i> <span data-wide-width>Width 0.01</span></span>
+    <span data-narrow-key><i></i> <span data-narrow-width>Width 0.001</span></span>
+    <span data-zone-key hidden><i></i> Where the ramps differ</span>
+  </div>
+  <p data-bound>Both ramps leave x at c and eventually reach y.</p>
+</div>
+<style>
+  #fa30-two-ramps p { margin:.6rem 0; }
+  #fa30-two-ramps [data-caption] { font-weight:650; }
+  #fa30-two-ramps svg { display:block; width:min(100%,42rem); margin:auto; }
+  #fa30-two-ramps svg text { fill:var(--foreground); font:18px system-ui,sans-serif; }
+  #fa30-two-ramps .fa30-jump-ticks { stroke:var(--muted-foreground); stroke-width:1.2; stroke-dasharray:4 4; fill:none; }
+  #fa30-two-ramps :is(.fa30-wide-line,.fa30-narrow-line,.fa30-branches) { fill:none; stroke-width:3; stroke-linecap:round; }
+  #fa30-two-ramps .fa30-wide-line { stroke:var(--viz-series-1); }
+  #fa30-two-ramps .fa30-narrow-line { stroke:var(--viz-series-2); stroke-dasharray:6 4; }
+  #fa30-two-ramps .fa30-branches { stroke:var(--foreground); }
+  #fa30-two-ramps [data-band] { fill:color-mix(in srgb,var(--viz-series-3) 20%,transparent); }
+  #fa30-two-ramps .fa30-open-end { fill:var(--background); stroke:var(--foreground); stroke-width:2; }
+  #fa30-two-ramps .fa30-end { fill:var(--foreground); }
+  #fa30-two-ramps .fa30-ramp-key { gap:.35rem .85rem; }
+  #fa30-two-ramps .fa30-ramp-key i { display:inline-block; width:1rem; height:.55rem; }
+  #fa30-two-ramps [data-wide-key] i { border-bottom:3px solid var(--viz-series-1); }
+  #fa30-two-ramps [data-narrow-key] i { border-bottom:3px dashed var(--viz-series-2); }
+  #fa30-two-ramps [data-zone-key] i { background:color-mix(in srgb,var(--viz-series-3) 20%,transparent); }
+  #fa30-two-ramps [hidden] { display:none; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("fa30-two-ramps");
+  const get = key => root.querySelector("[data-" + key + "]");
+  const previous = get("previous");
+  const next = get("next");
+  const band = get("band");
+  const wide = get("wide");
+  const narrow = get("narrow");
+  const limit = get("limit");
+  const stages = [
+    [0.01,0.001,"Two continuous transitions from x to y","Both ramps leave x at c and eventually reach y."],
+    [0.01,0.001,"Compare the ramps inside the shaded interval","Squared distance ≤ 0.01 × M²"],
+    [0.001,0.0001,"Make both ramps ten times narrower","Squared distance ≤ 0.001 × M²"],
+    [0,0,"The strip vanishes · the jump stays","Left height x(c) · right height y(c)"]
+  ];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let index = 0;
+  let widths = stages[0].slice(0,2);
+  let frameId = 0;
+  function drawRamp(path,width) {
+    path.toggleAttribute("hidden",width === 0);
+    if (width === 0) return;
+    const points = Array.from({length:17},(_,k) => {
+      const blend = k/16;
+      const offset = 25000*width*blend;
+      const xHeight = 139 - 0.12*offset;
+      const yHeight = 70 - 0.032*offset;
+      return (150 + offset) + " " + ((1-blend)*xHeight + blend*yHeight);
+    });
+    path.setAttribute("d","M36 152.68L" + points.join("L") + "L465 59.92");
+  }
+  function draw(values) {
+    widths = values;
+    drawRamp(wide,values[0]);
+    drawRamp(narrow,values[1]);
+    band.setAttribute("width",25000*values[0]);
+    band.toggleAttribute("hidden",index === 0 || values[0] === 0);
+    limit.toggleAttribute("hidden",values[0] !== 0);
+  }
+  function render(animate) {
+    cancelAnimationFrame(frameId);
+    const [a,b,caption,bound] = stages[index];
+    get("caption").textContent = (index + 1) + " of " + stages.length + " · " + caption;
+    get("bound").textContent = bound;
+    get("wide-width").textContent = "Width " + a;
+    get("narrow-width").textContent = "Width " + b;
+    get("wide-key").hidden = get("narrow-key").hidden = a === 0;
+    get("zone-key").hidden = index === 0 || a === 0;
+    previous.disabled = index === 0;
+    next.disabled = index === stages.length - 1;
+    if (!animate || motion.matches || widths[0] === a) {
+      draw([a,b]);
+      return;
+    }
+    const start = widths;
+    const beginning = performance.now();
+    const tick = time => {
+      const portion = Math.min(1,(time - beginning)/1400);
+      const easing = 1 - (1 - portion)**2;
+      draw(portion === 1 ? [a,b] : [start[0] + (a-start[0])*easing,start[1] + (b-start[1])*easing]);
+      if (portion < 1) frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+  }
+  function move(offset) {
+    index += offset;
+    render(true);
+  }
+  previous.addEventListener("click",() => move(-1));
+  next.addEventListener("click",() => move(1));
+  render();
+})();
+</script>
+
+    <ol>
+      <li><strong>Define the target.</strong> Fix continuous functions x and y and an interior point c with x(c) ≠ y(c). Set u(t) = x(t) for t &lt; c and u(t) = y(t) for t ≥ c. The left and right limits at c differ.</li>
+      <li><strong>Define the continuous approximations.</strong> For a width δ with 0 &lt; δ &lt; b−c, let uδ follow x through c and y from c+δ onward. For c ≤ t ≤ c+δ set θ = (t−c)/δ, and set uδ(t) = (1−θ)x(t) + θy(t). The blend matches the two pieces at the endpoints.</li>
+      <li><strong>Square and integrate the gap.</strong> Only the transition interval contributes. There u is y, so uδ−u = (1−θ)(x−y). If M = max |x−y| on [a,b], then ∫|uδ−u|² ≤ M²δ∫₀¹(1−θ)² dθ = M²δ/3. For the constant pieces 0 and 1 this gives the exact squared gap δ/3.</li>
+      <li><strong>Compare two ramps.</strong> They agree outside the wider transition and differ by at most M inside it because both values are blends of x(t) and y(t). Thus ‖uδ−uη‖₂² ≤ M² max(δ,η). The animation starts with widths 0.01 and 0.001 and then reduces both by a factor of ten. The bound on the squared distance shrinks by the same factor.</li>
+      <li><strong>Locate the missing limit.</strong> A continuous limit would have zero integral distance from u, hence agree with x to the left of c and y to its right. Any difference at an interior point would persist over an interval by continuity and give positive squared error. At c the two heights x(c) and y(c) would have to agree, contradicting the construction.</li>
+    </ol>
+    <details>
+      <summary>Compare the two norms on the same continuous functions</summary>
+      <p>On [0,1], with x(t)=1 and y(t)=t, the supremum norm gives squared diagonal and side totals 5 and 4. With the integral norm the diagonal integrals are ∫₀¹(1+t)²dt = 7/3 and ∫₀¹(1−t)²dt = 1/3. The side total is 2∫₀¹1 dt + 2∫₀¹t²dt = 8/3. For arbitrary continuous x and y, the cross terms of |x+y|² and |x−y|² cancel pointwise before integrating. The integral norm therefore satisfies the parallelogram law, and the ramps show that it is incomplete on C[a,b].</p>
+    </details>
   </section>
   <section id="lecture-30-l2-completeness" class="functional-week-demo fa-cinema" data-lecture="30">
     <h3>Supplement · Completeness of ℓ²</h3>
@@ -5528,10 +5676,218 @@
 </li>
 </ol></section>
 <section class="panel chapter-section" id="week-7"><h2>Week 7 · Weak convergence and orthogonality</h2>
+<p class="fa-detail-links"><a href="#lecture-31-polarization-proof">Lecture 31: Polarization proof</a> &middot; <a href="#lecture-32-uniform-convexity">Lecture 32: Uniform convexity</a></p>
 <section id="animate-week-7" class="functional-week-demo"><h3>Trace strong convergence to weak convergence</h3><div aria-live="polite"><p data-week-step>Assume ‖xₙ−x‖ tends to zero.</p><p data-week-step hidden>Apply a bounded linear functional f.</p><p data-week-step hidden>|f(xₙ)−f(x)| ≤ ‖f‖‖xₙ−x‖, so every such functional converges.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="31">
-<li class="lecture" id="lecture-31"><a data-nptel-video href="https://www.youtube.com/watch?v=Yelz2QLoO3c">Application of Polarization Identity</a><span data-pdf-lecture="31"></span></li>
-<li class="lecture" id="lecture-32"><a data-nptel-video href="https://www.youtube.com/watch?v=T7GdG4xrPQg">Applications of the Parallelogram Law</a><span data-pdf-lecture="32"></span></li>
+<li class="lecture" id="lecture-31"><a data-nptel-video href="https://www.youtube.com/watch?v=Yelz2QLoO3c">Application of Polarization Identity</a><span data-pdf-lecture="31"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 31 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-31-polarization-proof">Build the inner product from the norm</a></p>
+  <section id="lecture-31-polarization-proof">
+    <h3>Application of polarization</h3>
+    <p>Start with a Banach norm satisfying the parallelogram law for every pair. Define the candidate inner product from the four squared norms. The norm supplies completeness. The proof checks that the candidate is an inner product and gives back that same norm. <span data-fa-reading="31" data-fa-page="1"></span> <span data-fa-reading="31" data-fa-page="2"></span> <span data-fa-reading="31" data-fa-page="3"></span> <span data-fa-reading="31" data-fa-page="5"></span> <span data-fa-reading="31" data-fa-page="7"></span> <span data-fa-reading="31" data-fa-page="8"></span></p>
+    <div id="fa31-polarization">
+  <div class="viz-controls">
+    <label class="form-label" for="fa31-angle">Angle of y <output data-angle>−60°</output>
+      <input class="form-range" id="fa31-angle" type="range" min="-180" max="180" value="-60" step="1">
+    </label>
+  </div>
+  <div class="fa31-layout">
+    <svg viewBox="0 0 250 226" role="img" aria-label="Unit circle with x fixed at 1 and y rotating">
+      <circle cx="123" cy="111" r="77" class="fa31-axis"/>
+      <path d="M24 111H224M123 13V208" class="fa31-axis"/>
+      <path d="M123 111H200" class="fa31-x"/>
+      <circle cx="200" cy="111" r="5" class="fa31-x"/>
+      <text x="205" y="104">x = 1</text>
+      <path data-y-line d="M123 111L161.5 177.68" class="fa31-y"/>
+      <circle data-y-dot cx="161.5" cy="177.68" r="6" class="fa31-y"/>
+      <text x="131" y="22">Im</text><text x="220" y="131">Re</text>
+    </svg>
+    <div class="fa31-measures tabular-nums">
+      <strong>Real part</strong>
+      <div class="fa31-row"><span>‖x + y‖²</span><span class="fa31-track"><i data-bar="0"></i></span><output data-value="0">3.000</output></div>
+      <div class="fa31-row"><span>‖x − y‖²</span><span class="fa31-track"><i data-bar="1"></i></span><output data-value="1">1.000</output></div>
+      <small>Difference ÷ 4 = <output data-real>0.500</output></small>
+      <strong>Imaginary part</strong>
+      <div class="fa31-row"><span>‖x + iy‖²</span><span class="fa31-track"><i data-bar="2"></i></span><output data-value="2">3.732</output></div>
+      <div class="fa31-row"><span>‖x − iy‖²</span><span class="fa31-track"><i data-bar="3"></i></span><output data-value="3">0.268</output></div>
+      <small>Difference ÷ 4 = <output data-imag>0.866</output></small>
+    </div>
+  </div>
+  <p data-result>⟨x,y⟩ = 0.500 + 0.866i</p>
+</div>
+<style>
+  #fa31-polarization .fa31-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:1rem; align-items:center; }
+  #fa31-polarization svg { width:100%; max-width:19rem; margin:auto; display:block; }
+  #fa31-polarization svg text { fill:var(--foreground); font:15px system-ui,sans-serif; }
+  #fa31-polarization .fa31-axis { stroke:var(--muted-foreground); fill:none; stroke-width:1; }
+  #fa31-polarization .fa31-x { stroke:var(--viz-series-1); fill:var(--viz-series-1); stroke-width:3; }
+  #fa31-polarization .fa31-y { stroke:var(--viz-series-2); fill:var(--viz-series-2); stroke-width:3; }
+  #fa31-polarization .fa31-measures { display:grid; gap:.4rem; }
+  #fa31-polarization .fa31-row { display:grid; grid-template-columns:5.5rem minmax(0,1fr) 3rem; gap:.35rem; align-items:center; font-size:.88rem; }
+  #fa31-polarization .fa31-track { background:var(--muted); height:.55rem; }
+  #fa31-polarization .fa31-track i { display:block; height:100%; background:var(--viz-series-1); }
+  #fa31-polarization [data-bar="2"],#fa31-polarization [data-bar="3"] { background:var(--viz-series-2); }
+  #fa31-polarization [data-result] { margin:.8rem 0 .25rem; font-weight:650; }
+  @media (max-width:520px) { #fa31-polarization .fa31-layout { grid-template-columns:1fr; } #fa31-polarization svg { max-width:13rem; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("fa31-polarization");
+  const slider = root.querySelector("input");
+  const values = [...root.querySelectorAll("[data-value]")];
+  const bars = [...root.querySelectorAll("[data-bar]")];
+  const field = key => root.querySelector("[data-" + key + "]");
+  const round = n => (Math.abs(n) < 0.0005 ? 0 : n).toFixed(3);
+  function render() {
+    const degrees = slider.valueAsNumber;
+    const radians = degrees * Math.PI / 180;
+    const real = Math.cos(radians);
+    const imag = -Math.sin(radians);
+    const endpoint = [123 + 77*real,111 + 77*imag];
+    field("angle").textContent = degrees + "°";
+    field("y-line").setAttribute("d","M123 111L" + endpoint.join(" "));
+    field("y-dot").setAttribute("cx",endpoint[0]);
+    field("y-dot").setAttribute("cy",endpoint[1]);
+    [2+2*real,2-2*real,2+2*imag,2-2*imag].forEach((value,i) => {
+      values[i].textContent = round(value);
+      bars[i].style.width = value/4*100 + "%";
+    });
+    field("real").textContent = round(real);
+    field("imag").textContent = round(imag);
+    field("result").textContent = "⟨x,y⟩ = " + round(real) + (imag < -0.0005 ? " − " : " + ") + round(Math.abs(imag)) + "i";
+  }
+  slider.addEventListener("input",render);
+  render();
+})();
+</script>
+
+    <p>The circle is a worked example over ℂ. The first pair of measurements recovers the real part, and the pair using iy recovers the imaginary part in the first-slot-linear convention.</p>
+    <ol>
+      <li><strong>Positivity.</strong> In the polarization formula set y=x. The imaginary terms cancel since |1+i|=|1−i|, and the real difference is ‖2x‖²−‖0‖². Thus ⟨x,x⟩=‖x‖².</li>
+      <li><strong>Conjugate symmetry.</strong> Swapping x and y leaves the real difference unchanged. The identities y+ix=i(x−iy) and y−ix=−i(x+iy) swap the two squared norms used for the imaginary part. This changes its sign.</li>
+      <li><strong>Additivity.</strong> A short proof of the same property uses Q(x)=‖x‖² and A(x,y)=[Q(x+y)−Q(x−y)]/4. Apply the parallelogram law to (x+y,z) and (x−y,z) and subtract to get A(x+z,y)+A(x−z,y)=2A(x,y). Setting z=x gives doubling. Taking x=(u+v)/2 and z=(u−v)/2 then gives A(u,y)+A(v,y)=A(u+v,y). The imaginary part A(x,iy) is additive by the same argument.</li>
+      <li><strong>Scalar multiplication.</strong> Additivity gives integer and rational scaling. Continuity of the norm formula extends rational scaling to real scaling. Since multiplying both inputs by i preserves A, A(ix,iy)=A(x,y) and A(ix,y)=−A(x,iy). Hence P(ix,y)=iP(x,y) for P(x,y)=A(x,y)+iA(x,iy). Together with real scaling this proves complex linearity in the first slot.</li>
+    </ol>
+    <p>The inner-product norm is the given Banach norm by the first check. This makes the space Hilbert.</p>
+  </section>
+</details>
+</li>
+<li class="lecture" id="lecture-32"><a data-nptel-video href="https://www.youtube.com/watch?v=T7GdG4xrPQg">Applications of the Parallelogram Law</a><span data-pdf-lecture="32"></span>
+<details class="fa-lecture-details">
+  <summary>Lecture 32 details</summary>
+  <p class="fa-detail-links"><a href="#lecture-32-minimum-norm">Closest point and the midpoint argument</a> &middot; <a href="#lecture-32-uniform-convexity">Fixed separation and uniform convexity</a></p>
+  <section id="lecture-32-minimum-norm">
+    <h3>The vector of smallest norm</h3>
+    <p>Let C be a nonempty closed convex subset of a Hilbert space and d = inf{‖x‖ : x ∈ C}. Pick xₙ ∈ C with ‖xₙ‖ tending to d. Convexity puts (xₙ+xₘ)/2 in C, so its norm is at least d. The parallelogram law then gives:</p>
+    <p class="isomorphism-rule">‖xₙ−xₘ‖² ≤ 2‖xₙ‖² + 2‖xₘ‖² − 4d² → 0.</p>
+    <p>Completeness gives a limit and closedness keeps it in C. Its norm is d by continuity. Applying the same inequality to two minimizers gives a squared gap of zero, so the minimizer is unique. The lecture applies this to the closest point to x in a closed subspace M. Equivalently, translate M by −x and find the smallest-norm point in that translated set. <span data-fa-reading="32" data-fa-page="1"></span> <span data-fa-reading="32" data-fa-page="2"></span> <span data-fa-reading="32" data-fa-page="3"></span> <span data-fa-reading="32" data-fa-page="4"></span></p>
+  </section>
+  <section id="lecture-32-uniform-convexity">
+    <h3>Uniform convexity on the unit circle</h3>
+    <p>Fix ε=√2. Rotate both points to keep the separation unchanged, or make them farther apart. The dashed circle is the fixed bound on the midpoint’s distance from zero. <span data-fa-reading="32" data-fa-page="4"></span> <span data-fa-reading="32" data-fa-page="5"></span></p>
+    <div id="fa32-uniform-circle">
+  <div class="viz-controls">
+    <label class="form-label" for="fa32-turn">Rotate both points <output data-turn-value>0°</output>
+      <input class="form-range" type="range" id="fa32-turn" min="0" max="360" value="0">
+    </label>
+    <label class="form-label" for="fa32-spread">Angle between them <output data-spread-value>90°</output>
+      <input class="form-range" type="range" id="fa32-spread" min="90" max="180" value="90">
+    </label>
+  </div>
+  <svg viewBox="0 0 360 314" role="img" aria-label="Two points on the unit circle. Their chord midpoint stays in a fixed inner disk as the points move.">
+    <circle class="fa32-outer" cx="180" cy="157" r="116"/>
+    <circle class="fa32-inner" cx="180" cy="157" r="82.0243866"/>
+    <path class="fa32-chord" data-chord d="M262.024 74.976L262.024 239.024"/>
+    <path class="fa32-radius" data-radius d="M180 157L262.024 157"/>
+    <circle class="fa32-origin" cx="180" cy="157" r="3"/>
+    <circle class="fa32-endpoint" data-x cx="262.024" cy="74.976" r="5"/>
+    <circle class="fa32-endpoint" data-y cx="262.024" cy="239.024" r="5"/>
+    <circle class="fa32-midpoint" data-mid cx="262.024" cy="157" r="6"/>
+    <text data-x-label x="273" y="66" text-anchor="middle">x</text>
+    <text data-y-label x="273" y="254" text-anchor="middle">y</text>
+  </svg>
+  <div class="viz-row fa32-legend">
+    <span><i class="fa32-disk-key"></i> Fixed midpoint disk</span>
+    <span><i class="fa32-mid-key"></i> Current midpoint</span>
+  </div>
+  <div class="viz-row tabular-nums fa32-readings">
+    <span>Distance between x and y <strong data-chord-value>1.414</strong></span>
+    <span>Midpoint distance from zero <strong data-radius-value>0.707</strong></span>
+  </div>
+  <div class="viz-row fa32-fixed">
+    <span>Fixed minimum distance ε = √2</span>
+    <span>Fixed inward margin δ ≈ 0.293</span>
+  </div>
+</div>
+<style>
+  #fa32-uniform-circle .viz-controls { gap:.4rem 1.25rem; }
+  #fa32-uniform-circle .viz-controls label { flex:1 1 12rem; }
+  #fa32-uniform-circle svg { display:block; width:min(100%,25rem); margin:auto; }
+  #fa32-uniform-circle svg text { fill:var(--foreground); font:18px system-ui,sans-serif; }
+  #fa32-uniform-circle .fa32-outer { fill:none; stroke:var(--muted-foreground); stroke-width:1.5; }
+  #fa32-uniform-circle .fa32-inner { fill:color-mix(in srgb,var(--viz-series-2) 15%,var(--background)); stroke:var(--viz-series-2); stroke-dasharray:5 4; }
+  #fa32-uniform-circle .fa32-chord { fill:none; stroke:var(--viz-series-1); stroke-width:2.5; }
+  #fa32-uniform-circle .fa32-radius { fill:none; stroke:var(--viz-series-2); stroke-width:2.5; }
+  #fa32-uniform-circle .fa32-origin { fill:var(--foreground); }
+  #fa32-uniform-circle .fa32-endpoint { fill:var(--viz-series-1); }
+  #fa32-uniform-circle .fa32-midpoint { fill:var(--viz-series-2); stroke:var(--background); stroke-width:1.5; }
+  #fa32-uniform-circle .fa32-legend, #fa32-uniform-circle .fa32-readings, #fa32-uniform-circle .fa32-fixed { justify-content:center; gap:.35rem 1.1rem; margin:.35rem 0; }
+  #fa32-uniform-circle .fa32-legend i { display:inline-block; vertical-align:middle; height:.65rem; width:.65rem; }
+  #fa32-uniform-circle .fa32-disk-key { background:color-mix(in srgb,var(--viz-series-2) 22%,var(--background)); border:1px dashed var(--viz-series-2); }
+  #fa32-uniform-circle .fa32-mid-key { background:var(--viz-series-2); border-radius:50%; }
+  #fa32-uniform-circle .fa32-fixed { color:var(--foreground); font-weight:650; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("fa32-uniform-circle");
+  const get = key => root.querySelector("[data-" + key + "]");
+  const turn = root.querySelector("#fa32-turn");
+  const spread = root.querySelector("#fa32-spread");
+  const center = [180,157];
+  const radius = 116;
+  const radians = degrees => degrees * Math.PI / 180;
+  function position(angle,distance) {
+    return [center[0] + distance*Math.cos(angle),center[1] - distance*Math.sin(angle)];
+  }
+  function place(dot,point) {
+    dot.setAttribute("cx",point[0]);
+    dot.setAttribute("cy",point[1]);
+  }
+  function label(element,point) {
+    element.setAttribute("x",point[0]);
+    element.setAttribute("y",point[1]+6);
+  }
+  function render() {
+    const heading = radians(turn.valueAsNumber);
+    const halfAngle = radians(spread.valueAsNumber/2);
+    const x = position(heading+halfAngle,radius);
+    const y = position(heading-halfAngle,radius);
+    const mid = [(x[0]+y[0])/2,(x[1]+y[1])/2];
+    place(get("x"),x);
+    place(get("y"),y);
+    place(get("mid"),mid);
+    label(get("x-label"),position(heading+halfAngle,radius+16));
+    label(get("y-label"),position(heading-halfAngle,radius+16));
+    get("chord").setAttribute("d","M"+x.join(" ")+"L"+y.join(" "));
+    get("radius").setAttribute("d","M"+center.join(" ")+"L"+mid.join(" "));
+    get("turn-value").textContent = turn.value + "°";
+    get("spread-value").textContent = spread.value + "°";
+    get("chord-value").textContent = (Math.hypot(x[0]-y[0],x[1]-y[1])/radius).toFixed(3);
+    get("radius-value").textContent = (Math.hypot(mid[0]-center[0],mid[1]-center[1])/radius).toFixed(3);
+  }
+  for (const input of [turn,spread]) {
+    input.addEventListener("input",render);
+  }
+  render();
+})();
+</script>
+
+    <p>On the unit circle the parallelogram law gives ‖(x+y)/2‖² = 1 − ‖x−y‖²/4. For any points in the unit ball it gives the same expression as an upper bound. As soon as ‖x−y‖ ≥ ε, replace the actual separation by ε to get an upper bound of 1 − ε²/4. So one margin δ = 1 − √(1−ε²/4) works for every eligible pair, for 0 &lt; ε ≤ 2. A larger ε allows no such pairs.</p>
+    <p>Uniform convexity implies strict convexity. For distinct unit vectors choose ε=‖x−y‖. The positive margin δ puts their midpoint strictly inside the unit ball.</p>
+  </section>
+</details>
+</li>
 <li class="lecture" id="lecture-33"><a data-nptel-video href="https://www.youtube.com/watch?v=R3tnr4KWEiE">Weak Convergence and Strong Convergence</a><span data-pdf-lecture="33"></span></li>
 <li class="lecture" id="lecture-34"><a data-nptel-video href="https://www.youtube.com/watch?v=QPT5F7MkdfU">Orthogonality of Vectors</a><span data-pdf-lecture="34"></span></li>
 <li class="lecture" id="lecture-35"><a data-nptel-video href="https://www.youtube.com/watch?v=XIrnHoLMUr8">Orthogonal Complement of an Orthogonal Complement</a><span data-pdf-lecture="35"></span></li>
