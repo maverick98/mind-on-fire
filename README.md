@@ -10,7 +10,7 @@ A learning lab for computing, mathematics, and science.
 
 ## Learning paths
 
-1. [Software Engineering and Architecture](content/index.html) covers systems architecture, mathematics, physics, practice labs, interviews, and Codex Internals.
+1. [Read Mindfire online](https://maverick98.github.io/mind-on-fire/) covers systems architecture, mathematics, physics, practice labs, interviews, and Codex Internals.
 
 ## Run locally
 
