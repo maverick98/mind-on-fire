@@ -40,6 +40,7 @@ const courseFiles = [
   "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "sqlite-internals.html", "examples/sqlite/match80.py", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
   "engineering-math.html", "functional-analysis.html", "number-theory.html", "assets/number-theory/modular-dial.jpg",
   "assets/number-theory/counting-trays.jpg",
+  "assets/functional-analysis/orthogonal-projection.png",
   "assets/reinforcement-learning/cricket-decisions.jpg",
   "assets/quantum-mechanics/double-slit.jpg", "assets/quantum-mechanics/basis-components.jpg",
   "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
@@ -366,6 +367,10 @@ createServer(async (request, response) => {
       if (!asset) return fail(404);
       ({ file, original } = asset);
     } else if (studyPdf) {
+      if (studyPdfId.startsWith("nptel-functional-analysis-")) {
+        if (!localRequest(request)) return fail(403);
+        if (!studyStore.current(request)) return fail(401);
+      }
       file = studyFile(studyPdf);
     } else {
       if (!isBook && !courseFiles.includes(name) && !browserFiles.has(name)) return fail(404);

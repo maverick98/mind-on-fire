@@ -1047,13 +1047,44 @@
 :is(#fa30-two-ramps,#fa31-polarization,#fa32-uniform-circle) { --background:#162235; --foreground:#f2f7ff; --muted:#3b4d62; --muted-foreground:#acc0d8; --viz-series-1:#78caff; --viz-series-2:#f6c176; --viz-series-3:#b99afa; margin:1rem 0; padding:.85rem; border-radius:.65rem; background:var(--background); color:var(--foreground); }
 :is(#fa30-two-ramps,#fa31-polarization,#fa32-uniform-circle) :is(.viz-row,.viz-controls) { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
 :is(#fa31-polarization,#fa32-uniform-circle) .form-range { display:block; width:100%; accent-color:var(--viz-series-1); }
+
+.fa-course-cover {
+  position:relative; isolation:isolate; display:flex; align-items:center;
+  min-block-size:clamp(13rem,30vw,21rem); overflow:hidden;
+  padding:clamp(1.15rem,4vw,3rem); border-radius:1rem;
+  margin-block-end:1rem; background:#091526; color:#f7fbff;
+}
+.fa-course-cover > img {
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:right center; z-index:-2;
+}
+.fa-course-cover::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,#071426 0%,#071426e0 32%,#07142630 68%,transparent);
+}
+.fa-course-cover h1 {
+  margin:0 0 .45rem; color:inherit; line-height:1.1;
+  font-size:clamp(2rem,4.5vw,3.65rem); text-wrap:balance;
+}
+.fa-course-cover p { max-width:34ch; margin:0; color:#d7eaf4; }
+@media (max-width:36rem) {
+  .fa-course-cover { align-items:flex-end; min-block-size:17rem; }
+  .fa-course-cover > img { object-position:72% center; }
+  .fa-course-cover::before { background:linear-gradient(0deg,#071426 4%,#071426e6 31%,#0714261a 83%); }
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead"><div class="frame header-inner"><a class="wordmark" href="index.html#home">Mind on Fire</a><nav aria-label="Course navigation"><a href="engineering-math.html">Mathematics</a></nav></div></header>
 <main class="frame" id="main"><article class="textbook-chapter">
-<header class="lesson-heading"><h1>Functional Analysis</h1><p>Prof. Akhilesh Prasad · IIT (ISM) Dhanbad · NPTEL Functional Analysis and its Applications</p></header>
+<header class="lesson-heading fa-course-cover">
+  <img src="assets/functional-analysis/orthogonal-projection.png" width="1672" height="941" alt="" fetchpriority="high">
+  <div>
+    <h1>Functional Analysis</h1>
+    <p>Prof. Akhilesh Prasad · IIT (ISM) Dhanbad · NPTEL Functional Analysis and its Applications</p>
+  </div>
+</header>
 <nav class="panel" aria-label="Course contents">
 <form class="fa-lecture-jump" id="fa-lecture-jump" hidden>
   <label for="fa-lecture-select">Jump to a lecture</label>
@@ -1083,6 +1114,7 @@
 <p><a href="#lecture-22-representation">Lecture 22 · Representing functionals</a> · <a href="#lecture-22-endpoint-duals">ℓ₁ and ℓ∞</a> · <a href="#lecture-22-holder-l3">ℓ₃ and Hölder’s bound</a></p>
 </div>
 <p id="functional-pdf-status" role="status">Checking Mindfire’s library for local PDFs.</p>
+<p><a href="https://nptel.ac.in/courses/111105610/downloads#transcripts">NPTEL transcript list</a> · The course lists 38 transcript PDFs. The other 22 lectures have video links.</p>
 </nav>
   <template id="fa-cinema-stage">
     <div class="fa-cine-stage" aria-hidden="true">
@@ -1117,7 +1149,7 @@
 <section class="panel chapter-section" id="week-1"><h2>Week 1 · Metric spaces and linear maps</h2>
 <section id="animate-week-1" class="functional-week-demo"><h3>Check a Cauchy sequence</h3><div aria-live="polite"><p data-week-step>Choose ε &gt; 0.</p><p data-week-step hidden>Find an index after which every pair of terms is within ε.</p><p data-week-step hidden>Completeness guarantees a limit in the same space.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="1">
-<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"></span>
+<li class="lecture" id="lecture-1"><a data-nptel-video href="https://www.youtube.com/watch?v=K0CToz8BKjA">An Overview and Metric Spaces with Examples</a><span data-pdf-lecture="1"><a href="/study-pdf/nptel-functional-analysis-1.pdf#page=1" aria-label="Lecture 1 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 1 details</summary>
   <p class="fa-detail-links"><a href="#lecture-1-cinematic">3D walkthrough</a></p>
@@ -1155,7 +1187,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"></span>
+<li class="lecture" id="lecture-2"><a data-nptel-video href="https://www.youtube.com/watch?v=WOI4wkHP7l0">Basic Inequalities and their Applications</a><span data-pdf-lecture="2"><a href="/study-pdf/nptel-functional-analysis-2.pdf#page=1" aria-label="Lecture 2 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 2 details</summary>
   <p class="fa-detail-links"><a href="#lecture-2-cinematic">3D walkthrough</a></p>
@@ -1268,7 +1300,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"></span>
+<li class="lecture" id="lecture-5"><a data-nptel-video href="https://www.youtube.com/watch?v=lDhNrGs76qI">Linear Transformation with Examples</a><span data-pdf-lecture="5"><a href="/study-pdf/nptel-functional-analysis-5.pdf#page=1" aria-label="Lecture 5 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 5 details</summary>
   <p class="fa-detail-links"><a href="#lecture-5-cinematic">3D walkthrough</a></p>
@@ -1310,7 +1342,7 @@
 <section class="panel chapter-section" id="week-2"><h2>Week 2 · Norms and Banach spaces</h2>
 <section id="animate-week-2" class="functional-week-demo"><h3>Build a metric from a norm</h3><div aria-live="polite"><p data-week-step>Measure two vectors by d(x,y) = ‖x−y‖.</p><p data-week-step hidden>Write x−z = (x−y) + (y−z).</p><p data-week-step hidden>The norm triangle inequality gives the metric triangle inequality.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="6">
-<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"></span>
+<li class="lecture" id="lecture-6"><a data-nptel-video href="https://www.youtube.com/watch?v=38S30yVY1rw">Normed Linear Space and Pseudo-Normed Linear Space with Examples</a><span data-pdf-lecture="6"><a href="/study-pdf/nptel-functional-analysis-6.pdf#page=1" aria-label="Lecture 6 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 6 details</summary>
   <p class="fa-detail-links"><a href="#lecture-6-cinematic">3D walkthrough</a></p>
@@ -1343,7 +1375,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"></span>
+<li class="lecture" id="lecture-7"><a data-nptel-video href="https://www.youtube.com/watch?v=bKc7fIVJkWY">Convergence, Cauchy Sequence in Normed Linear Spaces and Banach Spaces with Examples</a><span data-pdf-lecture="7"><a href="/study-pdf/nptel-functional-analysis-7.pdf#page=1" aria-label="Lecture 7 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 7 details</summary>
   <p class="fa-detail-links"><a href="#lecture-7-cinematic">3D walkthrough</a></p>
@@ -1452,7 +1484,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"></span>
+<li class="lecture" id="lecture-10"><a data-nptel-video href="https://www.youtube.com/watch?v=S8NssQb_-uk">The linear spaces ℓᵖ and ℓ∞ as Banach spaces</a><span data-pdf-lecture="10"><a href="/study-pdf/nptel-functional-analysis-10.pdf#page=1" aria-label="Lecture 10 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 10 details</summary>
   <p class="fa-detail-links"><a href="#lecture-10-cinematic">3D walkthrough</a></p>
@@ -1494,7 +1526,7 @@
 <section class="panel chapter-section" id="week-3"><h2>Week 3 · Quotients and bounded operators</h2>
 
 <ol start="11">
-<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"></span>
+<li class="lecture" id="lecture-11"><a data-nptel-video href="https://www.youtube.com/watch?v=nqhCW5i-Sos">The Quotient Space as Banach Space</a><span data-pdf-lecture="11"><a href="/study-pdf/nptel-functional-analysis-11.pdf#page=1" aria-label="Lecture 11 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 11 details</summary>
   <p class="fa-detail-links"><a href="#quotient-norm-walkthrough">Quotient-norm animation</a> · <a href="#lecture-11-cinematic">3D walkthrough</a></p>
@@ -1532,7 +1564,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"></span>
+<li class="lecture" id="lecture-12"><a data-nptel-video href="https://www.youtube.com/watch?v=ogcwbjEMqoU">The Lp spaces as Banach Spaces</a><span data-pdf-lecture="12"><a href="/study-pdf/nptel-functional-analysis-12.pdf#page=1" aria-label="Lecture 12 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 12 details</summary>
   <p class="fa-detail-links"><a href="#lecture-12-cinematic">3D walkthrough</a></p>
@@ -1570,7 +1602,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"></span>
+<li class="lecture" id="lecture-13"><a data-nptel-video href="https://www.youtube.com/watch?v=wCvavV_Wny0">Bounded Linear Transformations and Equivalent Norms with Examples</a><span data-pdf-lecture="13"><a href="/study-pdf/nptel-functional-analysis-13.pdf#page=1" aria-label="Lecture 13 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 13 details</summary>
   <p class="fa-detail-links"><a href="#lecture-13-cinematic">3D walkthrough</a></p>
@@ -1618,7 +1650,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"></span>
+<li class="lecture" id="lecture-14"><a data-nptel-video href="https://www.youtube.com/watch?v=jzvwOI0Z3hE">Norm of bounded (continuous) linear transformations and related theorems</a> · <a href="#functional-analysis-lecture-14">Operator-norm animation</a><span data-pdf-lecture="14"><a href="/study-pdf/nptel-functional-analysis-14.pdf#page=1" aria-label="Lecture 14 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 14 details</summary>
   <p class="fa-detail-links"><a href="#lecture-14-cinematic">3D walkthrough</a></p>
@@ -1784,7 +1816,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"></span>
+<li class="lecture" id="lecture-15"><a data-nptel-video href="https://www.youtube.com/watch?v=h-unjRDJ-SU">Continuity of Functions in Normed Linear Spaces and some related Theorems</a><span data-pdf-lecture="15"><a href="/study-pdf/nptel-functional-analysis-15.pdf#page=1" aria-label="Lecture 15 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 15 details</summary>
   <p class="fa-detail-links"><a href="#polynomial-continuity">Lecture 15 continuity animation</a> · <a href="#kernel-and-closedness">Lecture 15 kernel animation</a> · <a href="#isomorphism-theorems">Lecture 15 isomorphism animations</a> · <a href="#infimum-to-supremum">Lecture 15 infimum and rescaling animation</a> · <a href="#lecture-15-cinematic">3D walkthrough</a></p>
@@ -2280,7 +2312,7 @@
 <section class="panel chapter-section" id="week-4"><h2>Week 4 · Operator spaces and duality</h2>
 <section id="animate-week-4" class="functional-week-demo"><h3>Build a dual basis</h3><div aria-live="polite"><p data-week-step>Start with a finite basis eⱼ.</p><p data-week-step hidden>Define eᵢ* by extracting coefficient i.</p><p data-week-step hidden>Then eᵢ*(eⱼ) = δᵢⱼ, so each functional picks one coordinate.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="16">
-<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"></span>
+<li class="lecture" id="lecture-16"><a data-nptel-video href="https://www.youtube.com/watch?v=r-yDqxh-0wA">The space of bounded linear transformations from N to N′</a><span data-pdf-lecture="16"><a href="/study-pdf/nptel-functional-analysis-16.pdf#page=1" aria-label="Lecture 16 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 16 details</summary>
   <p class="fa-detail-links"><a href="#bounded-operator-space">Lecture 16 bounded maps and norms</a> · <a href="#lecture-16-cinematic">3D walkthrough</a></p>
@@ -2661,7 +2693,7 @@
 </section>
 </details>
 </li>
-<li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"></span>
+<li class="lecture" id="lecture-17"><a data-nptel-video href="https://www.youtube.com/watch?v=z0tmt5y_IgU">Further Theorems on Bounded Linear Transformations</a><span data-pdf-lecture="17"><a href="/study-pdf/nptel-functional-analysis-17.pdf#page=1" aria-label="Lecture 17 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 17 details</summary>
   <p class="fa-detail-links"><a href="#lecture-17-cinematic">Joint continuity</a> · <a href="#lecture-17-continuity">Continuity at zero and boundedness</a> · <a href="#lecture-17-identity">Identity operator</a><span class="fa17-reading" data-fa-reading="17" data-fa-page="3"></span></p>
@@ -2954,7 +2986,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"></span>
+<li class="lecture" id="lecture-18"><a data-nptel-video href="https://www.youtube.com/watch?v=DNuIKYYgpV8">Linear Functionals, Dual Vector Space and Dual Basis</a><span data-pdf-lecture="18"><a href="/study-pdf/nptel-functional-analysis-18.pdf#page=1" aria-label="Lecture 18 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 18 details</summary>
   <p class="fa-detail-links"><a href="#lecture-18-cinematic">Dual space and dual basis</a> · <a href="#dual-space-lab">Try the coordinate-reader lab</a> · <a href="#dual-space-table">Across and down the dual space</a> · <a href="#dual-functional-uniqueness">Why the functional is unique</a> · <a href="#dual-basis-proof">Dual basis proof</a> · <a href="#lecture-18-examples">Lecture examples</a><span class="fa17-reading" data-fa-reading="18" data-fa-page="3"></span><span class="fa17-reading" data-fa-reading="18" data-fa-page="5"></span></p>
@@ -3400,7 +3432,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"></span>
+<li class="lecture" id="lecture-19"><a data-nptel-video href="https://www.youtube.com/watch?v=UTxI8tk2rtc">Continuous (Bounded) Linear Functionals on Normed linear spaces</a><span data-pdf-lecture="19"><a href="/study-pdf/nptel-functional-analysis-19.pdf#page=1" aria-label="Lecture 19 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 19 details</summary>
   <ul class="fa-detail-links">
@@ -3552,7 +3584,7 @@
   </details>
 </details>
 </li>
-<li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"></span>
+<li class="lecture" id="lecture-20"><a data-nptel-video href="https://www.youtube.com/watch?v=sQFZDK3tyy8">Consequences of Equivalent Norms with Examples and on a Finite-Dimensional space,....</a><span data-pdf-lecture="20"><a href="/study-pdf/nptel-functional-analysis-20.pdf#page=1" aria-label="Lecture 20 PDF">PDF</a></span>
 
 <details class="fa-lecture-details">
   <summary>Lecture 20 details</summary>
@@ -3969,7 +4001,7 @@
   <p><a href="#lecture-26-constant-part">Continue to Lecture 26</a> to see how a convergent sequence splits into a constant sequence and a remainder in c₀.</p>
 </aside>
 <ol start="21">
-<li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"></span>
+<li class="lecture" id="lecture-21"><a data-nptel-video href="https://www.youtube.com/watch?v=aJE64B-tGBM">Further Theorems on Finite-Dimensional Normed Linear Spaces</a><span data-pdf-lecture="21"><a href="/study-pdf/nptel-functional-analysis-21.pdf#page=1" aria-label="Lecture 21 PDF">PDF</a></span>
 
 <details class="fa-lecture-details">
   <summary>Lecture 21 details</summary>
@@ -4258,7 +4290,7 @@
 
 </details>
 </li>
-<li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"></span>
+<li class="lecture" id="lecture-22"><a data-nptel-video href="https://www.youtube.com/watch?v=b_Icfj3AEu0">Dual spaces of ℓᵖⁿ, ℓ₁ⁿ, and ℓ∞ⁿ</a><span data-pdf-lecture="22"><a href="/study-pdf/nptel-functional-analysis-22.pdf#page=1" aria-label="Lecture 22 PDF">PDF</a></span>
 
 <details class="fa-lecture-details">
   <summary>Lecture 22 details</summary>
@@ -4501,7 +4533,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"></span>
+<li class="lecture" id="lecture-23"><a data-nptel-video href="https://www.youtube.com/watch?v=B5xvwBKrhac">Dual space of ℓᵖ is ℓᑫ</a><span data-pdf-lecture="23"><a href="/study-pdf/nptel-functional-analysis-23.pdf#page=1" aria-label="Lecture 23 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 23 details</summary>
   <p><strong>Transcript guide.</strong> For 1 &lt; p &lt; ∞, truncation recovers the functional from its basis values. Finite sign- or phase-matched tests then bound the coefficient q-norm. Hölder constructs the inverse and supplies the other norm bound. The cubic computation is a worked example of the general proof. <span data-fa-reading="23" data-fa-page="2"></span> <span data-fa-reading="23" data-fa-page="4"></span> <span data-fa-reading="23" data-fa-page="6"></span> <span data-fa-reading="23" data-fa-page="8"></span></p>
@@ -4552,7 +4584,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"></span>
+<li class="lecture" id="lecture-24"><a data-nptel-video href="https://www.youtube.com/watch?v=DM2RxfVEme0">Dual space of ℓ₁ is ℓ∞</a><span data-pdf-lecture="24"><a href="/study-pdf/nptel-functional-analysis-24.pdf#page=1" aria-label="Lecture 24 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 24 details</summary>
   <p><strong>Transcript guide.</strong> The result uses the supremum of the coefficient magnitudes, which can be approached without being attained. Testing each basis vector separately gives the same bound as finding the largest magnitude in each finite prefix. The 2 and 3 example illustrates the shared unit budget. <span data-fa-reading="24" data-fa-page="2"></span> <span data-fa-reading="24" data-fa-page="3"></span> <span data-fa-reading="24" data-fa-page="5"></span> <span data-fa-reading="24" data-fa-page="6"></span></p>
@@ -4598,7 +4630,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-25"><a data-nptel-video href="https://www.youtube.com/watch?v=kWpVtPYXxdg">Dual space of c₀ is ℓ₁</a><span data-pdf-lecture="25"></span>
+<li class="lecture" id="lecture-25"><a data-nptel-video href="https://www.youtube.com/watch?v=kWpVtPYXxdg">Dual space of c₀ is ℓ₁</a><span data-pdf-lecture="25"><a href="/study-pdf/nptel-functional-analysis-25.pdf#page=1" aria-label="Lecture 25 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 25 details</summary>
   <p><strong>Transcript guide.</strong> The proof uses convergence to zero for approximating inputs in max norm, then signs or complex phases to collect finitely many coefficient magnitudes at a time. The 2 and 3 example is a worked illustration of that finite test. <span data-fa-reading="25" data-fa-page="1"></span> <span data-fa-reading="25" data-fa-page="3"></span> <span data-fa-reading="25" data-fa-page="5"></span></p>
@@ -4657,7 +4689,7 @@
 <p class="fa-detail-links"><a href="#lecture-30-source-guide">Lecture 30 · Hilbert-space examples and counterexamples</a></p>
 <section id="animate-week-6" class="functional-week-demo"><h3>Bound an inner product</h3><div aria-live="polite"><p data-week-step>Choose a nonzero direction y.</p><p data-week-step hidden>Project x onto the span of y and subtract the projection.</p><p data-week-step hidden>The nonnegative squared residual gives |⟨x,y⟩| ≤ ‖x‖‖y‖.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="26">
-<li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"></span>
+<li class="lecture" id="lecture-26"><a data-nptel-video href="https://www.youtube.com/watch?v=P0yP5FCWM_g">Dual space of c is ℓ₁</a><span data-pdf-lecture="26"><a href="/study-pdf/nptel-functional-analysis-26.pdf#page=1" aria-label="Lecture 26 PDF">PDF</a></span>
 
 <details class="fa-lecture-details">
   <summary>Lecture 26 details</summary>
@@ -4713,7 +4745,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-27"><a data-nptel-video href="https://www.youtube.com/watch?v=Qn7LkQLCGqU">Inner Product Space with Examples</a><span data-pdf-lecture="27"></span>
+<li class="lecture" id="lecture-27"><a data-nptel-video href="https://www.youtube.com/watch?v=Qn7LkQLCGqU">Inner Product Space with Examples</a><span data-pdf-lecture="27"><a href="/study-pdf/nptel-functional-analysis-27.pdf#page=1" aria-label="Lecture 27 PDF">PDF</a></span>
 
 <details class="fa-lecture-details">
   <summary>Lecture 27 details</summary>
@@ -4884,7 +4916,7 @@
 
 </details>
 </li>
-<li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"></span>
+<li class="lecture" id="lecture-28"><a data-nptel-video href="https://www.youtube.com/watch?v=EpCEW--ftxs">Further Example of Inner Product Space and Schwartz’s Inequality</a><span data-pdf-lecture="28"><a href="/study-pdf/nptel-functional-analysis-28.pdf#page=1" aria-label="Lecture 28 PDF">PDF</a></span>
 
 <details class="fa-lecture-details">
   <summary>Lecture 28 details</summary>
@@ -4970,7 +5002,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"></span>
+<li class="lecture" id="lecture-29"><a data-nptel-video href="https://www.youtube.com/watch?v=KdSET5Te6H0">Continuity of Inner Product, Parallelogram Law and Polarization Identity</a><span data-pdf-lecture="29"><a href="/study-pdf/nptel-functional-analysis-29.pdf#page=1" aria-label="Lecture 29 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 29 details</summary>
   <details id="lecture-29-source-guide">
@@ -5361,7 +5393,7 @@
 
 </details>
 </li>
-<li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"></span>
+<li class="lecture" id="lecture-30"><a data-nptel-video href="https://www.youtube.com/watch?v=vQGdVpWqIOI">Hilbert Space with Examples</a><span data-pdf-lecture="30"><a href="/study-pdf/nptel-functional-analysis-30.pdf#page=1" aria-label="Lecture 30 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 30 details</summary>
   <p class="fa-detail-links"><a href="#lecture-30-source-guide">Lecture guide and PDF pages</a> &middot; <a href="#lecture-30-ramp-proof">Continuous ramps and the missing limit</a> &middot; <a href="#lecture-30-l2-completeness">Completeness of ℓ² · Follow the rows and slots</a> &middot; <a href="#lecture-21-completeness">Review finite-dimensional completeness</a></p>
@@ -5679,7 +5711,7 @@
 <p class="fa-detail-links"><a href="#lecture-31-polarization-proof">Lecture 31: Polarization proof</a> &middot; <a href="#lecture-32-uniform-convexity">Lecture 32: Uniform convexity</a></p>
 <section id="animate-week-7" class="functional-week-demo"><h3>Trace strong convergence to weak convergence</h3><div aria-live="polite"><p data-week-step>Assume ‖xₙ−x‖ tends to zero.</p><p data-week-step hidden>Apply a bounded linear functional f.</p><p data-week-step hidden>|f(xₙ)−f(x)| ≤ ‖f‖‖xₙ−x‖, so every such functional converges.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="31">
-<li class="lecture" id="lecture-31"><a data-nptel-video href="https://www.youtube.com/watch?v=Yelz2QLoO3c">Application of Polarization Identity</a><span data-pdf-lecture="31"></span>
+<li class="lecture" id="lecture-31"><a data-nptel-video href="https://www.youtube.com/watch?v=Yelz2QLoO3c">Application of Polarization Identity</a><span data-pdf-lecture="31"><a href="/study-pdf/nptel-functional-analysis-31.pdf#page=1" aria-label="Lecture 31 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 31 details</summary>
   <p class="fa-detail-links"><a href="#lecture-31-polarization-proof">Build the inner product from the norm</a></p>
@@ -5773,7 +5805,7 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-32"><a data-nptel-video href="https://www.youtube.com/watch?v=T7GdG4xrPQg">Applications of the Parallelogram Law</a><span data-pdf-lecture="32"></span>
+<li class="lecture" id="lecture-32"><a data-nptel-video href="https://www.youtube.com/watch?v=T7GdG4xrPQg">Applications of the Parallelogram Law</a><span data-pdf-lecture="32"><a href="/study-pdf/nptel-functional-analysis-32.pdf#page=1" aria-label="Lecture 32 PDF">PDF</a></span>
 <details class="fa-lecture-details">
   <summary>Lecture 32 details</summary>
   <p class="fa-detail-links"><a href="#lecture-32-minimum-norm">Closest point and the midpoint argument</a> &middot; <a href="#lecture-32-uniform-convexity">Fixed separation and uniform convexity</a></p>
@@ -5888,25 +5920,795 @@
   </section>
 </details>
 </li>
-<li class="lecture" id="lecture-33"><a data-nptel-video href="https://www.youtube.com/watch?v=R3tnr4KWEiE">Weak Convergence and Strong Convergence</a><span data-pdf-lecture="33"></span></li>
-<li class="lecture" id="lecture-34"><a data-nptel-video href="https://www.youtube.com/watch?v=QPT5F7MkdfU">Orthogonality of Vectors</a><span data-pdf-lecture="34"></span></li>
-<li class="lecture" id="lecture-35"><a data-nptel-video href="https://www.youtube.com/watch?v=XIrnHoLMUr8">Orthogonal Complement of an Orthogonal Complement</a><span data-pdf-lecture="35"></span></li>
+<li class="lecture" id="lecture-33"><a data-nptel-video href="https://www.youtube.com/watch?v=R3tnr4KWEiE">Weak Convergence and Strong Convergence</a><span data-pdf-lecture="33"><a href="/study-pdf/nptel-functional-analysis-33.pdf#page=1" aria-label="Lecture 33 PDF">PDF</a></span> <a href="#lecture-33-convergence">Lecture 33 walkthrough</a> · <a href="#lecture-33-weak-plus-norms">Weak convergence plus norms</a> · <a href="#lecture-33-finite-dimension">Finite-dimensional comparison</a>
+
+<details class="fa33-details" id="lecture-33-convergence">
+  <summary>Lecture 33 details · Cauchy sequences and two kinds of convergence</summary>
+  <section id="lecture-33-cauchy-bounds">
+    <h3>Fix one late term to bound the whole Cauchy sequence</h3>
+    <p>Choose an index N so that ‖xₘ − xₙ‖ &lt; 1 when m,n ≥ N. Fix n = N. Every xₘ with m ≥ N stays within distance 1 of x<sub>N</sub>.</p>
+    <figure class="fa33-tail" id="fa33-tail">
+      <figcaption>Once n = N is fixed, only m moves</figcaption>
+      <svg viewBox="0 0 500 130" role="img" aria-label="Schematic one-dimensional view of late terms within a unit distance of the fixed term x N">
+        <path class="fa33-axis" d="M35 80H465"/>
+        <rect class="fa33-ball" x="140" y="52" width="220" height="55" rx="12"/>
+        <path class="fa33-anchor" d="M250 55V107"/>
+        <text x="250" y="40" text-anchor="middle">x<tspan baseline-shift="sub">N</tspan></text>
+        <text x="140" y="123" text-anchor="middle">−1</text><text x="360" y="123" text-anchor="middle">+1</text>
+        <g class="fa33-tail-point" data-tail-point><circle cx="250" cy="80" r="11"/><text x="250" y="66" text-anchor="middle">xₘ</text></g>
+      </svg>
+      <p data-tail-text aria-live="polite">Start at m = N. The distance to x<sub>N</sub> is 0.</p>
+      <div class="stage-controls" data-tail-controls hidden><button type="button" data-tail-prev>Previous</button> <button type="button" data-tail-next>Next term</button> <button type="button" data-tail-reset>Replay from start</button></div>
+    </figure>
+    <p>By the triangle inequality, <strong>‖xₘ‖ ≤ ‖x<sub>N</sub>‖ + ‖xₘ − x<sub>N</sub>‖ &lt; ‖x<sub>N</sub>‖ + 1</strong> for m ≥ N. Include the finitely many earlier norms in the maximum to get one bound for the whole sequence. The same argument bounds (yₙ). The reference vector is already in X, so the argument works in an incomplete space.</p>
+    <p>For zₙ = ⟨xₙ,yₙ⟩, insert the middle term ⟨xₘ,yₙ⟩ and apply Cauchy–Schwarz. This gives <strong>|zₘ − zₙ| ≤ ‖xₘ‖‖yₘ − yₙ‖ + ‖xₘ − xₙ‖‖yₙ‖</strong>. Both differences tend to zero while the other factors stay bounded. The scalars zₙ therefore converge by completeness of ℝ or ℂ.</p>
+    <p><a href="/study-pdf/nptel-functional-analysis-33.pdf#page=1">Lecture 33 PDF · page 1</a></p>
+  </section>
+  <section id="lecture-33-strong-weak">
+    <h3>Strong and weak convergence</h3>
+    <p><strong>Strong.</strong> Watch the length of the entire difference. We have xₙ → x strongly if ‖xₙ − x‖ → 0.</p>
+    <p><strong>Weak.</strong> Choose any bounded linear functional f in N* and hold it fixed while n increases. We have xₙ ⇀ x if the scalar readings f(xₙ) → f(x) for every such f.</p>
+    <p><strong>Read the quantifiers in this order.</strong> For every f ∈ N* and every ε &gt; 0, there is a cutoff n₀(f, ε) after which |f(xₙ) − f(x)| &lt; ε. The slide’s first definition is correct. Its expanded line places “for all f” after the cutoff, which would instead require a single cutoff for all functionals.</p>
+    <p>The inequality <strong>|f(xₙ) − f(x)| ≤ ‖f‖ ‖xₙ − x‖</strong> explains why strong convergence implies weak convergence.</p>
+    <figure class="fa33-tracks" id="fa33-tracks">
+      <figcaption>Follow the nonzero coordinate as it moves through ℓ²</figcaption>
+      <div class="fa33-lane" aria-hidden="true">
+        <div class="fa33-track-block"><i data-track-entry>1</i></div>
+        <span>1</span><span class="fa33-tracked-slot">2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+      </div>
+      <dl class="fa33-readings" aria-live="polite">
+        <div><dt>Selected vector</dt><dd data-track-vector>e₁</dd></div>
+        <div><dt>Whole-vector norm</dt><dd data-track-norm>1</dd></div>
+        <div><dt>f reads slot 2 only</dt><dd data-track-slot>0</dd></div>
+        <div><dt>g uses weights (1, 1/2, 1/3, …)</dt><dd data-track-probe>1</dd></div>
+      </dl>
+      <div class="stage-controls" data-track-controls hidden>
+        <label>Sequence <select data-track-choice><option value="weak">eₙ</option><option value="strong">eₙ / n</option></select></label>
+        <button type="button" data-track-prev>Previous</button> <button type="button" data-track-next>Next term</button> <button type="button" data-track-reset>Replay from start</button>
+      </div>
+    </figure>
+    <p>Fix both functionals and press <strong>Next term</strong>. The slot-2 reader f gives <strong>0, 1, 0, 0, …</strong>. Its one nonzero reading occurs when the 1 passes slot 2. The weighted reader g gives <strong>1, 1/2, 1/3, 1/4, …</strong> because the moving 1 multiplies a different weight at each step.</p>
+    <p>For the unit vector eₙ, the single 1 moves to slot n, so its norm stays 1. Every other coordinate contributes zero to the squared norm. For any fixed y ∈ ℓ², its coordinates yₙ tend to zero, and ⟨eₙ,y⟩ = <span aria-label="the complex conjugate of y sub n">ȳₙ</span> tends to zero too. Every bounded linear functional on ℓ² is represented by such an inner product. Thus eₙ ⇀ 0, while eₙ/n converges strongly to 0 because its norm is 1/n.</p>
+    <p>The two displayed functionals are illustrations. The argument for every y proves weak convergence. The ℓ² comparison supplements the lecture. <a href="/study-pdf/nptel-functional-analysis-33.pdf#page=2">Lecture definitions · PDF page 2</a></p>
+  </section>
+  <section id="lecture-33-weak-limits">
+    <h3>Weak limits and subsequences</h3>
+    <p><strong>Uniqueness up to the step we covered.</strong> If xₙ ⇀ x and xₙ ⇀ y, then for any fixed bounded linear functional f, the same scalar sequence f(xₙ) tends to both f(x) and f(y). Scalars have unique limits, so f(x − y) = 0 for every f.</p>
+    <p><strong>Return after Lecture 52.</strong> To finish the proof in a general normed space, we need the fact that a nonzero vector admits a bounded linear functional that detects it. The extension step uses <a href="#lecture-52">Hahn–Banach in Lecture 52</a>.</p>
+    <div class="functional-week-demo fa33-subsequence" aria-labelledby="fa33-subsequence-title">
+      <h4 id="fa33-subsequence-title">Keep only the even-indexed readings</h4>
+      <div class="fa33-subsequence-cards" aria-hidden="true">
+        <span>1</span><span>1/2</span><span>1/3</span><span>1/4</span><span>1/5</span><span>1/6</span>
+      </div>
+      <div aria-live="polite">
+        <p data-week-step>With the same weighted functional g, the readings on eₙ are 1, 1/2, 1/3, 1/4, 1/5, 1/6, …</p>
+        <p data-week-step data-fa33-even hidden>Keep n = 2, 4, 6, … The readings are 1/2, 1/4, 1/6, …, and still tend to zero.</p>
+        <p data-week-step data-fa33-even hidden>For any fixed functional f, once the original readings f(xₙ) are close to f(x), all later readings remain close. Keeping any subsequence preserves that limit.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </div>
+    <p><a href="/study-pdf/nptel-functional-analysis-33.pdf#page=2">Theorem and first step · PDF page 2</a> · <a href="/study-pdf/nptel-functional-analysis-33.pdf#page=3">Subsequence proof · PDF page 3</a></p>
+  </section>
+  <section id="lecture-33-pick-up">
+    <h3>Pick up here · Strong convergence implies weak convergence</h3>
+    <p>Use the operator-norm bound from Lecture 14 to ask how a shrinking vector difference affects the reading of a fixed functional. <a href="#animate-week-7">Walk through the inequality</a> · <a href="/study-pdf/nptel-functional-analysis-33.pdf#page=3">PDF page 3</a></p>
+  </section>
+  <section id="lecture-33-weak-plus-norms">
+    <h3>Weak convergence plus convergence of norms</h3>
+    <p><strong>In an inner product space:</strong> If xₙ ⇀ x and ‖xₙ‖ → ‖x‖, then xₙ → x strongly. The proof uses the norm induced by the inner product.</p>
+    <p><strong>Step 1. Choose the fixed test y = x.</strong> Weak convergence gives ⟨xₙ,y⟩ → ⟨x,y⟩ for every fixed y. The target x stays the same as n changes, so it is a valid choice. This gives <strong>⟨xₙ,x⟩ → ⟨x,x⟩ = ‖x‖²</strong>.</p>
+    <p><strong>Step 2. Expand the squared distance.</strong> The mixed terms are conjugates, so their sum is twice the real part. Thus <strong>‖xₙ − x‖² = ‖xₙ‖² − 2 Re⟨xₙ,x⟩ + ‖x‖²</strong>.</p>
+    <p><strong>Step 3. Use both limits.</strong> The first term tends to ‖x‖² by the assumption on norms. The middle term tends to −2‖x‖² by Step 1. The last term stays ‖x‖². Their sum tends to <strong>‖x‖² − 2‖x‖² + ‖x‖² = 0</strong>. Taking square roots gives ‖xₙ − x‖ → 0.</p>
+    <figure class="functional-week-demo fa33-norm-demo" aria-labelledby="fa33-norm-demo-title">
+      <figcaption id="fa33-norm-demo-title">One fixed reading, shrinking distance</figcaption>
+      <p>In this illustration, x = (1,0) and xₙ = (1,1/n). The horizontal reading against x is 1 at every step.</p>
+      <svg viewBox="0 0 460 200" role="img" aria-label="As the selected term moves toward the fixed target along a vertical line, its horizontal coordinate stays at one.">
+        <path class="fa33-norm-axis" d="M60 30V163H420"/>
+        <path class="fa33-norm-projection" d="M60 163H284"/>
+        <path class="fa33-norm-guide" d="M284 35V163"/>
+        <path class="fa33-norm-gap" d="M284 46V163"/>
+        <circle class="fa33-norm-target" cx="284" cy="163" r="8"/>
+        <circle class="fa33-norm-point" cx="284" cy="46" r="8"/>
+        <text x="60" y="188" text-anchor="middle">0</text>
+        <text x="284" y="188" text-anchor="middle">x = (1,0)</text>
+      </svg>
+      <div aria-live="polite">
+        <p data-week-step>n = 1 · ⟨x₁,x⟩ = 1, ‖x₁‖ = √2, and the vertical gap ‖x₁ − x‖ = 1.</p>
+        <p data-week-step data-norm-frame="half" hidden>n = 2 · ⟨x₂,x⟩ still equals 1, ‖x₂‖ = √5/2, and ‖x₂ − x‖ = 1/2.</p>
+        <p data-week-step data-norm-frame="quarter" hidden>n = 4 · ⟨x₄,x⟩ still equals 1, ‖x₄‖ = √17/4, and ‖x₄ − x‖ = 1/4.</p>
+        <p data-week-step data-norm-frame="eighth" hidden>n = 8 · ⟨x₈,x⟩ still equals 1, ‖x₈‖ = √65/8, and ‖x₈ − x‖ = 1/8. As n grows, the lengths approach ‖x‖ = 1 and the gap approaches zero.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+    <p>The moving-unit-vector example eₙ ⇀ 0 fails the extra assumption: ‖eₙ‖ = 1 while ‖0‖ = 0. <a href="/study-pdf/nptel-functional-analysis-33.pdf#page=4">Theorem and proof · PDF page 4</a></p>
+  </section>
+  <section id="lecture-33-finite-dimension">
+    <h3>Why weak and strong convergence agree in finite dimensions</h3>
+    <p>We already have strong ⇒ weak. For the converse, assume xₙ ⇀ x₀. In a basis e₁,…,eₖ, the dual basis functional fⱼ reads just coordinate j, since fⱼ(eᵢ) = δⱼᵢ. Each fⱼ is bounded by <a href="#lecture-21">Lecture 21</a>, so weak convergence gives fⱼ(xₙ) → fⱼ(x₀). Thus xₙⱼ → x₀ⱼ for each j.</p>
+    <figure class="functional-week-demo fa33-dim" aria-labelledby="fa33-dim-title">
+      <figcaption id="fa33-dim-title">Read (5,6) one coordinate at a time</figcaption>
+      <p>Use target x₀ = (5,6) and example xₙ = (5 + 1/n, 6 − 1/n).</p>
+      <div class="fa33-dim-readers" aria-hidden="true">
+        <div>f₁ reads the first coordinate<div class="fa33-dim-track"><span></span></div></div>
+        <div>f₂ reads the second coordinate<div class="fa33-dim-track"><span></span></div></div>
+      </div>
+      <div class="fa33-dim-slots" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><b>1</b></div>
+      <div aria-live="polite">
+        <p data-week-step data-fa33-dim="first">Start at n = 1. The first reader sees f₁(6,5) = 6. Its target reading is 5, so the first gap has magnitude 1.</p>
+        <p data-week-step data-fa33-dim="second" hidden>Keep n = 1. The second reader sees f₂(6,5) = 5. Its target is 6, so the second gap also has magnitude 1.</p>
+        <p data-week-step data-fa33-dim="half" hidden>At n = 2, the point is (5.5,5.5). Both coordinate gaps have magnitude 1/2. The whole Euclidean distance is √2/2.</p>
+        <p data-week-step data-fa33-dim="quarter" hidden>At n = 4, the point is (5.25,5.75). Both coordinate gaps have magnitude 1/4. There are just two readers here, so one cutoff can satisfy both.</p>
+        <p data-week-step data-fa33-dim="moving" hidden>In ℓ², the 1 in eₙ keeps moving to a new slot. Every fixed coordinate eventually reads 0, while the whole norm remains 1. The animation shows the first few slots of the infinite sequence.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+    <p><strong>The finite-dimensional bound.</strong> Write xₙ − x₀ = ∑ⱼ(xₙⱼ − x₀ⱼ)eⱼ. By the triangle inequality, ‖xₙ − x₀‖ ≤ ∑ⱼ |xₙⱼ − x₀ⱼ| ‖eⱼ‖. Each summand goes to zero. There are exactly k terms, so the sum goes to zero. The factors ‖eⱼ‖ can be kept for any chosen basis.</p>
+    <p><a href="/study-pdf/nptel-functional-analysis-33.pdf#page=5">Dual-basis argument · PDF page 5</a> · <a href="#lecture-34">Continue to Lecture 34 · Orthogonality of Vectors</a></p>
+  </section>
+</details>
+<style>
+.fa33-details { margin:.7rem 0; scroll-margin-top:5rem; }
+.fa33-details summary { font-weight:700; }
+.fa33-details section { scroll-margin-top:5rem; }
+.fa33-dim { --gap:1; margin:1rem 0; padding:1rem; border-radius:.85rem; background:#1b2840; color:#f6f9ff; }
+.fa33-dim figcaption { font-weight:700; }
+.fa33-dim-readers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.8rem; }
+.fa33-dim-readers > div { padding:.5rem; border:1px solid #647c97; border-radius:.5rem; }
+.fa33-dim-track { height:1.1rem; margin-top:.35rem; border-radius:.24rem; background:#26364f; }
+.fa33-dim-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(#c3ffe9,#4ab49c); transform:scaleX(var(--gap)); transform-origin:left; transition:transform .65s ease; box-shadow:0 .12rem 0 #2f7168; }
+.fa33-dim-readers > div:nth-child(2) span { background:linear-gradient(#ffe6a5,#eeba69); }
+.fa33-dim:has([data-fa33-dim="first"]:not([hidden])) .fa33-dim-readers > div:first-child,
+.fa33-dim:has([data-fa33-dim="second"]:not([hidden])) .fa33-dim-readers > div:nth-child(2) { border-color:#fff1be; }
+.fa33-dim:has([data-fa33-dim="half"]:not([hidden])) { --gap:.5; }
+.fa33-dim:has([data-fa33-dim="quarter"]:not([hidden])) { --gap:.25; }
+.fa33-dim-slots { display:none; position:relative; grid-template-columns:repeat(5,1fr); align-items:end; min-height:4rem; text-align:center; }
+.fa33-dim-slots span { border-top:2px solid #bac7e2; color:#dee7f4; }
+.fa33-dim-slots b { position:absolute; left:0; bottom:1.75rem; width:20%; color:#ffe6a5; font-size:1.6rem; transform:translateX(400%); }
+.fa33-dim:has([data-fa33-dim="moving"]:not([hidden])) .fa33-dim-readers { display:none; }
+.fa33-dim:has([data-fa33-dim="moving"]:not([hidden])) .fa33-dim-slots { display:grid; }
+.fa33-dim:has([data-fa33-dim="moving"]:not([hidden])) .fa33-dim-slots b { animation:fa33-slot-travel 2.6s steps(4,end) both; }
+@keyframes fa33-slot-travel { from { transform:translateX(0); } to { transform:translateX(400%); } }
+@media (prefers-reduced-motion:reduce) { .fa33-dim-track span { transition:none; } .fa33-dim-slots b { animation:none !important; } }
+
+.fa33-norm-demo { --remaining:1; margin:1rem 0; padding:1rem; border-radius:.85rem; background:#14273c; color:#f4fbff; }
+.fa33-norm-demo figcaption { font-weight:700; }
+.fa33-norm-demo svg { display:block; width:min(100%,33rem); height:auto; margin:auto; }
+.fa33-norm-demo svg text { fill:#e2eefc; font:17px system-ui,sans-serif; }
+.fa33-norm-demo:has([data-norm-frame="half"]:not([hidden])) { --remaining:.5; }
+.fa33-norm-demo:has([data-norm-frame="quarter"]:not([hidden])) { --remaining:.25; }
+.fa33-norm-demo:has([data-norm-frame="eighth"]:not([hidden])) { --remaining:.125; }
+.fa33-norm-axis { fill:none; stroke:#8ba5c1; stroke-width:2; }
+.fa33-norm-guide { stroke:#7991b5; stroke-width:2; stroke-dasharray:5 5; }
+.fa33-norm-projection { stroke:#9af2e0; stroke-width:5; }
+.fa33-norm-target { fill:#9af2e0; }
+.fa33-norm-gap { stroke:#ffc46e; stroke-width:4; transform-origin:284px 163px; transform:scaleY(var(--remaining)); }
+.fa33-norm-point { fill:#ffc46e; stroke:#38282a; stroke-width:2; transform:translateY(calc(117px * (1 - var(--remaining)))); }
+.fa33-norm-gap,.fa33-norm-point { transition:transform .75s ease; }
+@media (prefers-reduced-motion:reduce) { .fa33-norm-gap,.fa33-norm-point { transition:none; } }
+
+.fa33-tail,.fa33-tracks { margin:1rem 0; padding:1rem; border-radius:.85rem; background:#14273c; color:#f4fbff; }
+.fa33-tail figcaption,.fa33-tracks figcaption { font-weight:700; }
+.fa33-tail svg { display:block; width:min(100%,38rem); height:auto; margin:auto; }
+.fa33-tail svg text { fill:#e2eefc; font:17px system-ui,sans-serif; }
+.fa33-axis { stroke:#7695b3; stroke-width:2; }
+.fa33-ball { fill:#1e585c; stroke:#85dfcd; stroke-dasharray:5 5; }
+.fa33-anchor { stroke:#a1f4dd; stroke-width:3; }
+.fa33-tail-point { transition:transform .55s cubic-bezier(.22,.74,.31,1); }
+.fa33-tail-point circle { fill:#fbc56b; stroke:#362433; stroke-width:2; }
+.fa33-lane { position:relative; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:end; min-height:7.2rem; margin:.7rem 0; }
+.fa33-lane span { text-align:center; border-top:2px solid #647e99; color:#c2d7e9; }
+.fa33-lane .fa33-tracked-slot { border-color:#ffc36a; color:#ffc36a; font-weight:700; }
+.fa33-track-block { position:absolute; left:0; bottom:1.75rem; width:12.5%; display:grid; justify-items:center; align-items:end; transform:translateX(var(--track-offset,0%)); transition:transform .85s cubic-bezier(.25,.75,.25,1); perspective:20rem; }
+.fa33-track-block i { display:grid; place-items:start center; box-sizing:border-box; padding:.12rem .15rem; border-radius:.25rem; min-width:1.6rem; min-height:1.25rem; width:60%; height:var(--track-height,4.75rem); color:#092a26; font-style:normal; font-weight:700; background:linear-gradient(90deg,#2ec0a9,#adffec,#43bfa9); box-shadow:.2rem .2rem 0 #043b40; transition:height .55s ease; }
+.fa33-track-block i::before { content:""; width:90%; height:.2rem; transform:skewX(-28deg); grid-area:1/1; background:#cbfff3; }
+
+.fa33-readings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.6rem; }
+.fa33-readings dt { color:#cbddef; }
+.fa33-subsequence-cards { display:flex; flex-wrap:wrap; gap:.6rem; perspective:24rem; }
+.fa33-subsequence-cards span { min-width:2.2rem; padding:.28rem .45rem; text-align:center; border-radius:.25rem; background:#cee9ff; color:#19354a; box-shadow:.15rem .2rem 0 #5d89a9; transition:opacity .65s, transform .65s; }
+.fa33-subsequence:has([data-fa33-even]:not([hidden])) .fa33-subsequence-cards span:nth-child(odd) { opacity:.22; transform:translateY(-.35rem) rotateX(26deg); }
+.fa33-subsequence:has([data-fa33-even]:not([hidden])) .fa33-subsequence-cards span:nth-child(even) { background:#a7f2dc; }
+@media (prefers-reduced-motion:reduce) { .fa33-subsequence-cards span { transition:none; } }
+
+.fa33-readings dd { margin:.25rem 0 0; font-weight:700; }
+.fa33-tail [hidden],.fa33-tracks [hidden] { display:none; }
+@media (prefers-reduced-motion:reduce) { .fa33-track-block,.fa33-track-block i,.fa33-tail-point { transition:none; } }
+</style>
+<script>
+(() => {
+  function connect(root, key, length, render) {
+    const get = suffix => root.querySelector("[data-" + key + "-" + suffix + "]");
+    const previous = get("prev");
+    const next = get("next");
+    let index = 0;
+    function show(value) {
+      index = value;
+      previous.disabled = index === 0;
+      next.disabled = index === length - 1;
+      render(index, get);
+    }
+    previous.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    get("reset").addEventListener("click", () => show(0));
+    get("choice")?.addEventListener("change", () => show(index));
+    get("controls").hidden = false;
+    show(0);
+  }
+
+  const offsets = [0, .66, -.49, .34, .28];
+  connect(document.getElementById("fa33-tail"), "tail", offsets.length, (index, get) => {
+    const offset = offsets[index];
+    get("point").style.transform = "translateX(" + (110 * offset) + "px)";
+    get("text").textContent = "m = N" + (index ? " + " + index : "") + " · schematic distance to the fixed xₙ at n = N is " + Math.abs(offset) + ".";
+  });
+
+  const tracks = document.getElementById("fa33-tracks");
+  const lane = tracks.querySelector(".fa33-lane");
+  const slots = lane.querySelectorAll("span");
+  connect(tracks, "track", slots.length, (index, get) => {
+    const n = index + 1;
+    const strong = get("choice").value === "strong";
+    const denominator = strong ? n * n : n;
+    get("vector").textContent = "e" + "₁₂₃₄₅₆₇₈"[index] + (strong ? " / " + n : "");
+    get("norm").textContent = strong && n > 1 ? "1/" + n : "1";
+    const amplitude = strong && n > 1 ? "1/" + n : "1";
+    get("slot").textContent = n === 2 ? amplitude : "0";
+    get("probe").textContent = n === 1 ? "1" : "1/" + denominator;
+    get("entry").textContent = amplitude;
+    lane.style.setProperty("--track-offset", (index * 100) + "%");
+    lane.style.setProperty("--track-height", (strong ? 4.75 / n : 4.75) + "rem");
+  });
+})();
+</script>
+</li>
+<li class="lecture" id="lecture-34"><a data-nptel-video href="https://www.youtube.com/watch?v=QPT5F7MkdfU">Orthogonality of Vectors</a><span data-pdf-lecture="34"></span> <a href="#lecture-34-symmetry">Symmetry animation</a> · <a href="#lecture-34-pythagoras">Pythagorean proof</a> · <a href="#lecture-34-orthogonal-complement">Orthogonal complements</a> · <a href="#lecture-34-orthogonal-independence">Orthogonal sets and independence</a> · <a href="#lecture-34-orthonormal">Orthonormal sets</a>
+
+<details class="fa33-details fa-lecture-details" id="lecture-34-orthogonality">
+  <summary>Lecture 34 details · Orthogonality and Pythagoras</summary>
+  <section id="lecture-34-symmetry">
+    <h3>Swap the vectors, conjugate the reading</h3>
+    <p>We write x ⟂ y when ⟨x,y⟩ = 0. The inner-product rule for swapping inputs is ⟨y,x⟩ = the complex conjugate of ⟨x,y⟩.</p>
+    <figure class="functional-week-demo fa34-swap" aria-labelledby="fa34-swap-title">
+      <figcaption id="fa34-swap-title">Swap the two slots of the inner product</figcaption>
+      <div class="fa34-swap-slots" aria-hidden="true"><span>x = (5,6)</span><span>y = (6,−5)</span></div>
+      <div aria-live="polite">
+        <p data-week-step>Start with x in slot 1 and y in slot 2. Multiply matching coordinates: ⟨x,y⟩ = 5 · 6 + 6 · (−5) = 30 − 30 = 0.</p>
+        <p data-week-step data-fa34-swapped hidden>Swap the slots. Now ⟨y,x⟩ = 6 · 5 + (−5) · 6 = 30 − 30 = 0.</p>
+        <p data-week-step data-fa34-swapped hidden>For complex vectors, the swap conjugates the reading. In general, a + bi becomes a − bi. Real readings stay the same.</p>
+        <p data-week-step data-fa34-swapped hidden>Here the reading is 0, so the real and imaginary parts are both zero. Its conjugate is also 0. Thus x ⟂ y implies y ⟂ x, and swapping once more gives the reverse implication.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+  </section>
+  <section id="lecture-34-pythagoras">
+    <h3>Orthogonality gives the Pythagorean theorem</h3>
+    <p>In an inner product space, ‖v‖² = ⟨v,v⟩. Set v = x + y and expand both slots. Since x ⟂ y, symmetry gives ⟨x,y⟩ = ⟨y,x⟩ = 0.</p>
+    <figure class="functional-week-demo fa34-pyth" aria-labelledby="fa34-pyth-title">
+      <figcaption id="fa34-pyth-title">The two diagonals of the rectangle</figcaption>
+      <svg viewBox="0 0 333 235" role="img" aria-label="Rectangle with A at zero, B at x, D at y, and C at x plus y. The diagonal from A to C is x plus y and the diagonal from D to B is x minus y.">
+        <defs>
+          <marker id="fa34-arrow-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#8af7dd"/></marker>
+          <marker id="fa34-arrow-y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffcb81"/></marker>
+          <marker id="fa34-arrow-result" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#cdb6ff"/></marker>
+        </defs>
+        <path class="fa34-axis" d="M37 145H301M125 14V220"/>
+        <path class="fa34-rectangle" d="M125 145L180 79L246 134L191 200Z"/>
+        <text x="104" y="164">A</text><text x="193" y="73">B</text>
+        <text x="261" y="156">C</text><text x="176" y="220">D</text>
+        <path class="fa34-x" d="M125 145L180 79" marker-end="url(#fa34-arrow-x)"/>
+        <path class="fa34-y" d="M125 145L191 200" marker-end="url(#fa34-arrow-y)"/>
+        <text x="174" y="69">x</text><text x="198" y="214">y</text>
+        <g class="fa34-plus">
+          <path class="fa34-y" d="M180 79L246 134" marker-end="url(#fa34-arrow-y)"/>
+          <path class="fa34-result" d="M125 145L246 134" marker-end="url(#fa34-arrow-result)"/>
+          <text x="251" y="131">x + y</text>
+        </g>
+        <g class="fa34-minus">
+          <path class="fa34-y" d="M180 79L114 24" marker-end="url(#fa34-arrow-y)"/>
+          <path class="fa34-result" d="M191 200L180 79" marker-end="url(#fa34-arrow-result)"/>
+          <path class="fa34-result fa34-translated" d="M125 145L114 24" marker-end="url(#fa34-arrow-result)"/>
+          <text x="48" y="30">x − y</text>
+        </g>
+      </svg>
+      <div aria-live="polite">
+        <p data-week-step>Start with x = (5,6) and y = (6,−5). They are orthogonal, and each squared length is 5² + 6² = 61.</p>
+        <p data-week-step data-fa34-plus hidden>Follow A → B → C. The diagonal A → C is x + y = (11,1), so its squared length is 11² + 1² = 122.</p>
+        <p data-week-step data-fa34-plus hidden>Expand ⟨x + y,x + y⟩. The two mixed terms ⟨x,y⟩ and ⟨y,x⟩ are each zero. The two remaining terms give 61 + 61 = 122.</p>
+        <p data-week-step data-fa34-minus hidden>Look at D → B. Its displacement is B − D = x − y = (−1,11). The dashed copy starts at A and has the same length. The squared length is (−1)² + 11² = 122.</p>
+        <p data-week-step data-fa34-minus hidden>The mixed terms now have minus signs, but both still vanish. The remaining squared lengths again add to 122.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+    <p><strong>‖x + y‖² = ⟨x,x⟩ + ⟨x,y⟩ + ⟨y,x⟩ + ⟨y,y⟩ = ‖x‖² + ‖y‖².</strong></p>
+    <p><strong>‖x − y‖² = ⟨x,x⟩ − ⟨x,y⟩ − ⟨y,x⟩ + ⟨y,y⟩ = ‖x‖² + ‖y‖².</strong></p>
+  </section>
+  <section id="lecture-34-orthogonal-complement">
+    <h3>Orthogonality to a set and the orthogonal complement</h3>
+    <p><strong>One vector and one set.</strong> Write v ⟂ S when ⟨v,s⟩ = 0 for every s in S. <strong>Two sets.</strong> Write S₁ ⟂ S₂ when every cross-pair has inner product zero, one vector from each set.</p>
+    <p><strong>The orthogonal complement</strong> S<sup>⊥</sup> collects all the vectors v in H that pass every test against S. S can be a subset rather than a subspace.</p>
+    <figure class="functional-week-demo fa34-set" aria-labelledby="fa34-set-title">
+      <figcaption id="fa34-set-title">Check the candidates against both vectors</figcaption>
+      <p>In ℝ³, let S = {x,y} with x = (5,6,0) and y = (6,−5,0). Use z = (0,0,2).</p>
+      <table class="fa34-pair-table">
+        <thead><tr><th scope="col">Candidate</th><th scope="col">Against x</th><th scope="col">Against y</th></tr></thead>
+        <tbody>
+          <tr class="fa34-test-z"><th scope="row">z</th><td>0</td><td>0</td></tr>
+          <tr class="fa34-test-double"><th scope="row">2z</th><td>0</td><td>0</td></tr>
+          <tr class="fa34-test-x"><th scope="row">x</th><td>61</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <div aria-live="polite">
+        <p data-week-step data-fa34-test="vector">Check z against x and y. Both inner products are zero. So z ⟂ S and z belongs to S<sup>⊥</sup>.</p>
+        <p data-week-step data-fa34-test="sets" hidden>Take S₁ = {x,y} and S₂ = {z,2z}. Both candidate rows contain only zeros. That covers all four cross-pairs, so S₁ ⟂ S₂.</p>
+        <p data-week-step data-fa34-test="reject" hidden>Try x as a candidate. It passes the y test, but its reading against itself is 61. A single failed test keeps it out of S<sup>⊥</sup>.</p>
+        <p data-week-step data-fa34-test="result" hidden>All vectors (0,0,c) pass both tests. Conversely, x and y span the xy-plane, so a vector perpendicular to both has zero projection onto that plane. Thus S<sup>⊥</sup> is exactly the z-axis.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+
+    <figure class="functional-week-demo fa34-coordinates" id="lecture-34-complement-coordinates" aria-labelledby="fa34-coordinates-title">
+      <figcaption id="fa34-coordinates-title">Why the first two coordinates must vanish</figcaption>
+      <div class="fa34-coordinate-tiles" aria-hidden="true">
+        <div><span>a</span><strong>0</strong></div>
+        <div><span>b</span><strong>0</strong></div>
+        <div><span>c</span><strong>free</strong></div>
+      </div>
+      <div aria-live="polite">
+        <p data-week-step>Start with an arbitrary candidate v = (a,b,c). It belongs to S<sup>⊥</sup> exactly when its inner products with both x = (5,6,0) and y = (6,−5,0) are zero.</p>
+        <p data-week-step hidden>The two tests are <strong>5a + 6b = 0</strong> and <strong>6a − 5b = 0</strong>. Both third coordinates are zero, so c is multiplied by zero in both tests.</p>
+        <p data-week-step data-fa34-coord="first" hidden>Multiply the first equation by 5 to get 25a + 30b = 0. Multiply the second by 6 to get 36a − 30b = 0. Add them. The b terms cancel, leaving <strong>61a = 0</strong>, so <strong>a = 0</strong>.</p>
+        <p data-week-step data-fa34-coord="second" hidden>Put a = 0 back into 5a + 6b = 0. We get <strong>6b = 0</strong>, so <strong>b = 0</strong>. Every vector that passes both tests must now look like (0,0,c).</p>
+        <p data-week-step data-fa34-coord="free" hidden>Try any real c in (0,0,c). Both inner products are zero because their first two contributions are zero and the third is c · 0. Every value of c works, so S<sup>⊥</sup> is the entire z-axis.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+
+  </section>
+  <section id="lecture-34-orthogonal-independence">
+    <h3>Check the pairs, then isolate each coefficient</h3>
+    <p>Use x = (5,6,0), y = (6,−5,0), and z = (0,0,2). An orthogonal set has zero inner product for each pair of <strong>different</strong> vectors. Here all three vectors are also nonzero.</p>
+    <figure class="functional-week-demo fa34-independence" aria-labelledby="fa34-independence-title">
+      <figcaption id="fa34-independence-title">Each test keeps exactly one coefficient</figcaption>
+      <table class="fa34-pair-table fa34-independence-table">
+        <caption>Inner product of the row vector and the column vector</caption>
+        <thead><tr><th scope="col">Row against column</th><th scope="col">x</th><th scope="col">y</th><th scope="col">z</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">x</th><td class="fa34-self">61</td><td class="fa34-xy">0</td><td class="fa34-xz">0</td></tr>
+          <tr><th scope="row">y</th><td class="fa34-xy">0</td><td class="fa34-self">61</td><td class="fa34-yz">0</td></tr>
+          <tr><th scope="row">z</th><td class="fa34-xz">0</td><td class="fa34-yz">0</td><td class="fa34-self">4</td></tr>
+        </tbody>
+      </table>
+      <div aria-live="polite">
+        <p data-week-step data-fa34-check="xy">Check x and y. The two contributions 5 · 6 and 6 · (−5) cancel. So ⟨x,y⟩ = 0, and swapping gives ⟨y,x⟩ = 0.</p>
+        <p data-week-step data-fa34-check="xz" hidden>Check x and z. The first two coordinates of z are zero, and the third coordinate of x is zero. So ⟨x,z⟩ = ⟨z,x⟩ = 0.</p>
+        <p data-week-step data-fa34-check="yz" hidden>Check y and z for the same reason. We get ⟨y,z⟩ = ⟨z,y⟩ = 0. All three pairs pass, so {x,y,z} is an orthogonal set.</p>
+        <p data-week-step hidden>Now suppose <strong>ax + by + cz = 0</strong>. To prove linear independence, we must show a, b, and c are all zero.</p>
+        <p data-week-step data-fa34-check="x" hidden>Test against x. The first column gives <strong>61a + 0b + 0c = 0</strong>. Only x contributes, and 61 is positive. So a = 0.</p>
+        <p data-week-step data-fa34-check="y" hidden>Test against y. The second column gives <strong>0a + 61b + 0c = 0</strong>. So b = 0.</p>
+        <p data-week-step data-fa34-check="z" hidden>Test against z. The third column gives <strong>0a + 0b + 4c = 0</strong>. So c = 0.</p>
+        <p data-week-step data-fa34-check="all" hidden>Every coefficient is zero. That proves x, y, and z are linearly independent. The positive diagonal entries are what allowed us to divide at each step.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+    <p><strong>The general proof.</strong> If ∑ᵢ aᵢxᵢ = 0, take its inner product with xᵣ. Every term aᵢ⟨xᵢ,xᵣ⟩ for i ≠ r vanishes. The remaining equation is aᵣ‖xᵣ‖² = 0. Since xᵣ is nonzero, aᵣ = 0. Repeat for each r. If the orthogonal set is infinite, apply this to each finite linear combination.</p>
+
+  </section>
+  <section id="lecture-34-orthonormal">
+    <h3>Normalize x, y, z and read the coefficients directly</h3>
+    <p>An orthonormal set consists of pairwise orthogonal vectors of length 1. Keep x = (5,6,0), y = (6,−5,0), and z = (0,0,2). Their lengths are √61, √61, and 2.</p>
+    <figure class="functional-week-demo fa34-normalize" aria-labelledby="fa34-normalize-title">
+      <figcaption id="fa34-normalize-title">From orthogonal to orthonormal</figcaption>
+      <div class="fa34-lengths" aria-hidden="true">
+        <div><span>x → u</span><i></i></div>
+        <div><span>y → v</span><i></i></div>
+        <div><span>z → w</span><i></i></div>
+      </div>
+      <div aria-live="polite">
+        <p data-week-step>Start with the three perpendicular directions. The bars show the lengths √61, √61, and 2.</p>
+        <p data-week-step data-fa34-unit="x" hidden>Divide x by its own length: u = x/√61. Then ‖u‖ = ‖x‖/√61 = 1. Positive scaling keeps the direction.</p>
+        <p data-week-step data-fa34-unit="all" hidden>Do the same for the other two: v = y/√61 and w = z/2. All three lengths are now 1.</p>
+        <p data-week-step data-fa34-unit="all" hidden>Scaling preserves a zero inner product. For example, ⟨u,v⟩ = (1/61)⟨x,y⟩ = 0. The pairs involving w also stay orthogonal.</p>
+        <p data-week-step data-fa34-unit="all" hidden>Test ax + by + cz against x. The other terms vanish, and the result is <strong>61a</strong> because ⟨x,x⟩ = 61.</p>
+        <p data-week-step data-fa34-unit="all" hidden>Test au + bv + cw against u. The other terms vanish again, and the result is <strong>a</strong> because ⟨u,u⟩ = 1. If the sum is zero, a = 0. Testing against v and w gives b = c = 0.</p>
+      </div>
+      <div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div>
+    </figure>
+    <p>Each test reads one coefficient directly in the normalized family. This proves linear independence. <a href="#lecture-35">Continue to Lecture 35 · Double orthogonal complements</a></p>
+    <p><a href="https://www.youtube.com/watch?v=QPT5F7MkdfU">NPTEL Lecture 34 video</a></p>
+  </section>
+</details>
+<style>
+.fa34-swap,.fa34-pyth,.fa34-set { margin:1rem 0; padding:1rem; border-radius:.85rem; background:#172741; color:#f5f9ff; }
+.fa34-swap figcaption,.fa34-pyth figcaption,.fa34-set figcaption { font-weight:700; }
+.fa34-swap-slots { display:grid; grid-template-columns:1fr 1fr; perspective:24rem; margin:.7rem 0; }
+.fa34-swap-slots span { margin:.3rem; padding:.55rem; text-align:center; border-radius:.45rem; color:#173142; background:#98efd9; box-shadow:.18rem .2rem 0 #33836b; font-weight:700; transition:transform .85s cubic-bezier(.25,.75,.2,1); }
+.fa34-swap-slots span:nth-child(2) { background:#ffd391; box-shadow:.18rem .2rem 0 #b77840; }
+.fa34-swap:has([data-fa34-swapped]:not([hidden])) .fa34-swap-slots span:first-child { transform:translateX(calc(100% + .6rem)) translateZ(1rem); }
+.fa34-swap:has([data-fa34-swapped]:not([hidden])) .fa34-swap-slots span:nth-child(2) { transform:translateX(calc(-100% - .6rem)) translateZ(-1rem); }
+.fa34-pyth svg { width:min(100%,28rem); margin:auto; display:block; }
+.fa34-pyth svg path:not([fill]) { fill:none; }
+.fa34-pyth svg text { fill:#fff4de; font:17px system-ui,sans-serif; }
+.fa34-axis { stroke:#6a7d98; stroke-width:1; }
+.fa34-rectangle { stroke:#9db1cd; stroke-width:1.5; }
+.fa34-translated { stroke-dasharray:5 5; }
+.fa34-x,.fa34-y,.fa34-result { stroke-width:3.5; }
+.fa34-x { stroke:#8af7dd; }
+.fa34-y { stroke:#ffcb81; }
+.fa34-result { stroke:#cdb6ff; }
+.fa34-plus,.fa34-minus { opacity:0; transition:opacity .65s ease; }
+.fa34-pyth:has([data-fa34-plus]:not([hidden])) .fa34-plus,
+.fa34-pyth:has([data-fa34-minus]:not([hidden])) .fa34-minus { opacity:1; }
+
+.fa34-coordinates { margin:1rem 0; padding:1rem; border-radius:.85rem; background:#192b45; color:#f6faff; scroll-margin-top:5rem; }
+.fa34-coordinates figcaption { font-weight:700; }
+.fa34-coordinate-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin:.7rem 0; }
+.fa34-coordinate-tiles > div { position:relative; display:grid; align-content:center; min-height:3rem; text-align:center; border-radius:.4rem; background:#365575; box-shadow:.16rem .23rem 0 #102034; }
+.fa34-coordinate-tiles span,.fa34-coordinate-tiles strong { grid-area:1/1; transition:opacity .6s,transform .6s; }
+.fa34-coordinate-tiles strong { color:#b1ffe1; opacity:0; transform:translateY(.38rem); }
+.fa34-coordinates:has([data-fa34-coord]:not([hidden])) .fa34-coordinate-tiles > div:first-child span,
+.fa34-coordinates:has(:is([data-fa34-coord="second"],[data-fa34-coord="free"]):not([hidden])) .fa34-coordinate-tiles > div:nth-child(2) span,
+.fa34-coordinates:has([data-fa34-coord="free"]:not([hidden])) .fa34-coordinate-tiles > div:nth-child(3) span { opacity:0; transform:translateY(-.38rem); }
+.fa34-coordinates:has([data-fa34-coord]:not([hidden])) .fa34-coordinate-tiles > div:first-child strong,
+.fa34-coordinates:has(:is([data-fa34-coord="second"],[data-fa34-coord="free"]):not([hidden])) .fa34-coordinate-tiles > div:nth-child(2) strong,
+.fa34-coordinates:has([data-fa34-coord="free"]:not([hidden])) .fa34-coordinate-tiles > div:nth-child(3) strong { opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce) { .fa34-coordinate-tiles span,.fa34-coordinate-tiles strong { transition:none; } }
+.fa34-normalize { margin:1rem 0; padding:1rem; border-radius:.85rem; background:#21374b; color:#f5fbff; }
+.fa34-normalize figcaption { font-weight:700; }
+.fa34-lengths { display:grid; gap:.45rem; margin-block:.65rem; max-width:25rem; }
+.fa34-lengths > div { display:grid; align-items:center; grid-template-columns:3.5rem 1fr; }
+.fa34-lengths i { width:100%; height:.7rem; border-radius:.25rem; background:linear-gradient(#c2fce9,#60c6a9); box-shadow:.12rem .15rem 0 #0e302c; transform:scaleX(var(--length,1)); transform-origin:left; transition:transform .75s ease; }
+.fa34-lengths > div:nth-child(2) i { background:linear-gradient(#e5dbff,#ae96eb); }
+.fa34-lengths > div:nth-child(3) i { background:linear-gradient(#ffedb1,#efbb64); --length:.2561; }
+.fa34-normalize:has([data-fa34-unit="x"]:not([hidden])) .fa34-lengths > div:first-child i,
+.fa34-normalize:has([data-fa34-unit="all"]:not([hidden])) .fa34-lengths i { --length:.128; }
+@media (prefers-reduced-motion:reduce) { .fa34-lengths i { transition:none; } }
+.fa34-independence { margin:1rem 0; padding:1rem; border-radius:.85rem; background:#192c45; color:#f6faff; }
+.fa34-independence figcaption { font-weight:700; }
+#lecture-34-orthogonal-independence { scroll-margin-top:5rem; }
+.fa34-independence-table caption { text-align:start; margin:.35rem 0; color:#d3e3f2; }
+.fa34-independence-table td { transition:background .5s,color .5s,opacity .5s; }
+.fa34-independence:has([data-fa34-check="xy"]:not([hidden])) .fa34-xy,
+.fa34-independence:has([data-fa34-check="xz"]:not([hidden])) .fa34-xz,
+.fa34-independence:has([data-fa34-check="yz"]:not([hidden])) .fa34-yz { background:#a9f3df; color:#0d3e35; }
+.fa34-independence:has([data-fa34-check="x"]:not([hidden])) tr:first-child td:nth-child(2),
+.fa34-independence:has([data-fa34-check="y"]:not([hidden])) tr:nth-child(2) td:nth-child(3),
+.fa34-independence:has([data-fa34-check="z"]:not([hidden])) tr:nth-child(3) td:nth-child(4),
+.fa34-independence:has([data-fa34-check="all"]:not([hidden])) .fa34-self { background:#ffe0a1; color:#412918; font-weight:700; }
+.fa34-independence:has([data-fa34-check="x"]:not([hidden])) td:not(:nth-child(2)),
+.fa34-independence:has([data-fa34-check="y"]:not([hidden])) td:not(:nth-child(3)),
+.fa34-independence:has([data-fa34-check="z"]:not([hidden])) td:not(:nth-child(4)) { opacity:.42; }
+@media (prefers-reduced-motion:reduce) { .fa34-independence-table td { transition:none; } }
+.fa34-pair-table { width:100%; max-width:30rem; margin-block:.6rem; border-collapse:collapse; }
+.fa34-pair-table :is(th,td) { padding:.35rem .55rem; text-align:start; border-bottom:1px solid #526680; }
+.fa34-pair-table tbody tr { transition:background .55s ease,color .55s ease; }
+.fa34-set:has([data-fa34-test="vector"]:not([hidden])) .fa34-test-z,
+.fa34-set:has([data-fa34-test="sets"]:not([hidden])) :is(.fa34-test-z,.fa34-test-double) { color:#062d25; background:#9cefd4; }
+.fa34-set:has([data-fa34-test="reject"]:not([hidden])) .fa34-test-x { color:#3c2511; background:#ffd399; }
+@media (prefers-reduced-motion:reduce) { .fa34-swap-slots span,.fa34-plus,.fa34-minus,.fa34-pair-table tbody tr { transition:none; } }
+</style>
+</li>
+<li class="lecture" id="lecture-35"><a data-nptel-video href="https://www.youtube.com/watch?v=XIrnHoLMUr8">Orthogonal Complement of an Orthogonal Complement</a><span data-pdf-lecture="35"></span> <a href="#lecture-35-where-is-s">Where S sits inside H</a> · <a href="#lecture-35-second-perpendicular">Second perpendicular step</a>
+
+<details class="fa33-details fa-lecture-details" id="lecture-35-where-is-s">
+  <summary>Lecture 35 walkthrough · Where S sits inside H</summary>
+  <p>Here <strong>H = ℝ³</strong> is the whole space. The set <strong>S = {x,y}</strong> consists of just the two chosen vectors <strong>x = (5,6,0)</strong> and <strong>y = (6,−5,0)</strong>. The horizontal plane in the picture gives context for the two arrows.</p>
+  <section id="where-is-s" data-step="0" aria-label="Where S and its orthogonal complement sit in H">
+  <svg data-scene role="img" aria-labelledby="wis-title wis-description">
+    <title id="wis-title">Two test vectors and their orthogonal complement</title>
+    <desc id="wis-description">A view of three-dimensional space. The two arrows x and y lie in the horizontal plane. The vertical axis is their orthogonal complement.</desc>
+    <defs>
+      <marker id="wis-arrow-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path class="wis-s-tip" d="M0 0 10 5 0 10Z"/>
+      </marker>
+      <marker id="wis-arrow-test" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path class="wis-test-tip" d="M0 0 10 5 0 10Z"/>
+      </marker>
+    </defs>
+    <text class="wis-heading" x="14" y="25">H = ℝ³ · the whole space</text>
+    <polygon data-plane class="wis-plane"/>
+    <line data-vertical class="wis-vertical"/>
+    <line data-axis class="wis-axis"/>
+    <line data-axis class="wis-axis"/>
+    <g class="wis-complement">
+      <line data-complement class="wis-complement-line"/>
+      <text data-complement-label class="wis-heading">S⊥</text>
+    </g>
+    <g class="wis-members">
+      <line data-vector="x" marker-end="url(#wis-arrow-s)"/>
+      <line data-vector="y" marker-end="url(#wis-arrow-s)"/>
+      <text data-x-label>x = (5, 6, 0)</text>
+      <text data-y-label>y = (6, −5, 0)</text>
+    </g>
+    <g class="wis-test">
+      <line data-vector="v" marker-end="url(#wis-arrow-test)"/>
+      <text data-test-label>v = (0, 0, 1)</text>
+    </g>
+    <circle data-origin r="3" class="wis-origin"/>
+  </svg>
+  <div class="wis-note" aria-live="polite">
+    <strong data-title>Start with H</strong>
+    <span data-note>H is the whole space. The horizontal plane is a reference.</span>
+  </div>
+  <div class="viz-controls">
+    <button type="button" class="btn" data-prev disabled>Previous</button>
+    <button type="button" class="btn btn-primary" data-next>Next</button>
+  </div>
+</section>
+<style>
+  #where-is-s { --s-color:#78caff; --test-color:#ffca77; --foreground:#f1f7ff; --background:#14233a; --border:#4c6786; --muted-foreground:#a9bfd6; color:var(--foreground); background:var(--background); border-radius:.8rem; padding:1rem; margin:1rem 0; }
+  #where-is-s svg { display:block; width:100%; height:288px; background:var(--background); }
+  #where-is-s svg text { fill:var(--foreground); font:12px system-ui,sans-serif; }
+  #where-is-s .wis-heading { font-weight:700; font-size:14px; }
+  #where-is-s .wis-plane { fill:color-mix(in srgb,var(--s-color) 12%,var(--background)); stroke:var(--border); }
+  #where-is-s .wis-axis, #where-is-s .wis-vertical { stroke:var(--muted-foreground); stroke-width:1; stroke-dasharray:4 5; }
+  #where-is-s .wis-members line { stroke:var(--s-color); stroke-width:3; }
+  #where-is-s .wis-test line, #where-is-s .wis-complement-line { stroke:var(--test-color); stroke-width:3; }
+  #where-is-s .wis-complement-line { stroke-dasharray:7 5; }
+  #where-is-s .wis-s-tip { fill:var(--s-color); }
+  #where-is-s .wis-test-tip { fill:var(--test-color); }
+  #where-is-s .wis-origin { fill:var(--foreground); }
+  #where-is-s :is(.wis-members,.wis-test,.wis-complement) { opacity:0; transform:translateY(5px); transition:opacity .65s ease,transform .65s ease; }
+  #where-is-s:not([data-step="0"]) .wis-members,
+  #where-is-s:is([data-step="2"],[data-step="3"]) .wis-test,
+  #where-is-s[data-step="5"] .wis-complement { opacity:1; transform:none; }
+  #where-is-s .wis-note { margin:.3rem 0 .85rem; display:grid; gap:.2rem; min-height:3.6rem; }
+  #where-is-s .viz-controls { display:flex; flex-wrap:wrap; gap:.5rem; }
+  @media (prefers-reduced-motion:reduce) { #where-is-s :is(.wis-members,.wis-test,.wis-complement) { transition:none; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("where-is-s");
+  const get = name => root.querySelector("[data-" + name + "]");
+  const scene = get("scene");
+  const prev = get("prev");
+  const next = get("next");
+  const stages = [
+    ["Start with H", "H is the whole space. The horizontal plane is a reference."],
+    ["Pick S = {x, y}", "S consists of the two blue arrows, x and y."],
+    ["First test against x", "The vertical candidate v has inner product 0 with x."],
+    ["Now test against y", "The same v has inner product 0 with y. It passes both tests."],
+    ["Solve both tests for any candidate", "For (a,b,c), the tests are 5a+6b=0 and 6a−5b=0. Together they force a=b=0. Neither test uses c."],
+    ["Collect every candidate that passes", "Any c works. The dashed vertical line is S⊥, the entire z-axis. The two blue arrows are still S."]
+  ];
+  let step = 0;
+
+  function draw() {
+    const width = scene.getBoundingClientRect().width;
+    const height = scene.getBoundingClientRect().height;
+    if (!width || !height) return;
+    scene.setAttribute("viewBox", "0 0 " + width + " " + height);
+    const scale = Math.min(1.23, width / 375);
+    const world = (a,b,c) => [width * .46 + (11*a-8*b)*scale, (164+(3*a+4*b)*scale-48*c)];
+    const midpoint = world(0,0,0);
+    const x = world(5,6,0);
+    const y = world(6,-5,0);
+    const v = world(0,0,1);
+    function line(el, first, second) {
+      for (const [name,value] of Object.entries({x1:first[0],y1:first[1],x2:second[0],y2:second[1]})) {
+        el.setAttribute(name,value);
+      }
+    }
+    function label(el, x,y) {
+      el.setAttribute("x",x);
+      el.setAttribute("y",y);
+    }
+    const axes = root.querySelectorAll("[data-axis]");
+    get("plane").setAttribute("points", [
+      world(-8,-8,0),world(8,-8,0),world(8,8,0),world(-8,8,0)
+    ].map(point=>point.join(",")).join(" "));
+    line(axes[0],world(-8,0,0),world(8,0,0));
+    line(axes[1],world(0,-8,0),world(0,8,0));
+    line(get("vertical"),world(0,0,-2.1),world(0,0,2.3));
+    line(get("complement"),world(0,0,-2.1),world(0,0,2.3));
+    line(root.querySelector('[data-vector="x"]'),midpoint,x);
+    line(root.querySelector('[data-vector="y"]'),midpoint,y);
+    line(root.querySelector('[data-vector="v"]'),midpoint,v);
+    label(get("x-label"),Math.max(10,x[0]-52),x[1]+17);
+    label(get("y-label"),Math.min(width-82,y[0]+6),y[1]+16);
+    label(get("test-label"),v[0]+9,v[1]-5);
+    label(get("complement-label"),midpoint[0]+10,world(0,0,2.3)[1]+4);
+    get("origin").setAttribute("cx",midpoint[0]);
+    get("origin").setAttribute("cy",midpoint[1]);
+  }
+
+  function show(value) {
+    step = Number.isInteger(value) && value >= 0 && value < stages.length ? value : 0;
+    root.dataset.step = String(step);
+    [get("title").textContent,get("note").textContent] = stages[step];
+    prev.disabled = step === 0;
+    next.textContent = step === stages.length-1 ? "Replay" : "Next";
+  }
+  function move(value) {
+    show(value);
+  }
+  prev.addEventListener("click", () => move(step-1));
+  next.addEventListener("click", () => move((step+1)%stages.length));
+  new ResizeObserver(draw).observe(scene);
+  draw();
+  show(0);
+})();
+</script>
+
+  <p><strong>Why the axis is the whole answer.</strong> A candidate (a,b,c) must satisfy <strong>5a + 6b = 0</strong> and <strong>6a − 5b = 0</strong>. Multiply the first by 5 and the second by 6, then add to get 61a = 0. Thus a = 0, and the first equation gives b = 0. Conversely, (0,0,c) passes both tests for every real c. So <strong>S<sup>⊥</sup> = {(0,0,c) : c ∈ ℝ}</strong>.</p>
+
+  <section id="lecture-35-second-perpendicular">
+    <h3>The second perpendicular step · from the z-axis to the xy-plane</h3>
+    <p>This time the test set is <strong>S<sup>⊥</sup> = {(0,0,t) : t ∈ ℝ}</strong>. A candidate <strong>(a,b,c)</strong> must be perpendicular to every vector on that axis.</p>
+    <section id="second-perpendicular-step" data-step="0" aria-label="From the vertical axis to the horizontal plane">
+  <svg data-scene role="img" aria-labelledby="sps-title sps-desc">
+    <title id="sps-title">The orthogonal complement of the z-axis</title>
+    <desc id="sps-desc">The vertical axis is the test set. A candidate drops to the horizontal plane when its third coordinate becomes zero. The plane includes the original vectors x and y.</desc>
+    <defs>
+      <marker id="sps-axis-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="sps-axis-tip" d="M0 0 10 5 0 10Z"/></marker>
+      <marker id="sps-member-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="sps-member-tip" d="M0 0 10 5 0 10Z"/></marker>
+      <marker id="sps-test-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="sps-test-tip" d="M0 0 10 5 0 10Z"/></marker>
+    </defs>
+    <text class="sps-heading" x="12" y="25">H = ℝ³</text>
+    <polygon data-plane class="sps-plane"/>
+    <line data-guide class="sps-guide"/>
+    <line data-guide class="sps-guide"/>
+    <line data-vertical class="sps-axis" marker-end="url(#sps-axis-tip)"/>
+    <text data-axis-label class="sps-heading">S⊥ · z-axis</text>
+    <g class="sps-example">
+      <line data-height class="sps-height"/>
+      <line data-candidate class="sps-candidate" marker-end="url(#sps-test-tip)"/>
+      <circle data-tip class="sps-tip" r="4"/>
+      <text data-candidate-label>(2, 3, 1)</text>
+      <circle data-probe class="sps-probe" r="5"/>
+      <text data-probe-label>(0, 0, 1)</text>
+    </g>
+    <text data-plane-label class="sps-heading sps-result">(S⊥)⊥ · xy-plane</text>
+    <g class="sps-original">
+      <line data-member="x" marker-end="url(#sps-member-tip)"/>
+      <line data-member="y" marker-end="url(#sps-member-tip)"/>
+      <text data-x-label>x = (5, 6, 0)</text>
+      <text data-y-label>y = (6, −5, 0)</text>
+    </g>
+    <circle data-origin class="sps-origin" r="3"/>
+  </svg>
+  <div class="sps-reading" aria-live="polite">
+    <strong data-title>Start with the z-axis</strong>
+    <span data-note>Every point (0, 0, t) is now a test vector.</span>
+  </div>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-prev disabled>Previous</button>
+    <button class="btn btn-primary" type="button" data-next>Next</button>
+  </div>
+</section>
+<style>
+  #second-perpendicular-step { --axis:#ffca77; --plane:#78caff; --test:#d9beff; --foreground:#f1f7ff; --background:#14233a; --border:#4c6786; --muted-foreground:#a9bfd6; --muted:#1c2c43; color:var(--foreground); background:var(--background); border-radius:.8rem; padding:1rem; margin:1rem 0; }
+  #second-perpendicular-step svg { display:block; width:100%; height:300px; background:var(--background); }
+  #second-perpendicular-step svg text { fill:var(--foreground); font:12px system-ui,sans-serif; }
+  #second-perpendicular-step .sps-heading { font-weight:700; font-size:14px; }
+  #second-perpendicular-step .sps-plane { fill:var(--muted); stroke:var(--border); transition:fill .7s ease,stroke .7s ease; }
+  #second-perpendicular-step:is([data-step="3"],[data-step="4"]) .sps-plane { fill:color-mix(in srgb,var(--plane) 21%,var(--background)); stroke:var(--plane); }
+  #second-perpendicular-step .sps-guide { stroke:var(--muted-foreground); stroke-dasharray:4 5; stroke-width:1; }
+  #second-perpendicular-step .sps-axis { stroke:var(--axis); stroke-width:3; }
+  #second-perpendicular-step :is(.sps-axis-tip,.sps-probe) { fill:var(--axis); }
+  #second-perpendicular-step .sps-height { stroke:var(--test); stroke-width:1.6; stroke-dasharray:4 4; }
+  #second-perpendicular-step .sps-candidate { stroke:var(--test); stroke-width:3; }
+  #second-perpendicular-step :is(.sps-test-tip,.sps-tip) { fill:var(--test); }
+  #second-perpendicular-step .sps-original line { stroke:var(--plane); stroke-width:3; }
+  #second-perpendicular-step .sps-member-tip { fill:var(--plane); }
+  #second-perpendicular-step .sps-origin { fill:var(--foreground); }
+  #second-perpendicular-step :is(.sps-example,.sps-original,.sps-result) { opacity:0; transition:opacity .7s ease; }
+  #second-perpendicular-step:is([data-step="1"],[data-step="2"]) .sps-example,
+  #second-perpendicular-step:is([data-step="3"],[data-step="4"]) .sps-result,
+  #second-perpendicular-step[data-step="4"] .sps-original { opacity:1; }
+  #second-perpendicular-step .sps-reading { display:grid; gap:.25rem; min-height:3.7rem; margin:.35rem 0 .85rem; }
+  #second-perpendicular-step .viz-controls { display:flex; flex-wrap:wrap; gap:.5rem; }
+  @media (prefers-reduced-motion:reduce) { #second-perpendicular-step :is(.sps-plane,.sps-example,.sps-original,.sps-result) { transition:none; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("second-perpendicular-step");
+  const get = name => root.querySelector("[data-" + name + "]");
+  const scene = get("scene");
+  const previous = get("prev");
+  const next = get("next");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const stages = [
+    ["Start with the z-axis", "The test set is S⊥. It contains every vector (0, 0, t)."],
+    ["Test a candidate above the plane", "(2, 3, 1) against (0, 0, 1) gives 1. This candidate fails."],
+    ["Make the third coordinate zero", "Testing (a, b, c) against (0, 0, 1) reads c. It must be 0. The first two coordinates stay free."],
+    ["Every point on the plane passes", "(a, b, 0) against any (0, 0, t) gives 0. The whole xy-plane passes."],
+    ["Find the two original arrows", "The original S includes only x and y. The second perpendicular test includes every vector in their plane."]
+  ];
+  let step = 0;
+  let c = 1;
+  let frame;
+
+  function draw() {
+    const w = scene.getBoundingClientRect().width;
+    if (!w) return;
+    scene.setAttribute("viewBox","0 0 " + w + " 300");
+    const scale = Math.min(1.2,w/375);
+    const world = (a,b,h) => [w*.46+(11*a-8*b)*scale,169+(3*a+4*b)*scale-54*h];
+    const origin = world(0,0,0), top = world(0,0,2.2);
+    const candidate = world(2,3,c), probe = world(0,0,1);
+    const x = world(5,6,0), y = world(6,-5,0);
+    function attr(el, values) { for (const [name,val] of Object.entries(values)) el.setAttribute(name,val); }
+    function line(el,a,b) { attr(el,{x1:a[0],y1:a[1],x2:b[0],y2:b[1]}); }
+    function point(el,p) { attr(el,{cx:p[0],cy:p[1]}); }
+    function textAt(el,x,y) { attr(el,{x,y}); }
+    get("plane").setAttribute("points", [
+      world(-8,-8,0),world(8,-8,0),world(8,8,0),world(-8,8,0)
+    ].map(p=>p.join(",")).join(" "));
+    const guides = root.querySelectorAll("[data-guide]");
+    line(guides[0],world(-8,0,0),world(8,0,0));
+    line(guides[1],world(0,-8,0),world(0,8,0));
+    line(get("vertical"),world(0,0,-2.05),top);
+    textAt(get("axis-label"),top[0]+10,top[1]+2);
+    textAt(get("plane-label"),12,288);
+    line(get("height"),candidate,world(2,3,0));
+    line(get("candidate"),origin,candidate);
+    point(get("tip"),candidate);
+    point(get("probe"),probe);
+    textAt(get("candidate-label"),candidate[0]+9,candidate[1]+11);
+    textAt(get("probe-label"),probe[0]-58,probe[1]-8);
+    line(root.querySelector('[data-member="x"]'),origin,x);
+    line(root.querySelector('[data-member="y"]'),origin,y);
+    textAt(get("x-label"),Math.max(10,x[0]-57),x[1]+18);
+    textAt(get("y-label"),Math.min(w-80,y[0]+8),y[1]+15);
+    point(get("origin"),origin);
+  }
+
+  function show(value, animate = false) {
+    step = Number.isInteger(value) && value >= 0 && value < stages.length ? value : 0;
+    root.dataset.step = String(step);
+    [get("title").textContent,get("note").textContent] = stages[step];
+    get("candidate-label").textContent = step === 2 ? "(2, 3, 0)" : "(2, 3, 1)";
+    previous.disabled = step === 0;
+    next.textContent = step === stages.length-1 ? "Replay" : "Next";
+    cancelAnimationFrame(frame);
+    const end = step === 2 ? 0 : 1;
+    if (!animate || reduced.matches || step > 2 || c === end) {
+      c = end;
+      draw();
+      return;
+    }
+    const start = performance.now(), from = c;
+    function tick(now) {
+      const t = Math.max(0,Math.min(1,(now-start)/900));
+      c = from + (end-from)*(1-(1-t)**2);
+      draw();
+      if (t<1) frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+
+  function move(value) {
+    show(value,true);
+  }
+  previous.addEventListener("click",()=>move(step-1));
+  next.addEventListener("click",()=>move((step+1)%stages.length));
+  new ResizeObserver(draw).observe(scene);
+  show(0);
+})();
+</script>
+
+    <p><strong>Why c must be zero.</strong> Pick the single test vector (0,0,1), which belongs to S<sup>⊥</sup>. The inner product with (a,b,c) is c, so every passing candidate must have c = 0.</p>
+    <p><strong>Why the entire plane works.</strong> For any a,b and any t, ⟨(a,b,0),(0,0,t)⟩ = 0. Thus <strong>(S<sup>⊥</sup>)<sup>⊥</sup> = {(a,b,0) : a,b ∈ ℝ}</strong>. The original x = (5,6,0) and y = (6,−5,0) both belong to that plane.</p>
+  </section>
+  <p><a href="https://www.youtube.com/watch?v=XIrnHoLMUr8">NPTEL Lecture 35 video</a></p>
+</details>
+</li>
 </ol></section>
 <section class="panel chapter-section" id="week-8"><h2>Week 8 · Projection and orthonormal bases</h2>
 <section id="animate-week-8" class="functional-week-demo"><h3>Remove the component already represented</h3><div aria-live="polite"><p data-week-step>Start with orthonormal vectors q₁ through qₖ.</p><p data-week-step hidden>Subtract from a new vector the sum of its projections onto those vectors.</p><p data-week-step hidden>Normalize the nonzero residual to obtain the next orthonormal vector.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="36">
 <li class="lecture" id="lecture-36"><a data-nptel-video href="https://www.youtube.com/watch?v=phvwuANmvU4">The Orthogonal Decomposition (Projection) Theorem</a><span data-pdf-lecture="36"></span></li>
 <li class="lecture" id="lecture-37"><a data-nptel-video href="https://www.youtube.com/watch?v=GKHxXy6IQ7E">Orthonormal Sets in Hilbert Spaces and Bessel’s Inequality</a><span data-pdf-lecture="37"></span></li>
-<li class="lecture" id="lecture-38"><a data-nptel-video href="https://www.youtube.com/watch?v=jUR8mFsZCCM">Complete Orthonormal Sets</a><span data-pdf-lecture="38"></span></li>
-<li class="lecture" id="lecture-39"><a data-nptel-video href="https://www.youtube.com/watch?v=IEjeH3L-ED4">Further Theorems on Complete Orthonormal Sets and Riesz-Fischer Theorem</a><span data-pdf-lecture="39"></span></li>
+<li class="lecture" id="lecture-38"><a data-nptel-video href="https://www.youtube.com/watch?v=jUR8mFsZCCM">Complete Orthonormal Sets</a><span data-pdf-lecture="38"><a href="/study-pdf/nptel-functional-analysis-38.pdf#page=1" aria-label="Lecture 38 PDF">PDF</a></span></li>
+<li class="lecture" id="lecture-39"><a data-nptel-video href="https://www.youtube.com/watch?v=IEjeH3L-ED4">Further Theorems on Complete Orthonormal Sets and Riesz-Fischer Theorem</a><span data-pdf-lecture="39"><a href="/study-pdf/nptel-functional-analysis-39.pdf#page=1" aria-label="Lecture 39 PDF">PDF</a></span></li>
 <li class="lecture" id="lecture-40"><a data-nptel-video href="https://www.youtube.com/watch?v=iggBTUzVX0A">Gram-Schmidt Orthogonalization Process</a><span data-pdf-lecture="40"></span></li>
 </ol></section>
 <section class="panel chapter-section" id="week-9"><h2>Week 9 · Riesz representation and adjoints</h2>
 <section id="animate-week-9" class="functional-week-demo"><h3>Move an operator across the inner product</h3><div aria-live="polite"><p data-week-step>Start with ⟨Tx,y⟩ for a bounded operator T on a Hilbert space.</p><p data-week-step hidden>For fixed y, represent the bounded functional in x by the Riesz theorem.</p><p data-week-step hidden>Its representing vector is T*y, giving ⟨Tx,y⟩ = ⟨x,T*y⟩ with the first slot linear.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="41">
-<li class="lecture" id="lecture-41"><a data-nptel-video href="https://www.youtube.com/watch?v=fyYvYatoKVM">The Conjugate Space H* and The Riesz Representation Theorem</a><span data-pdf-lecture="41"></span></li>
-<li class="lecture" id="lecture-42"><a data-nptel-video href="https://www.youtube.com/watch?v=btkg09McB8I">Further Theorems on Conjugate Space H*</a><span data-pdf-lecture="42"></span></li>
-<li class="lecture" id="lecture-43"><a data-nptel-video href="https://www.youtube.com/watch?v=j_I8i_lKUNc">The Conjugate of an Operator</a><span data-pdf-lecture="43"></span></li>
+<li class="lecture" id="lecture-41"><a data-nptel-video href="https://www.youtube.com/watch?v=fyYvYatoKVM">The Conjugate Space H* and The Riesz Representation Theorem</a><span data-pdf-lecture="41"><a href="/study-pdf/nptel-functional-analysis-41.pdf#page=1" aria-label="Lecture 41 PDF">PDF</a></span></li>
+<li class="lecture" id="lecture-42"><a data-nptel-video href="https://www.youtube.com/watch?v=btkg09McB8I">Further Theorems on Conjugate Space H*</a><span data-pdf-lecture="42"><a href="/study-pdf/nptel-functional-analysis-42.pdf#page=1" aria-label="Lecture 42 PDF">PDF</a></span></li>
+<li class="lecture" id="lecture-43"><a data-nptel-video href="https://www.youtube.com/watch?v=j_I8i_lKUNc">The Conjugate of an Operator</a><span data-pdf-lecture="43"><a href="/study-pdf/nptel-functional-analysis-43.pdf#page=1" aria-label="Lecture 43 PDF">PDF</a></span></li>
 <li class="lecture" id="lecture-44"><a data-nptel-video href="https://www.youtube.com/watch?v=5BQMEPcACFw">The Adjoint of an Operator on a Hilbert Space</a><span data-pdf-lecture="44"></span></li>
 <li class="lecture" id="lecture-45"><a data-nptel-video href="https://www.youtube.com/watch?v=EjMks4JJu90">Properties of Adjoint Operators on Hilbert Spaces</a><span data-pdf-lecture="45"></span></li>
 </ol></section>
@@ -5917,13 +6719,13 @@
 <li class="lecture" id="lecture-47"><a data-nptel-video href="https://www.youtube.com/watch?v=-iirXhh9DOY">Partially Ordered Set and Positive Operators</a><span data-pdf-lecture="47"></span></li>
 <li class="lecture" id="lecture-48"><a data-nptel-video href="https://www.youtube.com/watch?v=SHV21qj54fI">Normal Operators</a><span data-pdf-lecture="48"></span></li>
 <li class="lecture" id="lecture-49"><a data-nptel-video href="https://www.youtube.com/watch?v=HTfauQX7zdc">Further Theorems of Normal Operators</a><span data-pdf-lecture="49"></span></li>
-<li class="lecture" id="lecture-50"><a data-nptel-video href="https://www.youtube.com/watch?v=MTAdPa7jcxU">Unitary Operators</a><span data-pdf-lecture="50"></span></li>
+<li class="lecture" id="lecture-50"><a data-nptel-video href="https://www.youtube.com/watch?v=MTAdPa7jcxU">Unitary Operators</a><span data-pdf-lecture="50"><a href="/study-pdf/nptel-functional-analysis-50.pdf#page=1" aria-label="Lecture 50 PDF">PDF</a></span></li>
 </ol></section>
 <section class="panel chapter-section" id="week-11"><h2>Week 11 · Hahn–Banach and uniform boundedness</h2>
 <section id="animate-week-11" class="functional-week-demo"><h3>Trace a norm-preserving extension</h3><div aria-live="polite"><p data-week-step>Start with a bounded functional on a subspace.</p><p data-week-step hidden>Use Hahn–Banach to extend the functional to the whole normed space with the same bound.</p><p data-week-step hidden>Restriction recovers the original functional and the extension has the same norm.</p></div><div class="stage-controls"><button type="button" data-week-prev>Previous</button> <button type="button" data-week-next>Next step</button> <span data-week-progress></span></div></section>
 <ol start="51">
-<li class="lecture" id="lecture-51"><a data-nptel-video href="https://www.youtube.com/watch?v=I6LfMJO8rS4">Partial Order Relations, Total Order, Maximaland Minimal Elements, Zorn’s Lemma</a><span data-pdf-lecture="51"></span></li>
-<li class="lecture" id="lecture-52"><a data-nptel-video href="https://www.youtube.com/watch?v=IZ8hHDFtkJg">Hahn-Banach Theorem (Part-I)</a><span data-pdf-lecture="52"></span></li>
+<li class="lecture" id="lecture-51"><a data-nptel-video href="https://www.youtube.com/watch?v=I6LfMJO8rS4">Partial Order Relations, Total Order, Maximaland Minimal Elements, Zorn’s Lemma</a><span data-pdf-lecture="51"><a href="/study-pdf/nptel-functional-analysis-51.pdf#page=1" aria-label="Lecture 51 PDF">PDF</a></span></li>
+<li class="lecture" id="lecture-52"><a data-nptel-video href="https://www.youtube.com/watch?v=IZ8hHDFtkJg">Hahn-Banach Theorem (Part-I)</a><span data-pdf-lecture="52"><a href="/study-pdf/nptel-functional-analysis-52.pdf#page=1" aria-label="Lecture 52 PDF">PDF</a></span></li>
 <li class="lecture" id="lecture-53"><a data-nptel-video href="https://www.youtube.com/watch?v=WYZz0TgtCCE">Hahn-Banach Theorem (Part-II) and Proofof the Main Theorem</a><span data-pdf-lecture="53"></span></li>
 <li class="lecture" id="lecture-54"><a data-nptel-video href="https://www.youtube.com/watch?v=s-Yw_b1OOkA">Sublinear Functional and GeneralizedHahn-Banach Theorem</a><span data-pdf-lecture="54"></span></li>
 <li class="lecture" id="lecture-55"><a data-nptel-video href="https://www.youtube.com/watch?v=Ve0EAGS0488">Uniform Boundedness Principle</a><span data-pdf-lecture="55"></span></li>
@@ -5933,7 +6735,7 @@
 <ol start="56">
 <li class="lecture" id="lecture-56"><a data-nptel-video href="https://www.youtube.com/watch?v=J7u6lgiEQQI">Application of the Uniform BoundednessPrinciple and Uniform Boundedness Principle.....</a><span data-pdf-lecture="56"></span></li>
 <li class="lecture" id="lecture-57"><a data-nptel-video href="https://www.youtube.com/watch?v=lj0oLNDoJEE">Applications of Uniform Boundedness Principle for Continuous Linear Functionals</a><span data-pdf-lecture="57"></span></li>
-<li class="lecture" id="lecture-58"><a data-nptel-video href="https://www.youtube.com/watch?v=Dy4f5zZHUpM">Open Mapping Theorem</a><span data-pdf-lecture="58"></span></li>
+<li class="lecture" id="lecture-58"><a data-nptel-video href="https://www.youtube.com/watch?v=Dy4f5zZHUpM">Open Mapping Theorem</a><span data-pdf-lecture="58"><a href="/study-pdf/nptel-functional-analysis-58.pdf#page=1" aria-label="Lecture 58 PDF">PDF</a></span></li>
 <li class="lecture" id="lecture-59"><a data-nptel-video href="https://www.youtube.com/watch?v=kRdRlqyP54I">Applications of Open Mapping Theorem</a><span data-pdf-lecture="59"></span></li>
 <li class="lecture" id="lecture-60"><a data-nptel-video href="https://www.youtube.com/watch?v=Spl4hyZZcy4">The Closed Graph Theorem</a><span data-pdf-lecture="60"></span></li>
 </ol></section>
@@ -5942,6 +6744,13 @@
 <script>
   (() => {
     const status = document.getElementById("functional-pdf-status");
+    function openLecture33() {
+      if (["#lecture-33-convergence", "#lecture-33-cauchy-bounds", "#lecture-33-strong-weak", "#lecture-33-weak-limits", "#lecture-33-pick-up", "#lecture-33-weak-plus-norms", "#lecture-33-finite-dimension"].includes(location.hash)) {
+        document.getElementById("lecture-33-convergence").open = true;
+      }
+    }
+    window.addEventListener("hashchange", openLecture33);
+    openLecture33();
     const folders = [
       "Mathematics/Pure Mathematics/Functional Analysis/NPTEL-AKHILESH PRASAD",
       "Mathematics/nptel/Functional Analysis"
@@ -5975,11 +6784,13 @@
         const number = Number(slot.dataset.pdfLecture);
         const id = pdfs.get(number);
         if (!id) return;
-        const link = document.createElement("a");
-        link.href = "/library-file/" + encodeURIComponent(id) + (number === 14 ? "#page=1" : "");
+        const existing = slot.querySelector("a");
+        const link = existing || document.createElement("a");
+        const page = number === 14 || existing ? "#page=1" : "";
+        link.href = "/library-file/" + encodeURIComponent(id) + page;
         link.textContent = "PDF";
         link.setAttribute("aria-label","Lecture " + number + " PDF");
-        slot.append(link);
+        if (!existing) slot.append(link);
         linked++;
       });
       document.querySelectorAll("[data-fa-reading]").forEach(slot => {
