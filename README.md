@@ -8,6 +8,8 @@ A learning lab for computing, mathematics, and science.
 - [`content/`](content/) contains the curriculum, lessons, question banks, reading references, and worked labs.
 - `StudyMaterials/` or your configured library folder holds the local subject folders. The default and local `Library/` locations are ignored by Git along with accounts, progress, and model downloads.
 
+[Technical design and interactive architecture](content/mindfire-technical-design.html)
+
 ## Learning paths
 
 1. [Read Mindfire online](https://maverick98.github.io/mind-on-fire/) covers systems architecture, mathematics, physics, practice labs, interviews, and Codex Internals.

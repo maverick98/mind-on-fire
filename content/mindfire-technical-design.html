@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mindfire Technical Design</title>
+  <link rel="stylesheet" href="course.css">
+  <script defer src="mindfire-architecture.js"></script>
+  <style>
+    .design-main { max-width:68rem; margin:auto; padding-block:1.5rem 3rem; }
+    .design-header { margin-bottom:1.25rem; }
+    .design-header h1 { margin:.55rem 0; }
+    .design-nav, .design-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem 1rem; }
+    .design-controls { margin:.7rem 0; }
+    .design-controls label { font-weight:700; }
+    .design-controls select { font:inherit; padding:.45rem; max-width:100%; }
+    .architecture-map { margin:0; border-radius:.9rem; overflow:hidden; background:#10162a; color:#f4f6ff; }
+    .architecture-map [hidden], .design-controls[hidden], .design-actions[hidden] { display:none; }
+    .architecture-map svg { display:block; width:100%; height:auto; }
+    .architecture-map svg text { fill:#f4f6ff; font-family:system-ui,sans-serif; font-size:24px; font-weight:650; }
+    .architecture-map svg .secondary { fill:#bfcee7; font-size:18px; font-weight:400; }
+    .architecture-map svg .local-boundary { fill:#83a7d70b; stroke:#677c9c; stroke-dasharray:7 9; }
+    .architecture-map svg .browser-card { --face:#253b64; --side:#1b2b4a; --top:#3e5782; }
+    .architecture-map svg .server-card { --face:#315447; --side:#213e36; --top:#457462; }
+    .architecture-map svg .store-card { --face:#4a3868; --side:#33234e; --top:#67508a; }
+    .architecture-map svg .library-card { --face:#5a4234; --side:#3d2c25; --top:#815c46; }
+    .architecture-map svg .remote-card { --face:#373e50; --side:#252b3a; --top:#525e73; }
+    .architecture-map svg .front { fill:var(--face); stroke:transparent; stroke-width:2; }
+    .architecture-map svg .top { fill:var(--top); }
+    .architecture-map svg .side { fill:var(--side); }
+    .architecture-map svg [data-component].is-active .front { stroke:#ffd782; }
+    .architecture-map svg .active-line { fill:none; stroke:#ffd782; stroke-width:4; stroke-linecap:round; }
+    .architecture-map svg .motion-token { fill:#ffd782; stroke:#10162a; stroke-width:2; }
+    .architecture-map figcaption { padding:.8rem 1rem; border-top:1px solid #3e4b68; min-height:5.8rem; }
+    .architecture-map figcaption p { margin:.3rem 0; }
+    .design-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:.75rem; }
+    .design-panel { scroll-margin-top:1.5rem; margin-top:1.3rem; }
+    .design-table { overflow:auto; }
+    .design-table table { width:100%; border-collapse:collapse; }
+    .design-table th,.design-table td { padding:.45rem .6rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    .design-panel code { overflow-wrap:anywhere; }
+    .design-panel details { margin:.7rem 0; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main class="frame design-main" id="main">
+    <header class="design-header">
+      <a href="index.html">Mindfire home</a>
+      <h1>Mindfire Technical Design</h1>
+      <p>Trace a study session through the browser, a local Node.js server, SQLite, the PDF library, and Qwen. Then use Mindfire itself as a system design case study.</p>
+      <nav class="design-nav" aria-label="Technical design contents">
+        <a href="#architecture">Interactive architecture</a>
+        <a href="#storage">SQLite schema</a>
+        <a href="#behavior">Failure and recovery</a>
+        <a href="#design-lab">Design lab</a>
+      </nav>
+    </header>
+    <section class="panel design-panel" id="architecture" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">Interactive architecture</h2>
+      <div class="design-controls" id="architecture-controls" hidden>
+        <label for="architecture-flow">Trace a flow</label>
+        <select id="architecture-flow">
+          <option value="lesson">Open a lesson</option>
+          <option value="focus">Start a Focus Plan session</option>
+          <option value="save">Save a written review</option>
+          <option value="timing">Read the study timetable</option>
+          <option value="backup">Create an encrypted backup</option>
+        </select>
+      </div>
+      <figure class="architecture-map">
+        <svg viewBox="0 0 840 485" role="img" aria-labelledby="map-title map-description">
+          <title id="map-title">Mindfire local runtime and GitHub</title>
+          <desc id="map-description">The browser connects to the local Node server. The server uses course files, a private PDF library and selected transcripts, a local Qwen model, and SQLite. The separate backup command can create an encrypted snapshot for GitHub.</desc>
+          <defs>
+            <marker id="active-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse">
+              <path d="M0 0 10 5 0 10Z" fill="#ffd782"/>
+            </marker>
+            <pattern id="map-grid" width="26" height="26" patternUnits="userSpaceOnUse">
+              <path d="M26 0H0V26" fill="none" stroke="#33425c" stroke-opacity=".42"/>
+            </pattern>
+          </defs>
+          <rect width="840" height="485" fill="url(#map-grid)"/>
+          <path class="local-boundary" d="M37 20H803Q817 20 817 34V351Q817 365 803 365H554V462Q554 476 540 476H299Q285 476 285 462V365H37Q23 365 23 351V34Q23 20 37 20Z"/>
+          <text x="44" y="51" class="secondary">Your computer</text>
+          <g data-component="browser" class="browser-card" transform="translate(48 95)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V64L212 76Z"/>
+            <rect class="front" width="212" height="76" rx="5"/>
+            <text x="12" y="31">Browser</text><text class="secondary" x="12" y="56">Lessons and journals</text>
+          </g>
+          <g data-component="server" class="server-card" transform="translate(314 95)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V64L212 76Z"/>
+            <rect class="front" width="212" height="76" rx="5"/>
+            <text x="12" y="31">Node.js server</text><text class="secondary" x="12" y="56">127.0.0.1:8792</text>
+          </g>
+          <g data-component="content" class="library-card" transform="translate(580 95)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V64L212 76Z"/>
+            <rect class="front" width="212" height="76" rx="5"/>
+            <text x="12" y="31">Course files</text><text class="secondary" x="12" y="56">Lessons and labs</text>
+          </g>
+          <g data-component="sqlite" class="store-card" transform="translate(48 255)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V64L212 76Z"/>
+            <rect class="front" width="212" height="76" rx="16"/>
+            <text x="12" y="31">SQLite</text><text class="secondary" x="12" y="56">Accounts and progress</text>
+          </g>
+          <g data-component="model" class="server-card" transform="translate(314 255)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V64L212 76Z"/>
+            <rect class="front" width="212" height="76" rx="5"/>
+            <text x="12" y="31">Qwen</text><text class="secondary" x="12" y="56">Local llama.cpp</text>
+          </g>
+          <g data-component="library" class="library-card" transform="translate(580 255)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V64L212 76Z"/>
+            <rect class="front" width="212" height="76" rx="5"/>
+            <text x="12" y="31">Private files</text><text class="secondary" x="12" y="56">PDFs and study chats</text>
+          </g>
+          <g data-component="backup" class="store-card" transform="translate(314 405)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V48L212 60Z"/>
+            <rect class="front" width="212" height="60" rx="5"/><text x="12" y="38">Encrypted copy</text>
+          </g>
+          <g data-component="github" class="remote-card" transform="translate(580 405)">
+            <path class="top" d="M0 0 13 -12H225L212 0Z"/><path class="side" d="M212 0 225 -12V48L212 60Z"/>
+            <rect class="front" width="212" height="60" rx="5"/><text x="12" y="38">GitHub</text>
+          </g>
+          <path id="architecture-edge" class="active-line" marker-end="url(#active-arrow)" hidden/>
+          <circle id="architecture-token" class="motion-token" r="7" hidden aria-hidden="true"/>
+        </svg>
+        <figcaption id="architecture-status" aria-live="polite">
+          <strong id="architecture-step">Browser → Node.js server</strong>
+          <p id="architecture-note">The browser opens a lesson served by Mindfire on this computer. Choose a flow to see which components take part.</p>
+        </figcaption>
+      </figure>
+      <div class="design-actions" id="architecture-actions" hidden>
+        <button type="button" id="architecture-previous">Previous</button>
+        <button type="button" id="architecture-next">Next</button>
+        <button type="button" id="architecture-replay">Replay from start</button>
+      </div>
+      <details>
+        <summary>Read the flows</summary>
+        <ul>
+          <li><strong>Lesson.</strong> Browser → local HTTP server → course HTML, JavaScript, or media → browser.</li>
+          <li><strong>Focus session.</strong> The server checks the signed-in learner’s current plan, reads the lesson and available PDF page, and supplies relevant context to the local model.</li>
+          <li><strong>Review.</strong> The model returns provisional feedback. The browser saves that feedback through the journal API. A separate course check records mastery.</li>
+          <li><strong>Timing.</strong> SQLite supplies Mindfire active time. The configured study transcript supplies a separate, estimated chat duration.</li>
+          <li><strong>Backup.</strong> A local command creates a consistent SQLite copy, removes active login tokens from the copy, and encrypts it. A separate Git commit and push transfers the encrypted snapshot.</li>
+        </ul>
+      </details>
+    </section>
+    <section class="panel design-panel" aria-labelledby="responsibilities-title">
+      <h2 id="responsibilities-title">Component responsibilities</h2>
+      <div class="design-table"><table>
+        <thead><tr><th scope="col">Component</th><th scope="col">Owns</th><th scope="col">Entry point</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Browser</th><td>Lesson navigation, Focus Plan UI, Daily Journal, and activity events.</td><td><code>app/browser/</code></td></tr>
+          <tr><th scope="row">Node.js</th><td>Loopback HTTP routing, signed-in learner context, library paths, and tutor requests.</td><td><code>app/serve.mjs</code></td></tr>
+          <tr><th scope="row">Focus planner</th><td>Chooses work from the selected scope, prerequisites, reading progress, review results, and daily time budget. The tutor checks the current recommendation before starting.</td><td><code>app/browser/focus-plan-model.js</code>, <code>app/focus-tutor.mjs</code></td></tr>
+          <tr><th scope="row">Local tutor</th><td>Qwen3.5-4B by default when installed, served by llama.cpp. The scheduled session can use the exact readable PDF page and relevant corrections.</td><td><code>app/course-tutor-server.mjs</code>, <code>app/focus-tutor.mjs</code></td></tr>
+          <tr><th scope="row">Material library</th><td>Configured folders, stable PDF aliases, direct page extraction, and a background page-text index for search.</td><td><code>app/material-library.mjs</code>, <code>app/pdf-index.mjs</code>, <code>content/study-pdfs.json</code></td></tr>
+          <tr><th scope="row">GitHub Pages</th><td>Static reading edition built from selected tracked course and browser files. The interactive diagram is part of that edition.</td><td><code>app/build-pages.mjs</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="panel design-panel" id="storage" aria-labelledby="storage-title">
+      <h2 id="storage-title">SQLite schema and data ownership</h2>
+      <p>The local database is <code>.study-data/progress.sqlite</code>. Relational tables use <code>learner_id</code> to associate data with an account. The journal stores a versioned JSON document inside one row per learner.</p>
+      <div class="design-table"><table>
+        <thead><tr><th scope="col">Table</th><th scope="col">Key or relationship</th><th scope="col">What it stores</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>learners</code></th><td><code>id</code> primary key</td><td>Account name and credential verification data.</td></tr>
+          <tr><th scope="row"><code>learner_logins</code></th><td>Many per learner</td><td>Hashed session tokens and expirations.</td></tr>
+          <tr><th scope="row"><code>learner_signins</code></th><td>Many per learner</td><td>Start and end timestamps for sign-ins.</td></tr>
+          <tr><th scope="row"><code>learner_study_sessions</code></th><td><code>learner_id</code>, <code>login</code>, <code>session_id</code></td><td>Timing per study session, including <code>active_ms</code>.</td></tr>
+          <tr><th scope="row"><code>learner_journal</code></th><td>One per learner</td><td>Revision and JSON state for daily totals, study dates, recaps, practice, and planning.</td></tr>
+          <tr><th scope="row"><code>learner_career_profiles</code></th><td>Up to one per learner</td><td>Saved résumé, goal, and analysis.</td></tr>
+          <tr><th scope="row"><code>learner_chat_feed</code></th><td><code>learner_id</code> and import ID</td><td>Imported conversations. The association is managed by the app.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Most learner relationships use a declared foreign key to <code>learners(id)</code>. The chat feed associates rows by account ID without a declared foreign key. Journal updates check a revision so a stale save can be rejected and retried. The daily active-time figure in the timetable comes from <code>state.days[date].ms</code>. Sign-in duration comes from timestamp rows, and chat time is estimated from configured transcript timestamps when requested.</p>
+      <p><a href="sqlite-internals.html">Study SQLite internals and work through the database lab</a></p>
+    </section>
+    <section class="panel design-panel" id="behavior" aria-labelledby="behavior-title">
+      <h2 id="behavior-title">Failure, privacy, and recovery</h2>
+      <ul>
+        <li><strong>Model unavailable.</strong> Course pages and the planner remain usable. The local tutor needs an installed and reachable model to generate coaching.</li>
+        <li><strong>Exact PDF page unavailable.</strong> The session can use readable lesson notes or an authored criterion where present. Exact PDF grounding requires readable text from that page.</li>
+        <li><strong>Server restart.</strong> The SQLite journal survives. An in-progress Focus Plan tutor exchange may need to be started again because the coaching session is held in server memory.</li>
+        <li><strong>Separate the local and public surfaces.</strong> The reading edition serves course files. The local server handles accounts, the library, tutoring, and the private journal. Private library files, runtime weights, local settings, and the live database stay outside Git.</li>
+        <li><strong>Move to another computer.</strong> Restore a point-in-time encrypted SQLite snapshot with the separately transferred key, then sign in again. The snapshot does not continuously sync two machines.</li>
+      </ul>
+    </section>
+    <section class="panel design-panel" id="design-lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">Design lab</h2>
+      <details>
+        <summary>Two tabs save the journal at the same time. What happens?</summary>
+        <p>Trace both tabs reading the same revision. If one saves first, the other submits a stale revision and receives a conflict. Inspect the browser retry and ask what would happen if it resubmitted the whole stale state instead of reapplying its change.</p>
+      </details>
+      <details>
+        <summary>Why can someone be signed in all morning but record little active time?</summary>
+        <p>Compare sign-in timestamps, focus and idle tracking, per-session active time, and the separate chat estimate. Decide which measure answers “is my account still signed in?” and which only approximates “how long did I study?”</p>
+      </details>
+      <details>
+        <summary>What would change if Mindfire supported live sync?</summary>
+        <p>Sketch the records two computers could edit at once. Choose which can merge by taking a union, which need a conflict rule, and where you would store sync metadata. Keep backups as point-in-time recovery copies.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

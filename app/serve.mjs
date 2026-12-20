@@ -26,7 +26,7 @@ const browserFiles = new Set([
   "study-journal.html", "study-journal.js", "daily-journal.html", "daily-journal.js", "study-coach.js", "study-focus.js", "focus-plan-model.js", "focus-plan-paths.js", "focus-plan-outlines.js", "focus-plan-starts.js", "chat-feed.html", "chat-feed.js"
 ]);
 const courseFiles = [
-  "index.html", "sse-websocket.html", "tls-handshake.html", "technology-choices.html", "catalog.js", "foundations.js",
+  "index.html", "mindfire-technical-design.html", "mindfire-architecture.js", "sse-websocket.html", "tls-handshake.html", "technology-choices.html", "catalog.js", "foundations.js",
   "models.js", "delivery.js", "media.js", "location.js", "transactions.js", "operations.js",
   "design-foundations.js", "design-services.js", "design-delivery.js", "design-media-location.js",
   "design-money-operations.js", "lab-answers.js", "topic-guide.js", "textbook-foundations.js",
