@@ -212,7 +212,49 @@
     notify();
   }
 
-  window.StudyJournal = { recordAttempt, profileFor, syncChatTopics, refreshSnapshot, get ready() { return ready; },
+  function updateFocusPlan(change) {
+    return update(record => {
+      const previous = record.focusPlan;
+      const plan = change(previous);
+      if (!plan) return;
+      if (previous && previous.start !== plan.start) {
+        (record.focusHistory ??= []).push({
+          start: previous.start, end: previous.end, subjects: previous.sources.map(source => source.label),
+          total: previous.tasks.length, complete: previous.tasks.filter(task => previous.results[task.id]?.applied).length
+        });
+      }
+      record.focusPlan = plan;
+    });
+  }
+
+  async function requestFocusTutor(payload) {
+    await ready;
+    if (!learner) throw new Error("Sign in to use the local tutor.");
+    const response = await fetch("/api/tutor/focus", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, learner })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "The local tutor is unavailable.");
+    return data;
+  }
+
+  function saveFocusCoaching(review, question) {
+    const id = bounded(review?.taskId, 1600);
+    if (!id || !["met", "needs_work", "uncertain"].includes(review?.status)) return Promise.resolve(false);
+    const entry = {
+      day: localDay(Date.now()), status: review.status, question: bounded(question, 380),
+      correction: bounded(review.correction, 520), lesson: cleanLink(review.lesson)
+    };
+    return update(record => {
+      const history = record.focusCoaching ??= {};
+      const past = Object.hasOwn(history, id) && Array.isArray(history[id]) ? history[id] : [];
+      Object.defineProperty(history, id, { value: [entry, ...past].slice(0, 8), enumerable: true, writable: true, configurable: true });
+    });
+  }
+
+  window.StudyJournal = { recordAttempt, profileFor, syncChatTopics, refreshSnapshot, updateFocusPlan,
+    requestFocusTutor, saveFocusCoaching, get ready() { return ready; },
     snapshot: () => structuredClone(read()),
     get connected() { return connected; },
     get signedIn() { return Boolean(learner); },
@@ -380,7 +422,7 @@
   function noteVisit() {
     if (!learner || onAccount || onDailyJournal || document.hidden) return;
     const path = location.pathname === "/" ? "/index.html" : location.pathname;
-    if (path === "/index.html" && ["", "#home", "#study-next", "#study-workspace", "#teacher-quiz", "#teacher-materials", "#learning-report"].includes(location.hash)) return;
+    if (path === "/index.html" && ["", "#home", "#focus-plan", "#study-next", "#study-tools", "#study-workspace", "#teacher-quiz", "#teacher-materials", "#learning-report"].includes(location.hash)) return;
     const href = cleanLink(path + location.hash);
     const today = localDay(Date.now());
     if (!href || visitsPending.has(href) || read().visits?.[href] === today) return;

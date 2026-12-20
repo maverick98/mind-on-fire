@@ -1,4 +1,5 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
 import { mkdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +7,21 @@ import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 
 const script = fileURLToPath(new URL("./pdf-pages.py", import.meta.url));
+const runFile = promisify(execFile);
+const python = () => process.env.COURSE_PDF_PYTHON || (process.platform === "win32" ? "python" : "python3");
+
+export async function readPdfPage(file, page, signal) {
+  if (!Number.isSafeInteger(page) || page < 1) return null;
+  try {
+    const { stdout } = await runFile(python(), ["-I", script, file, String(page)],
+      { signal, timeout: 12000, maxBuffer: 100000, windowsHide: true });
+    const [actual, body] = JSON.parse(stdout);
+    return actual === page && typeof body === "string" ? body.slice(0, 4800) : null;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return null;
+  }
+}
 const stopwords = new Set("that with this from into does have what when where about would could should which there these those your their they using use works work explain show please help give tell book pdf page exact reading lesson practice design systems understand difference between answer chapter".split(" "));
 const words = value => [...new Set((String(value || "").toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])
   .filter(word => word.length <= 42 && !stopwords.has(word) && !/^\d+$/.test(word)))];
@@ -21,7 +37,7 @@ function sourceFile(root, item) {
 
 function extract(path, signal) {
   return new Promise(resolveResult => {
-    const child = spawn(process.env.COURSE_PDF_PYTHON || (process.platform === "win32" ? "python" : "python3"),
+    const child = spawn(python(),
       ["-I", script, path], { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
     const pages = [];
     let bytes = 0, stopped = false, unavailable = false;

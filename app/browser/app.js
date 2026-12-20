@@ -44,31 +44,36 @@ const ready = (id) => {
 };
 
 function home() {
+  const signedIn = Boolean(window.StudyJournal?.signedIn);
   const completed = textbook.filter((_, i) => progress["chapter-" + (i + 1)]).length;
   main.innerHTML = `<section class="mindfire-hero" aria-labelledby="mindfire-title">
     <div>
       <h1 id="mindfire-title">Mind on <span>Fire</span></h1>
-      <p>Study computing, mathematics, and physics through worked proofs, interactive lessons, and hands-on labs.</p>
       <div class="mindfire-hero-actions">
-        <a class="button mindfire-action" href="#study-next">Continue studying</a>
-        <a class="button mindfire-action mindfire-action-secondary" href="#learning-paths">Explore learning paths</a>
-      </div>
-      <div class="mindfire-progress">
-        <div><span>Textbook chapters read</span><strong>${completed} / ${textbook.length}</strong></div>
-        <progress aria-label="Chapters read" value="${completed}" max="${textbook.length}"></progress>
+        ${signedIn ? '<a class="button mindfire-action" href="#study-next" data-focus-continue>Continue studying</a>' : '<a class="button mindfire-action" href="#learning-paths">Explore learning paths</a>'}
       </div>
     </div>
     </section>
-    ${document.getElementById("study-next-template").innerHTML}
-    ${document.getElementById("study-teacher-template").innerHTML}
+    ${document.getElementById("focus-plan-template").innerHTML}
     ${document.getElementById("learning-paths-template").innerHTML}
-    ${document.getElementById("study-workspace-template").innerHTML}
-    ${document.getElementById("master-curriculum").innerHTML}
-    <section class="panel"><h2>All textbook chapters</h2><ol class="lesson-list textbook-list">${textbook.map((chapter, i) => {
+    ${signedIn ? `<details class="home-drawer" id="study-tools">
+      <summary>Study tools and progress</summary>
+      ${document.getElementById("study-workspace-template").innerHTML}
+      ${document.getElementById("study-next-template").innerHTML}
+      ${document.getElementById("study-teacher-template").innerHTML}
+    </details>` : ""}
+    <details class="home-drawer" id="course-details">
+      <summary>Software curriculum and textbook</summary>
+      ${document.getElementById("master-curriculum").innerHTML}
+      <section class="panel"><h2>All textbook chapters</h2>
+      ${signedIn ? `<p>Chapters read · ${completed} / ${textbook.length}</p>` : ""}
+      <ol class="lesson-list textbook-list">${textbook.map((chapter, i) => {
       const [visualHref, visualLabel] = chapterVisual(i + 1, chapter);
       return `<li><a href="${chapterLink(i + 1)}">${e(chapter.title)}</a><p>${e(chapter.summary)}</p>
         <p><a href="${e(visualHref)}">${e(visualLabel)}</a></p></li>`;
-    }).join("")}</ol></section>`;
+    }).join("")}</ol></section>
+    </details>`;
+  if (signedIn) document.getElementById("focus-plan").hidden = false;
 }
 
 function caseStudies() {
@@ -434,7 +439,7 @@ function route() {
   const id = match ? Number(match[1]) : 0;
   const chapterMatch = /^(chapter-(\d+))(?:-section-(\d+))?$/.exec(hash);
   const chapterId = chapterMatch ? Number(chapterMatch[2]) : 0;
-  const directSection = Boolean(chapterMatch?.[3]) || ["study-next", "study-workspace", "learning-paths", "curriculum", "teacher-quiz", "teacher-materials", "learning-report"].includes(hash);
+  const directSection = Boolean(chapterMatch?.[3]) || ["focus-plan", "study-next", "study-tools", "study-workspace", "learning-paths", "course-details", "curriculum", "teacher-quiz", "teacher-materials", "learning-report"].includes(hash);
   const trackMatch = /^(kafka|redis|load-balancing|rabbitmq|jms|mdb|memcached)(?:-(\d+)(?:-(section-\d+|lab|flow|architecture|offset|coordinator-failover|resize|cutover))?)?$/.exec(hash);
   const interviewRoute = /^([a-z-]+)-interview(-design)?$/.exec(hash);
   const interview = interviewRoute && Object.hasOwn(interviews, interviewRoute[1]) ? interviewRoute : null;
@@ -476,7 +481,10 @@ function route() {
   } else if (trackMatch?.[3]) {
     document.getElementById("track-" + trackMatch[3])?.scrollIntoView();
   } else if (topic || directSection) {
-    document.getElementById(hash)?.scrollIntoView();
+    const target = document.getElementById(hash);
+    const drawer = target?.closest(".home-drawer");
+    if (drawer) drawer.open = true;
+    target?.scrollIntoView();
   } else {
     window.scrollTo(0, 0);
   }

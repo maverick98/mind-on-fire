@@ -56,6 +56,7 @@
   <script defer src="interview.js"></script>
   <script defer src="study-journal.js"></script>
   <script defer src="study-coach.js"></script>
+  <script type="module" src="study-focus.js"></script>
   <script defer src="app.js"></script>
   <script defer src="course-tutor.js"></script>
 </head>
@@ -65,17 +66,63 @@
     <div class="frame header-inner">
       <a class="wordmark" href="#home">Mind on Fire</a>
       <nav aria-label="Course navigation">
-        <a href="#home">Home</a>
-        <a href="#curriculum">Curriculum</a>
-        <a href="#topics">Topic guide</a>
-        <a href="#materials">Course readings</a>
-        <a href="codex-study-path.html">Codex Internals</a>
-        <a href="#learning-report">Report card</a>
-        <a href="#study-workspace">Study workspace</a>
+        <a href="#learning-paths">Learning paths</a>
+        <a href="#focus-plan">Focus plan</a>
+        <a href="#study-tools">Study tools</a>
       </nav>
     </div>
   </header>
   <main class="frame" id="main" tabindex="-1"></main>
+  <template id="focus-plan-template">
+    <section class="panel focus-board" id="focus-plan" aria-labelledby="focus-plan-title" hidden>
+      <header class="focus-board-heading">
+        <div><p class="focus-kicker">Study coach</p><h2 id="focus-plan-title">Focus plan</h2></div>
+        <button type="button" data-focus-edit>Set up a focus plan</button>
+      </header>
+      <p data-focus-live role="status" class="focus-live"></p>
+      <div data-focus-agenda></div>
+      <form data-focus-form hidden>
+        <h3>Set your target</h3>
+        <div class="focus-fields">
+          <label>Target date <input type="date" name="deadline" required></label>
+          <label>Minutes per day <input type="number" name="minutes" min="28" max="240" required></label>
+          <label>Study time <input type="time" name="studyTime" required></label>
+          <label>Recall time <input type="time" name="reviewTime" required></label>
+        </div>
+        <button type="button" class="focus-subtle" data-focus-suggest>Use a 15-day target</button>
+        <div class="focus-picker">
+          <div>
+            <h3>Subjects and Library</h3>
+            <ul class="focus-shelf" data-focus-courses aria-label="Guided learning paths"></ul>
+            <details>
+              <summary>Browse the Library</summary>
+              <div class="focus-library-search">
+                <label>Find a reading <input type="search" data-focus-search></label>
+                <button type="button" data-focus-search-button class="focus-subtle">Search</button>
+              </div>
+              <p data-focus-library-status role="status"></p>
+              <div data-focus-navigation class="focus-actions"></div>
+              <ul class="focus-shelf" data-focus-library aria-label="Library folders and readings"></ul>
+            </details>
+          </div>
+          <div class="focus-drop" data-focus-drop>
+            <h3>Your focus subjects</h3>
+            <p data-focus-empty>Drag subjects here or use Add.</p>
+            <ul data-focus-selected aria-label="Selected focus subjects"></ul>
+          </div>
+        </div>
+        <button type="button" data-focus-suggest-starts class="focus-subtle">Suggest starting points from my journal</button>
+        <div data-focus-starts></div>
+        <div class="focus-actions">
+          <button type="submit" data-focus-generate>Preview plan</button>
+          <button type="button" data-focus-save hidden>Use this plan</button>
+          <button type="button" data-focus-cancel class="focus-subtle">Close setup</button>
+        </div>
+        <p data-focus-setup-status role="status"></p>
+        <div data-focus-preview></div>
+      </form>
+    </section>
+  </template>
   <template id="study-next-template">
     <section class="panel study-next" id="study-next" aria-labelledby="study-next-title">
       <h2 id="study-next-title">Study next</h2>
@@ -173,6 +220,7 @@
     <section class="panel" id="curriculum" aria-labelledby="curriculum-title">
       <h2 id="curriculum-title">Software Engineering and Architecture</h2>
       <p><a href="#data-tracks">Kafka and Redis</a> · <a href="#systems-tracks">Messaging and caching</a> · <a href="#cases">Case studies</a></p>
+      <p><a href="#topics">Topic guide</a> · <a href="#materials">Course readings</a> · <a href="codex-study-path.html">Codex Internals</a></p>
       <ol class="curriculum">
         <li data-study-practice="#lesson-01">
           <h3>Requirements and architecture fundamentals</h3>

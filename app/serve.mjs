@@ -9,7 +9,8 @@ import { createChatFeed } from "./chat-feed.mjs";
 import { buildTutorContexts } from "./tutor-contexts.mjs";
 import { createCareerProfile } from "./career-profile.mjs";
 import { createStudyStore } from "./study-journal-server.mjs";
-import { createPdfIndex } from "./pdf-index.mjs";
+import { createPdfIndex, readPdfPage } from "./pdf-index.mjs";
+import { createFocusTutor } from "./focus-tutor.mjs";
 import { createMaterialLibrary } from "./material-library.mjs";
 import { localRequest, readJson, respondJson, sameOriginJson } from "./study-accounts.mjs";
 import { pathKey, readLibraryPaths } from "./library-paths.mjs";
@@ -22,7 +23,7 @@ const browserDirectory = resolve(appDirectory, "browser");
 const browserFiles = new Set([
   "app.js", "career-plan.html", "career-plan.js", "codex-progress.js", "course-tutor.js", "course.css", "mindfire-eclipse.jpg",
   "interview.js", "material-library.html", "material-library.js", "study-account.html", "study-account.js",
-  "study-journal.html", "study-journal.js", "daily-journal.html", "daily-journal.js", "study-coach.js", "chat-feed.html", "chat-feed.js"
+  "study-journal.html", "study-journal.js", "daily-journal.html", "daily-journal.js", "study-coach.js", "study-focus.js", "focus-plan-model.js", "focus-plan-paths.js", "focus-plan-outlines.js", "focus-plan-starts.js", "chat-feed.html", "chat-feed.js"
 ]);
 const courseFiles = [
   "index.html", "sse-websocket.html", "tls-handshake.html", "technology-choices.html", "catalog.js", "foundations.js",
@@ -37,7 +38,11 @@ const courseFiles = [
   "load-balancing-interview.js", "load-balancing-interview-advanced.js",
   "data-consistency.html", "java-enterprise.html", "track-rabbitmq-jms.js", "track-mdb-memcached.js",
   "runtime-networking.html", "frameworks-persistence.html", "database-engines.html", "sqlite-internals.html", "examples/sqlite/match80.py", "storage-engine.js", "tree-fundamentals.html", "tree-fundamentals.js", "two-three-java-stack.html", "production-design.html",
-  "engineering-math.html", "functional-analysis.html", "number-theory.html", "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
+  "engineering-math.html", "functional-analysis.html", "number-theory.html", "assets/number-theory/modular-dial.jpg",
+  "assets/number-theory/counting-trays.jpg",
+  "assets/reinforcement-learning/cricket-decisions.jpg",
+  "assets/quantum-mechanics/double-slit.jpg", "assets/quantum-mechanics/basis-components.jpg",
+  "physical-limits.html", "engineering-models.js", "quantum-mechanics.html",
   "quantum-physics.html", "quantum-griffiths.html", "quantum-practice.js", "reinforcement-learning.html",
   "codex-study-path.html",
   "performance-diagnosis.html", "compilers-and-graphs.html", "ai-production-lab.html", "study-deep-dives.html",
@@ -183,7 +188,52 @@ const career = createCareerProfile({ workspace, directory, studyPdfs, store: stu
 const codex = createCodexMemory(workspace);
 const chatFeed = createChatFeed(studyStore, codex);
 let codexLessons;
-const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext, pdfIndex, chatFeed);
+async function focusReading(requested, lesson, firstPage, signal) {
+  refreshStudyRoot();
+  let href = requested?.pathname || "";
+  const alias = /^\/study-pdf\/([a-z0-9-]+)\.pdf$/.exec(href)?.[1];
+  const id = /^\/library-file\/([A-Za-z0-9_-]+)$/.exec(href)?.[1];
+  let file;
+  if (alias && studyPdfs.has(alias)) file = studyFile(studyPdfs.get(alias));
+  else if (id) {
+    const entry = await library.get(studyRoot, id);
+    if (entry?.ext === "pdf") file = firstExisting([studyRoot], entry.relative);
+  }
+  if (!file) {
+    const lecture = /^\/functional-analysis\.html#(?:lecture-|functional-analysis-lecture-)(\d+)(?:-|$)/.exec(lesson)?.[1];
+    if (lecture) {
+      const folders = ["Mathematics/Pure Mathematics/Functional Analysis/NPTEL-AKHILESH PRASAD",
+        "Mathematics/nptel/Functional Analysis"];
+      const title = new RegExp("(?:^|/)(?:Lec0*" + Number(lecture) + "|Lecture 0*" + Number(lecture) + ")(?![0-9]).*\\.pdf$", "i");
+      for (const folder of folders) {
+        const query = new URLSearchParams({ folder, q: ".pdf" });
+        let listing = await library.list(studyRoot, query);
+        if (listing.folder !== folder) continue;
+        for (let index = 1; index <= listing.pageCount; index++) {
+          if (index > 1) {
+            query.set("page", String(index));
+            listing = await library.list(studyRoot, query);
+          }
+          const entry = listing.items.find(item => item.id && title.test(item.relative));
+          if (!entry) continue;
+          file = firstExisting([studyRoot], entry.relative);
+          if (file) { href = "/library-file/" + entry.id; break; }
+        }
+        if (file) break;
+      }
+    }
+  }
+  if (!file) return null;
+  const hinted = /^#page=([1-9]\d*)$/.exec(requested?.hash || "")?.[1];
+  const page = Number.isSafeInteger(firstPage) && firstPage > 0 ? firstPage : Number(hinted || 1);
+  const excerpt = await readPdfPage(file, page, signal);
+  return excerpt === null ? null : { href: href + "#page=" + page, page, excerpt };
+}
+
+const focusTutor = createFocusTutor({
+  directory, snapshot: studyStore.snapshot, extractReading: focusReading, provider
+});
+const tutorApi = createTutorHandler(directory, studyPdfs, studyStore.current, provider, career.tutorContext, pdfIndex, chatFeed, focusTutor);
 
 createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");

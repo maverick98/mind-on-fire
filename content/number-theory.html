@@ -16,6 +16,239 @@
     .number-theory-modules { columns:2; column-gap:2rem; }
     .number-theory-modules li { break-inside:avoid; }
     .number-theory-list li, .number-theory-page section { scroll-margin-top:5rem; }
+
+    .number-theory-list .number-theory-title a { margin-inline-start:.65rem; }
+    .floor-walkthrough { margin-top:1rem; scroll-margin-top:5rem; }
+    .floor-walkthrough summary { font-weight:700; }
+    .floor-scene {
+      margin:1rem 0; padding:1.25rem clamp(.75rem, 3vw, 2rem) .8rem; border-radius:1rem;
+      color:#fff; background:radial-gradient(ellipse at 30% 0%, #303875, #141730 70%);
+    }
+    .floor-scale { position:relative; height:7.25rem; margin:0 .75rem; font-variant-numeric:tabular-nums; }
+    .floor-axis { position:absolute; inset:4rem 0 auto; height:.4rem; background:#a1a9d3; border-radius:1rem; box-shadow:0 .25rem 0 #626c9c; }
+    .floor-ticks { position:absolute; inset:4rem 0 auto; display:flex; justify-content:space-between; }
+    .floor-ticks span { width:0; display:grid; justify-items:center; justify-content:center; gap:.4rem; }
+    .floor-ticks span::before { content:""; height:1rem; border-left:2px solid #c6cdf2; }
+    .floor-marker { position:absolute; top:3.7rem; left:28.571429%; width:14.285714%; height:1rem; transition:left .7s cubic-bezier(.2,.7,.2,1); }
+    .floor-marker::before {
+      content:""; position:absolute; left:0; width:70%; height:.6rem; top:.25rem;
+      background:#62f4c4; box-shadow:0 .25rem 0 #228569; border-radius:.3rem;
+    }
+    .floor-marker::after {
+      content:""; position:absolute; left:70%; top:.15rem; width:.85rem; height:.85rem; border-radius:50%;
+      background:radial-gradient(circle at 30% 24%, #fff4d5, #ffc46a 48%, #b85f24);
+      transform:translateX(-50%); box-shadow:0 0 .8rem #ffc46a80;
+    }
+    .floor-stop { position:absolute; top:.2rem; left:0; width:.65rem; height:.65rem; background:#62f4c4; transform:translateX(-50%) rotate(45deg); }
+    .floor-gap { position:absolute; bottom:2.3rem; left:35%; transform:translateX(-50%); color:#a0ffd9; font-weight:700; }
+    .floor-point { position:absolute; bottom:1.05rem; left:70%; transform:translateX(-50%); color:#ffe2a7; font-weight:700; white-space:nowrap; }
+    .floor-key { display:flex; flex-wrap:wrap; gap:.2rem 1.2rem; margin:0; font-size:.9rem; }
+    .floor-key b:first-child { color:#a0ffd9; }
+    .floor-key b:last-child { color:#ffe2a7; }
+    .floor-controls:not([hidden]) { display:flex; flex-wrap:wrap; gap:.55rem; }
+    .floor-controls button { min-height:2.75rem; padding:.4rem .8rem; }
+    .floor-scene [data-floor-tick].is-floor { color:#a0ffd9; font-weight:700; }
+    @media (prefers-reduced-motion:reduce) { .floor-marker { transition:none; } }
+
+    .factor-pairs { margin:1rem 0; padding:1rem; border-radius:1rem; background:#222044; color:#fff; }
+    .factor-pairs figcaption { margin-bottom:.65rem; font-weight:700; }
+    .factor-pairs dl { margin:0; display:grid; gap:.35rem; }
+    .factor-pairs dt { font-weight:700; }
+    .factor-pairs dd { margin:0 0 .45rem; }
+    .factor-rail { height:.9rem; background:#413f67; border-radius:.45rem; overflow:hidden; }
+    .factor-bar { display:block; height:100%; background:#b3a1ff; }
+    .factor-bar.twos { width:97%; }
+    .factor-bar.fives { width:24%; background:#ffca77; }
+    .factor-bar .paired {
+      display:block; height:100%; width:24.742268%; background:#ffca77;
+      transform-origin:left; animation:factor-pair-match 1.2s ease-out both;
+    }
+    @keyframes factor-pair-match { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+    @media (prefers-reduced-motion:reduce) { .factor-bar .paired { animation:none; } }
+
+    .consecutive-cancellation { margin:.8rem 0; }
+    .consecutive-strip {
+      display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; margin:.7rem 0; padding:.8rem;
+      border-radius:.75rem; background:#242442; color:#fff;
+    }
+    .consecutive-strip span { padding:.35rem .5rem; border-radius:.4rem; font-weight:700; }
+    .consecutive-strip .prefix { background:#6659a3; text-decoration:line-through .13em; }
+    .consecutive-strip .block { background:#a6f0d3; color:#163d32; }
+    .consecutive-cancellation[open] .prefix { animation:consecutive-cancel .65s ease-out both; }
+    @keyframes consecutive-cancel { from { opacity:1; transform:translateY(0); } to { opacity:.72; transform:translateY(.15rem); } }
+    @media (prefers-reduced-motion:reduce) { .consecutive-cancellation[open] .prefix { animation:none; } }
+
+    .phi-candidates { display:grid; grid-template-columns:repeat(auto-fit,minmax(4rem,1fr)); gap:.45rem; list-style:none; padding:0; }
+    .phi-candidates li {
+      display:grid; text-align:center; gap:.15rem; padding:.55rem .2rem; border-radius:.55rem;
+      background:#ebe8fc; color:#352766; box-shadow:0 .18rem #cdc4f2;
+    }
+    .phi-candidates li.keep { background:#c9f5e4; color:#174b3c; box-shadow:0 .18rem #8fd5bc; }
+    .phi-candidates span { font-size:.85rem; }
+    .phi-reveal[open] .phi-candidates .keep { animation:phi-keep .5s ease-out both; }
+    @keyframes phi-keep { from { transform:scale(.9); } to { transform:scale(1); } }
+    @media (prefers-reduced-motion:reduce) { .phi-reveal[open] .phi-candidates .keep { animation:none; } }
+
+    .prime-grid-panel { margin:1rem 0; padding:.75rem 1rem; border-radius:.85rem; background:#222344; color:#fff; }
+    .prime-grid-panel summary { margin-bottom:.35rem; }
+    .prime-grid { list-style:none; padding:0; margin:.85rem 0; display:grid; grid-template-columns:repeat(var(--prime-columns), minmax(2.6rem, 4rem)); gap:.5rem; }
+    .prime-grid li {
+      display:grid; place-items:center; min-height:2.7rem; color:#222344; background:#ddd8ff;
+      border-radius:.5rem; box-shadow:0 .22rem #a49ad8; font-weight:700; position:relative;
+    }
+    .prime-grid-panel[data-step="0"] .prime-grid li {
+      animation:prime-row-enter .45s ease-out both; animation-delay:calc(var(--prime-row) * .17s);
+    }
+    .prime-grid-panel[data-step="1"] .prime-grid li { box-shadow:0 .22rem #69bfc6; }
+    .prime-grid-panel:is([data-step="2"],[data-step="3"]) .prime-grid .multiple { background:#ffd1c4; color:#632416; }
+    .prime-grid-panel:is([data-step="2"],[data-step="3"]) .prime-grid .multiple::after {
+      content:""; position:absolute; width:72%; border-top:3px solid #9e351d; transform:rotate(-20deg);
+      animation:prime-cross .4s ease-out both;
+    }
+    .prime-grid-panel[data-step="3"] .prime-grid li:not(.multiple) { background:#aaf0d2; box-shadow:0 .22rem #54a78c; }
+    .prime-grid-controls:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem; }
+    .prime-grid-controls button { min-height:2.75rem; padding:.35rem .7rem; }
+    @keyframes prime-row-enter { from { opacity:0; transform:translateY(.5rem); } to { opacity:1; transform:translateY(0); } }
+    @keyframes prime-cross { from { transform:rotate(-20deg) scaleX(0); } to { transform:rotate(-20deg) scaleX(1); } }
+    @media (prefers-reduced-motion:reduce) {
+      .prime-grid-panel .prime-grid li, .prime-grid-panel .prime-grid .multiple::after { animation:none !important; }
+    }
+
+    .phi-column-demo { margin:.75rem 0; }
+    .phi-array { font-variant-numeric:tabular-nums; text-align:center; }
+    .phi-array td { min-width:2rem; }
+    .phi-column-demo[open] .phi-array .drop { background:#f1e4ed; color:#673246; text-decoration:line-through; }
+    .phi-column-demo[open] .phi-array .keep {
+      background:#b4efd6; color:#184739; font-weight:700; animation:phi-column-pass .5s ease-out both;
+      animation-delay:calc(var(--row, 0) * .12s);
+    }
+    @keyframes phi-column-pass { from { opacity:.35; } to { opacity:1; } }
+    @media (prefers-reduced-motion:reduce) { .phi-column-demo[open] .phi-array .keep { animation:none; } }
+
+    .phi-pile-demo { margin:1rem 0; padding:1rem; border-radius:1rem; background:#142d43; color:#f6faff; }
+    .phi-pile-demo h3 { color:inherit; margin-top:0; }
+    .phi-pile-cards {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 5.7rem),1fr));
+      gap:.55rem; margin:1rem 0; padding:0; list-style:none;
+    }
+    .phi-pile-cards li { display:grid; gap:.4rem; align-content:start; text-align:center; font-variant-numeric:tabular-nums; }
+    .phi-pile-original, .phi-pile-quotient { display:grid; padding:.4rem .25rem; border-radius:.5rem; }
+    .phi-pile-original { color:#192c46; background:#c5defa; box-shadow:0 .18rem #7b9fca; }
+    .phi-pile-quotient { color:#38245d; background:#e6dcff; box-shadow:0 .18rem #a490ca; }
+    .phi-pile-cards small { font-size:.8rem; }
+    .phi-pile-demo[data-step="0"] .phi-pile-quotient,
+    .phi-pile-demo:is([data-step="0"],[data-step="1"]) .phi-pile-verdict { visibility:hidden; }
+    .phi-pile-demo[data-step="1"] .phi-pile-quotient { animation:phi-card-reveal .55s ease-out both; }
+    .phi-pile-demo:is([data-step="2"],[data-step="3"]) .phi-pile-pass .phi-pile-quotient,
+    .phi-pile-demo[data-step="3"] .phi-pile-pass .phi-pile-original {
+      color:#163d32; background:#a8efd0; box-shadow:0 .18rem #59a88e; animation:phi-card-reveal .55s ease-out both;
+    }
+    .phi-pile-demo[data-step="3"] .phi-pile-cards li:not(.phi-pile-pass) .phi-pile-original { opacity:.66; }
+    @keyframes phi-card-reveal { from { transform:translateY(.35rem); } to { transform:translateY(0); } }
+    @media (prefers-reduced-motion:reduce) { .phi-pile-demo .phi-pile-cards span { animation:none !important; } }
+
+    .gcd-sorter { margin:1rem 0; padding:1rem; border-radius:1rem; background:#15283e; color:#f2f7ff; }
+    .gcd-sorter h3, .gcd-sorter h4 { color:inherit; margin:0; }
+    .gcd-card-list { display:flex; flex-wrap:wrap; gap:.35rem; margin:.45rem 0; padding:0; list-style:none; }
+    .gcd-card-list li {
+      display:grid; place-items:center; min-width:2.1rem; min-height:2.4rem;
+      background:#f4dcff; color:#42214d; box-shadow:0 .18rem #ab80c3; border-radius:.4rem; font-weight:700;
+    }
+    .gcd-card-list li[hidden] { display:none; }
+    .gcd-sorter [data-deck-card][data-sorted] { visibility:hidden; }
+    .gcd-piles { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 9rem),1fr)); gap:.55rem; }
+    .gcd-pile { padding:.55rem; border-radius:.55rem; background:#24435d; min-height:5.4rem; }
+    .gcd-pile h4 { display:flex; justify-content:space-between; gap:.35rem; }
+    .gcd-pile h4 span { color:#b8ffe1; }
+    .gcd-pile .gcd-card-list li { background:#bdf1dc; color:#163c35; box-shadow:0 .18rem #65ac98; }
+    .gcd-pile .gcd-card-list .gcd-arrival { outline:2px solid #fff; animation:gcd-card-arrive .55s ease-out both; }
+    .gcd-total { color:#b8ffe1; font-weight:700; }
+    @keyframes gcd-card-arrive { from { transform:translateY(-.8rem) rotate(-7deg); opacity:.35; } to { transform:none; opacity:1; } }
+    @media (prefers-reduced-motion:reduce) { .gcd-pile .gcd-card-list .gcd-arrival { animation:none; } }
+
+    .phi-symbolic-steps { margin:.85rem 0; padding:.8rem 1rem; border-radius:.75rem; background:#23314c; color:#f4f8ff; }
+    .phi-symbolic-steps [data-prime-step-text] strong { display:block; margin:.45rem 0; color:#c8ffdf; overflow-wrap:anywhere; }
+    .phi-symbolic-steps:is([data-step="0"],[data-step="2"]) [data-prime-step-text] strong { animation:phi-symbolic-in .45s ease-out both; }
+    .phi-symbolic-steps:is([data-step="1"],[data-step="3"]) [data-prime-step-text] strong { animation:phi-symbolic-in-alt .45s ease-out both; }
+    @keyframes phi-symbolic-in { from { opacity:.35; transform:translateY(.3rem); } to { opacity:1; transform:none; } }
+    @keyframes phi-symbolic-in-alt { from { opacity:.35; transform:translateX(-.3rem); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion:reduce) { .phi-symbolic-steps[data-step] [data-prime-step-text] strong { animation:none; } }
+
+    .number-theory-recall {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap:.65rem; margin:.85rem 0 1.25rem; padding:0; list-style:none;
+    }
+    .number-theory-recall li { display:flex; }
+    .number-theory-recall a {
+      display:grid; align-content:start; flex:1; gap:.3rem; padding:.8rem .9rem;
+      border:1px solid #c7d7ef; border-radius:.65rem; background:#eef5ff; color:#1c3457;
+      text-decoration:none;
+    }
+    .number-theory-recall a:hover { background:#e1eeff; }
+    .number-theory-recall a > span:first-child { font-weight:700; text-decoration:underline; }
+    .number-theory-recall strong { font-size:1.15rem; line-height:1.4; }
+    .number-theory-recall small { font-size:.88rem; color:#36516e; }
+
+    .nt-cover {
+      display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.12fr);
+      align-items:center; gap:1rem 1.4rem; margin:.85rem 0 1rem; padding:.7rem 1rem;
+      background:#122338; color:#f4f8fc; border-radius:1rem; overflow:hidden;
+    }
+    .nt-cover h1 { margin:.5rem 0 .25rem; color:inherit; }
+    .nt-cover p { margin:0; color:#d9e8f4; }
+    .nt-cover a { color:#ffe0a5; }
+    .nt-cover img { width:100%; height:auto; max-height:10.5rem; aspect-ratio:2/1; object-fit:cover; display:block; border-radius:.7rem; }
+    .nt-prime-icon {
+      display:grid; width:2.75rem; aspect-ratio:1; box-sizing:border-box; padding:.45rem; gap:.15rem;
+      grid-template-columns:repeat(3, 1fr); border:1px solid #957449; border-radius:.6rem; background:#253e55;
+    }
+    .nt-prime-icon span { background:#617a91; border-radius:23%; }
+    .nt-prime-icon span.prime { background:#ffce84; box-shadow:0 0 .25rem #ffc16a85; }
+    .nt-module-heading { display:flex; align-items:center; justify-content:space-between; gap:.75rem 1rem; margin-bottom:.45rem; }
+    .nt-module-heading h2 { margin:0; }
+    .nt-module-heading img { display:block; width:clamp(7rem, 22vw, 14rem); height:auto; aspect-ratio:2.4/1; object-fit:cover; border-radius:.55rem; }
+
+    @media (max-width:520px) {
+      .nt-cover { grid-template-columns:1fr; }
+      .nt-cover img { max-height:7.25rem; }
+      .nt-module-heading { align-items:start; flex-direction:column; }
+      .nt-module-heading img { width:min(100%,16rem); }
+    }
+
+    .rsa-correctness-steps { margin:1rem 0; padding:.9rem 1rem; border-radius:.85rem; background:#1c263e; color:#f6f9ff; }
+    .rsa-moduli {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      gap:.55rem; margin:0 0 .8rem; padding:0; list-style:none;
+    }
+    .rsa-moduli li { display:grid; gap:.15rem; padding:.5rem .7rem; border:2px solid transparent; border-radius:.55rem; background:#323c56; }
+    .rsa-moduli small { font-size:.85rem; }
+    .rsa-correctness-steps:is([data-step="0"],[data-step="1"],[data-step="2"]) .rsa-exponents {
+      color:#332657; background:#e8ddff; border-color:#b29be4;
+    }
+    .rsa-correctness-steps:is([data-step="3"],[data-step="4"],[data-step="5"],[data-step="6"]) .rsa-message {
+      color:#174038; background:#b5f0dc; border-color:#73bfa8;
+    }
+    .rsa-correctness-steps [data-prime-step-text] strong {
+      display:block; margin:.4rem 0; color:#e6e0ff; font-size:1.12em; overflow-wrap:anywhere;
+    }
+    .rsa-correctness-steps:is([data-step="0"],[data-step="2"],[data-step="4"],[data-step="6"]) [data-prime-step-text] strong { animation:phi-symbolic-in .45s ease-out both; }
+    .rsa-correctness-steps:is([data-step="1"],[data-step="3"],[data-step="5"]) [data-prime-step-text] strong { animation:phi-symbolic-in-alt .45s ease-out both; }
+    @media (prefers-reduced-motion:reduce) { .rsa-correctness-steps[data-step] [data-prime-step-text] strong { animation:none; } }
+
+    .rsa-worked-steps { margin:1rem 0; padding:.9rem 1rem; border-radius:.85rem; background:#18293e; color:#f6f9ff; }
+    .rsa-worked-track {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      gap:.5rem; margin:0 0 .8rem; padding:0; list-style:none;
+    }
+    .rsa-worked-track li { padding:.55rem .7rem; border-radius:.55rem; background:#2b415b; }
+    .rsa-worked-track strong { display:block; margin-top:.15rem; color:#ffe0a4; font-size:1.2em; }
+    .rsa-worked-track li:last-child strong { color:#b9f5db; }
+    .rsa-worked-steps [data-prime-step-text] strong { display:block; margin:.35rem 0; color:#e5dcff; font-size:1.1em; overflow-wrap:anywhere; }
+    .rsa-power-table { width:min(100%, 30rem); margin:.55rem 0 .85rem; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+    .rsa-power-table th, .rsa-power-table td { padding:.3rem .45rem; text-align:left; border-bottom:1px solid #597188; }
+    .rsa-power-table caption { text-align:left; font-weight:700; color:#b9f5db; }
+    .rsa-worked-steps[data-step] [data-reveal-step]:not([hidden]) { animation:phi-symbolic-in .45s ease-out both; }
+    @media (prefers-reduced-motion:reduce) { .rsa-worked-steps[data-step] [data-reveal-step] { animation:none !important; } }
     @media (max-width:600px) {
       .number-theory-modules { columns:1; }
       .number-theory-title strong { display:block; }
@@ -36,10 +269,69 @@
   </header>
   <main class="frame" id="main">
     <article class="textbook-chapter number-theory-page">
-      <header class="lesson-heading">
-        <h1>Number Theory</h1>
-        <p>Dr. Anupam Saikia · IIT Guwahati · <a href="https://nptel.ac.in/courses/111103020?tab=lessons">NPTEL course</a></p>
+      <header class="lesson-heading nt-cover">
+        <div>
+          <span class="nt-prime-icon" aria-hidden="true"><span></span><span class="prime"></span><span class="prime"></span><span></span><span class="prime"></span><span></span><span class="prime"></span><span></span><span></span></span>
+          <h1>Number Theory</h1>
+          <p>Dr. Anupam Saikia · IIT Guwahati · <a href="https://nptel.ac.in/courses/111103020?tab=lessons">NPTEL course</a></p>
+        </div>
+        <img src="assets/number-theory/modular-dial.jpg" alt="" width="1260" height="630" fetchpriority="high">
       </header>
+      <section class="panel" id="number-theory-quick-proofs" aria-labelledby="number-theory-quick-proofs-title">
+        <h2 id="number-theory-quick-proofs-title">Quick reference · Fermat, Wilson, and Euler</h2>
+        <ul class="number-theory-recall" aria-label="Theorems to review">
+          <li><a href="#quick-fermat">
+            <span>Fermat’s Little Theorem</span>
+            <strong>a<sup>p−1</sup> ≡ 1 (mod p)</strong>
+            <small><var>p</var> prime, <var>p</var> ∤ <var>a</var></small>
+          </a></li>
+          <li><a href="#quick-wilson">
+            <span>Wilson’s Theorem</span>
+            <strong>(p − 1)! ≡ −1 (mod p)</strong>
+            <small><var>p</var> prime</small>
+          </a></li>
+          <li><a href="#quick-euler">
+            <span>Euler’s Theorem</span>
+            <strong>a<sup>φ(n)</sup> ≡ 1 (mod n)</strong>
+            <small><var>n</var> ≥ 2, gcd(<var>a</var>, <var>n</var>) = 1</small>
+          </a></li>
+        </ul>
+
+        <details class="floor-walkthrough" id="quick-fermat">
+          <summary>Fermat’s Little Theorem</summary>
+          <p><strong>Statement.</strong> If <var>p</var> is prime and <var>p</var> does not divide <var>a</var>, then <strong>a<sup>p−1</sup> ≡ 1 (mod p)</strong>. Equivalently, <strong>a<sup>p</sup> ≡ a (mod p)</strong> for every integer <var>a</var>.</p>
+          <ol>
+            <li>Multiply the list of nonzero residues <strong>1, …, p − 1</strong> by <var>a</var>. None becomes zero because <var>p</var> is prime and does not divide either factor.</li>
+            <li>If <strong>ai ≡ aj (mod p)</strong>, then <var>p</var> divides <strong>a(i − j)</strong>. Since <var>p</var> does not divide <var>a</var>, it divides <strong>i − j</strong>. The gap has magnitude less than <var>p</var>, so <strong>i = j</strong>. Therefore all the nonzero residues appear once.</li>
+            <li>Multiply the reordered residues to get <strong>a<sup>p−1</sup>(p − 1)! ≡ (p − 1)! (mod p)</strong>. Each factor of the factorial is coprime to <var>p</var>, so it cancels. This leaves <strong>a<sup>p−1</sup> ≡ 1 (mod p)</strong>.</li>
+          </ol>
+          <p>Multiplying by <var>a</var> gives the second form when <var>p</var> does not divide <var>a</var>. When <var>p</var> divides <var>a</var>, both sides of that form are zero modulo <var>p</var>.</p>
+          <p><a href="/study-pdf/nptel-number-theory-module2-lec6.pdf#page=1">Fermat’s theorem · printed p. 45</a> · <a href="/study-pdf/nptel-number-theory-module2-lec6.pdf#page=2">Finish the proof · printed p. 46</a></p>
+        </details>
+
+        <details class="floor-walkthrough" id="quick-wilson">
+          <summary>Wilson’s Theorem</summary>
+          <p><strong>Statement.</strong> If <var>p</var> is prime, then <strong>(p − 1)! ≡ −1 (mod p)</strong>.</p>
+          <ol>
+            <li>Each nonzero residue <var>x</var> has a multiplicative inverse modulo <var>p</var> because it is coprime to <var>p</var>. Each pair of distinct inverses contributes <strong>xx<sup>−1</sup> ≡ 1 (mod p)</strong>.</li>
+            <li>A residue is its own inverse exactly when <strong>x² ≡ 1 (mod p)</strong>. Then <var>p</var> divides <strong>(x − 1)(x + 1)</strong>. Since <var>p</var> is prime, it divides one of those factors, so <strong>x ≡ 1</strong> or <strong>x ≡ −1</strong> modulo <var>p</var>.</li>
+            <li>For odd <var>p</var>, only those two residues remain after pairing all the others. Their product is <strong>1 · (−1) ≡ −1 (mod p)</strong>. For <strong>p = 2</strong>, the statement follows directly from <strong>1! ≡ −1 (mod 2)</strong>.</li>
+          </ol>
+          <p><a href="/study-pdf/nptel-number-theory-module2-lec6.pdf#page=2">Wilson’s theorem and inverse pairs · printed p. 46</a></p>
+        </details>
+
+        <details class="floor-walkthrough" id="quick-euler">
+          <summary>Euler’s Theorem</summary>
+          <p><strong>Statement.</strong> If <strong>n ≥ 2</strong> and <strong>gcd(a, n) = 1</strong>, then <strong>a<sup>φ(n)</sup> ≡ 1 (mod n)</strong>.</p>
+          <ol>
+            <li>Let <strong>r<sub>1</sub>, …, r<sub>k</sub></strong> be all the residues coprime to <var>n</var>, where <strong>k = φ(n)</strong>. Multiplying by <var>a</var> preserves coprimality with <var>n</var>.</li>
+            <li>If <strong>ar<sub>i</sub> ≡ ar<sub>j</sub> (mod n)</strong>, cancel <var>a</var> using <strong>gcd(a, n) = 1</strong>. Then the original residues agree, so <strong>i = j</strong>. The new residues therefore rearrange the original list.</li>
+            <li>Set <strong>P = r<sub>1</sub> · … · r<sub>k</sub></strong>. Multiplying the rearranged residues gives <strong>a<sup>k</sup>P ≡ P (mod n)</strong>. Because every factor of <var>P</var> is coprime to <var>n</var>, cancel <var>P</var> to obtain <strong>a<sup>φ(n)</sup> ≡ 1 (mod n)</strong>.</li>
+          </ol>
+          <p>When <strong>n = p</strong> is prime, <strong>φ(p) = p − 1</strong>, so Euler’s theorem gives <a href="#quick-fermat">Fermat’s Little Theorem</a>.</p>
+          <p><a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=3">Theorem 3.10 · printed p. 61</a> · <a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=4">Euler’s proof · printed p. 62</a></p>
+        </details>
+      </section>
       <nav class="panel" aria-label="Number Theory modules">
         <h2>Modules</h2>
         <ol class="number-theory-modules">
@@ -76,22 +368,497 @@
           <li class="lecture" id="module-2-lecture-3"><span class="number-theory-title"><strong>Lecture 3</strong> Simultaneous Linear Congruences</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-lec3.pdf" aria-label="Simultaneous Linear Congruences (PDF)">PDF</a></li>
           <li class="lecture" id="module-2-lecture-4"><span class="number-theory-title"><strong>Lecture 4</strong> System of Congruences with Non-coprime Moduli</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-lec4.pdf" aria-label="System of Congruences with Non-coprime Moduli (PDF)">PDF</a></li>
           <li class="lecture" id="module-2-lecture-5"><span class="number-theory-title"><strong>Lecture 5</strong> Linear Congruences Modulo Prime Powers</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-lec5.pdf" aria-label="Linear Congruences Modulo Prime Powers (PDF)">PDF</a></li>
-          <li class="lecture" id="module-2-lecture-6"><span class="number-theory-title"><strong>Lecture 6</strong> Fermat&#x27;s Little Theorem</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-lec6.pdf" aria-label="Fermat&#x27;s Little Theorem (PDF)">PDF</a></li>
+          <li class="lecture" id="module-2-lecture-6"><span class="number-theory-title"><strong>Lecture 6</strong> Fermat&#x27;s Little Theorem <a href="#quick-fermat">Fermat proof</a> <a href="#quick-wilson">Wilson proof</a></span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-lec6.pdf" aria-label="Fermat&#x27;s Little Theorem (PDF)">PDF</a></li>
           <li class="lecture" id="module-2-lecture-7"><span class="number-theory-title"><strong>Lecture 7</strong> Pseudo-primes</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-lec7.pdf" aria-label="Pseudo-primes (PDF)">PDF</a></li>
           <li class="lecture" id="module-2-exercises"><span class="number-theory-title"><strong>Exercises</strong> Exercise-2</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module2-exercises.pdf" aria-label="Exercise-2 (PDF)">PDF</a></li>
       </ol>
     </section>
     <section class="panel chapter-section" id="module-3">
-      <h2>Module 3 · Number Theoretic Functions</h2>
+      <header class="nt-module-heading">
+        <h2>Module 3 · Number Theoretic Functions</h2>
+        <img src="assets/number-theory/counting-trays.jpg" alt="" width="960" height="540" loading="lazy" decoding="async">
+      </header>
       <ol class="number-theory-list">
-          <li class="lecture" id="module-3-lecture-1"><span class="number-theory-title"><strong>Lecture 1</strong> Greatest Integer Function</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec1.pdf" aria-label="Greatest Integer Function (PDF)">PDF</a></li>
-          <li class="lecture" id="module-3-lecture-2"><span class="number-theory-title"><strong>Lecture 2</strong> Euler&#x27;s function</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec2.pdf" aria-label="Euler&#x27;s function (PDF)">PDF</a></li>
-          <li class="lecture" id="module-3-lecture-3"><span class="number-theory-title"><strong>Lecture 3</strong> RSA Cryptosystem</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec3.pdf" aria-label="RSA Cryptosystem (PDF)">PDF</a></li>
+          <li class="lecture" id="module-3-lecture-1"><span class="number-theory-title"><strong>Lecture 1</strong> Greatest Integer Function <a href="#module-3-floor-shifts">Floor walkthrough</a> <a href="#module-3-factorial-zeros">100! trailing zeros</a> <a href="#module-3-consecutive-products">Consecutive products</a></span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec1.pdf" aria-label="Greatest Integer Function (PDF)">PDF</a></li>
+          <li class="lecture" id="module-3-lecture-2"><span class="number-theory-title"><strong>Lecture 2</strong> Euler&#x27;s function <a href="#module-3-euler-phi">Phi walkthrough</a> <a href="#module-3-phi-prime-powers">Prime powers</a> <a href="#module-3-phi-multiplicativity">Multiplicativity</a> <a href="#module-3-phi-divisor-sum">Gcd piles</a> <a href="#module-3-phi-divisor-sum-proof">Symbolic proof</a> <a href="#quick-euler">Euler’s theorem</a></span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec2.pdf" aria-label="Euler&#x27;s function (PDF)">PDF</a></li>
+          <li class="lecture" id="module-3-lecture-3"><span class="number-theory-title"><strong>Lecture 3</strong> RSA Cryptosystem <a href="#quick-euler">Review Euler’s theorem</a> <a href="#module-3-rsa-two-moduli">Why two moduli?</a> <a href="#module-3-rsa-worked-example">Worked example</a></span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec3.pdf" aria-label="RSA Cryptosystem (PDF)">PDF</a></li>
           <li class="lecture" id="module-3-lecture-4"><span class="number-theory-title"><strong>Lecture 4</strong> Arithmetic Functions</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec4.pdf" aria-label="Arithmetic Functions (PDF)">PDF</a></li>
           <li class="lecture" id="module-3-lecture-5"><span class="number-theory-title"><strong>Lecture 5</strong> Mobius Function</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec5.pdf" aria-label="Mobius Function (PDF)">PDF</a></li>
           <li class="lecture" id="module-3-lecture-6"><span class="number-theory-title"><strong>Lecture 6</strong> Dirichlet Product</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-lec6.pdf" aria-label="Dirichlet Product (PDF)">PDF</a></li>
           <li class="lecture" id="module-3-exercises"><span class="number-theory-title"><strong>Exercises</strong> Exercise-3</span><a class="number-theory-pdf" href="/study-pdf/nptel-number-theory-module3-exercises.pdf" aria-label="Exercise-3 (PDF)">PDF</a></li>
       </ol>
+      <details class="floor-walkthrough" id="module-3-floor-shifts">
+        <summary>Lecture 1 walkthrough · Floor, fractional part, and integer shifts</summary>
+        <p>The <strong>floor</strong> is the greatest integer less than or equal to the input. The <strong>fractional part</strong> is the distance from that integer back to the input.</p>
+        <p>Since <strong>−3 ≤ −2.3 &lt; −2</strong>, the floor is <strong>−3</strong>. The gap is <strong>−2.3 − (−3) = 0.7</strong>.</p>
+        <figure class="floor-scene">
+          <div class="floor-scale" aria-hidden="true">
+            <div class="floor-axis"></div>
+            <div class="floor-ticks">
+              <span data-floor-tick>−5</span><span data-floor-tick>−4</span>
+              <span data-floor-tick class="is-floor">−3</span><span data-floor-tick>−2</span>
+              <span data-floor-tick>−1</span><span data-floor-tick>0</span>
+              <span data-floor-tick>1</span><span data-floor-tick>2</span>
+            </div>
+            <div class="floor-marker" data-floor-marker>
+              <span class="floor-stop"></span>
+              <span class="floor-gap">0.7</span>
+              <span class="floor-point" data-floor-point>−2.3</span>
+            </div>
+          </div>
+          <figcaption class="floor-key"><b>◆ Floor and gap</b> <b>● Input</b></figcaption>
+        </figure>
+        <p data-floor-result aria-live="polite">Start with −2.3. Its floor is −3 and its fractional part is 0.7.</p>
+        <div class="floor-controls" data-floor-controls hidden>
+          <button type="button" data-floor-start aria-pressed="true">Start · −2.3</button>
+          <button type="button" data-floor-right aria-pressed="false">Shift original by +4</button>
+          <button type="button" data-floor-left aria-pressed="false">Shift original by −2</button>
+        </div>
+        <h3>Why this works for every integer shift</h3>
+        <p>Write <strong>x = n + θ</strong> with <strong>n = ⌊x⌋</strong> and <strong>0 ≤ θ &lt; 1</strong>. This separates the floor from the fractional part.</p>
+        <ol>
+          <li>Add the integer <strong>m</strong> to get <strong>x + m = (n + m) + θ</strong>.</li>
+          <li>The new integer is <strong>n + m</strong>. The same <strong>θ</strong> still places the input less than one unit to its right.</li>
+          <li>So <strong>n + m ≤ x + m &lt; n + m + 1</strong>. This gives <strong>⌊x + m⌋ = ⌊x⌋ + m</strong> and <strong>{x + m} = {x}</strong>.</li>
+        </ol>
+        <p><strong>Check yourself.</strong> Starting at −2.3, where do the floor and input land if you subtract 2? Predict both positions before selecting the left shift.</p>
+        <details>
+          <summary>Check your answer</summary>
+          <p>The input becomes −4.3, the floor becomes −5, and the fractional part stays 0.7. In the right-shift example, the input becomes 1.7 and the floor becomes 1.</p>
+        </details>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec1.pdf#page=2">Fractional part and Proposition 3.2 · printed p. 55</a> · <a href="/study-pdf/nptel-number-theory-module3-lec1.pdf#page=3">Proof of Proposition 3.2(i) · printed p. 56</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-factorial-zeros">
+        <summary>Lecture 1 walkthrough · Why 100! ends in 24 zeros</summary>
+        <p>Each trailing zero requires one factor of <strong>10 = 2 × 5</strong>. The question is how many pairs of one two and one five we can form from all the factors of <strong>100!</strong>.</p>
+        <h3>Count both primes using Proposition 3.3</h3>
+        <p>In round <var>i</var>, count the multiples of <var>p</var><sup><var>i</var></sup> up to and including 100. Each contributes its <var>i</var>th copy of <var>p</var>. For example, 25 belongs to the first two rounds for 5 because 25 = 5 × 5. Likewise, 8 belongs to the first three rounds for 2.</p>
+        <table>
+          <caption>Copies added in each round</caption>
+          <thead><tr><th scope="col">Round</th><th scope="col">Twos</th><th scope="col">Fives</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>⌊100/2⌋ = 50</td><td>⌊100/5⌋ = 20</td></tr>
+            <tr><th scope="row">2</th><td>⌊100/4⌋ = 25</td><td>⌊100/25⌋ = 4</td></tr>
+            <tr><th scope="row">3</th><td>⌊100/8⌋ = 12</td><td>⌊100/125⌋ = 0</td></tr>
+            <tr><th scope="row">4</th><td>⌊100/16⌋ = 6</td><td>0</td></tr>
+            <tr><th scope="row">5</th><td>⌊100/32⌋ = 3</td><td>0</td></tr>
+            <tr><th scope="row">6</th><td>⌊100/64⌋ = 1</td><td>0</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td><strong>97</strong></td><td><strong>24</strong></td></tr></tfoot>
+        </table>
+        <figure class="factor-pairs">
+          <figcaption>One two pairs with one five</figcaption>
+          <dl>
+            <dt>97 twos</dt>
+            <dd><div class="factor-rail" aria-hidden="true"><span class="factor-bar twos"><span class="paired"></span></span></div>24 paired · 73 left over</dd>
+            <dt>24 fives</dt>
+            <dd><div class="factor-rail" aria-hidden="true"><span class="factor-bar fives"></span></div>24 paired · 0 left over</dd>
+          </dl>
+        </figure>
+        <h3>Why the lecture stops counting twos early</h3>
+        <p>The first round alone guarantees 50 twos. Once you know there are only 24 fives, those 50 twos already guarantee that every five can find a partner. The full count confirms <strong>min(97, 24) = 24</strong>. A 25th zero would require a 25th five.</p>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec1.pdf#page=4">Proposition 3.3 and start of the example · printed p. 57</a> · <a href="/study-pdf/nptel-number-theory-module3-lec1.pdf#page=5">Worked calculation · printed p. 58</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-consecutive-products">
+        <summary>Lecture 1 walkthrough · Corollary 3.4 and consecutive products</summary>
+        <p>A product of <var>r</var> consecutive integers is divisible by <var>r</var>!. For our example, choose <strong>m = 7</strong> and <strong>r = 4</strong>. We want to show that <strong>4!</strong> divides <strong>8 × 9 × 10 × 11</strong>.</p>
+
+        <h3>What does the factorial ratio mean?</h3>
+        <p>The numerator 11! multiplies everything from 1 through 11. The denominator 7! cancels exactly the factors from 1 through 7. That leaves the four terms we wanted.</p>
+        <details class="consecutive-cancellation">
+          <summary>Cancel the first seven factors</summary>
+          <div class="consecutive-strip" aria-hidden="true">
+            <span class="prefix">1 × 2 × ⋯ × 7</span>
+            <span class="block">8</span> × <span class="block">9</span> × <span class="block">10</span> × <span class="block">11</span>
+          </div>
+          <p><strong>11!/7! = 8 × 9 × 10 × 11</strong>. In general, <strong>(m + r)!/m! = (m + 1) × ⋯ × (m + r)</strong> for nonnegative <var>m</var>.</p>
+        </details>
+
+        <h3>What does the product have to supply?</h3>
+        <p>Since <strong>4! = 2³ × 3</strong>, the product must supply three twos and one three. In this example, 8 supplies all three twos and 9 supplies a three. In general, for each prime <var>p</var>, compare how many copies <var>r</var>! needs with how many the block contains. If the block has enough of every prime, dividing by <var>r</var>! leaves an integer.</p>
+
+        <h3>Compare one counting round at a time</h3>
+        <p>In the <strong>multiples of 4</strong> round, the block (1, 2, 3, 4) needs one second copy of 2. Count up through 11 to get the multiples 4 and 8. Then subtract the count through 7 to remove 4. Only 8 remains, so the later block supplies one second copy too.</p>
+        <p><strong>⌊4/4⌋ = 1</strong> and <strong>⌊11/4⌋ − ⌊7/4⌋ = 2 − 1 = 1</strong>.</p>
+        <p>For a general round, let <strong>d = p<sup>i</sup></strong>. The floor addition inequality gives</p>
+        <p><strong>⌊r/d⌋ + ⌊m/d⌋ ≤ ⌊(m + r)/d⌋</strong>, so <strong>⌊r/d⌋ ≤ ⌊(m + r)/d⌋ − ⌊m/d⌋</strong>.</p>
+        <p>The left side is the number of copies needed in this round. The right side is the number supplied by the block. Add the rounds for each prime to prove divisibility.</p>
+        <details>
+          <summary>Self-check · Does 4! divide 10 × 11 × 12 × 13?</summary>
+          <p>Yes. The factor 10 contributes one two. The factor 12 contributes two more twos and a three. Together they supply every prime factor of 4!.</p>
+        </details>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec1.pdf#page=5">Corollary 3.4 and proof · printed p. 58</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-euler-phi">
+        <summary>Lecture 2 walkthrough · What Euler’s phi function counts</summary>
+        <p>Given a positive integer <var>n</var>, check the integers 1 through <var>n</var>. Keep an integer <var>a</var> when its greatest common divisor with <var>n</var> is 1.</p>
+        <p><strong>U<sub>n</sub></strong> is the set of integers that pass. <strong>φ(<var>n</var>)</strong> is the size of that set.</p>
+
+        <h3>Start with 6</h3>
+        <p>Compare each candidate with 6. A candidate fails if it shares a factor of 2 or 3 with 6.</p>
+        <details class="phi-reveal">
+          <summary>Reveal which candidates survive</summary>
+          <ul class="phi-candidates" aria-label="Coprime candidates for 6">
+            <li class="keep"><strong>1</strong><span>Keep</span></li>
+            <li><strong>2</strong><span>Shares 2</span></li>
+            <li><strong>3</strong><span>Shares 3</span></li>
+            <li><strong>4</strong><span>Shares 2</span></li>
+            <li class="keep"><strong>5</strong><span>Keep</span></li>
+            <li><strong>6</strong><span>Shares 6</span></li>
+          </ul>
+          <p><strong>U<sub>6</sub> = {1, 5}</strong>, so <strong>φ(6) = 2</strong>.</p>
+        </details>
+
+        <h3>What changes when the input is prime?</h3>
+        <p>For a prime <var>p</var>, the only divisor of <var>p</var> greater than 1 is <var>p</var> itself. Every candidate from 1 through <var>p</var> − 1 is smaller than <var>p</var>, so all of them are coprime to it. The candidate <var>p</var> fails. Thus <strong>φ(<var>p</var>) = <var>p</var> − 1</strong>. For instance, <strong>φ(7) = 6</strong>.</p>
+        <p>Including the endpoint gives <strong>φ(1) = 1</strong>, since gcd(1, 1) = 1. For <var>n</var> &gt; 1, the endpoint always fails, so stopping at <var>n</var> − 1 gives the same count.</p>
+        <details>
+          <summary>Self-check · Which candidates survive for 10?</summary>
+          <p>Remove the multiples of 2 or 5. The survivors are 1, 3, 7, and 9, so <strong>U<sub>10</sub> = {1, 3, 7, 9}</strong> and <strong>φ(10) = 4</strong>.</p>
+        </details>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=1">Definition 3.5 and Proposition 3.6 · printed p. 59</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-phi-prime-powers">
+        <summary>Lecture 2 walkthrough · Euler’s phi for prime powers</summary>
+        <p>For a prime power <strong>p<sup>k</sup></strong>, the only prime factor is <strong>p</strong>. A candidate fails the coprimality test exactly when it is a multiple of <strong>p</strong>.</p>
+        <details class="prime-grid-panel" style="--prime-columns:2">
+          <summary>Build the rows for 8 = 2<sup>3</sup></summary>
+          <ol class="prime-grid" aria-label="The numbers from 1 to 8 in rows of 2">
+            <li style="--prime-row:0">1</li> <li style="--prime-row:0" class="multiple">2</li> <li style="--prime-row:1">3</li> <li style="--prime-row:1" class="multiple">4</li> <li style="--prime-row:2">5</li> <li style="--prime-row:2" class="multiple">6</li> <li style="--prime-row:3">7</li> <li style="--prime-row:3" class="multiple">8</li>
+          </ol>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Place 8 candidates in rows of 2. This arranges the list from 1 through 8.</li>
+            <li>8 ÷ 2 = 4 rows. Dividing 2<sup>3</sup> by 2 leaves 2<sup>2</sup> = 4.</li>
+            <li>Cross out 2, 4, 6, 8. The last entry in each row is a multiple of 2, so each shares a factor with 8.</li>
+            <li>One crossed-out number per row means 4 removals. The other 4 survive, so φ(8) = 8 − 4 = 4.</li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </details>
+        <details class="prime-grid-panel" style="--prime-columns:3">
+          <summary>Build the rows for 9 = 3<sup>2</sup></summary>
+          <ol class="prime-grid" aria-label="The numbers from 1 to 9 in rows of 3">
+            <li style="--prime-row:0">1</li> <li style="--prime-row:0">2</li> <li style="--prime-row:0" class="multiple">3</li> <li style="--prime-row:1">4</li> <li style="--prime-row:1">5</li> <li style="--prime-row:1" class="multiple">6</li> <li style="--prime-row:2">7</li> <li style="--prime-row:2">8</li> <li style="--prime-row:2" class="multiple">9</li>
+          </ol>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Place 9 candidates in rows of 3. This arranges the list from 1 through 9.</li>
+            <li>9 ÷ 3 = 3 rows. Dividing 3<sup>2</sup> by 3 leaves 3<sup>1</sup> = 3.</li>
+            <li>Cross out 3, 6, 9. The last entry in each row is a multiple of 3, so each shares a factor with 9.</li>
+            <li>One crossed-out number per row means 3 removals. The other 6 survive, so φ(9) = 9 − 3 = 6.</li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </details>
+        <h3>Why the same arrangement works for every prime power</h3>
+        <ol>
+          <li>Place the <strong>p<sup>k</sup></strong> candidates in rows of <strong>p</strong>. The number of rows is <strong>p<sup>k</sup>/p = p<sup>k−1</sup></strong>.</li>
+          <li>Row <var>j</var> ends at <strong>jp</strong>. Inside that row, the earlier entries lie strictly between <strong>(j − 1)p</strong> and <strong>jp</strong>. Thus the final column contains all the multiples of <strong>p</strong>, one per row.</li>
+          <li>Cross out that column. This removes <strong>p<sup>k−1</sup></strong> candidates and leaves <strong>φ(p<sup>k</sup>) = p<sup>k</sup> − p<sup>k−1</sup></strong>.</li>
+        </ol>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=2">Proposition 3.7 and the rectangular array · printed pp. 59–60</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-phi-multiplicativity">
+        <summary>Lecture 2 walkthrough · Why phi multiplies for coprime inputs</summary>
+        <p>If <strong>gcd(m, n) = 1</strong>, then <strong>φ(mn) = φ(m)φ(n)</strong>. The proof puts the numbers 1 through <var>mn</var> into <var>m</var> columns and <var>n</var> rows.</p>
+
+        <h3>See where the multiplication comes from</h3>
+        <p>Take <strong>m = 3</strong> and <strong>n = 4</strong>. Set aside the third column because its entries are multiples of 3. Then cross out the even entries in the other two columns, since they share a factor of 2 with 4.</p>
+        <details class="phi-column-demo">
+          <summary>Reveal the candidates that pass both tests</summary>
+          <table class="phi-array">
+            <caption>Three columns, four rows. Bold entries pass both tests.</caption>
+            <thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th></tr></thead>
+            <tbody>
+              <tr><td class="keep"><strong>1</strong></td><td class="drop">2</td><td class="drop">3</td></tr>
+              <tr style="--row:1"><td class="drop">4</td><td class="keep"><strong>5</strong></td><td class="drop">6</td></tr>
+              <tr style="--row:2"><td class="keep"><strong>7</strong></td><td class="drop">8</td><td class="drop">9</td></tr>
+              <tr style="--row:3"><td class="drop">10</td><td class="keep"><strong>11</strong></td><td class="drop">12</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <p>There are <strong>φ(3) = 2</strong> eligible columns, and <strong>φ(4) = 2</strong> survivors in each. Therefore <strong>φ(12) = 2 × 2 = 4</strong>.</p>
+
+        <h3>Why does each column give every remainder modulo n?</h3>
+        <p>Look down column 1. The numbers <strong>1, 4, 7, 10</strong> give remainders <strong>1, 0, 3, 2</strong> modulo 4. The possible gaps between two different entries are 3, 6, and 9. None is divisible by 4, so no two entries have the same remainder.</p>
+        <ol>
+          <li>In column <var>j</var>, the entries have the form <strong>j + im</strong> for row indices <strong>i = 0, …, n − 1</strong>.</li>
+          <li>If two rows give the same remainder modulo <var>n</var>, their difference <strong>m(i − i′)</strong> is divisible by <var>n</var>.</li>
+          <li>Because <strong>gcd(m, n) = 1</strong>, the factor <var>m</var> supplies none of the prime factors of <var>n</var>. Thus <var>n</var> divides <strong>i − i′</strong>.</li>
+          <li>The gap between two row indices has magnitude less than <var>n</var>. Its only possible multiple of <var>n</var> is zero, so <strong>i = i′</strong>.</li>
+        </ol>
+        <p>There are <var>n</var> entries and <var>n</var> possible remainders. Each remainder appears exactly once, so exactly <strong>φ(n)</strong> entries in an eligible column are coprime to <var>n</var>. A column is eligible precisely when its fixed remainder modulo <var>m</var> is coprime to <var>m</var>. There are <strong>φ(m)</strong> such columns. Passing both tests means being coprime to <var>mn</var>, which gives the product formula.</p>
+
+        <details>
+          <summary>Self-check · What changes when m = 2 and n = 4?</summary>
+          <p>The first column contains <strong>1, 3, 5, 7</strong>, with remainders <strong>1, 3, 1, 3</strong> modulo 4. Now remainders repeat. Rows two apart differ by 4, since a row step adds 2. Indeed, <strong>φ(8) = 4</strong> while <strong>φ(2)φ(4) = 1 × 2 = 2</strong>.</p>
+        </details>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=2">Theorem 3.8 and the array · printed p. 60</a> · <a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=3">Counting the survivors · printed p. 61</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-phi-divisor-sum">
+        <summary>Lecture 2 walkthrough · Why pile 2 has φ(6) cards</summary>
+        <p>Set <strong>n = 12</strong>. Pile 2 takes cards whose greatest common divisor with 12 is <strong>exactly 2</strong>. Start with 10 and 4 to see what that means.</p>
+        <ul>
+          <li><strong>10 = 2 × 5</strong> and <strong>12 = 2 × 6</strong>. After taking out the shared 2, the remaining numbers 5 and 6 are coprime. So card 10 belongs in pile 2.</li>
+          <li><strong>4 = 2 × 2</strong> and <strong>12 = 2 × 6</strong>. The remaining numbers 2 and 6 still share a factor of 2. The original gcd is 2 × 2 = 4, so card 4 belongs in pile 4.</li>
+        </ul>
+
+        <div class="phi-pile-demo" data-lesson-steps>
+          <h3>Build pile 2</h3>
+          <ol class="phi-pile-cards" aria-label="Even candidate cards, divided by two and checked against six">
+              <li class="phi-pile-pass">
+                <span class="phi-pile-original"><small>Original card</small><strong>2</strong></span>
+                <span class="phi-pile-quotient"><small>After ÷ 2</small><strong>1</strong></span>
+                <small class="phi-pile-verdict">gcd(1, 6) = 1 · keep</small>
+              </li>
+              <li>
+                <span class="phi-pile-original"><small>Original card</small><strong>4</strong></span>
+                <span class="phi-pile-quotient"><small>After ÷ 2</small><strong>2</strong></span>
+                <small class="phi-pile-verdict">gcd(2, 6) = 2 · skip</small>
+              </li>
+              <li>
+                <span class="phi-pile-original"><small>Original card</small><strong>6</strong></span>
+                <span class="phi-pile-quotient"><small>After ÷ 2</small><strong>3</strong></span>
+                <small class="phi-pile-verdict">gcd(3, 6) = 3 · skip</small>
+              </li>
+              <li>
+                <span class="phi-pile-original"><small>Original card</small><strong>8</strong></span>
+                <span class="phi-pile-quotient"><small>After ÷ 2</small><strong>4</strong></span>
+                <small class="phi-pile-verdict">gcd(4, 6) = 2 · skip</small>
+              </li>
+              <li class="phi-pile-pass">
+                <span class="phi-pile-original"><small>Original card</small><strong>10</strong></span>
+                <span class="phi-pile-quotient"><small>After ÷ 2</small><strong>5</strong></span>
+                <small class="phi-pile-verdict">gcd(5, 6) = 1 · keep</small>
+              </li>
+              <li>
+                <span class="phi-pile-original"><small>Original card</small><strong>12</strong></span>
+                <span class="phi-pile-quotient"><small>After ÷ 2</small><strong>6</strong></span>
+                <small class="phi-pile-verdict">gcd(6, 6) = 6 · skip</small>
+              </li>
+          </ol>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Start with all six even cards. Any card that shares a factor of 2 with 12 has to come from this list.</li>
+            <li>Remove one factor of 2 from each candidate and from 12. The candidates become 1 through 6. The fixed comparison number becomes <strong>12 ÷ 2 = 6</strong>.</li>
+            <li>Apply the <strong>φ(6)</strong> test to the smaller numbers. Only <strong>1 and 5</strong> are coprime to 6, so φ(6) counts two survivors.</li>
+            <li>Go back to the original cards by multiplying the survivors by 2. The cards are <strong>2 × 1 = 2</strong> and <strong>2 × 5 = 10</strong>. So <strong>S<sub>2</sub> = {2, 10}</strong>.</li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </div>
+
+        <p>The same argument works for any divisor <var>d</var> of <var>n</var>. Write the candidate as <strong>m = da</strong>. Then <strong>gcd(da, n) = d × gcd(a, n/d)</strong>. So a card belongs in pile <var>d</var> exactly when its reduced number <var>a</var> is coprime to <var>n/d</var>. There are <strong>φ(n/d)</strong> such cards.</p>
+        <h3>Why the pile sizes add up to 12</h3>
+        <p>Start with 12 cards. Each card goes into exactly one pile because it has exactly one greatest common divisor with 12. Card 4 is divisible by 2, but its gcd with 12 is 4, so it goes only in pile 4.</p>
+        <div class="gcd-sorter" data-lesson-steps data-gcd-sorter>
+          <h3>Sort all 12 cards</h3>
+          <div data-gcd-deck hidden>
+            <p><strong>Cards still to sort</strong></p>
+            <ul class="gcd-card-list" aria-label="Cards still to sort">
+              <li data-deck-card="1">1</li> <li data-deck-card="2">2</li> <li data-deck-card="3">3</li> <li data-deck-card="4">4</li> <li data-deck-card="5">5</li> <li data-deck-card="6">6</li> <li data-deck-card="7">7</li> <li data-deck-card="8">8</li> <li data-deck-card="9">9</li> <li data-deck-card="10">10</li> <li data-deck-card="11">11</li> <li data-deck-card="12">12</li>
+            </ul>
+          </div>
+          <div class="gcd-piles">
+              <div class="gcd-pile">
+                <h4>Pile 1 <span data-pile-count>4</span></h4>
+                <ul class="gcd-card-list" aria-label="Cards in pile 1">
+                  <li data-pile-card="1">1</li> <li data-pile-card="5">5</li> <li data-pile-card="7">7</li> <li data-pile-card="11">11</li>
+                </ul>
+              </div>
+              <div class="gcd-pile">
+                <h4>Pile 2 <span data-pile-count>2</span></h4>
+                <ul class="gcd-card-list" aria-label="Cards in pile 2">
+                  <li data-pile-card="2">2</li> <li data-pile-card="10">10</li>
+                </ul>
+              </div>
+              <div class="gcd-pile">
+                <h4>Pile 3 <span data-pile-count>2</span></h4>
+                <ul class="gcd-card-list" aria-label="Cards in pile 3">
+                  <li data-pile-card="3">3</li> <li data-pile-card="9">9</li>
+                </ul>
+              </div>
+              <div class="gcd-pile">
+                <h4>Pile 4 <span data-pile-count>2</span></h4>
+                <ul class="gcd-card-list" aria-label="Cards in pile 4">
+                  <li data-pile-card="4">4</li> <li data-pile-card="8">8</li>
+                </ul>
+              </div>
+              <div class="gcd-pile">
+                <h4>Pile 6 <span data-pile-count>1</span></h4>
+                <ul class="gcd-card-list" aria-label="Cards in pile 6">
+                  <li data-pile-card="6">6</li>
+                </ul>
+              </div>
+              <div class="gcd-pile">
+                <h4>Pile 12 <span data-pile-count>1</span></h4>
+                <ul class="gcd-card-list" aria-label="Cards in pile 12">
+                  <li data-pile-card="12">12</li>
+                </ul>
+              </div>
+          </div>
+          <p class="gcd-total" data-gcd-total>4 + 2 + 2 + 2 + 1 + 1 = 12 cards.</p>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+              <li>All twelve cards start in the deck. Every pile is empty.</li>
+              <li>Card <strong>1</strong> goes in pile <strong>1</strong> because gcd(1, 12) = 1. Pile 1 now has 1 card.</li>
+              <li>Card <strong>2</strong> goes in pile <strong>2</strong> because gcd(2, 12) = 2. Pile 2 now has 1 card.</li>
+              <li>Card <strong>3</strong> goes in pile <strong>3</strong> because gcd(3, 12) = 3. Pile 3 now has 1 card.</li>
+              <li>Card <strong>4</strong> goes in pile <strong>4</strong> because gcd(4, 12) = 4. Pile 4 now has 1 card.</li>
+              <li>Card <strong>5</strong> goes in pile <strong>1</strong> because gcd(5, 12) = 1. Pile 1 now has 2 cards.</li>
+              <li>Card <strong>6</strong> goes in pile <strong>6</strong> because gcd(6, 12) = 6. Pile 6 now has 1 card.</li>
+              <li>Card <strong>7</strong> goes in pile <strong>1</strong> because gcd(7, 12) = 1. Pile 1 now has 3 cards.</li>
+              <li>Card <strong>8</strong> goes in pile <strong>4</strong> because gcd(8, 12) = 4. Pile 4 now has 2 cards.</li>
+              <li>Card <strong>9</strong> goes in pile <strong>3</strong> because gcd(9, 12) = 3. Pile 3 now has 2 cards.</li>
+              <li>Card <strong>10</strong> goes in pile <strong>2</strong> because gcd(10, 12) = 2. Pile 2 now has 2 cards.</li>
+              <li>Card <strong>11</strong> goes in pile <strong>1</strong> because gcd(11, 12) = 1. Pile 1 now has 4 cards.</li>
+              <li>Card <strong>12</strong> goes in pile <strong>12</strong> because gcd(12, 12) = 12. Pile 12 now has 1 card.</li>
+              <li>The deck is empty. Add the six pile sizes. Every original card is counted once, so their sum is 12.</li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </div>
+        <table>
+          <caption>Every card in exactly one gcd pile</caption>
+          <thead><tr><th scope="col">Pile label · gcd with 12</th><th scope="col">Cards</th><th scope="col">Size · φ(12/d)</th></tr></thead>
+          <tbody>
+              <tr><th scope="row">1</th><td>1, 5, 7, 11</td><td>φ(12) = 4</td></tr>
+              <tr><th scope="row">2</th><td>2, 10</td><td>φ(6) = 2</td></tr>
+              <tr><th scope="row">3</th><td>3, 9</td><td>φ(4) = 2</td></tr>
+              <tr><th scope="row">4</th><td>4, 8</td><td>φ(3) = 2</td></tr>
+              <tr><th scope="row">6</th><td>6</td><td>φ(2) = 1</td></tr>
+              <tr><th scope="row">12</th><td>12</td><td>φ(1) = 1</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row" colspan="2">Total cards</th><td><strong>12</strong></td></tr></tfoot>
+        </table>
+        <p>For any <var>n</var>, adding the pile sizes counts all <var>n</var> original cards. As <var>d</var> runs through the divisors of <var>n</var>, so does <var>n/d</var>. This gives <strong>∑<sub>d | n</sub> φ(d) = n</strong>.</p>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=5">Theorem 3.11 and proof · printed p. 63</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-phi-divisor-sum-proof">
+        <summary>Lecture 2 walkthrough · Theorem 3.11 with symbols</summary>
+        <p>Let <var>n</var> be a positive integer. Write <strong>A = {m ∈ ℤ : 1 ≤ m ≤ n}</strong>. For each divisor <var>d</var> of <var>n</var>, let <strong>S<sub>d</sub> = {m ∈ A : gcd(m, n) = d}</strong>.</p>
+        <p>Every <var>m</var> in <var>A</var> belongs to exactly one <var>S<sub>d</sub></var> because its gcd with <var>n</var> is unique and divides <var>n</var>. Counting these disjoint sets gives <strong>n = ∑<sub>d ∣ n</sub> |S<sub>d</sub>|</strong>.</p>
+
+        <h3>Why |S<sub>d</sub>| = φ(n/d)</h3>
+        <div class="phi-symbolic-steps" data-lesson-steps>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Fix a divisor <var>d</var> and set <var>q = n/d</var>. If <var>m ∈ S<sub>d</sub></var>, then <var>d</var> divides <var>m</var>. Write <var>m = da</var> and <var>n = dq</var>. <strong>1 ≤ m ≤ n implies 1 ≤ a ≤ q.</strong></li>
+            <li>Take the common factor <var>d</var> out of the gcd. <strong>gcd(da, dq) = d · gcd(a, q).</strong> This equals <var>d</var> exactly when <strong>gcd(a, q) = 1</strong>.</li>
+            <li>The correspondence works both ways. <strong>m ↦ m/d = a &nbsp;&nbsp; and &nbsp;&nbsp; a ↦ da = m.</strong> Starting with any <var>a</var> in the range that is coprime to <var>q</var>, multiplying by <var>d</var> gives an element of <var>S<sub>d</sub></var>.</li>
+            <li>The two sets have the same size because these maps undo each other. By the definition of phi, <strong>|S<sub>d</sub>| = φ(q) = φ(n/d).</strong></li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </div>
+
+        <h3>Why the sum stays the same</h3>
+        <div class="phi-symbolic-steps" data-lesson-steps>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Substitute the size of each set into the count of <var>A</var>. <strong>n = ∑<sub>d ∣ n</sub> φ(n/d).</strong></li>
+            <li>Set <var>q = n/d</var>. For every divisor <var>d</var>, this gives another divisor <var>q</var>, since <strong>dq = n</strong>.</li>
+            <li>Every divisor <var>q</var> is reached exactly once. Its unique original divisor is <strong>d = n/q</strong>. Thus the map <var>d ↦ n/d</var> runs through all the divisors once.</li>
+            <li>Reindex the sum by <var>q</var>, then rename the summation variable. <strong>∑<sub>d ∣ n</sub> φ(n/d) = ∑<sub>q ∣ n</sub> φ(q) = ∑<sub>d ∣ n</sub> φ(d).</strong> The two sums count the same terms, possibly in a different order.</li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </div>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec2.pdf#page=5">Theorem 3.11 and proof · printed p. 63</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-rsa-two-moduli">
+        <summary>Lecture 3 walkthrough · Why RSA uses two moduli</summary>
+        <p>Let <strong>n = pq</strong>, with distinct primes <var>p</var> and <var>q</var>. Let <var>M</var> be the message number with <strong>0 ≤ M &lt; n</strong>. The lecture uses <var>e</var> for the encryption exponent and <var>f</var> for the decryption exponent.</p>
+        <div class="rsa-correctness-steps" data-lesson-steps>
+          <ul class="rsa-moduli" aria-label="The two moduli and their roles">
+            <li class="rsa-exponents"><strong>Choose exponents modulo φ(n)</strong><small>Bézout arranges the product <var>ef</var>.</small></li>
+            <li class="rsa-message"><strong>Work with messages modulo n</strong><small>Euler explains what <var>ef</var> does to <var>M</var>.</small></li>
+          </ul>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Start with an encryption exponent <var>e</var> coprime to <strong>φ(n) = (p − 1)(q − 1)</strong>. Coprimality is the condition Bézout needs.</li>
+            <li>Bézout gives integers <var>f</var> and <var>t</var> such that <strong>ef + tφ(n) = 1.</strong> The second term is a whole multiple of <var>φ(n)</var>.</li>
+            <li>Reduce that equation modulo <var>φ(n)</var>. The term <var>tφ(n)</var> has remainder zero. <strong>ef ≡ 1 (mod φ(n)), so ef = 1 + kφ(n).</strong> Choose the positive representative for <var>f</var>. Here <var>k</var> is an integer with <strong>k ≥ 0</strong>.</li>
+            <li>Now switch to message values. Encryption sends the remainder <var>C</var> after raising <var>M</var> to <var>e</var>. <strong>C ≡ M<sup>e</sup> (mod n).</strong></li>
+            <li>Decryption raises that remainder to <var>f</var>. This multiplies the exponents. <strong>C<sup>f</sup> ≡ (M<sup>e</sup>)<sup>f</sup> = M<sup>ef</sup> (mod n).</strong></li>
+            <li>Substitute <strong>ef = 1 + kφ(n)</strong> into the exponent. Separate the one copy of <var>M</var> from the whole blocks. <strong>M<sup>ef</sup> = M · (M<sup>φ(n)</sup>)<sup>k</sup>.</strong></li>
+            <li>If <strong>gcd(M, n) = 1</strong>, Euler gives <strong>M<sup>φ(n)</sup> ≡ 1 (mod n)</strong>. Each extra block therefore contributes 1. <strong>C<sup>f</sup> ≡ M · 1<sup>k</sup> = M (mod n).</strong> Since <var>M</var> was already in the remainder range, decryption returns <var>M</var>.</li>
+          </ol>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </div>
+        <details>
+          <summary>What if M is not coprime to n?</summary>
+          <p>Check the result modulo <var>p</var> first. If <var>p</var> divides <var>M</var>, then <var>M</var> and <var>M<sup>ef</sup></var> are both zero modulo <var>p</var>. Otherwise, Fermat gives <strong>M<sup>p−1</sup> ≡ 1 (mod p)</strong>. Since <var>p − 1</var> divides <var>φ(n)</var>, the extra exponent again contributes a factor of 1. So <strong>M<sup>ef</sup> ≡ M (mod p)</strong> in either case.</p>
+          <p>The same argument gives equality modulo <var>q</var>. Both distinct primes divide <strong>M<sup>ef</sup> − M</strong>, so their product does too. Hence <strong>M<sup>ef</sup> ≡ M (mod n)</strong> for these messages as well.</p>
+        </details>
+        <p><a href="/study-pdf/nptel-number-theory-module3-lec3.pdf#page=2">RSA key setup and decryption · printed p. 65</a> · <a href="#quick-euler">Review Euler’s theorem</a></p>
+      </details>
+      <details class="floor-walkthrough" id="module-3-rsa-worked-example">
+        <summary>Lecture 3 walkthrough · RSA with p = 5, q = 11, and M = 7</summary>
+        <p>Use the lecture’s setup with small numbers so each operation can be checked by hand. The message is <strong>M = 7</strong>.</p>
+        <div class="rsa-worked-steps" data-lesson-steps>
+          <ol class="rsa-worked-track" aria-label="Message, ciphertext, and recovered plaintext">
+            <li>Message<strong>M = 7</strong></li>
+            <li>Ciphertext<strong data-reveal-step="5">C = 13</strong></li>
+            <li>Recovered message<strong data-reveal-step="11">M = 7</strong></li>
+          </ol>
+          <p data-prime-step-text aria-live="polite"></p>
+          <ol data-prime-stages>
+            <li>Start by multiplying the two primes. <strong>p = 5, q = 11, n = 5 × 11 = 55.</strong> We will take message remainders modulo 55.</li>
+            <li>Use the prime formulas for phi. <strong>φ(n) = (5 − 1)(11 − 1) = 4 × 10 = 40.</strong> We will choose the exponents modulo 40.</li>
+            <li>Choose <strong>e = 3</strong>, which is coprime to 40. Divide 40 by 3. <strong>40 = 13 × 3 + 1.</strong></li>
+            <li>Rearrange that equation to expose the Bézout coefficients. <strong>1 = 1 × 40 + (−13) × 3.</strong> Modulo 40, the first term disappears, leaving <strong>3 × (−13) ≡ 1 (mod 40).</strong></li>
+            <li>Use the positive representative for the inverse. <strong>f = −13 + 40 = 27.</strong> Check it by multiplying. <strong>ef = 3 × 27 = 81 = 1 + 2 × 40.</strong></li>
+            <li>Encrypt <var>M</var> by raising it to <var>e</var>, now reducing modulo <var>n</var>. <strong>7³ = 343 = 6 × 55 + 13, so C = 13.</strong></li>
+            <li>Start decrypting <strong>C<sup>f</sup> = 13<sup>27</sup></strong>. Square 13 once and keep its remainder. <strong>13² = 169 = 3 × 55 + 4.</strong></li>
+            <li>Square the remainder 4. This doubles the exponent from 2 to 4. <strong>13⁴ ≡ 4² = 16 (mod 55).</strong></li>
+            <li>Square the remainder 16. This doubles the exponent from 4 to 8. <strong>13⁸ ≡ 16² = 256 = 4 × 55 + 36 (mod 55).</strong></li>
+            <li>Square the remainder 36. This doubles the exponent from 8 to 16. <strong>13<sup>16</sup> ≡ 36² = 1296 = 23 × 55 + 31 (mod 55).</strong></li>
+            <li>Split 27 into powers we have ready. <strong>27 = 16 + 8 + 2 + 1.</strong> So multiply the remainders for those powers. <strong>13<sup>27</sup> ≡ 31 × 36 × 4 × 13 (mod 55).</strong> The exponent 4 is skipped.</li>
+            <li>Finish the multiplication modulo 55. <strong>31 × 36 = 1116 ≡ 16 (mod 55).</strong> Then <strong>16 × 4 × 13 = 832 = 15 × 55 + 7.</strong> The decrypted message is 7.</li>
+            <li>Check the same result with Euler. We chose <strong>ef = 81 = 1 + 2 × 40</strong>. Since 7 is coprime to 55, <strong>7⁴⁰ ≡ 1 (mod 55)</strong>. Thus <strong>7⁸¹ = 7 · (7⁴⁰)² ≡ 7 (mod 55).</strong></li>
+          </ol>
+          <table class="rsa-power-table" data-reveal-step="6">
+            <caption>Repeated squaring · keep each remainder modulo 55</caption>
+            <thead><tr><th scope="col">Power</th><th scope="col">Square</th><th scope="col">Remainder</th></tr></thead>
+            <tbody>
+              <tr data-reveal-step="6"><th scope="row">13²</th><td>169</td><td>4</td></tr>
+              <tr data-reveal-step="7"><th scope="row">13⁴</th><td>4² = 16</td><td>16</td></tr>
+              <tr data-reveal-step="8"><th scope="row">13⁸</th><td>16² = 256</td><td>36</td></tr>
+              <tr data-reveal-step="9"><th scope="row">13<sup>16</sup></th><td>36² = 1296</td><td>31</td></tr>
+            </tbody>
+          </table>
+          <div class="prime-grid-controls" hidden>
+            <button type="button" data-prime-prev>Previous</button>
+            <button type="button" data-prime-next>Next</button>
+            <button type="button" data-prime-replay>Replay from start</button>
+          </div>
+        </div>
+        <p>This small-number example supplements the lecture’s general proof. <a href="#module-3-rsa-two-moduli">Why two moduli?</a> · <a href="/study-pdf/nptel-number-theory-module3-lec3.pdf#page=2">RSA key setup and decryption · printed p. 65</a></p>
+      </details>
     </section>
     <section class="panel chapter-section" id="module-4">
       <h2>Module 4 · Primitive Roots</h2>
@@ -175,5 +942,96 @@
     </article>
   </main>
   <footer class="frame footer">Mind on Fire</footer>
+  <script>
+    (() => {
+      const walkthrough = document.getElementById("module-3-floor-shifts");
+      const marker = walkthrough.querySelector("[data-floor-marker]");
+      const point = walkthrough.querySelector("[data-floor-point]");
+      const result = walkthrough.querySelector("[data-floor-result]");
+      const ticks = [...walkthrough.querySelectorAll("[data-floor-tick]")];
+      const controls = walkthrough.querySelector("[data-floor-controls]");
+      const cases = [
+        { button: "[data-floor-start]", floor: -3, input: "−2.3", summary: "Start with −2.3. Its floor is −3 and its fractional part is 0.7." },
+        { button: "[data-floor-right]", floor: 1, input: "1.7", summary: "Shift right by 4. The input is 1.7, its floor is 1, and the gap is still 0.7." },
+        { button: "[data-floor-left]", floor: -5, input: "−4.3", summary: "Shift left by 2. The input is −4.3, its floor is −5, and the gap is still 0.7." }
+      ];
+      for (const position of cases) {
+        const button = controls.querySelector(position.button);
+        button.addEventListener("click", () => {
+          marker.style.left = ((position.floor + 5) / 7) * 100 + "%";
+          point.textContent = position.input;
+          result.textContent = position.summary;
+          for (const [index, tick] of ticks.entries()) {
+            tick.classList.toggle("is-floor", index === position.floor + 5);
+          }
+          for (const control of controls.querySelectorAll("button")) {
+            control.setAttribute("aria-pressed", String(control === button));
+          }
+        });
+      }
+      controls.hidden = false;
+
+
+      function sortGcdCards(panel, step) {
+        const deck = panel.querySelector("[data-gcd-deck]");
+        const cards = deck.querySelectorAll("[data-deck-card]");
+        deck.hidden = false;
+        for (const card of cards) {
+          card.toggleAttribute("data-sorted", Number(card.dataset.deckCard) <= step);
+        }
+        for (const pile of panel.querySelectorAll(".gcd-pile")) {
+          let count = 0;
+          for (const card of pile.querySelectorAll("[data-pile-card]")) {
+            const value = Number(card.dataset.pileCard);
+            card.hidden = value > step;
+            card.classList.toggle("gcd-arrival", value === step);
+            if (!card.hidden) count++;
+          }
+          pile.querySelector("[data-pile-count]").textContent = count;
+        }
+        panel.querySelector("[data-gcd-total]").hidden = step <= cards.length;
+      }
+
+      for (const panel of document.querySelectorAll(".prime-grid-panel, [data-lesson-steps]")) {
+        const stages = panel.querySelector("[data-prime-stages]");
+        const captions = [...stages.children];
+        const reveals = panel.querySelectorAll("[data-reveal-step]");
+        const caption = panel.querySelector("[data-prime-step-text]");
+        const controls = panel.querySelector(".prime-grid-controls");
+        const previous = controls.querySelector("[data-prime-prev]");
+        const next = controls.querySelector("[data-prime-next]");
+        const replay = controls.querySelector("[data-prime-replay]");
+        let step = 0;
+
+        function showStep(index) {
+          step = index;
+          panel.dataset.step = String(step);
+          if (panel.hasAttribute("data-gcd-sorter")) sortGcdCards(panel, step);
+          for (const reveal of reveals) {
+            reveal.hidden = step < Number(reveal.dataset.revealStep);
+          }
+          caption.innerHTML = "Step " + (step + 1) + " of " + captions.length + " · " + captions[step].innerHTML;
+          previous.disabled = step === 0;
+          next.disabled = step === captions.length - 1;
+        }
+
+        previous.addEventListener("click", () => showStep(step - 1));
+        next.addEventListener("click", () => showStep(step + 1));
+        replay.addEventListener("click", () => {
+          delete panel.dataset.step;
+          requestAnimationFrame(() => requestAnimationFrame(() => showStep(0)));
+        });
+        stages.hidden = true;
+        controls.hidden = false;
+        showStep(0);
+      }
+      function openWalkthrough() {
+        const detail = document.getElementById(location.hash.slice(1));
+        if (detail?.matches("details.floor-walkthrough")) detail.open = true;
+      }
+      window.addEventListener("hashchange", openWalkthrough);
+      openWalkthrough();
+    })();
+  </script>
 </body>
 </html>

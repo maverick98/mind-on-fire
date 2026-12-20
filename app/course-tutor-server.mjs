@@ -248,7 +248,7 @@ async function readRequest(request) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-export function createTutorHandler(directory, studyPdfs, currentLearner, provider, careerContext, pdfIndex, codex) {
+export function createTutorHandler(directory, studyPdfs, currentLearner, provider, careerContext, pdfIndex, codex, focusTutor) {
   let registry;
   let working = false;
   return async function tutorApi(name, request, response) {
@@ -271,7 +271,7 @@ export function createTutorHandler(directory, studyPdfs, currentLearner, provide
           }))
         });
       }
-      if (route !== "respond" || request.method !== "POST") {
+      if (!["respond", "focus"].includes(route) || request.method !== "POST") {
         return json(response, 405, { error: "Tutor action unavailable." });
       }
       if (request.headers.origin !== "http://" + request.headers.host ||
@@ -284,6 +284,25 @@ export function createTutorHandler(directory, studyPdfs, currentLearner, provide
       try { body = await readRequest(request); }
       catch (error) { return json(response, error instanceof RangeError ? 413 : 400, { error: "Invalid tutor submission." }); }
       if (body?.learner !== learner.username) return json(response, 409, { error: "Your study account changed. Reopen the tutor." });
+      if (route === "focus") {
+        if (!focusTutor) return json(response, 405, { error: "Focus tutor unavailable." });
+        if (working) return json(response, 429, { error: "The local tutor is already working on a request." });
+        working = true;
+        const cancel = new AbortController();
+        response.once("close", () => cancel.abort());
+        try {
+          const result = await focusTutor(body, learner, AbortSignal.any([cancel.signal, AbortSignal.timeout(150_000)]));
+          if (!cancel.signal.aborted) return json(response, result.status, result.data);
+        } catch (error) {
+          if (!cancel.signal.aborted) {
+            console.warn("Local focus tutor:", error.message);
+            return json(response, 502, { error: "The local tutor could not finish. Try again or continue with the scheduled reading." });
+          }
+        } finally {
+          working = false;
+        }
+        return;
+      }
       if (!body || !actions.has(body.action)) return json(response, 400, { error: "Choose a tutor action." });
       if (typeof body.input !== "string" || body.input.length > 5000 || String(body.previous || "").length > 1200) {
         return json(response, 400, { error: "Keep your submission within the displayed limit." });

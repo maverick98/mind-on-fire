@@ -97,6 +97,11 @@ export function createStudyStore(workspace) {
   return {
     current: account.current,
     database: open,
+    snapshot(learnerId) {
+      open();
+      const row = operations.read.get(learnerId);
+      return row ? JSON.parse(row.state) : null;
+    },
     async handle(route, request, response) {
       try {
         if (route === "api/study-account") return await account.handle(request, response);

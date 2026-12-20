@@ -11,13 +11,13 @@ const local = "http://127.0.0.1:8792";
 const browserAssets = new Set(["app.js", "course.css", "interview.js", "mindfire-eclipse.jpg"]);
 const courseExtensions = new Set([".html", ".css", ".js", ".md", ".java", ".mjs", ".py", ".rs", ".xml", ".png", ".jpg", ".svg", ".webp"]);
 const localPages = /^(?:career-plan|chat-feed|daily-journal|material-library|study-account|study-journal)\.html(?:[?#].*)?$/;
-const localScripts = /<script\b[^>]*\bsrc=["'](?:course-tutor|study-journal|study-coach|codex-progress)\.js["'][^>]*>\s*<\/script>/gi;
+const localScripts = /<script\b[^>]*\bsrc=["'](?:course-tutor|study-journal|study-coach|study-focus|codex-progress)\.js["'][^>]*>\s*<\/script>/gi;
 const tracked = execFileSync("git", ["ls-files", "-z", "--", "content/", "app/browser/"], { encoding: "utf8" }).split("\0");
 
 const publicCss = `
 <style>
   #study-next, #teacher-quiz, #learning-report, #teacher-materials, #study-workspace,
-  a[href="#learning-report"], a[href="#study-workspace"], a[href="#study-next"],
+  a[href="#learning-report"], a[href="#focus-plan"], a[href="#study-tools"], a[href="#study-workspace"], a[href="#study-next"],
   button[data-tutor-context], .tutor-review-button { display: none !important; }
   a[title="Opens in the local Mindfire app"]::after { content: " (local app)"; font-size: .8em; }
   .pages-reader-note { margin: .75rem auto; font-size: .9rem; }
